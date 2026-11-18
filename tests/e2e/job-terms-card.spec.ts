@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { admin, createAccount, createCandidate, createJob, createOrg, signIn, termsOf, waitForMatch, type Account } from "./support";
+import { addTags, admin, createAccount, createCandidate, createJob, createOrg, signIn, termsOf, waitForMatch, type Account } from "./support";
 
 /**
  * N2 job terms card (docs/specs/job-terms-card), QA journeys through the UI:
@@ -58,12 +58,22 @@ test("B publishes a job with a terms card: defaults, attestation required, then 
   await expect(page.getByLabel("Ownership window")).toHaveValue("6");
   await expect(page.getByLabel("Length")).toHaveValue("90");
   await expect(card).toContainText("Sourcing 45% · Hiring 45% · Platform 10%");
+  // The org's first job: nothing to prefill, so the card is open (no summary, no "Edit terms").
+  await expect(card.getByRole("button", { name: "Edit terms" })).toHaveCount(0);
+  await expect(page.getByRole("checkbox", { name: /We hold the fee agreement directly with the end client/ })).not.toBeChecked();
+  // The "Suggest" button is gone.
+  await expect(page.getByRole("button", { name: /^Suggest/ })).toHaveCount(0);
 
   await page.getByLabel("Job title").fill(JOB_TITLE);
   await page.getByLabel(/Hiring client/).fill("Northwind Health"); // N3 BR-1: a real client name to open to partners
   await page.getByRole("checkbox", { name: /Hide the client/ }).check();
-  await page.locator("#requiredSkills").fill("typescript, react, postgresql");
+  // Skills are a tag input: each value becomes a chip.
+  await addTags(page, "#requiredSkills", ["typescript", "react", "postgresql"]);
+  await expect(page.getByRole("button", { name: "Remove postgresql" })).toBeVisible();
   await page.locator("#description").fill("Build clinical scheduling tools for hospitals.");
+  // Salary sits in the collapsed "More requirements" group.
+  await expect(page.locator("#salaryMin")).toBeHidden();
+  await page.getByRole("button", { name: /More requirements/ }).click();
   await page.locator("#salaryMin").fill("100000");
   await page.locator("#salaryMax").fill("120000");
   await page.locator("#feeRate").fill("20");
@@ -79,8 +89,8 @@ test("B publishes a job with a terms card: defaults, attestation required, then 
   const { data: v } = await admin().from("job_terms_versions").select("*").eq("job_id", jobId);
   expect(v).toHaveLength(1);
   expect(v![0]).toMatchObject({ version_no: 1, fee_basis: "pct_base", rate_bps: 2000, currency: "CAD", ownership_months: 6, guarantee_days: 90, direct_client_attested_by: b.id });
-  const job = (await admin().from("jobs").select("accepts_external_referrals, share_salary").eq("id", jobId).single()).data!;
-  expect(job).toEqual({ accepts_external_referrals: true, share_salary: true });
+  const job = (await admin().from("jobs").select("accepts_external_referrals, share_salary, required_skills").eq("id", jobId).single()).data!;
+  expect({ ...job, required_skills: [...job.required_skills].sort() }).toEqual({ accepts_external_referrals: true, share_salary: true, required_skills: ["postgresql", "react", "typescript"] });
   await expect(page.getByRole("main")).toContainText("Terms for partners");
   await ctx.close();
 });
@@ -89,11 +99,20 @@ test("fix round (QA-N2-03): switching to flat after typing a minimum and choosin
   const { ctx, page } = await asUser(browser, b);
   const title = `Flat Card ${tag}`;
   await page.goto(`/workspace/${orgB.slug}/jobs/new`);
+  // Second job: the terms are prefilled from the org's last published terms and collapsed to a summary.
+  const card = page.locator("#terms");
+  await expect(card).toContainText("From your last published job. Check them before you publish.");
+  await expect(card).toContainText(/20\s?%/);
+  await expect(page.locator("#feeRate")).toBeHidden();
+  // The attestation is never carried over.
+  await expect(page.getByRole("checkbox", { name: /We hold the fee agreement directly with the end client/ })).not.toBeChecked();
   await page.getByLabel("Job title").fill(title);
   await page.getByLabel(/Hiring client/).fill("Northwind Health"); // N3 BR-1
   await page.getByRole("checkbox", { name: /Hide the client/ }).check();
-  await page.locator("#requiredSkills").fill("typescript, react");
+  await addTags(page, "#requiredSkills", ["typescript", "react"]);
   await page.locator("#description").fill("Build clinical scheduling tools for hospitals.");
+  await card.getByRole("button", { name: "Edit terms" }).click();
+  await expect(page.locator("#feeRate")).toHaveValue("20");
   await page.locator("#feeRate").fill("20");
   await page.locator("#minimumFee").fill("5000");
   // The minimum and the remedy are hidden now; the server refuses them if posted, so the form must not post them.

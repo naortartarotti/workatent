@@ -1,0 +1,78 @@
+/*
+ * COMPONENT TOKENS: the decisions one component makes, picked from the semantic layer. Change a
+ * component's look here without touching other components that share the same semantic token.
+ * Exposed as Tailwind utilities: `bg-button-primary`, `bg-field`, `shadow-card`, `bg-overlay`…
+ */
+:root {
+  /* Button */
+  --button-primary: var(--primary);
+  --button-primary-foreground: var(--primary-foreground);
+  --button-secondary: var(--secondary);
+  --button-secondary-foreground: var(--secondary-foreground);
+  --button-destructive: var(--danger);
+  --button-destructive-foreground: var(--danger-foreground);
+  --button-outline: var(--card);
+  --button-outline-border: var(--border);
+  --button-hover: var(--accent);
+  --button-hover-foreground: var(--accent-foreground);
+  --button-link: var(--primary);
+
+  /* Form fields (input, textarea, select) */
+  --field: var(--card);
+  --field-border: var(--input);
+  --field-placeholder: var(--muted-foreground);
+
+  /* Card */
+  --card-border: color-mix(in srgb, var(--border) 60%, transparent);
+
+  /* Badge */
+  --badge-destructive: var(--destructive);
+  --badge-destructive-foreground: var(--danger-foreground);
+
+  /* Modal backdrop (dialog, sheet) */
+  --overlay: color-mix(in srgb, var(--scrim) 50%, transparent);
+
+  /* Status pill: the icon inside the filled circle */
+  --status-icon: var(--on-solid);
+
+  /* Icon chip on a pastel tile (KPI tiles, landing feature tiles) */
+  --tile-icon: var(--on-tile);
+  --tile-icon-foreground: var(--on-tile-foreground);
+
+  /* Initials avatar */
+  --avatar-foreground: var(--tile-foreground);
+
+  /* Charts */
+  --chart-bar: var(--data-1);
+}
+
+@theme inline {
+  --color-button-primary: var(--button-primary);
+  --color-button-primary-foreground: var(--button-primary-foreground);
+  --color-button-secondary: var(--button-secondary);
+  --color-button-secondary-foreground: var(--button-secondary-foreground);
+  --color-button-destructive: var(--button-destructive);
+  --color-button-destructive-foreground: var(--button-destructive-foreground);
+  --color-button-outline: var(--button-outline);
+  --color-button-outline-border: var(--button-outline-border);
+  --color-button-hover: var(--button-hover);
+  --color-button-hover-foreground: var(--button-hover-foreground);
+  --color-button-link: var(--button-link);
+
+  --color-field: var(--field);
+  --color-field-border: var(--field-border);
+  --color-field-placeholder: var(--field-placeholder);
+
+  --color-card-border: var(--card-border);
+  --shadow-card: var(--shadow-hairline);
+
+  --color-badge-destructive: var(--badge-destructive);
+  --color-badge-destructive-foreground: var(--badge-destructive-foreground);
+
+  --color-overlay: var(--overlay);
+  --color-status-icon: var(--status-icon);
+  --color-tile-icon: var(--tile-icon);
+  --color-tile-icon-foreground: var(--tile-icon-foreground);
+  --color-avatar-foreground: var(--avatar-foreground);
+  --color-chart-bar: var(--chart-bar);
+}

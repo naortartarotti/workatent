@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { commissionRuleLabel } from "@/lib/labels";
 import { useFormatter, useGlobalT, useT } from "@/i18n/client";
 import { changedRows, feeLong, SQL_CONFIDENTIAL_CLIENT, type SplitView, type TermsRowKey, type TermsView } from "../terms-display";
+import { StatusPill } from "@/components/shared/status-pill";
 
 export type TermsVariant = "owner" | "partner" | "referral" | "compact" | "admin";
 
@@ -122,10 +123,7 @@ export function Row({ label, hint, changed, children }: { label: string; hint?: 
 function ChangedBadge() {
   const t = useT("jobs");
   return (
-    <span className="mt-1 flex w-fit items-center gap-1 rounded-full bg-info-soft px-2 py-0.5 text-xs font-medium text-info">
-      <Info className="size-3" aria-hidden />
-      {t("terms.changedBadge")}
-    </span>
+    <StatusPill size="sm" tone="info" icon={Info} label={t("terms.changedBadge")} className="mt-1 flex w-fit" />
   );
 }
 

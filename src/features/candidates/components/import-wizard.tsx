@@ -4,17 +4,41 @@ import { ActionForm } from "@/components/shared/action-form";
 
 import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, CircleAlert } from "lucide-react";
+import { CircleAlert, Copy, Download } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Panel } from "@/components/shared/card";
+import { Disclosure } from "@/components/shared/disclosure";
 import { FormMessage } from "@/components/shared/form-message";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { CSV_COLUMNS } from "../csv";
 import { commitImport, previewImport } from "../import-actions";
 import { useT } from "@/i18n/client";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { StatusPill } from "@/components/shared/status-pill";
 
-const STEPS = ["upload", "review", "confirm"] as const;
+/** A header row with every column the import reads, plus one example row. Built here so it never drifts from CSV_COLUMNS. */
+const EXAMPLE: Partial<Record<(typeof CSV_COLUMNS)[number], string>> = {
+  full_name: "Ana Souza",
+  email: "ana@example.com",
+  headline: "Senior Product Designer",
+  skills: "Figma;Design systems",
+  languages: "English;Portuguese",
+  city: "Toronto",
+  region: "ON",
+  country: "CA",
+  work_arrangements: "remote;hybrid",
+};
+const TEMPLATE_HREF = `data:text/csv;charset=utf-8,${encodeURIComponent(`${CSV_COLUMNS.join(",")}\n${CSV_COLUMNS.map((c) => EXAMPLE[c] ?? "").join(",")}\n`)}`;
+
+/** Puts <code> around the {example}/{required} slots of a hint. */
+function withCode(text: string) {
+  return text
+    .split(/(\{example\}|\{required\})/)
+    .map((part, i) =>
+      part === "{example}" ? <code key={i}>TypeScript;React</code> : part === "{required}" ? <code key={i}>full_name</code> : part,
+    );
+}
 
 export function ImportWizard({ orgSlug }: { orgSlug: string }) {
   const [preview, previewAction] = useActionState(previewImport.bind(null, orgSlug), null);
@@ -23,12 +47,6 @@ export function ImportWizard({ orgSlug }: { orgSlug: string }) {
   const [fileName, setFileName] = useState<string | null>(null);
   const data = preview?.ok ? preview.data : undefined;
   const t = useT("candidates");
-  // Split the hint around its {example}/{required} slots so they can render as <code>.
-  const columnsHint = t("import.columnsHint", { columns: CSV_COLUMNS.join(", ") })
-    .split(/(\{example\}|\{required\})/)
-    .map((part, i) =>
-      part === "{example}" ? <code key={i}>TypeScript;React</code> : part === "{required}" ? <code key={i}>full_name</code> : part,
-    );
 
   if (commit?.ok) {
     return (
@@ -45,22 +63,18 @@ export function ImportWizard({ orgSlug }: { orgSlug: string }) {
   return (
     <div className="grid gap-6">
       <Panel className="grid gap-4 p-6">
-        <ol className="flex flex-wrap gap-2 text-sm" aria-label={t("import.stepsLabel")}>
-          {STEPS.map((s, i) => {
-            const step = commit ? 2 : data ? 1 : 0;
-            return (
-              <li key={s} aria-current={i === step ? "step" : undefined} className={`rounded-full px-3 py-1 ${i === step ? "bg-foreground text-background" : "bg-muted text-muted-foreground"}`}>
-                {i + 1}. {t(`import.steps.${s}`)}
-              </li>
-            );
-          })}
-        </ol>
         <ActionForm action={previewAction} className="grid gap-3">
           <label htmlFor="file" className="text-sm font-medium">{t("import.fileLabel")}</label>
           <Input ref={fileRef} id="file" name="file" type="file" accept=".csv,text/csv" required onChange={(e) => setFileName(e.target.files?.[0]?.name ?? null)} />
-          <p className="text-xs text-muted-foreground">
-            {columnsHint}
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            <span>{withCode(t("import.columnsHint"))}</span>
+            <a href={TEMPLATE_HREF} download="candidates-template.csv" className="inline-flex items-center gap-1 font-medium text-foreground underline-offset-4 hover:underline">
+              <Download className="size-3.5" aria-hidden /> {t("import.template")}
+            </a>
           </p>
+          <Disclosure summary={t("import.columnsMore")}>
+            {withCode(t("import.columnsDetail", { columns: CSV_COLUMNS.join(", ") }))}
+          </Disclosure>
           {preview && !preview.ok ? <FormMessage state={preview} /> : null}
           <SubmitButton variant="secondary" className="justify-self-start" pendingLabel={t("import.validating")}>{t("import.preview")}</SubmitButton>
         </ActionForm>
@@ -69,39 +83,38 @@ export function ImportWizard({ orgSlug }: { orgSlug: string }) {
       {data ? (
         <Panel className="grid gap-4 p-6">
           <div className="flex flex-wrap gap-3 text-sm">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1 text-success"><CheckCircle2 className="size-4" aria-hidden /> {t("import.ready", { count: data.valid })}</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-danger-soft px-3 py-1 text-danger"><CircleAlert className="size-4" aria-hidden /> {t("import.needAttention", { count: data.invalid })}</span>
-            {data.duplicates ? <span className="rounded-full bg-warning-soft px-3 py-1 text-warning">{t("import.duplicates", { count: data.duplicates })}</span> : null}
+            <StatusPill tone="success" label={t("import.ready", { count: data.valid })} />
+            <StatusPill tone="danger" icon={CircleAlert} label={t("import.needAttention", { count: data.invalid })} />
+            {data.duplicates ? <StatusPill tone="warning" icon={Copy} label={t("import.duplicates", { count: data.duplicates })} /> : null}
           </div>
-          <div className="max-h-[420px] overflow-auto rounded-2xl border border-border">
-            <table className="w-full min-w-[640px] text-sm">
-              <caption className="sr-only">{t("import.caption")}</caption>
-              <thead className="sticky top-0 bg-card">
-                <tr className="border-b border-border text-left text-muted-foreground">
-                  <th scope="col" className="px-4 py-2 font-medium">{t("import.columns.line")}</th>
-                  <th scope="col" className="px-4 py-2 font-medium">{t("import.columns.name")}</th>
-                  <th scope="col" className="px-4 py-2 font-medium">{t("import.columns.headline")}</th>
-                  <th scope="col" className="px-4 py-2 font-medium">{t("import.columns.result")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.rows.map((r) => (
-                  <tr key={r.line} className="border-b border-border/60 last:border-0 align-top">
-                    <td className="px-4 py-2 tabular-nums text-muted-foreground">{r.line}</td>
-                    <td className="px-4 py-2">{r.values.full_name || "—"}</td>
-                    <td className="px-4 py-2 text-muted-foreground">{r.values.headline || "—"}</td>
-                    <td className="px-4 py-2">
-                      {r.errors.length ? (
-                        <ul className="grid gap-0.5 text-danger">{r.errors.map((e) => <li key={e}>{e}</li>)}</ul>
-                      ) : (
-                        <span className="text-success">{t("import.rowReady")}</span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {/* The scroll box is the table's own container, so the sticky header sticks to it. */}
+          <Table variant="panel" className="min-w-[640px]" containerClassName="max-h-[420px] overflow-auto rounded-2xl border border-border">
+            <caption className="sr-only">{t("import.caption")}</caption>
+            <TableHeader className="sticky top-0 bg-card">
+              <TableRow>
+                <TableHead scope="col" className="px-4 py-2">{t("import.columns.line")}</TableHead>
+                <TableHead scope="col" className="px-4 py-2">{t("import.columns.name")}</TableHead>
+                <TableHead scope="col" className="px-4 py-2">{t("import.columns.headline")}</TableHead>
+                <TableHead scope="col" className="px-4 py-2">{t("import.columns.result")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {data.rows.map((r) => (
+                <TableRow key={r.line} className="align-top hover:bg-transparent">
+                  <TableCell className="px-4 py-2 align-top tabular-nums text-muted-foreground">{r.line}</TableCell>
+                  <TableCell className="px-4 py-2 align-top">{r.values.full_name || "—"}</TableCell>
+                  <TableCell className="px-4 py-2 align-top text-muted-foreground">{r.values.headline || "—"}</TableCell>
+                  <TableCell className="px-4 py-2 align-top">
+                    {r.errors.length ? (
+                      <ul className="grid gap-0.5 text-danger">{r.errors.map((e) => <li key={e}>{e}</li>)}</ul>
+                    ) : (
+                      <span className="text-success">{t("import.rowReady")}</span>
+                    )}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
           <ActionForm
             action={(fd) => {
               const f = fileRef.current?.files?.[0];

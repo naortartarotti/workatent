@@ -22,8 +22,8 @@ import { fileHireReport } from "../actions";
 import { HIRE_LEARNED_VIA } from "../schemas";
 import { todayEt } from "@/features/referrals/hire-dates";
 import { startMonthRange } from "../form-helpers";
-import { EvidenceItems, itemsToPost, newItem, validateItems, type ItemDraft, type ItemErrors } from "./evidence-items";
-import { EMPTY_EVIDENCE, HireEvidenceList, useHireEvidenceBlockReason, type HireEvidenceState } from "./hire-evidence-list";
+import { EvidenceHelp, EvidenceItems, itemsToPost, newItem, validateItems, type ItemDraft, type ItemErrors } from "./evidence-items";
+import { EMPTY_EVIDENCE, useHireEvidenceBlockReason, type HireEvidenceState } from "./hire-evidence-list";
 
 const ALERT_TITLE = "line-clamp-none whitespace-normal text-pretty";
 const BTN = "min-h-11 w-full sm:min-h-10 sm:w-auto";
@@ -40,6 +40,8 @@ export function HireReportDialog({
   tail,
   windowEnd,
   defaultOpen = false,
+  defaultRole,
+  primary = false,
 }: {
   orgSlug: string;
   referralId: string;
@@ -50,13 +52,17 @@ export function HireReportDialog({
   windowEnd: string | null;
   /** Opened from N10's Report a problem link (`?reportHire=1`). */
   defaultOpen?: boolean;
+  /** Prefills "Role, if known" (the referral's job title, already shown to the sourcing side). Editable. */
+  defaultRole?: string | null;
+  /** The trigger is the page's one primary action (solid button). */
+  primary?: boolean;
 }) {
   const t = useT("referrals");
   const [open, setOpen] = useState(defaultOpen);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button variant="outline" className={cn(BTN, "h-auto whitespace-normal")}>
+        <Button variant={primary ? "default" : "outline"} className={cn(BTN, "h-auto whitespace-normal")}>
           <BadgeCheck className="size-4" aria-hidden /> {t("hireReport.trigger")}
         </Button>
       </DialogTrigger>
@@ -65,7 +71,7 @@ export function HireReportDialog({
           <DialogTitle className="pr-8 leading-snug">{t("hireReport.title", { partner })}</DialogTitle>
           <DialogDescription className="text-pretty">{t("hireReport.description", { partner })}</DialogDescription>
         </DialogHeader>
-        {open ? <HireReportForm orgSlug={orgSlug} referralId={referralId} partner={partner} deliveredAt={deliveredAt} tail={tail} windowEnd={windowEnd} onDone={() => setOpen(false)} onCancel={() => setOpen(false)} /> : null}
+        {open ? <HireReportForm orgSlug={orgSlug} referralId={referralId} partner={partner} deliveredAt={deliveredAt} tail={tail} windowEnd={windowEnd} defaultRole={defaultRole} onDone={() => setOpen(false)} onCancel={() => setOpen(false)} /> : null}
       </DialogContent>
     </Dialog>
   );
@@ -80,6 +86,7 @@ function HireReportForm({
   deliveredAt,
   tail,
   windowEnd,
+  defaultRole,
   onDone,
   onCancel,
 }: {
@@ -89,6 +96,7 @@ function HireReportForm({
   deliveredAt: string | null;
   tail: boolean;
   windowEnd: string | null;
+  defaultRole?: string | null;
   onDone: () => void;
   onCancel: () => void;
 }) {
@@ -103,7 +111,7 @@ function HireReportForm({
   const [employer, setEmployer] = useState("");
   const [month, setMonth] = useState("");
   const [year, setYear] = useState("");
-  const [role, setRole] = useState("");
+  const [role, setRole] = useState(() => (defaultRole ?? "").trim().slice(0, 120));
   const [learnedVia, setLearnedVia] = useState("");
   const [statement, setStatement] = useState("");
   const [tailMade, setTailMade] = useState(false);
@@ -206,8 +214,7 @@ function HireReportForm({
       <div ref={formRef} className="grid min-h-0 flex-1 content-start gap-5 overflow-y-auto px-6 pb-4">
         {outcome ? (
           <div ref={outcomeRef} tabIndex={-1} className="outline-none">
-            <Alert role="alert" className="rounded-2xl border-warning/30 bg-warning-soft text-warning">
-              <CircleAlert aria-hidden />
+            <Alert role="alert" tone="warning" icon={CircleAlert}>
               <AlertDescription className="grid gap-2 text-foreground">
                 <span className={ALERT_TITLE}>{outcome.text}</span>
                 {outcome.kind === "unavailable" ? <span className="text-pretty text-muted-foreground">{t("hireReport.unavailableHint", { partner })}</span> : null}
@@ -249,8 +256,8 @@ function HireReportForm({
           </div>
         ) : null}
 
-        <FormField id={`${uid}-employer`} label={t("hireReport.employer")} required hint={t("hireReport.employerHint", { partner })} error={errors.employer}>
-          <Input id={`${uid}-employer`} value={employer} maxLength={200} onChange={(e) => setEmployer(e.target.value)} aria-required aria-invalid={errors.employer ? true : undefined} aria-describedby={errors.employer ? `${uid}-employer-error` : `${uid}-employer-hint`} />
+        <FormField id={`${uid}-employer`} label={t("hireReport.employer")} required error={errors.employer}>
+          <Input id={`${uid}-employer`} value={employer} maxLength={200} onChange={(e) => setEmployer(e.target.value)} aria-required aria-invalid={errors.employer ? true : undefined} aria-describedby={errors.employer ? `${uid}-employer-error` : undefined} />
           <CharCount count={employer.length} max={200} />
         </FormField>
 
@@ -290,12 +297,10 @@ function HireReportForm({
         <fieldset className="grid gap-2">
           <legend className="text-sm font-medium">{t("hireReport.evidence")}<span className="text-danger" aria-hidden> *</span></legend>
           <p className="text-xs text-pretty text-muted-foreground">{t("hireReport.evidenceHint")}</p>
+          <EvidenceHelp partner={partner} />
           {errors.items ? <p role="alert" className="text-xs font-medium text-danger">{errors.items}</p> : null}
-          <EvidenceItems items={items} setItems={setItems} errors={itemErrors} min={1} today={today} tail={tail} />
-          <p className="text-xs text-pretty text-muted-foreground">{t("hireReport.weightHint")}</p>
+          <EvidenceItems items={items} setItems={setItems} errors={itemErrors} min={1} today={today} tail={tail} orgSlug={orgSlug} referralId={referralId} kind="hire_report" filedRef={filedRef} onFilesChange={setFiles} />
         </fieldset>
-
-        <HireEvidenceList orgSlug={orgSlug} referralId={referralId} kind="hire_report" label={t("hireReport.files")} hint={t("hireReport.filesHint", { partner })} onChange={setFiles} filedRef={filedRef} />
 
         <FormField id={`${uid}-statement`} label={t("hireReport.statement")} required hint={t("hireReport.statementHint", { partner })} error={errors.statement}>
           <Textarea id={`${uid}-statement`} rows={5} maxLength={2000} value={statement} onChange={(e) => setStatement(e.target.value)} aria-required aria-invalid={errors.statement ? true : undefined} aria-describedby={errors.statement ? `${uid}-statement-error` : `${uid}-statement-hint`} />

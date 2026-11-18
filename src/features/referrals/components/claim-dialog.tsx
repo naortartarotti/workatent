@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ChevronLeft, CheckCircle2, CircleAlert, Clock, FileText, Loader2, Plus, ShieldOff, X, XCircle } from "lucide-react";
+import { ChevronDown, ChevronLeft, CircleAlert, Loader2, ShieldOff } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -15,11 +15,12 @@ import { StatusPill } from "@/components/shared/status-pill";
 import { REFERRAL_STATUS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { useFormatter, useGlobalT, useT } from "@/i18n/client";
-import { fileClaim, getClaimEvidenceFiles, removeClaimEvidence, uploadClaimEvidence, type ClaimEvidenceFile } from "../actions";
+import { fileClaim, getClaimEvidenceFiles, removeClaimEvidence, uploadClaimEvidence } from "../actions";
 import { CLAIM_EVIDENCE_MAX_BYTES, CLAIM_EVIDENCE_MAX_FILES, CLAIM_EVIDENCE_TYPES, fileClaimSchema } from "../schemas";
 import type { EvidenceReferralOption } from "../queries";
-import { deadlineLeft } from "../deadline";
 import { BusinessDeadline } from "./business-deadline";
+import { EvidenceUploader, useEvidenceUploads } from "@/features/hire-reports/components/evidence-uploads";
+import { Alert } from "@/components/ui/alert";
 
 /** Everything the objection form needs, prepared on the server for one claim-eligible referral (AC-27). */
 export type ClaimContext = {
@@ -39,10 +40,6 @@ export type ClaimContext = {
   snapshot: boolean;
 };
 
-type RowStatus = "uploading" | "processing" | "ready" | "rejected" | "failed";
-type Row = { key: string; name: string; size: number; status: RowStatus; file?: File; fileId?: string; uploadedAt?: string; sha?: string | null };
-
-const ACCEPT = ".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg";
 const ET = "America/Toronto";
 
 /** The delivery's calendar date in Toronto as YYYY-MM-DD (en-CA formats ISO-like). */
@@ -61,16 +58,11 @@ export function priorDateRange(deliveredAt: string, months = 6, serverMin: strin
   return { min: minIso, max: ymd(max), delivered: `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}` };
 }
 
-const fromServer = (f: ClaimEvidenceFile): Pick<Row, "status" | "uploadedAt" | "sha" | "size"> => ({
-  status: f.scan_status === "rejected" ? "rejected" : f.scan_status === "clean" && f.sha256 ? "ready" : "processing",
-  uploadedAt: f.uploaded_at,
-  sha: f.sha256,
-  size: f.size_bytes,
-});
-
 /**
  * S5 body: header, scrollable fields and a sticky footer. Mount it inside a DialogContent that is a
  * flex column. Uploaded-but-unfiled files are discarded when the form unmounts (the dialog closes).
+ * When an earlier referral can be used, that path is preselected (no upload needed); without one, the
+ * referral option isn't shown and the form goes straight to the files.
  */
 export function ClaimForm({
   orgSlug,
@@ -93,8 +85,8 @@ export function ClaimForm({
   const f = useFormatter();
   const uid = useId();
   const range = priorDateRange(ctx.deliveredAt, ctx.lookbackMonths, ctx.priorDateMin);
-  const [kind, setKind] = useState<"file" | "referral">("file");
-  const [rows, setRows] = useState<Row[]>([]);
+  const hasOptions = ctx.options.length > 0;
+  const [kind, setKind] = useState<"file" | "referral">(hasOptions ? "referral" : "file");
   const [pickedReferral, setPickedReferral] = useState<string>("");
   const [priorDate, setPriorDate] = useState("");
   const [note, setNote] = useState("");
@@ -104,142 +96,55 @@ export function ClaimForm({
   const [pending, start] = useTransition();
 
   const fileButton = useRef<HTMLButtonElement>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
-  const removeButtons = useRef(new Map<string, HTMLButtonElement>());
   const errorBlock = useRef<HTMLDivElement>(null);
   const dateInput = useRef<HTMLInputElement>(null);
   const attestBox = useRef<HTMLButtonElement>(null);
   const picker = useRef<HTMLDivElement>(null);
   // The window-closed message carries the deadline: recognise it by its localized prefix.
   const closedPrefix = tg("errors.claim_window_closed", { when: "\u0000" }).split("\u0000")[0];
-  // Uploaded objects that haven't been filed: removed when the form goes away. Cancelled uploads are
-  // removed as soon as their (non-abortable) Server Action returns.
-  const uploaded = useRef(new Set<string>());
-  const cancelled = useRef(new Set<string>());
   const filed = useRef(false);
-
-  useEffect(() => {
-    const ids = uploaded.current;
-    return () => {
-      if (filed.current) return;
-      for (const id of ids) void removeClaimEvidence(orgSlug, { fileId: id });
-    };
-  }, [orgSlug]);
-
-  const patch = (key: string, p: Partial<Row>) => setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...p } : r)));
-
-  const upload = useCallback(
-    async (key: string, file: File) => {
+  const uploads = useEvidenceUploads({
+    upload: (file) => {
       const fd = new FormData();
       fd.set("file", file);
-      try {
-        const r = await uploadClaimEvidence(orgSlug, ctx.referralId, null, fd);
-        if (cancelled.current.has(key)) {
-          if (r.ok && r.data) void removeClaimEvidence(orgSlug, { fileId: r.data.id });
-          return;
-        }
-        if (!r.ok || !r.data) {
-          // After the deadline a retry can't succeed: the row can only be removed, and the way back is offered (P7).
-          const closed = !r.ok && r.error.startsWith(closedPrefix);
-          patch(key, { status: closed ? "rejected" : "failed" });
-          if (!r.ok && r.error) setServerError({ text: r.error, windowClosed: closed });
-          return;
-        }
-        uploaded.current.add(r.data.id);
-        patch(key, { fileId: r.data.id, file: undefined, ...fromServer(r.data) });
-      } catch {
-        if (!cancelled.current.has(key)) patch(key, { status: "failed" });
-      }
+      return uploadClaimEvidence(orgSlug, ctx.referralId, null, fd);
     },
-    [orgSlug, ctx.referralId, closedPrefix],
-  );
-
-  // Poll every 2 s while any file is being checked (status comes from the worker's scan + SHA-256).
-  const processing = rows.some((r) => r.status === "processing");
-  useEffect(() => {
-    if (!processing) return;
-    let inflight = false;
-    const timer = setInterval(async () => {
-      if (inflight) return;
-      inflight = true;
-      try {
-        const r = await getClaimEvidenceFiles(orgSlug, ctx.referralId);
-        if (r.ok && r.data) {
-          const byId = new Map(r.data.map((x) => [x.id, x]));
-          setRows((rs) => rs.map((row) => (row.fileId && byId.has(row.fileId) ? { ...row, ...fromServer(byId.get(row.fileId)!) } : row)));
-        }
-      } finally {
-        inflight = false;
-      }
-    }, 2000);
-    return () => clearInterval(timer);
-  }, [processing, orgSlug, ctx.referralId]);
-
-  const onPick = (list: FileList | null) => {
-    if (!list?.length) return;
-    const picked = [...list];
-    const room = CLAIM_EVIDENCE_MAX_FILES - rows.length;
-    let error: string | undefined;
-    const accepted: File[] = [];
-    for (const file of picked) {
-      if (!(file.type in CLAIM_EVIDENCE_TYPES)) error ??= t("claim.validation.fileType");
-      else if (file.size > CLAIM_EVIDENCE_MAX_BYTES) error ??= t("claim.validation.fileSize");
-      else if (accepted.length >= room) error ??= t("claim.validation.tooManyFiles");
-      else accepted.push(file);
-    }
-    setErrors((e) => ({ ...e, files: error }));
-    const next = accepted.map((file) => ({ key: crypto.randomUUID(), name: file.name, size: file.size, status: "uploading" as const, file }));
-    setRows((rs) => [...rs, ...next]);
-    for (const row of next) void upload(row.key, row.file);
-    if (fileInput.current) fileInput.current.value = "";
-  };
-
-  const remove = (row: Row) => {
-    const i = rows.findIndex((r) => r.key === row.key);
-    const after = rows[i + 1] ?? rows[i - 1];
-    if (row.status === "uploading") cancelled.current.add(row.key);
-    if (row.fileId) {
-      uploaded.current.delete(row.fileId);
-      void removeClaimEvidence(orgSlug, { fileId: row.fileId });
-    }
-    setRows((rs) => rs.filter((r) => r.key !== row.key));
-    // Focus the next row's Remove button, or the file button when none is left (§6).
-    requestAnimationFrame(() => (after ? removeButtons.current.get(after.key) : fileButton.current)?.focus());
-  };
-
-  const retry = (row: Row) => {
-    if (!row.file) return;
-    patch(row.key, { status: "uploading" });
-    void upload(row.key, row.file);
-    // "Try again" disappears while uploading: keep focus on the row (its Cancel upload button).
-    requestAnimationFrame(() => removeButtons.current.get(row.key)?.focus());
-  };
+    list: () => getClaimEvidenceFiles(orgSlug, ctx.referralId),
+    remove: (fileId) => void removeClaimEvidence(orgSlug, { fileId }),
+    filedRef: filed,
+    types: CLAIM_EVIDENCE_TYPES,
+    maxBytes: CLAIM_EVIDENCE_MAX_BYTES,
+    maxFiles: CLAIM_EVIDENCE_MAX_FILES,
+    // After the deadline a retry can't succeed: the row can only be removed, and the way back is offered (P7).
+    onUploadError: (error) => {
+      const closed = error.startsWith(closedPrefix);
+      if (error) setServerError({ text: error, windowClosed: closed });
+      return closed ? "rejected" : "failed";
+    },
+  });
 
   // EC-4: the file path can only be filed once every attached file is ready.
-  const notReady = rows.filter((r) => r.status === "uploading" || r.status === "processing").length;
-  const rejected = rows.some((r) => r.status === "rejected");
-  const failed = rows.some((r) => r.status === "failed");
+  const u = uploads.state;
   const blockReason =
     kind !== "file"
       ? null
-      : rows.length === 0
+      : u.count === 0
         ? t("claim.file.none")
-        : rejected
+        : u.rejected
           ? t("claim.file.removeRejected")
-          : failed
+          : u.failed
             ? t("claim.file.retryOrRemove")
-            : notReady
-              ? t("claim.file.waiting", { count: notReady })
+            : u.notReady
+              ? t("claim.file.waiting", { count: u.notReady })
               : null;
   const statusId = `${uid}-status`;
 
   const submit = () => {
-    const readyIds = rows.filter((r) => r.status === "ready" && r.fileId).map((r) => r.fileId!);
     const input = {
       referralId: ctx.referralId,
       version: ctx.version,
       evidenceKind: kind,
-      fileIds: kind === "file" ? readyIds : [],
+      fileIds: kind === "file" ? u.readyIds : [],
       evidenceReferralId: kind === "referral" ? pickedReferral || undefined : undefined,
       priorProcessDate: kind === "file" ? priorDate || undefined : undefined,
       attested,
@@ -312,87 +217,57 @@ export function ClaimForm({
         ) : (
           <DialogDescription className="mt-2">{t("claim.description", { partner: ctx.partner })}</DialogDescription>
         )}
+        {/* The only place the deadline is shown (it also bounds the uploads, see "What counts as evidence?"). */}
         <BusinessDeadline className="mt-3" label={t("claim.deadlineLabel")} at={ctx.deadlineAt} left={ctx.deadlineLeft} />
 
         {serverError ? (
-          <div ref={errorBlock} tabIndex={-1} role="alert" className="mt-4 grid gap-2 rounded-2xl bg-danger-soft px-3.5 py-3 text-sm text-danger outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <p className="flex items-start gap-2"><CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />{serverError.text}</p>
-            {serverError.windowClosed && onBack ? (
-              <Button variant="outline" size="sm" className="min-h-11 justify-self-start sm:min-h-8" onClick={onBack}>{t("claim.back")}</Button>
-            ) : null}
-          </div>
+          <Alert
+            ref={errorBlock}
+            tabIndex={-1}
+            tone="danger"
+            icon={CircleAlert}
+            className="mt-4 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            action={serverError.windowClosed && onBack ? (
+              <Button variant="outline" size="sm" className="min-h-11 sm:min-h-8" onClick={onBack}>{t("claim.back")}</Button>
+            ) : undefined}
+          >
+            <p>{serverError.text}</p>
+          </Alert>
         ) : null}
 
         <div className="mt-5 grid gap-5">
-          {/* Evidence type */}
-          <fieldset className="grid gap-2">
-            <legend className="mb-2 text-sm font-medium">{t("claim.evidenceType")}</legend>
-            <RadioGroup value={kind} onValueChange={(v) => setKind(v as "file" | "referral")} className="gap-2" aria-label={t("claim.evidenceType")}>
-              <Label className="flex min-h-11 items-start gap-3 rounded-2xl border border-border/60 p-3 font-normal has-[[data-state=checked]]:border-foreground">
-                <RadioGroupItem value="file" className="mt-0.5" aria-describedby={`${uid}-file-hint`} />
-                <span className="grid gap-0.5">
-                  <span className="text-sm font-medium">{t("claim.evidenceFile")}</span>
-                  <span id={`${uid}-file-hint`} className="text-xs text-muted-foreground">{t("claim.evidenceFileHint")}</span>
-                </span>
-              </Label>
-              <Label className={cn("flex min-h-11 items-start gap-3 rounded-2xl border border-border/60 p-3 font-normal has-[[data-state=checked]]:border-foreground", !ctx.options.length && "opacity-60")}>
-                <RadioGroupItem value="referral" disabled={!ctx.options.length} className="mt-0.5" aria-describedby={`${uid}-ref-hint`} />
-                <span className="grid gap-0.5">
+          {/* Evidence type: only offered when an earlier referral can be used (then preselected). */}
+          {hasOptions ? (
+            <fieldset className="grid gap-2">
+              <legend className="mb-2 text-sm font-medium">{t("claim.evidenceType")}</legend>
+              <RadioGroup value={kind} onValueChange={(v) => setKind(v as "file" | "referral")} className="gap-2" aria-label={t("claim.evidenceType")}>
+                <Label className="flex min-h-11 items-start gap-3 rounded-2xl border border-border/60 p-3 font-normal has-[[data-state=checked]]:border-foreground">
+                  <RadioGroupItem value="referral" className="mt-0.5" />
                   <span className="text-sm font-medium">{t("claim.evidenceReferral")}</span>
-                  <span id={`${uid}-ref-hint`} className="text-xs text-muted-foreground">
-                    {ctx.options.length ? t("claim.evidenceReferralHint") : t("claim.evidenceReferralNone")}
-                  </span>
-                </span>
-              </Label>
-            </RadioGroup>
-          </fieldset>
+                </Label>
+                <Label className="flex min-h-11 items-start gap-3 rounded-2xl border border-border/60 p-3 font-normal has-[[data-state=checked]]:border-foreground">
+                  <RadioGroupItem value="file" className="mt-0.5" />
+                  <span className="text-sm font-medium">{t("claim.evidenceFile")}</span>
+                </Label>
+              </RadioGroup>
+            </fieldset>
+          ) : null}
+          <ClaimEvidenceHelp hasOptions={hasOptions} lookbackMonths={ctx.snapshot ? ctx.lookbackMonths : null} />
 
           {kind === "file" ? (
             <>
               <div className="grid gap-2">
                 <p className="text-sm font-medium" id={`${uid}-files-label`}>{t("claim.files")}</p>
                 <p id={`${uid}-files-hint`} className="text-xs text-muted-foreground">{t("claim.filesHint")}</p>
-                <p className="flex items-start gap-2 text-sm">
-                  <Clock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                  <span className="text-pretty">{t("claim.uploadDeadline", { when: f.etDateTime(ctx.deadlineAt), left: deadlineLeft(t, f, ctx.deadlineAt, ctx.deadlineLeft) })}</span>
-                </p>
-                <input
-                  ref={fileInput}
-                  id={`${uid}-file`}
-                  type="file"
-                  multiple
-                  accept={ACCEPT}
-                  className="sr-only"
-                  tabIndex={-1}
-                  aria-hidden
-                  onChange={(e) => onPick(e.target.files)}
+                <EvidenceUploader
+                  uploads={uploads}
+                  maxFiles={CLAIM_EVIDENCE_MAX_FILES}
+                  labelId={`${uid}-files-label`}
+                  describedBy={`${uid}-files-hint`}
+                  error={errors.files}
+                  onPickError={(e) => setErrors((x) => ({ ...x, files: e }))}
+                  buttonRef={fileButton}
                 />
-                {rows.length < CLAIM_EVIDENCE_MAX_FILES ? (
-                  <Button
-                    ref={fileButton}
-                    type="button"
-                    variant="outline"
-                    className="min-h-11 justify-self-start"
-                    aria-describedby={[`${uid}-files-hint`, errors.files ? `${uid}-files-error` : null].filter(Boolean).join(" ")}
-                    aria-invalid={errors.files ? true : undefined}
-                    onClick={() => fileInput.current?.click()}
-                  >
-                    <Plus className="size-4" aria-hidden /> {rows.length ? t("claim.addMoreFiles") : t("claim.addFiles")}
-                  </Button>
-                ) : null}
-                {errors.files ? <p id={`${uid}-files-error`} role="alert" className="text-xs font-medium text-danger">{errors.files}</p> : null}
-                {/* Uploading rows are aria-busy, so their "Uploading…" is announced here instead. */}
-                <span className="sr-only" aria-live="polite">
-                  {rows.length ? t("claim.file.selectedSr", { count: rows.length }) : ""}
-                  {rows.filter((r) => r.status === "uploading").map((r) => ` · ${r.name} ${t("claim.file.uploading")}`).join("")}
-                </span>
-                {rows.length ? (
-                  <ul className="grid gap-2" aria-live="polite" aria-labelledby={`${uid}-files-label`}>
-                    {rows.map((row) => (
-                      <FileRow key={row.key} row={row} onRemove={() => remove(row)} onRetry={() => retry(row)} removeRef={(el) => (el ? removeButtons.current.set(row.key, el) : removeButtons.current.delete(row.key))} />
-                    ))}
-                  </ul>
-                ) : null}
               </div>
 
               <div className="grid gap-1.5">
@@ -406,17 +281,16 @@ export function ClaimForm({
                   value={priorDate}
                   onChange={(e) => setPriorDate(e.target.value)}
                   aria-invalid={errors.priorDate ? true : undefined}
-                  aria-describedby={errors.priorDate ? `${uid}-date-error` : `${uid}-date-hint`}
+                  aria-describedby={errors.priorDate ? `${uid}-date-error ${uid}-date-hint` : undefined}
                   className="h-11 max-w-xs sm:h-10"
                 />
+                {/* The allowed range only when the date is refused (the picker already enforces it). */}
                 {errors.priorDate ? (
-                  <p id={`${uid}-date-error`} role="alert" className="text-xs font-medium text-danger">{errors.priorDate}</p>
-                ) : (
-                  <p id={`${uid}-date-hint`} className="text-xs text-muted-foreground">
-                    {t("claim.priorDateHint", { from: f.date(range.min), to: f.date(range.max) })}
-                    {ctx.snapshot ? <> {t("claim.priorDateWindowHint", { count: ctx.lookbackMonths })}</> : null}
-                  </p>
-                )}
+                  <>
+                    <p id={`${uid}-date-error`} role="alert" className="text-xs font-medium text-danger">{errors.priorDate}</p>
+                    <p id={`${uid}-date-hint`} className="text-xs text-muted-foreground">{t("claim.priorDateHint", { from: f.date(range.min), to: f.date(range.max) })}</p>
+                  </>
+                ) : null}
               </div>
             </>
           ) : (
@@ -492,66 +366,22 @@ export function ClaimForm({
   );
 }
 
-function FileRow({ row, onRemove, onRetry, removeRef }: { row: Row; onRemove: () => void; onRetry: () => void; removeRef: (el: HTMLButtonElement | null) => void }) {
+/** "What counts as evidence?" for an objection: the guidance that used to sit under every option, collapsed. */
+function ClaimEvidenceHelp({ hasOptions, lookbackMonths }: { hasOptions: boolean; lookbackMonths: number | null }) {
   const t = useT("referrals");
-  const f = useFormatter();
-  const size = f.fileSize(row.size);
-  // Indeterminate bar, no percentage (AC-65 as amended, PD-029): Server Actions report no upload progress.
-  const uploadingLabel = t("claim.file.uploading");
   return (
-    <li aria-busy={row.status === "uploading" || undefined} className={cn("grid gap-2 rounded-2xl border border-border/60 p-3", row.status === "rejected" && "border-danger/30 bg-danger-soft")}>
-      <div className="flex items-start gap-3">
-        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted" aria-hidden>
-          {row.status === "ready" ? (
-            <CheckCircle2 className="size-4 text-success" />
-          ) : row.status === "rejected" ? (
-            <XCircle className="size-4 text-danger" />
-          ) : row.status === "failed" ? (
-            <CircleAlert className="size-4 text-warning" />
-          ) : row.status === "processing" ? (
-            <Loader2 className="size-4 animate-spin motion-reduce:animate-none" />
-          ) : (
-            <FileText className="size-4" />
-          )}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium">{row.name}</p>
-          {/* Inside the list's polite live region: each state change ("Uploading…", "Checking file…", ready, can't be used) is announced with the file name. */}
-          <p className={cn("text-xs text-pretty", row.status === "rejected" ? "text-danger" : "text-muted-foreground")}>
-            <span className="sr-only">{row.name} </span>
-            {row.status === "uploading"
-              ? uploadingLabel
-              : row.status === "processing"
-                ? t("claim.file.processing")
-                : row.status === "ready"
-                  ? `${t("claim.file.ready", { size, when: f.etDateTimeShort(row.uploadedAt) })}${row.sha ? ` · ${row.sha.slice(0, 12)}…` : ""}`
-                  : row.status === "rejected"
-                    ? t("claim.file.rejected")
-                    : t("claim.file.failed")}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center">
-          {row.status === "failed" && row.file ? (
-            <Button variant="ghost" size="sm" className="min-h-11" onClick={onRetry}>{t("claim.file.retry")}</Button>
-          ) : null}
-          <Button
-            ref={removeRef}
-            variant="ghost"
-            size="icon"
-            className="size-11"
-            aria-label={row.status === "uploading" ? t("claim.file.cancelAria", { name: row.name }) : t("claim.removeFileAria", { name: row.name })}
-            onClick={onRemove}
-          >
-            <X className="size-4" aria-hidden />
-          </Button>
-        </div>
-      </div>
-      {row.status === "uploading" ? (
-        <div role="progressbar" aria-label={uploadingLabel} aria-valuetext={uploadingLabel} className="h-1.5 overflow-hidden rounded-full bg-muted">
-          <div className="h-full w-1/3 animate-pulse rounded-full bg-foreground/60 motion-reduce:animate-none" />
-        </div>
-      ) : null}
-    </li>
+    <details className={cn("group text-xs text-muted-foreground", hasOptions && "-mt-2")}>
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1 rounded-md font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring sm:min-h-8 [&::-webkit-details-marker]:hidden">
+        <ChevronDown className="size-3.5 transition-transform group-open:rotate-180 motion-reduce:transition-none" aria-hidden />
+        {t("hireReport.evidenceHelp")}
+      </summary>
+      <ul className="mt-1 grid list-disc gap-1 pl-5 text-pretty">
+        {hasOptions ? <li>{t("claim.evidenceReferralHint")}</li> : null}
+        <li>{t("claim.evidenceFileHint")}</li>
+        <li>{t("claim.filesDeadlineRule")}</li>
+        {lookbackMonths !== null ? <li>{t("claim.priorDateWindowHint", { count: lookbackMonths })}</li> : null}
+      </ul>
+    </details>
   );
 }
 

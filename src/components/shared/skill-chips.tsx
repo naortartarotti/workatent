@@ -21,7 +21,7 @@ export function SkillChips({ skills, has, missing, emphasis, max }: { skills: st
             className={cn(
               "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium",
               state === "has" && "border-success/30 bg-success/10 text-success",
-              state === "missing" && "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+              state === "missing" && "border-attention/40 bg-attention-soft text-attention",
               state === "neutral" && !emphasis && "border-border text-muted-foreground",
               state === "neutral" && emphasis && "border-transparent bg-foreground/[0.06] text-foreground",
             )}

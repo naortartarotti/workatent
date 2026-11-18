@@ -27,15 +27,12 @@
     "referral": {
       "title": "Soumettez un candidat à un poste partenaire",
       "description": "Examinez une correspondance, vérifiez l'adéquation et soumettez lorsque votre candidat est d'accord.",
-      "cta": "Voir les suggestions"
+      "cta": "Voir les correspondances"
     },
     "open": "Ouvrir le guide de démarrage",
     "minimize": "Réduire le guide"
   },
   "stats": {
-    "label": "Résumé",
-    "matches": "Suggestions à examiner",
-    "referrals": "Recommandations à examiner",
     "earned": "Commission gagnée",
     "earnedProjected": "~{amount} prévus"
   },
@@ -54,14 +51,14 @@
       "action": "Ouvrir la file"
     },
     "matches": {
-      "title": "Examiner les suggestions",
+      "title": "Examiner les correspondances",
       "body": {
-        "one": "{count} suggestion pour {jobs} postes partenaires",
-        "other": "{count} suggestions pour {jobs} postes partenaires"
+        "one": "{count} correspondance pour {jobs} postes partenaires",
+        "other": "{count} correspondances pour {jobs} postes partenaires"
       },
       "bodyOneJob": {
-        "one": "{count} suggestion pour 1 poste partenaire",
-        "other": "{count} suggestions pour 1 poste partenaire"
+        "one": "{count} correspondance pour 1 poste partenaire",
+        "other": "{count} correspondances pour 1 poste partenaire"
       },
       "fresh": {
         "one": "{count} nouvelle",
@@ -95,7 +92,7 @@
     }
   },
   "best": {
-    "title": "Meilleures suggestions pour vos candidats",
+    "title": "Meilleures correspondances pour vos candidats",
     "viewAll": "Tout voir",
     "more": {
       "one": "+{count} autre",
@@ -107,24 +104,6 @@
     "noneInactive": "Aucune correspondance pour l'instant.",
     "noneInactiveLink": "Activez le jumelage pour un candidat",
     "noneInactiveTail": "et les postes partenaires qui lui conviennent apparaîtront ici."
-  },
-  "activity": {
-    "title": "Votre activité de recrutement",
-    "viewAll": "Tout voir",
-    "candidates": {
-      "title": "Recommandations envoyées",
-      "sent": "Envoyées",
-      "progressing": "En cours",
-      "hired": "Embauchés"
-    },
-    "jobs": {
-      "title": "Vos postes",
-      "open": "Ouverts",
-      "fits": "Profils partenaires",
-      "progressing": "En cours",
-      "none": "Aucun poste ouvert aux partenaires pour l'instant.",
-      "create": "Nouveau poste"
-    }
   },
   "pipeline": {
     "title": "Pipeline",

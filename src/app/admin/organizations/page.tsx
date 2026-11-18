@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ADMIN_PAGE_SIZE, searchTerm } from "@/features/admin/queries";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getFormatter, getT } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -63,24 +64,24 @@ export default async function AdminOrganizationsPage({ searchParams }: PageProps
       {rows.length === 0 ? (
         <EmptyState icon={Building2} title={t("orgs.empty")} description={t("orgs.emptyHint")} />
       ) : (
-        <Panel className="overflow-x-auto p-0">
-          <table className="w-full min-w-[760px] text-sm">
-            <caption className="sr-only">{t("orgs.title")}</caption>
-            <thead>
-              <tr className="border-b border-border text-left text-muted-foreground">
-                <th scope="col" className="px-5 py-3 font-medium">{t("orgs.name")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("orgs.type")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("orgs.members")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("orgs.region")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("orgs.created")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("orgs.status")}</th>
-                <th scope="col" className="px-5 py-3"><span className="sr-only">{t("orgs.actions")}</span></th>
-              </tr>
-            </thead>
-            <tbody>
+        <Panel className="overflow-hidden p-0">
+          <Table variant="panel" stackOnMobile className="sm:min-w-[760px]">
+            <TableCaption className="sr-only">{t("orgs.title")}</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("orgs.name")}</TableHead>
+                <TableHead scope="col">{t("orgs.type")}</TableHead>
+                <TableHead scope="col">{t("orgs.members")}</TableHead>
+                <TableHead scope="col">{t("orgs.region")}</TableHead>
+                <TableHead scope="col">{t("orgs.created")}</TableHead>
+                <TableHead scope="col">{t("orgs.status")}</TableHead>
+                <TableHead scope="col"><span className="sr-only">{t("orgs.actions")}</span></TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((o) => (
-                <tr key={o.id} className="border-b border-border/60 last:border-0 hover:bg-muted/40">
-                  <td className="px-5 py-3">
+                <TableRow key={o.id}>
+                  <TableCell>
                     <Link href={`/admin/organizations/${o.id}`} className="flex items-center gap-3 rounded-lg">
                       <InitialsAvatar name={o.name} className="size-9 rounded-xl" />
                       <span className="min-w-0">
@@ -88,19 +89,20 @@ export default async function AdminOrganizationsPage({ searchParams }: PageProps
                         <span className="block truncate text-xs text-muted-foreground">/{o.slug}</span>
                       </span>
                     </Link>
-                  </td>
-                  <td className="px-5 py-3 text-muted-foreground">{t(`orgs.kind.${o.kind}`)}</td>
-                  <td className="px-5 py-3 tabular-nums">{o.organization_memberships[0]?.count ?? 0}</td>
-                  <td className="px-5 py-3 text-muted-foreground">{o.country} · {o.default_currency}</td>
-                  <td className="px-5 py-3 text-muted-foreground">{f.date(o.created_at)}</td>
-                  <td className="px-5 py-3">
+                  </TableCell>
+                  <TableCell data-label={t("orgs.type")} className="text-muted-foreground">{t(`orgs.kind.${o.kind}`)}</TableCell>
+                  <TableCell data-label={t("orgs.members")} className="tabular-nums">{o.organization_memberships[0]?.count ?? 0}</TableCell>
+                  <TableCell data-label={t("orgs.region")} className="text-muted-foreground">{o.country} · {o.default_currency}</TableCell>
+                  <TableCell data-label={t("orgs.created")} className="text-muted-foreground">{f.date(o.created_at)}</TableCell>
+                  <TableCell data-label={t("orgs.status")}>
                     {o.suspended_at ? <StatusPill tone="danger" label={t("orgs.suspended")} /> : o.is_demo ? <StatusPill tone="neutral" label={t("orgs.demo")} /> : <StatusPill tone="success" label={t("orgs.active")} />}
-                  </td>
-                  <td className="px-5 py-3 text-right" />
-                </tr>
+                  </TableCell>
+                  {/* Actions column has no content yet; nothing to show in the phone card. */}
+                  <TableCell className="text-right max-sm:hidden!" />
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </Panel>
       )}
       <Pagination base="/admin/organizations" params={{ ...(q ? { q } : {}), status }} page={page} total={count ?? 0} pageSize={ADMIN_PAGE_SIZE} />

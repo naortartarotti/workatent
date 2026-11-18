@@ -8,6 +8,7 @@ import { SANCTION_STATUS_TONE, sanctionStatusKey } from "../ui-state";
 import type { SanctionStatus } from "../types";
 import { conductStateKey } from "./admin-conduct-card";
 import { CloseStaleButton, LiftSanctionButton } from "./admin-org-controls";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 /** admin_org_conduct_file (backend.md §3.5). */
 export type OrgConductFile = {
@@ -102,32 +103,30 @@ export async function OrgStandingPanels({ file }: { file: OrgConductFile }) {
           {file.sanctions.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("orgDetail.noSanctions")}</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-sm">
-                <thead>
-                  <tr className="border-b border-border text-left text-muted-foreground">
-                    <th scope="col" className="py-2 pr-3 font-medium">{t("orgDetail.col.level")}</th>
-                    <th scope="col" className="py-2 pr-3 font-medium">{t("orgDetail.col.decided")}</th>
-                    <th scope="col" className="py-2 pr-3 font-medium">{t("orgDetail.col.by")}</th>
-                    <th scope="col" className="py-2 pr-3 font-medium">{t("orgDetail.col.case")}</th>
-                    <th scope="col" className="py-2 pr-3 font-medium">{t("orgDetail.col.status")}</th>
-                    <th scope="col" className="py-2 font-medium">{t("orgDetail.col.expires")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {file.sanctions.map((s) => (
-                    <tr key={s.id} className="border-b border-border/60 last:border-0">
-                      <td className="py-2 pr-3 font-medium">{tg(`labels.sanctionLevel.${s.level}`)}</td>
-                      <td className="py-2 pr-3 whitespace-nowrap">{f.etDate(s.applied_at)}</td>
-                      <td className="py-2 pr-3">{s.decided_by_name ?? s.applied_by_name ?? "—"}</td>
-                      <td className="py-2 pr-3">{s.case_id ? <Link href={`/admin/disputes/conduct/${s.case_id}`} className="underline underline-offset-4">{t("orgDetail.caseLink")}</Link> : "—"}</td>
-                      <td className="py-2 pr-3"><StatusPill tone={SANCTION_STATUS_TONE[s.status]} label={tg(`labels.sanctionStatus.${sanctionStatusKey(s.status)}`, { date: f.etDate(s.status === "expired" ? s.expires_at : s.ended_at) })} className="text-xs" /></td>
-                      <td className="py-2 whitespace-nowrap">{s.expires_at ? f.etDate(s.expires_at) : "—"}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Table variant="panel" className="min-w-[640px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col" className="px-0 py-2 pr-3">{t("orgDetail.col.level")}</TableHead>
+                  <TableHead scope="col" className="px-0 py-2 pr-3">{t("orgDetail.col.decided")}</TableHead>
+                  <TableHead scope="col" className="px-0 py-2 pr-3">{t("orgDetail.col.by")}</TableHead>
+                  <TableHead scope="col" className="px-0 py-2 pr-3">{t("orgDetail.col.case")}</TableHead>
+                  <TableHead scope="col" className="px-0 py-2 pr-3">{t("orgDetail.col.status")}</TableHead>
+                  <TableHead scope="col" className="px-0 py-2">{t("orgDetail.col.expires")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {file.sanctions.map((s) => (
+                  <TableRow key={s.id} className="hover:bg-transparent">
+                    <TableCell className="px-0 py-2 pr-3 font-medium">{tg(`labels.sanctionLevel.${s.level}`)}</TableCell>
+                    <TableCell className="px-0 py-2 pr-3 whitespace-nowrap">{f.etDate(s.applied_at)}</TableCell>
+                    <TableCell className="px-0 py-2 pr-3">{s.decided_by_name ?? s.applied_by_name ?? "—"}</TableCell>
+                    <TableCell className="px-0 py-2 pr-3">{s.case_id ? <Link href={`/admin/disputes/conduct/${s.case_id}`} className="underline underline-offset-4">{t("orgDetail.caseLink")}</Link> : "—"}</TableCell>
+                    <TableCell className="px-0 py-2 pr-3"><StatusPill size="sm" tone={SANCTION_STATUS_TONE[s.status]} label={tg(`labels.sanctionStatus.${sanctionStatusKey(s.status)}`, { date: f.etDate(s.status === "expired" ? s.expires_at : s.ended_at) })} /></TableCell>
+                    <TableCell className="px-0 py-2 whitespace-nowrap">{s.expires_at ? f.etDate(s.expires_at) : "—"}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           )}
         </section>
         <section className="grid gap-2">

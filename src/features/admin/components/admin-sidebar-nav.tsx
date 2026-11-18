@@ -2,13 +2,14 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AlertTriangle, BookText, Building2, FileCheck2, FileSignature, LayoutGrid, Percent, Scale, ScrollText, Users, type LucideIcon } from "lucide-react";
+import { BookText, Building2, FileSignature, Inbox, LayoutGrid, Percent, ScrollText, Users, type LucideIcon } from "lucide-react";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
 type BadgeKey = "evidence" | "disputes";
-type ItemKey = "overview" | "organizations" | "users" | "evidence" | "disputes" | "hireReports" | "referralTerms" | "rules" | "networkRules" | "audit";
-type Item = { key: ItemKey; href: string; icon: LucideIcon; badge?: BadgeKey };
+type ItemKey = "overview" | "organizations" | "users" | "cases" | "referralTerms" | "rules" | "networkRules" | "audit";
+/** `also`: other sections that light the item up (Cases covers three queues). `badges`: counts summed. */
+type Item = { key: ItemKey; href: string; icon: LucideIcon; badges?: BadgeKey[]; also?: string[] };
 
 const GROUPS: { key: "operations" | "finance" | "compliance"; items: Item[] }[] = [
   {
@@ -22,9 +23,7 @@ const GROUPS: { key: "operations" | "finance" | "compliance"; items: Item[] }[] 
   {
     key: "finance",
     items: [
-      { key: "evidence", href: "/admin/evidence", icon: FileCheck2, badge: "evidence" },
-      { key: "disputes", href: "/admin/disputes", icon: AlertTriangle, badge: "disputes" },
-      { key: "hireReports", href: "/admin/hire-reports", icon: Scale },
+      { key: "cases", href: "/admin/evidence", icon: Inbox, badges: ["evidence", "disputes"], also: ["/admin/disputes", "/admin/hire-reports"] },
       { key: "referralTerms", href: "/admin/referrals", icon: FileSignature },
       { key: "rules", href: "/admin/rules", icon: Percent },
     ],
@@ -36,15 +35,16 @@ const GROUPS: { key: "operations" | "finance" | "compliance"; items: Item[] }[] 
 export function AdminSidebarNav({ badges }: { badges: Record<BadgeKey, number> }) {
   const t = useT("admin");
   const pathname = usePathname();
-  const isActive = (href: string) => (href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+  const matches = (href: string) => (href === "/admin" ? pathname === href : pathname === href || pathname.startsWith(`${href}/`));
+  const isActive = (item: Item) => [item.href, ...(item.also ?? [])].some(matches);
   return (
     <nav aria-label={t("nav.label")} className="grid gap-6">
       {GROUPS.map((g) => (
         <div key={g.key} className="grid gap-1">
           <p className="px-4 pb-1 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t(`nav.${g.key}`)}</p>
           {g.items.map((item) => {
-            const active = isActive(item.href);
-            const count = item.badge ? badges[item.badge] : 0;
+            const active = isActive(item);
+            const count = (item.badges ?? []).reduce((n, b) => n + badges[b], 0);
             return (
               <Link
                 key={item.key}

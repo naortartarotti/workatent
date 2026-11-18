@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useFormatter, useGlobalT, useT } from "@/i18n/client";
 import { releaseReferral, withdrawReferral } from "../actions";
 
@@ -32,15 +32,35 @@ function useStepFocus(step: number) {
 const BTN = "min-h-11 sm:min-h-10";
 
 /**
- * S3: withdraw a delivered referral, optionally releasing the candidate for this client (BR-25).
- * Rendered only when the three release guards hold (`can_release_on_withdraw`); otherwise the
- * plain reason dialog stays and the release option is simply absent.
+ * S3: the one withdraw dialog (sourcing side). The reason is required; the release option (BR-25) only shows
+ * when the three release guards hold (`canRelease`), and choosing it adds a second, explicit confirm step.
+ * Opened from the referral page's "More actions" menu, so it has no trigger of its own.
  */
-export function WithdrawDialog({ orgSlug, referralId, version, partner, ownershipUntil, label }: { orgSlug: string; referralId: string; version: number; partner: string; ownershipUntil: string; label: string }) {
+export function WithdrawDialog({
+  orgSlug,
+  referralId,
+  version,
+  partner,
+  ownershipUntil,
+  canRelease,
+  counts,
+  open,
+  onOpenChange: setOpen,
+}: {
+  orgSlug: string;
+  referralId: string;
+  version: number;
+  partner: string;
+  ownershipUntil: string;
+  canRelease: boolean;
+  /** The referral still holds first position, so the copy and toast can say until when. */
+  counts: boolean;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const t = useT("referrals");
   const tg = useGlobalT();
   const f = useFormatter();
-  const [open, setOpen] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
   const [reason, setReason] = useState("");
   const [release, setRelease] = useState(false);
@@ -48,7 +68,8 @@ export function WithdrawDialog({ orgSlug, referralId, version, partner, ownershi
   const [reasonError, setReasonError] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const titleRef = useStepFocus(step);
-  const date = f.date(ownershipUntil);
+  const date = ownershipUntil ? f.date(ownershipUntil) : "";
+  const keeps = counts && !!ownershipUntil;
 
   const reset = () => {
     setStep(1);
@@ -66,7 +87,7 @@ export function WithdrawDialog({ orgSlug, referralId, version, partner, ownershi
   };
   const submit = () =>
     start(async () => {
-      const r = await withdrawReferral(orgSlug, { referralId, reason: reason.trim(), version, release });
+      const r = await withdrawReferral(orgSlug, { referralId, reason: reason.trim(), version, release: canRelease && release });
       if (!r.ok) {
         const fe = r.fieldErrors?.reason?.[0] ?? null;
         setReasonError(fe);
@@ -74,8 +95,8 @@ export function WithdrawDialog({ orgSlug, referralId, version, partner, ownershi
         if (fe) setStep(1);
         return;
       }
-      // This dialog only renders while the referral still counts, so "keeps first position" is true.
-      toast.success(release ? t("success.withdrawnReleased") : t("success.withdrawn", { date }));
+      // "Keeps first position until {date}" only when it's true (spec §5.2 note); otherwise the usual toast.
+      toast.success(release ? t("success.withdrawnReleased") : keeps ? t("success.withdrawn", { date }) : t("success.statusUpdated"));
       setOpen(false);
       reset();
     });
@@ -88,15 +109,12 @@ export function WithdrawDialog({ orgSlug, referralId, version, partner, ownershi
         if (!o) reset();
       }}
     >
-      <DialogTrigger asChild>
-        <Button variant="outline" className="min-h-11 w-full sm:min-h-0 sm:w-auto">{label}</Button>
-      </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl sm:max-w-md">
         {step === 1 ? (
           <>
             <DialogHeader>
               <DialogTitle ref={titleRef} tabIndex={-1} className="outline-none">{t("withdraw.title")}</DialogTitle>
-              <DialogDescription>{t("withdraw.description", { partner, date })}</DialogDescription>
+              <DialogDescription>{keeps ? t("withdraw.description", { partner, date }) : t("withdraw.descriptionPlain", { partner })}</DialogDescription>
             </DialogHeader>
             <div className="grid gap-1.5">
               <Label htmlFor="withdraw-reason">
@@ -118,17 +136,19 @@ export function WithdrawDialog({ orgSlug, referralId, version, partner, ownershi
               />
               {reasonError ? <p id="withdraw-reason-error" role="alert" className="text-xs font-medium text-danger">{reasonError}</p> : null}
             </div>
-            <div className="rounded-2xl border border-border p-3">
-              <Label className="flex min-h-11 items-start gap-2.5 font-normal leading-5">
-                <Checkbox checked={release} onCheckedChange={(v) => setRelease(v === true)} className="mt-0.5" aria-describedby="withdraw-release-hint" />
-                <span className="text-sm font-medium">{t("withdraw.release")}</span>
-              </Label>
-              <p id="withdraw-release-hint" className="mt-1 pl-6.5 text-xs text-muted-foreground">{t("withdraw.releaseHint", { partner })}</p>
-            </div>
+            {canRelease ? (
+              <div className="rounded-2xl border border-border p-3">
+                <Label className="flex min-h-11 items-start gap-2.5 font-normal leading-5">
+                  <Checkbox checked={release} onCheckedChange={(v) => setRelease(v === true)} className="mt-0.5" aria-describedby="withdraw-release-hint" />
+                  <span className="text-sm font-medium">{t("withdraw.release")}</span>
+                </Label>
+                <p id="withdraw-release-hint" className="mt-1 pl-6.5 text-xs text-muted-foreground">{t("withdraw.releaseHint", { partner })}</p>
+              </div>
+            ) : null}
             {error ? <p role="alert" className="text-sm text-danger">{error}</p> : null}
             <DialogFooter className="gap-2">
               <Button variant="outline" className={BTN} disabled={pending} onClick={() => setOpen(false)}>{tg("common.actions.cancel")}</Button>
-              {release ? (
+              {canRelease && release ? (
                 <Button className={BTN} onClick={() => reasonOk() && setStep(2)}>{t("withdraw.continue")}</Button>
               ) : (
                 <Button variant="destructive" className={BTN} disabled={pending} onClick={() => reasonOk() && submit()}>
@@ -161,14 +181,14 @@ export function WithdrawDialog({ orgSlug, referralId, version, partner, ownershi
 /**
  * S3b: release later, on a withdrawn, cancelled, declined or rejected referral (N1 BR-25; N3 BR-34, S11).
  * Rendered only when the backend says every guard holds (`can_release`: delivered, still counts, no open
- * dispute, no hire record; drop 2 adds the per-client report block). Two explicit steps; neither alone releases.
+ * dispute, no hire record; drop 2 adds the per-client report block). Two explicit steps on purpose: neither alone
+ * releases. Opened from the "More actions" menu (trigger label `release.trigger`).
  */
-export function ReleaseDialog({ orgSlug, referralId, partner, ownershipUntil }: { orgSlug: string; referralId: string; partner: string; ownershipUntil: string }) {
+export function ReleaseDialog({ orgSlug, referralId, partner, ownershipUntil, open, onOpenChange: setOpen }: { orgSlug: string; referralId: string; partner: string; ownershipUntil: string; open: boolean; onOpenChange: (open: boolean) => void }) {
   const t = useT("referrals");
   const tg = useGlobalT();
   const f = useFormatter();
   const router = useRouter();
-  const [open, setOpen] = useState(false);
   const [step, setStep] = useState<1 | 2>(1);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -187,9 +207,6 @@ export function ReleaseDialog({ orgSlug, referralId, partner, ownershipUntil }: 
         }
       }}
     >
-      <DialogTrigger asChild>
-        <Button variant="outline" className="min-h-11 w-full sm:min-h-0 sm:w-auto">{t("release.trigger")}</Button>
-      </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl sm:max-w-md">
         {step === 1 ? (
           <>

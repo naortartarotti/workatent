@@ -35,7 +35,7 @@ export function CandidatePhoto({ orgSlug, candidateId, name, src, canWrite, clas
 
   return (
     <div className={cn("group relative size-28 shrink-0", className)}>
-      <div className="size-full overflow-hidden rounded-[1.75rem] bg-muted ring-4 ring-card shadow-[0_12px_30px_-12px_rgb(0_0_0/0.35)]">
+      <div className="size-full overflow-hidden rounded-[1.75rem] bg-muted ring-4 ring-card shadow-raised">
         {src ? (
           // eslint-disable-next-line @next/next/no-img-element -- private, same-origin route; no optimization wanted
           <img src={src} alt={t("photo.alt", { name })} className="size-full object-cover" />

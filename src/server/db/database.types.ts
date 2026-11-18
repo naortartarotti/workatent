@@ -1981,6 +1981,8 @@ export type Database = {
           created_at: string
           created_by: string | null
           default_currency: string
+          deleted_at: string | null
+          deleted_by: string | null
           id: string
           is_demo: boolean
           kind: Database["public"]["Enums"]["organization_kind"]
@@ -1997,6 +1999,8 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           default_currency?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           id?: string
           is_demo?: boolean
           kind?: Database["public"]["Enums"]["organization_kind"]
@@ -2013,6 +2017,8 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           default_currency?: string
+          deleted_at?: string | null
+          deleted_by?: string | null
           id?: string
           is_demo?: boolean
           kind?: Database["public"]["Enums"]["organization_kind"]
@@ -2365,6 +2371,7 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          deleted_at: string | null
           email: string
           full_name: string
           headline: string | null
@@ -2377,6 +2384,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          deleted_at?: string | null
           email: string
           full_name?: string
           headline?: string | null
@@ -2389,6 +2397,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          deleted_at?: string | null
           email?: string
           full_name?: string
           headline?: string | null
@@ -3108,6 +3117,7 @@ export type Database = {
         }
         Returns: Json
       }
+      account_deletion_blockers: { Args: never; Returns: Json }
       admin_amend_referral_terms: {
         Args: {
           p_both_requested: boolean
@@ -3492,6 +3502,14 @@ export type Database = {
         Args: { p_draft: string }
         Returns: undefined
       }
+      delete_organization: {
+        Args: { p_confirm_slug: string; p_org: string }
+        Returns: undefined
+      }
+      delete_own_account: {
+        Args: { p_confirm_email: string }
+        Returns: undefined
+      }
       enqueue_due_connector_syncs: { Args: never; Returns: number }
       fail_background_job: {
         Args: { p_error: string; p_id: string }
@@ -3735,6 +3753,7 @@ export type Database = {
         Args: { p_placement: string; p_reason: string }
         Returns: string
       }
+      organization_deletion_blockers: { Args: { p_org: string }; Returns: Json }
       platform_metrics: {
         Args: never
         Returns: {

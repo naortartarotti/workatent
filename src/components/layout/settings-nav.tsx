@@ -5,11 +5,18 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 
-export function SettingsNav({ items }: { items: { href: string; label: string }[] }) {
+/** A settings tab. `match` lists other paths that belong to it (e.g. Compliance owns /settings/audit). */
+export type SettingsTab = { href: string; label: string; match?: string[] };
+
+export function SettingsNav({ items }: { items: SettingsTab[] }) {
   const t = useT("settings");
   const pathname = usePathname();
-  // The longest matching tab wins, so /settings/connectors/greenhouse highlights "Connectors".
-  const current = items.filter((i) => pathname === i.href || pathname.startsWith(`${i.href}/`)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  // The longest matching path wins, so /settings/connectors/greenhouse highlights "Connectors"
+  // and /settings/standing/123 highlights "Compliance".
+  const current = items
+    .flatMap((i) => [i.href, ...(i.match ?? [])].map((path) => ({ tab: i.href, path })))
+    .filter(({ path }) => pathname === path || pathname.startsWith(`${path}/`))
+    .sort((a, b) => b.path.length - a.path.length)[0]?.tab;
   return (
     <nav aria-label={t("nav.label")} className="flex flex-wrap gap-2">
       {items.map((i) => {

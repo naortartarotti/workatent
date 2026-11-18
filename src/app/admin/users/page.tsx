@@ -11,6 +11,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ADMIN_PAGE_SIZE, searchTerm } from "@/features/admin/queries";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getFormatter, getGlobalT, getT } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -60,21 +61,21 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
       {rows.length === 0 ? (
         <EmptyState icon={Users} title={t("users.empty")} description={t("orgs.emptyHint")} />
       ) : (
-        <Panel className="overflow-x-auto p-0">
-          <table className="w-full min-w-[760px] text-sm">
-            <caption className="sr-only">{t("users.title")}</caption>
-            <thead>
-              <tr className="border-b border-border text-left text-muted-foreground">
-                <th scope="col" className="px-5 py-3 font-medium">{t("users.name")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("users.organizations")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("users.onboarding")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("users.joined")}</th>
-              </tr>
-            </thead>
-            <tbody>
+        <Panel className="overflow-hidden p-0">
+          <Table variant="panel" stackOnMobile className="sm:min-w-[760px]">
+            <TableCaption className="sr-only">{t("users.title")}</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("users.name")}</TableHead>
+                <TableHead scope="col">{t("users.organizations")}</TableHead>
+                <TableHead scope="col">{t("users.onboarding")}</TableHead>
+                <TableHead scope="col">{t("users.joined")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((u) => (
-                <tr key={u.id} className="border-b border-border/60 align-top last:border-0">
-                  <td className="px-5 py-3">
+                <TableRow key={u.id} className="align-top">
+                  <TableCell className="align-top">
                     <div className="flex items-center gap-3">
                       <InitialsAvatar name={u.full_name || u.email} className="size-9" />
                       <span className="min-w-0">
@@ -85,12 +86,12 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
                         <span className="block truncate text-xs text-muted-foreground">{u.email}</span>
                       </span>
                     </div>
-                  </td>
-                  <td className="px-5 py-3">
+                  </TableCell>
+                  <TableCell data-label={t("users.organizations")} className="align-top whitespace-normal">
                     {u.organization_memberships.length === 0 ? (
                       <span className="text-muted-foreground">—</span>
                     ) : (
-                      <ul className="flex flex-wrap gap-1.5">
+                      <ul className="flex flex-wrap gap-1.5 max-sm:justify-end">
                         {u.organization_memberships.map((m) =>
                           m.organization ? (
                             <li key={m.organization.id}>
@@ -107,13 +108,13 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
                         )}
                       </ul>
                     )}
-                  </td>
-                  <td className="px-5 py-3">{u.onboarded_at ? <StatusPill tone="success" label={t("users.onboarded")} /> : <StatusPill tone="warning" label={t("users.pending")} />}</td>
-                  <td className="px-5 py-3 text-muted-foreground">{f.date(u.created_at)}</td>
-                </tr>
+                  </TableCell>
+                  <TableCell data-label={t("users.onboarding")} className="align-top">{u.onboarded_at ? <StatusPill tone="success" label={t("users.onboarded")} /> : <StatusPill tone="warning" label={t("users.pending")} />}</TableCell>
+                  <TableCell data-label={t("users.joined")} className="align-top text-muted-foreground">{f.date(u.created_at)}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </Panel>
       )}
       <Pagination base="/admin/users" params={{ ...(q ? { q } : {}), filter }} page={page} total={count ?? 0} pageSize={ADMIN_PAGE_SIZE} />

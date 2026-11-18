@@ -11,8 +11,7 @@
   "moved": "Movido para {stage}",
   "waitingAgreement": "Aguardando o parceiro confirmar a divisão da comissão",
   "closeDialog": {
-    "description": "O candidato sai do pipeline. O parceiro vê a mudança e o seu motivo na indicação.",
-    "reason": "Motivo"
+    "description": "O candidato sai do pipeline. O parceiro vê a mudança e o seu motivo na indicação."
   },
   "empty": {
     "title": "Nenhum candidato aceito ainda",

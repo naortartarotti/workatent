@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ScrollText, ShieldCheck } from "lucide-react";
+import { History, ScrollText, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import { Panel } from "@/components/shared/card";
+import { EmptyState } from "@/components/shared/empty-state";
 import { SectionTitle } from "@/components/shared/page-header";
 import { StatusPill, type Tone } from "@/components/shared/status-pill";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -28,7 +30,7 @@ export default async function StandingPage({ params }: PageProps<"/workspace/[or
   if (ctx.membershipRole !== "org_admin") notFound();
   const s = await getNetworkStanding(ctx);
   if (!s) notFound();
-  const [t, f, tg] = await Promise.all([getT("network"), getFormatter(), getGlobalT()]);
+  const [t, f, tg, ts] = await Promise.all([getT("network"), getFormatter(), getGlobalT(), getT("settings")]);
   const base = `/workspace/${orgSlug}/settings/standing`;
   const level = s.standing.level;
 
@@ -84,8 +86,8 @@ export default async function StandingPage({ params }: PageProps<"/workspace/[or
 
   return (
     <div className="grid gap-6">
-      <div className="grid gap-1">
-        <h2 className="text-xl font-semibold tracking-tight">{t("standing.title")}</h2>
+      <div>
+        <SectionTitle>{t("standing.title")}</SectionTitle>
         <p className="text-sm text-muted-foreground">{t("standing.description", { org: ctx.organizationName })}</p>
       </div>
 
@@ -111,27 +113,26 @@ export default async function StandingPage({ params }: PageProps<"/workspace/[or
           </details>
         ) : null}
         {pendingVersion ? (
-          <div className="grid gap-2 rounded-2xl bg-info-soft px-4 py-3 text-sm sm:flex sm:items-center sm:justify-between">
-            <div className="flex items-start gap-2">
-              <ScrollText className="mt-0.5 size-4 shrink-0 text-info" aria-hidden />
-              <div>
-                <p className="font-medium">{t("standing.rulesRow", { label: pendingVersion.label })}</p>
-                <p className="text-muted-foreground">{t("standing.rulesRowBody")}</p>
-              </div>
-            </div>
-            <Button asChild size="sm" className="min-h-11 w-full sm:min-h-9 sm:w-auto">
-              <Link href={`/workspace/${orgSlug}/accept-rules?v=${encodeURIComponent(pendingVersion.label)}`}>{t("banner.cta.accept")}</Link>
-            </Button>
-          </div>
+          <Alert
+            tone="info"
+            icon={ScrollText}
+            role={undefined}
+            title={t("standing.rulesRow", { label: pendingVersion.label })}
+            action={
+              <Button asChild size="sm" className="min-h-11 w-full sm:min-h-9 sm:w-auto">
+                <Link href={`/workspace/${orgSlug}/accept-rules?v=${encodeURIComponent(pendingVersion.label)}`}>{t("banner.cta.accept")}</Link>
+              </Button>
+            }
+          >
+            <p className="text-muted-foreground">{t("standing.rulesRowBody")}</p>
+          </Alert>
         ) : null}
       </Panel>
 
-      <section className="grid gap-3" aria-labelledby="open-notices">
-        <h2 id="open-notices" className="text-lg font-semibold tracking-tight">{t("standing.openNotices")}</h2>
+      <section aria-label={t("standing.openNotices")}>
+        <SectionTitle>{t("standing.openNotices")}</SectionTitle>
         {s.open_notices.length === 0 ? (
-          <Panel className="flex items-center gap-3 text-sm text-muted-foreground">
-            <ShieldCheck className="size-4" aria-hidden /> {t("standing.noNotices")}
-          </Panel>
+          <EmptyState icon={ShieldCheck} title={t("standing.noNotices")} description={ts("compliance.noNoticesBody")} />
         ) : (
           <ul className="grid gap-3">
             {s.open_notices.map((n) => (
@@ -153,10 +154,10 @@ export default async function StandingPage({ params }: PageProps<"/workspace/[or
         )}
       </section>
 
-      <section className="grid gap-3" aria-labelledby="standing-history">
-        <h2 id="standing-history" className="text-lg font-semibold tracking-tight">{t("standing.history")}</h2>
+      <section aria-label={t("standing.history")}>
+        <SectionTitle>{t("standing.history")}</SectionTitle>
         {history.length === 0 ? (
-          <Panel className="text-sm text-muted-foreground">{t("standing.historyEmpty")}</Panel>
+          <EmptyState icon={History} title={t("standing.historyEmpty")} description={ts("compliance.historyEmptyBody")} />
         ) : (
           <>
             <ul className="grid gap-2 md:hidden">
@@ -223,9 +224,9 @@ export default async function StandingPage({ params }: PageProps<"/workspace/[or
       </Panel>
 
       {s.incident_notices.length ? (
-        <section className="grid gap-3" aria-labelledby="incident-notices">
-          <div className="grid gap-1">
-            <h2 id="incident-notices" className="text-lg font-semibold tracking-tight">{t("incident.section")}</h2>
+        <section className="grid gap-3" aria-label={t("incident.section")}>
+          <div>
+            <SectionTitle>{t("incident.section")}</SectionTitle>
             <p className="text-sm text-muted-foreground">{t("incident.sectionHint")}</p>
           </div>
           <ul className="grid gap-3">

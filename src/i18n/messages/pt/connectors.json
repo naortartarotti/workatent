@@ -220,6 +220,7 @@
       "active": "Abertas para matching assim que chegam."
     },
     "interval": "Verificar mudanças",
+    "advanced": "Avançado",
     "foundJobs": {
       "one": "{count} vaga encontrada",
       "other": "{count} vagas encontradas"
@@ -314,6 +315,8 @@
     "dropHint": "Até 5 MB e 2.000 linhas",
     "columnsHint": "Nomes de colunas em português, inglês, francês ou espanhol são reconhecidos.",
     "template": "Baixar o modelo",
+    "reviewFirst": "Quer conferir cada linha antes de salvar?",
+    "reviewFirstLink": "Use a importação de candidatos",
     "result": "{created} novos · {updated} atualizados · {unchanged} sem mudança · {failed} com problemas",
     "rowError": "Linha {line} · {field}: {message}",
     "importing": "Importando…",

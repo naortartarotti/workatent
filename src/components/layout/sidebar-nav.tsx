@@ -20,7 +20,7 @@ export function SidebarNav({ orgSlug, badges, showAgency, settlement = false }: 
   // The sidebar renders twice (desktop aside and mobile sheet), so the heading id must be unique.
   const agencyId = useId();
   const hrefOf = (link: NavLink) => `/workspace/${orgSlug}/${link.href}`;
-  // The longest matching link wins (e.g. /settings/team → Team, /settings/privacy → Settings).
+  // The longest matching link wins (e.g. /settings/team → Settings).
   const navItems = settlement ? NAV_ITEMS.filter((i) => !SETTLEMENT_HIDDEN.has(i.key)) : NAV_ITEMS;
   const links = showAgency ? [...navItems, ...AGENCY_ITEMS] : navItems;
   const active = links

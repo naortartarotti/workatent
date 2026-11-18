@@ -1,18 +1,26 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { getT } from "@/i18n/server";
+import { HeaderSkeleton, SkeletonPage } from "@/components/shared/skeletons";
 
-export default async function Loading() {
-  const t = await getT("auth");
+/** Neutral fallback for workspace pages without their own loading file: sticky header, then one panel (title + rows). */
+export default function Loading() {
   return (
-    <div className="grid gap-6" aria-busy="true" aria-label={t("app.loading")}>
-      <div className="grid gap-2">
-        <Skeleton className="h-8 w-64 rounded-xl" />
-        <Skeleton className="h-4 w-96 max-w-full rounded-lg" />
+    <SkeletonPage>
+      <HeaderSkeleton />
+      <div className="rounded-3xl border border-card-border bg-card p-5">
+        <Skeleton className="mb-4 h-6 w-40 rounded-lg" />
+        <div className="divide-y divide-border/60">
+          {["w-56", "w-48", "w-64", "w-40"].map((w, i) => (
+            <div key={i} className="flex items-center gap-4 py-3.5">
+              <Skeleton className="size-9 shrink-0 rounded-full" />
+              <div className="grid min-w-0 flex-1 gap-1.5">
+                <Skeleton className={`h-4 max-w-full rounded-md ${w}`} />
+                <Skeleton className="h-3 w-32 max-w-full rounded-md" />
+              </div>
+              <Skeleton className="hidden h-6 w-20 shrink-0 rounded-full sm:block" />
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-40 rounded-3xl" />)}
-      </div>
-      <Skeleton className="h-72 rounded-3xl" />
-    </div>
+    </SkeletonPage>
   );
 }

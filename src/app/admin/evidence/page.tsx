@@ -2,12 +2,14 @@ import { FileCheck2 } from "lucide-react";
 import { createClient } from "@/server/supabase/server";
 import { requireUser } from "@/server/auth/context";
 import { Panel } from "@/components/shared/card";
-import { PageHeader, SectionTitle } from "@/components/shared/page-header";
+import { SectionTitle } from "@/components/shared/page-header";
+import { CasesHeader } from "@/features/admin/components/cases-header";
 import { StatusPill } from "@/components/shared/status-pill";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ReviewEvidenceButtons } from "@/features/commissions/components/finance-forms";
 import { ADMIN_EVIDENCE_KINDS } from "@/features/admin/queries";
 import { getFormatter, getGlobalT, getT } from "@/i18n/server";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export async function generateMetadata() {
   return { title: (await getT("admin"))("evidence.title") };
@@ -25,8 +27,8 @@ export default async function AdminEvidencePage() {
   if (pending.error) throw pending.error;
 
   return (
-    <div className="grid gap-6">
-      <PageHeader title={t("evidence.title")} description={t("evidence.description")} />
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
+      <CasesHeader active="evidence" />
       {(pending.data ?? []).length === 0 ? (
         <EmptyState icon={FileCheck2} title={t("evidence.empty")} description={t("evidence.emptyHint")} />
       ) : (
@@ -57,31 +59,31 @@ export default async function AdminEvidencePage() {
         {(reviewed.data ?? []).length === 0 ? (
           <p className="px-5 pb-5 text-sm text-muted-foreground">{t("evidence.noHistory")}</p>
         ) : (
-          <table className="w-full min-w-[640px] text-sm">
-            <caption className="sr-only">{t("evidence.history")}</caption>
-            <thead>
-              <tr className="border-b border-border text-left text-muted-foreground">
-                <th scope="col" className="px-5 py-3 font-medium">{t("evidence.kind")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("evidence.organization")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("evidence.amount")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("evidence.reviewed")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("orgs.status")}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table variant="panel" stackOnMobile className="sm:min-w-[640px]">
+            <TableCaption className="sr-only">{t("evidence.history")}</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("evidence.kind")}</TableHead>
+                <TableHead scope="col">{t("evidence.organization")}</TableHead>
+                <TableHead scope="col">{t("evidence.amount")}</TableHead>
+                <TableHead scope="col">{t("evidence.reviewed")}</TableHead>
+                <TableHead scope="col">{t("orgs.status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {reviewed.data!.map((e) => (
-                <tr key={e.id} className="border-b border-border/60 last:border-0">
-                  <td className="px-5 py-3">{tg(`labels.evidenceKind.${e.kind}`)}</td>
-                  <td className="px-5 py-3 text-muted-foreground">{e.org?.name ?? "—"}</td>
-                  <td className="px-5 py-3 tabular-nums">{f.money(e.amount_minor, e.currency)}</td>
-                  <td className="px-5 py-3 text-muted-foreground">{e.reviewed_at ? f.date(e.reviewed_at) : "—"}</td>
-                  <td className="px-5 py-3">
+                <TableRow key={e.id}>
+                  <TableCell>{tg(`labels.evidenceKind.${e.kind}`)}</TableCell>
+                  <TableCell data-label={t("evidence.organization")} className="text-muted-foreground">{e.org?.name ?? "—"}</TableCell>
+                  <TableCell data-label={t("evidence.amount")} className="tabular-nums">{f.money(e.amount_minor, e.currency)}</TableCell>
+                  <TableCell data-label={t("evidence.reviewed")} className="text-muted-foreground">{e.reviewed_at ? f.date(e.reviewed_at) : "—"}</TableCell>
+                  <TableCell data-label={t("orgs.status")}>
                     <StatusPill tone={e.status === "verified" ? "success" : "danger"} label={t(`evidence.status.${e.status === "verified" ? "verified" : "rejected"}`)} />
-                  </td>
-                </tr>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         )}
       </Panel>
     </div>

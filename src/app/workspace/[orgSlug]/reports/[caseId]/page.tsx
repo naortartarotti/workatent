@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FileText, Info } from "lucide-react";
 import { Panel } from "@/components/shared/card";
+import { Alert } from "@/components/ui/alert";
 import { PageHeader, SectionTitle } from "@/components/shared/page-header";
 import { StatusPill } from "@/components/shared/status-pill";
 import { getRequestContext } from "@/server/auth/context";
@@ -64,8 +65,7 @@ export default async function ReportPage({ params }: PageProps<"/workspace/[orgS
         {status === "closed" && report.closed_reason ? <p className="text-sm whitespace-pre-line text-pretty">{t("reports.outcome.triageReason", { reason: report.closed_reason })}</p> : null}
         {report.outcome_updated_at ? <p className="text-sm text-muted-foreground">{t("reports.outcome.updated", { date: f.etDate(report.outcome_updated_at) })}</p> : null}
         {closed ? (
-          <p className="flex items-start gap-2 rounded-2xl bg-muted px-3.5 py-3 text-sm">
-            <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <Alert tone="neutral" icon={Info} role={undefined}>
             <span>
               {t("reports.outcome.noChange")}
               {referralHref ? (
@@ -75,7 +75,7 @@ export default async function ReportPage({ params }: PageProps<"/workspace/[orgS
                 </>
               ) : null}
             </span>
-          </p>
+          </Alert>
         ) : null}
       </Panel>
 

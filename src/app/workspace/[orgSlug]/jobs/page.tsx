@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { BriefcaseBusiness, EyeOff, Plus, Search, TriangleAlert } from "lucide-react";
 import { getRequestContext } from "@/server/auth/context";
-import { getJobsTermsState, listJobs } from "@/features/jobs/queries";
+import { getJobsTermsState, JOB_PAGE_SIZE, listJobs } from "@/features/jobs/queries";
+import { Pagination } from "@/components/shared/pagination";
+import { pageParam } from "@/lib/search";
 import { hiddenReasonOf, NUDGE_CHIP, restrictionReasonOf } from "@/features/jobs/nudge";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Alert } from "@/components/ui/alert";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,8 +28,9 @@ export default async function JobsPage({ params, searchParams }: PageProps<"/wor
   const q = typeof sp.q === "string" ? sp.q : "";
   const status = typeof sp.status === "string" ? sp.status : "all";
   const owner = sp.owner === "me" ? "me" : "team";
-  const [jobs, termsState, { data: activeOpen }] = await Promise.all([
-    listJobs(ctx, { q, status, mine: owner === "me" }),
+  const page = pageParam(sp.page);
+  const [{ rows: jobs, total }, termsState, { data: activeOpen }] = await Promise.all([
+    listJobs(ctx, { q, status, mine: owner === "me", page }),
     getJobsTermsState(ctx),
     // The banner counts every active open job of the org, whatever the list filters (spec S2).
     ctx.db.from("jobs").select("id").eq("organization_id", ctx.organizationId).eq("status", "active").eq("accepts_external_referrals", true),
@@ -61,9 +64,8 @@ export default async function JobsPage({ params, searchParams }: PageProps<"/wor
         />
       ) : null}
       {hiddenCount > 0 ? (
-        <Alert className="rounded-2xl border-warning/30 bg-warning-soft text-warning">
-          <TriangleAlert aria-hidden />
-          <AlertDescription className="text-foreground">{t("nudge.listBanner", { count: hiddenCount })}</AlertDescription>
+        <Alert tone="warning" icon={TriangleAlert} role="alert">
+          <span className="text-foreground">{t("nudge.listBanner", { count: hiddenCount })}</span>
         </Alert>
       ) : null}
       <form className="flex flex-col gap-2 sm:flex-row" role="search" action={base}>
@@ -121,6 +123,7 @@ export default async function JobsPage({ params, searchParams }: PageProps<"/wor
           })}
         </div>
       )}
+      <Pagination base={base} params={Object.fromEntries(Object.entries({ q, status: status !== "all" ? status : "", owner: owner === "me" ? owner : "" }).filter(([, v]) => v))} page={page} total={total} pageSize={JOB_PAGE_SIZE} />
     </div>
   );
 }

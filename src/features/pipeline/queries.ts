@@ -16,7 +16,7 @@ export async function listPipeline(ctx: RequestContext, jobId?: string) {
   let q = ctx.db
     .from("referrals")
     .select(
-      "id, status, version, job_id, job_title_snapshot, candidate_label, fit_score, updated_at, decided_at, source_org:organizations!referrals_source_org_id_fkey(name), profile:referral_shared_profiles(snapshot), agreement:collaboration_agreements(status), placement:placements(id), terms:job_terms_versions!referrals_terms_version_id_fkey(fee_basis, rate_bps, flat_fee_minor, currency)",
+      "id, status, version, job_id, job_title_snapshot, candidate_label, fit_score, updated_at, decided_at, source_org:organizations!referrals_source_org_id_fkey(name, deleted_at), profile:referral_shared_profiles(snapshot), agreement:collaboration_agreements(status), placement:placements(id), terms:job_terms_versions!referrals_terms_version_id_fkey(fee_basis, rate_bps, flat_fee_minor, currency)",
     )
     .eq("target_org_id", ctx.organizationId)
     .in("status", [...PIPELINE_STAGES, ...PIPELINE_CLOSED] as ReferralStatus[])

@@ -8,16 +8,16 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default: "bg-button-primary text-button-primary-foreground hover:bg-button-primary/90",
         destructive:
-          "bg-danger text-white hover:bg-danger/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
+          "bg-button-destructive text-button-destructive-foreground hover:bg-button-destructive/90 focus-visible:ring-destructive/20 dark:bg-destructive/60 dark:focus-visible:ring-destructive/40",
         outline:
-          "border border-border bg-card hover:bg-accent hover:text-accent-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
+          "border border-button-outline-border bg-button-outline hover:bg-button-hover hover:text-button-hover-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+          "bg-button-secondary text-button-secondary-foreground hover:bg-button-secondary/80",
         ghost:
-          "hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent/50",
-        link: "text-primary underline-offset-4 hover:underline",
+          "hover:bg-button-hover hover:text-button-hover-foreground dark:hover:bg-button-hover/50",
+        link: "text-button-link underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-5 has-[>svg]:px-4",

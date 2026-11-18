@@ -9,6 +9,7 @@ import { runConnectionSync } from "@/features/connectors/sync";
 import { runPresentationMaintenance, scanClaimEvidence } from "./handlers/claim-evidence";
 import { purgeOrphanConductFiles, scanConductEvidence } from "./handlers/conduct-evidence";
 import { purgeOrphanHireFiles, scanHireEvidence } from "./handlers/hire-evidence";
+import { purgeOrganizationStorage } from "./handlers/organization-storage";
 
 type Job = { id: string; kind: string; payload: Record<string, unknown>; attempts: number };
 
@@ -21,6 +22,7 @@ const handlers: Record<string, (job: Job) => Promise<unknown>> = {
   "claim_evidence.scan": (j) => scanClaimEvidence(createAdminClient(), String(j.payload.file_id)),
   "hire_evidence.scan": (j) => scanHireEvidence(createAdminClient(), String(j.payload.file_id)),  // N3
   "conduct_evidence.scan": (j) => scanConductEvidence(createAdminClient(), String(j.payload.file_id)),
+  "organization.purge_storage": (j) => purgeOrganizationStorage(createAdminClient(), String(j.payload.organization_id)), // org deletion BR-5
   "connector.sync": (j) => runConnectionSync(createAdminClient(), String(j.payload.connection_id), j.payload.trigger === "manual" ? "manual" : "schedule"),
 };
 

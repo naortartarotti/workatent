@@ -1,26 +1,10 @@
 {
   "metaTitle": "Set up your organization",
   "footer": "Joining an existing team? Open the invitation link your organization admin sent you.",
-  "steps": {
-    "workspace": "Organization",
-    "profile": "Your profile",
-    "review": "Review",
-    "rules": "Network Rules"
-  },
-  "progress": "Onboarding progress",
-  "stepCompleted": "{label} (completed, go back)",
-  "stepCurrent": "{label} (current)",
-  "stepStatus": "Step {current} of {total}: {label}",
   "titles": {
-    "workspace": "Name your organization",
-    "workspaceDescription": "Candidates and jobs belong to this organization and are never visible to other organizations.",
-    "profile": "Your recruiter profile",
-    "profileDescription": "Partners see this when you collaborate on a referral. It's optional; you can fill it in later.",
-    "review": "Ready to go?",
-    "reviewDescription": "Check the details below, then create your organization.",
     "company": "Set up your organization",
     "companyNamed": "Welcome, {name}! Set up your organization",
-    "companyDescription": "This is your agency or recruiting business on Workatent. Your recruiters join it by invitation, and its candidates and jobs are never visible to other organizations.",
+    "companyDescription": "Name your agency and accept the Network Rules. Your candidates and jobs stay private to it.",
     "rules": "Accept the Network Rules",
     "rulesDescription": "Every organization accepts these rules to join the network, and so does every member."
   },
@@ -32,8 +16,9 @@
     "currency": "Default currency",
     "currencyHint": "Used for fees and commissions. Each placement can still use its own currency.",
     "country": "Country",
-    "countryHint": "Where your organization is based.",
-    "countryPlaceholder": "Choose a country"
+    "countryPlaceholder": "Choose a country",
+    "derived": "Workspace URL: {url} · Currency: {currency}",
+    "yourOrganization": "your organization"
   },
   "profile": {
     "headline": "Headline",
@@ -41,8 +26,7 @@
     "headlinePlaceholder": "e.g. Tech recruiter for Canadian scale-ups",
     "specialties": "Specialties",
     "regions": "Regions you recruit in",
-    "tagPlaceholder": "Type and press Enter",
-    "skip": "Skip for now"
+    "tagPlaceholder": "Type and press Enter"
   },
   "suggestions": {
     "specialties": {
@@ -66,16 +50,6 @@
     }
   },
   "review": {
-    "workspace": "Organization",
-    "profile": "Profile",
-    "editWorkspace": "Edit organization",
-    "editProfile": "Edit profile",
-    "noTags": "No specialties or regions yet",
-    "notFilled": "Not filled in yet",
-    "protectionTitle": "How your data is protected",
-    "protectionPrivate": "Your candidates and jobs stay private to this organization.",
-    "protectionAnonymized": "Partners never browse your inventory. They see anonymized match counts only.",
-    "protectionConsent": "You choose exactly what to share, per referral, with the candidate's authorization.",
     "creating": "Creating organization…",
     "create": "Create organization",
     "rules": "Network Rules",
@@ -119,5 +93,8 @@
     "subtitle": "You're signed in as {email}. The invitation must match this email address.",
     "joining": "Joining…",
     "accept": "Accept invitation"
+  },
+  "steps": {
+    "rules": "Network Rules"
   }
 }

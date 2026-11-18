@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowDownLeft, ArrowRight, CheckCircle2, CircleDollarSign, Handshake, MessageCircleQuestion, Sparkles, type LucideIcon } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, CheckCircle2, CircleDollarSign, Clock, Handshake, MessageCircleQuestion, Sparkles, type LucideIcon } from "lucide-react";
+import { StatusPill, type Tone } from "@/components/shared/status-pill";
 import { Panel } from "@/components/shared/card";
 import { waitTone } from "@/features/referrals/review";
 import { cn } from "@/lib/utils";
@@ -29,11 +30,12 @@ export type AttentionItemView = {
   href: string;
 };
 
-const STATUS_STYLE: Record<Status["tone"], string> = {
-  neutral: "bg-muted text-muted-foreground",
-  info: "bg-info-soft text-info",
-  warn: "bg-warning-soft text-warning",
-  late: "bg-danger-soft text-danger",
+/** Queue wait/status tones in the shared StatusPill vocabulary; time-based ones show a clock. */
+const STATUS_PILL: Record<Status["tone"], { tone: Tone; icon?: LucideIcon }> = {
+  neutral: { tone: "neutral", icon: Clock },
+  info: { tone: "info" },
+  warn: { tone: "warning", icon: Clock },
+  late: { tone: "danger", icon: Clock },
 };
 
 /**
@@ -162,11 +164,11 @@ function AttentionItem({ item }: { item: AttentionItemView }) {
         </span>
         {item.description ? <span className="mt-0.5 block truncate text-sm text-muted-foreground">{item.description}</span> : null}
         {item.status ? (
-          <span className={cn("mt-1.5 inline-flex rounded-full px-2 py-0.5 text-xs font-medium md:hidden", STATUS_STYLE[item.status.tone])}>{item.status.label}</span>
+          <StatusPill size="sm" tone={STATUS_PILL[item.status.tone].tone} icon={STATUS_PILL[item.status.tone].icon} label={item.status.label} className="mt-1.5 md:hidden" />
         ) : null}
       </span>
       {item.status ? (
-        <span className={cn("hidden shrink-0 rounded-full px-2 py-0.5 text-xs font-medium md:inline-flex", STATUS_STYLE[item.status.tone])}>{item.status.label}</span>
+        <StatusPill size="sm" tone={STATUS_PILL[item.status.tone].tone} icon={STATUS_PILL[item.status.tone].icon} label={item.status.label} className="hidden shrink-0 md:inline-flex" />
       ) : null}
       <span className="hidden shrink-0 items-center gap-1 rounded-full border border-border bg-card px-3 py-1.5 text-sm font-medium transition-colors group-hover:border-foreground/20 sm:inline-flex">
         {item.action}

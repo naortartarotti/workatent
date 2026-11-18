@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, FileText, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import { Panel } from "@/components/shared/card";
 import { SectionTitle } from "@/components/shared/page-header";
 import { StatusPill } from "@/components/shared/status-pill";
@@ -210,10 +211,9 @@ async function NoticeSection({ orgSlug, orgName, notice, holdAppliedAt }: { orgS
           <p className="text-sm font-semibold">{n.t("notice.deadline", { when: n.f.etDateTime(notice.response_due_at) })}</p>
           <p className="text-sm text-pretty">{n.t("notice.howToRespond")}</p>
           {notice.outcomes_line ? (
-            <p className="flex items-start gap-2 rounded-2xl bg-muted px-3.5 py-3 text-sm text-pretty">
-              <Lock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <Alert tone="neutral" icon={Lock} role={undefined} className="text-pretty">
               <span>{notice.outcomes_line}</span>
-            </p>
+            </Alert>
           ) : null}
         </article>
       </Panel>

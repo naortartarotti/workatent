@@ -6,23 +6,20 @@ import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Panel } from "@/components/shared/card";
 import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/shared/pagination";
+import { listNotifications, NOTIFICATION_PAGE_SIZE } from "@/features/notifications/queries";
+import { pageParam } from "@/lib/search";
 import { getFormatter, getT } from "@/i18n/server";
 
 export async function generateMetadata() {
   return { title: (await getT("activity"))("title") };
 }
 
-export default async function NotificationsPage({ params }: PageProps<"/workspace/[orgSlug]/notifications">) {
+export default async function NotificationsPage({ params, searchParams }: PageProps<"/workspace/[orgSlug]/notifications">) {
   const { orgSlug } = await params;
+  const page = pageParam((await searchParams).page);
   const [ctx, t, f] = await Promise.all([getRequestContext(orgSlug, { allowSettlement: true }), getT("activity"), getFormatter()]);
-  const { data } = await ctx.db
-    .from("notifications")
-    .select("id, kind, title, body, link, read_at, created_at, organizations(slug)")
-    .eq("user_id", ctx.userId)
-    .order("created_at", { ascending: false })
-    .limit(100);
-  const rows = data ?? [];
-  const unread = rows.filter((n) => !n.read_at).length;
+  const { rows, total, unread } = await listNotifications(ctx, { page });
   return (
     <div className="grid gap-6">
       <PageHeader
@@ -36,7 +33,7 @@ export default async function NotificationsPage({ params }: PageProps<"/workspac
           {t("emailOff")}
         </div>
       ) : null}
-      {rows.length === 0 ? (
+      {rows.length === 0 && total === 0 ? (
         <EmptyState icon={Bell} title={t("emptyTitle")} description={t("emptyBody")} />
       ) : (
         <Panel className="divide-y divide-border/60 p-0">
@@ -56,6 +53,7 @@ export default async function NotificationsPage({ params }: PageProps<"/workspac
           })}
         </Panel>
       )}
+      <Pagination base={`/workspace/${orgSlug}/notifications`} params={{}} page={page} total={total} pageSize={NOTIFICATION_PAGE_SIZE} />
     </div>
   );
 }

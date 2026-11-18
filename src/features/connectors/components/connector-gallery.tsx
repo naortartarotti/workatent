@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { Clock, Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { CATEGORIES, CONNECTORS, type ConnectorCategory } from "../catalog";
 import { ConnectorTile } from "./connector-tile";
+import { StatusPill } from "@/components/shared/status-pill";
 
 export function ConnectorGallery({ orgSlug, connected }: { orgSlug: string; connected: Record<string, number> }) {
   const t = useT("connectors");
@@ -67,9 +68,9 @@ export function ConnectorGallery({ orgSlug, connected }: { orgSlug: string; conn
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold">{c.name}</span>
                       {count > 0 ? (
-                        <span className="rounded-full bg-success-soft px-2 py-0.5 text-xs font-medium text-success">{t("gallery.connected", { count })}</span>
+                        <StatusPill size="sm" tone="success" label={t("gallery.connected", { count })} />
                       ) : c.status === "soon" ? (
-                        <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{t("gallery.soon")}</span>
+                        <StatusPill size="sm" tone="neutral" icon={Clock} label={t("gallery.soon")} />
                       ) : null}
                     </span>
                     <span className="line-clamp-2 text-sm text-muted-foreground">{t(`providers.${c.id}.tagline` as never)}</span>

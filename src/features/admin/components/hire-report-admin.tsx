@@ -18,6 +18,7 @@ import { useFormatter, useGlobalT, useT } from "@/i18n/client";
 import { todayEt } from "@/features/referrals/hire-dates";
 import type { AdminAuthorizationChecks } from "../queries";
 import { decideAuthorizationCheck, decideHireReport, getAdminHireEvidenceUrl, openAuthorizationCheck, recordFeeNotice, saveHireReportFields } from "../actions";
+import { Alert } from "@/components/ui/alert";
 
 const BTN = "h-auto min-h-11 w-full whitespace-normal sm:min-h-10 sm:w-auto";
 const CONFIRMATIONS = ["not_requested", "requested", "provided", "refused"] as const;
@@ -179,7 +180,7 @@ export function HireReportDecision({ reportId, hiringOrg, upholdCreatesPlacement
   };
 
   const errs = (o: "upheld" | "rejected") => (errors.for === o ? errors : {});
-  const server = (o: "upheld" | "rejected") => (errs(o).server ? <p role="alert" className="rounded-2xl bg-danger-soft px-3.5 py-3 text-sm text-danger">{errs(o).server}</p> : null);
+  const server = (o: "upheld" | "rejected") => (errs(o).server ? <Alert tone="danger">{errs(o).server}</Alert> : null);
   return (
     <div className="flex flex-col gap-2 sm:flex-row sm:justify-end">
       {/* Rejecting is a decision, not a destructive action (voice §3.4): default styling. */}
@@ -383,9 +384,9 @@ function OpenCheck({ check }: { check: AdminAuthChecks["checks"][number] }) {
       {check.evidence_due_at ? <p>{t("authCheck.evidenceDueAt", { when: f.etDateTime(check.evidence_due_at) })}</p> : null}
       {/* Design B-3 (AA): foreground text on the soft warning pair. */}
       {check.no_evidence_by_deadline ? (
-        <p role="status" className="flex items-start gap-2 rounded-2xl bg-warning-soft px-3.5 py-2.5 font-medium text-foreground">
-          <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />{t("authCheck.noEvidence")}
-        </p>
+        <Alert tone="warning" icon={AlertTriangle} className="py-2.5 font-medium">
+          <span className="text-foreground">{t("authCheck.noEvidence")}</span>
+        </Alert>
       ) : null}
       {check.evidence_statement ? <blockquote className="border-l-2 border-border pl-3 whitespace-pre-line text-pretty break-words">{check.evidence_statement}</blockquote> : null}
       <AdminHireFiles files={check.files} />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
 /**
@@ -12,6 +12,18 @@ import { usePathname } from "next/navigation";
  */
 export function RevealObserver() {
   const pathname = usePathname();
+  const firstRender = useRef(true);
+
+  // Every page change starts at the top (instant, past the CSS smooth scroll). Not on the first load,
+  // so a refresh keeps its position, and not when the link targets a #section.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    if (!window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+  }, [pathname]);
+
   useEffect(() => {
     const root = document.documentElement;
     const nodes = document.querySelectorAll<HTMLElement>("[data-reveal]");

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeftRight, CheckCircle2, Clock, KanbanSquare } from "lucide-react";
+import { ArrowLeftRight, CheckCircle2, Clock, KanbanSquare, SearchX } from "lucide-react";
 import { can, getRequestContext } from "@/server/auth/context";
 import { listPipeline, listPipelineJobs } from "@/features/pipeline/queries";
 import { PipelineBoard } from "@/features/pipeline/components/pipeline-board";
@@ -14,7 +14,11 @@ import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Panel } from "@/components/shared/card";
 import { StatusPill } from "@/components/shared/status-pill";
+import { ClosedOrgPill } from "@/features/organizations/components/closed-org-pill";
+import { isClosedOrg } from "@/features/organizations/closed";
 import { Pagination } from "@/components/shared/pagination";
+import { ListSearch } from "@/components/shared/list-search";
+import { searchTerm } from "@/lib/search";
 import { Button } from "@/components/ui/button";
 import { JOB_STATUS, REFERRAL_STATUS } from "@/lib/labels";
 import { DIRECTION_STYLE } from "@/features/referrals/components/direction-badge";
@@ -26,6 +30,7 @@ import type { Formatter } from "@/i18n/format";
 import type { GlobalTranslator, Paths, Translator } from "@/i18n/translate";
 import type { Messages } from "@/i18n/messages";
 import { cn } from "@/lib/utils";
+import { profileName } from "@/features/profile/display-name";
 
 /** The claim-rejected banner shows while the referral is back in review (S2-e). */
 const PENDING_REVIEW = new Set(["submitted", "under_review", "info_requested"]);
@@ -55,7 +60,7 @@ export default async function ReferralsPage({ params, searchParams }: PageProps<
       <PageHeader title={t("title")} description={t(`pages.${tab}.description`)} />
       <SegmentedNav label={t("tabs.label")} segments={segments} active={tab} />
       {tab === "sent" ? (
-        <SentTable orgSlug={orgSlug} />
+        <SentTable orgSlug={orgSlug} q={searchTerm(sp.q)} />
       ) : tab === "pipeline" ? (
         <PipelineTab orgSlug={orgSlug} jobId={str(sp.job)} />
       ) : (
@@ -113,20 +118,22 @@ async function ReceivedQueue({ orgSlug, sp, t, tg, f }: { orgSlug: string; sp: R
   const jobId = str(sp.job);
   const page = Math.max(1, Number(sp.page) || 1);
   const selectedId = str(sp.r);
+  const term = searchTerm(sp.q);
 
-  const [jobs, counts, { rows, total }, detail, presentation] = await Promise.all([
+  const [jobs, counts, { rows, total }, detail, presentation, tc] = await Promise.all([
     receivedJobs(ctx),
-    receivedCounts(ctx, jobId),
-    listReceivedQueue(ctx, { bucket, jobId, sort, page }),
+    receivedCounts(ctx, jobId, term),
+    listReceivedQueue(ctx, { bucket, jobId, sort, page, q: term }),
     selectedId ? getReferralDetail(ctx, selectedId) : Promise.resolve(null),
     selectedId ? getReferralPresentation(ctx, selectedId).catch(() => null) : Promise.resolve(null),
+    getT("common"),
   ]);
   // Objection entry (AC-27) for the open panel: only when the backend says this referral is eligible.
   const claimCtx = detail ? await getClaimContext(ctx, detail.referral, presentation) : null;
   const jobById = new Map(jobs.map((j) => [j.id, j]));
 
   const base = `/workspace/${orgSlug}/referrals`;
-  const state = { tab: "received", bucket, sort, job: jobId, page: page > 1 ? String(page) : undefined };
+  const state = { tab: "received", bucket, sort, job: jobId, q: term || undefined, page: page > 1 ? String(page) : undefined };
   const qs = (patch: Record<string, string | undefined>) => {
     const next = { ...state, ...patch };
     const defaults: Record<string, string> = { bucket: "review", sort: "fit" };
@@ -134,6 +141,33 @@ async function ReceivedQueue({ orgSlug, sp, t, tg, f }: { orgSlug: string; sp: R
   };
 
   const allTotal = counts.review + counts.active + counts.closed;
+  // Search box: keeps the stage tab, sort and job filter; a new term starts at page 1 with no panel open.
+  const search = (
+    <ListSearch
+      action={base}
+      value={term}
+      placeholder={t("search.placeholder")}
+      label={t("search.label")}
+      submitLabel={tc("actions.search")}
+      keep={{ tab: "received", bucket: bucket !== "review" ? bucket : undefined, sort: sort !== "fit" ? sort : undefined, job: jobId }}
+    />
+  );
+  const noMatches = (
+    <EmptyState
+      icon={SearchX}
+      title={tc("search.noResultsTitle")}
+      description={tc("search.noResultsBody", { q: term })}
+      action={<Button variant="outline" asChild><Link href={qs({ q: undefined, page: undefined, r: undefined })}>{tc("search.clear")}</Link></Button>}
+    />
+  );
+  if (term && allTotal === 0) {
+    return (
+      <div className="grid gap-4">
+        {search}
+        {noMatches}
+      </div>
+    );
+  }
   if (!jobId && allTotal === 0) {
     return (
       <EmptyState
@@ -226,8 +260,11 @@ async function ReceivedQueue({ orgSlug, sp, t, tg, f }: { orgSlug: string; sp: R
             </div>
           ) : null}
         </div>
+        {search}
 
-        {rows.length === 0 ? (
+        {rows.length === 0 && term ? (
+          noMatches
+        ) : rows.length === 0 ? (
           bucket === "review" ? (
             <EmptyState icon={CheckCircle2} title={t("queue.caughtUp.title")} description={t("queue.caughtUp.description")} />
           ) : (
@@ -238,7 +275,7 @@ async function ReceivedQueue({ orgSlug, sp, t, tg, f }: { orgSlug: string; sp: R
         )}
         <Pagination
           base={base}
-          params={Object.fromEntries(Object.entries({ tab: "received", bucket, sort, job: jobId }).filter(([, v]) => v)) as Record<string, string>}
+          params={Object.fromEntries(Object.entries({ tab: "received", bucket, sort, job: jobId, q: term }).filter(([, v]) => v)) as Record<string, string>}
           page={page}
           total={total}
           pageSize={PAGE_SIZE}
@@ -275,6 +312,7 @@ function toRowView(r: QueueRow, job: ReceivedJob | undefined, o: Ctx & { bucket:
     label: r.candidate_label,
     score: r.fit_score,
     partner: r.source_org?.name ?? "",
+    partnerClosed: isClosedOrg(r.source_org),
     // After a rejected objection, the wait counts from the fresh review clock (BR-18).
     ago: o.f.relative(waitingSince(r)),
     wait: waitTone(waitingSince(r)),
@@ -342,6 +380,7 @@ function toPanelView(d: Detail, job: ReceivedJob | undefined, o: Ctx & { orgSlug
     headline: snap?.headline ?? null,
     score: r.fit_score,
     partner,
+    partnerClosed: isClosedOrg(r.source_org),
     ago: f.relative(waitingSince(r)),
     wait: waitTone(waitingSince(r)),
     status: { ...status, label: status.label + declined },
@@ -360,7 +399,7 @@ function toPanelView(d: Detail, job: ReceivedJob | undefined, o: Ctx & { orgSlug
     messages: {
       count: d.messages.length,
       last: lastMsg
-        ? { who: lastMsg.author_side === "target" ? t("detail.you") : lastMsg.author?.full_name || t("detail.partnerRecruiter", { partner }), body: lastMsg.body, ago: f.relative(lastMsg.created_at) }
+        ? { who: lastMsg.author_side === "target" ? t("detail.you") : profileName(lastMsg.author, tg("common.deletedUser")) || t("detail.partnerRecruiter", { partner }), body: lastMsg.body, ago: f.relative(lastMsg.created_at) }
         : null,
     },
     agreement: d.agreement
@@ -379,9 +418,9 @@ function toPanelView(d: Detail, job: ReceivedJob | undefined, o: Ctx & { orgSlug
 // Sent: unchanged table
 
 
-async function SentTable({ orgSlug }: { orgSlug: string }) {
+async function SentTable({ orgSlug, q }: { orgSlug: string; q: string }) {
   const ctx = await getRequestContext(orgSlug, { allowSettlement: true });
-  const [t, tg, f, groups] = await Promise.all([getT("referrals"), getGlobalT(), getFormatter(), listSentByJob(ctx)]);
+  const [t, tg, tc, f, groups] = await Promise.all([getT("referrals"), getGlobalT(), getT("common"), getFormatter(), listSentByJob(ctx, { q })]);
   const base = `/workspace/${orgSlug}/referrals`;
   // Open objections show "Contest by {when} ET" on the row (S6). Only prior-presentation declines need the lookup.
   const objected = groups.flatMap((g) => g.referrals).filter((r) => r.status === "declined" && r.lastEvent?.reason === "prior_presentation");
@@ -390,6 +429,20 @@ async function SentTable({ orgSlug }: { orgSlug: string }) {
       .filter(([, p]) => p?.claim?.status === "open")
       .map(([id, p]) => [id, p!.claim!.contest_deadline_at]),
   );
+  const search = <ListSearch action={base} value={q} placeholder={t("search.placeholder")} label={t("search.label")} submitLabel={tc("actions.search")} keep={{ tab: "sent" }} />;
+  if (groups.length === 0 && q) {
+    return (
+      <div className="grid gap-4">
+        {search}
+        <EmptyState
+          icon={SearchX}
+          title={tc("search.noResultsTitle")}
+          description={tc("search.noResultsBody", { q })}
+          action={<Button variant="outline" asChild><Link href={`${base}?tab=sent`}>{tc("search.clear")}</Link></Button>}
+        />
+      </div>
+    );
+  }
   if (groups.length === 0) {
     return (
       <EmptyState
@@ -402,6 +455,7 @@ async function SentTable({ orgSlug }: { orgSlug: string }) {
   }
   return (
     <div className="grid gap-4">
+      {search}
       {groups.map((g) => (
         <section key={g.jobId} aria-label={g.title} className="overflow-hidden rounded-3xl border border-border/60 bg-card">
           <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-border/60 px-5 py-3.5">
@@ -409,6 +463,7 @@ async function SentTable({ orgSlug }: { orgSlug: string }) {
               <p className="mb-0.5 inline-flex items-center gap-1 text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
                 <span className={cn("size-1.5 rounded-full", DIRECTION_STYLE.outbound.dot)} aria-hidden />
                 {t("sent.eyebrow", { partner: g.partner })}
+                {isClosedOrg(g.referrals[0]?.target_org) ? <ClosedOrgPill label={t("closedOrg")} className="ml-1" /> : null}
               </p>
               <h3 className="truncate text-base font-semibold tracking-tight">{g.title}</h3>
               <p className="text-xs text-muted-foreground">{t("sent.candidates", { count: g.referrals.length })}</p>

@@ -157,8 +157,7 @@ export function ReportHireDialog({
 function ObjectionOpen({ titleRef }: { titleRef?: React.RefObject<HTMLDivElement | null> }) {
   const t = useT("referrals");
   return (
-    <Alert className="rounded-2xl border-info/30 bg-info-soft text-info">
-      <Info aria-hidden />
+    <Alert role="alert" tone="info" icon={Info}>
       <AlertTitle ref={titleRef} tabIndex={-1} className={cn(ALERT_TITLE, "outline-none")}>{t("hire.objectionOpenTitle")}</AlertTitle>
       <AlertDescription className="text-foreground">{t("hire.objectionOpenBody")}</AlertDescription>
     </Alert>
@@ -204,7 +203,10 @@ function HireForm({
   // PD-077 date bounds, checked before posting so the error lands on the field (the action maps the RPC's
   // `hire_dates_invalid` to a generic error; backend contract request in frontend.md).
   const [localErrors, setLocalErrors] = useState<Record<string, string[]> | null>(null);
-  const [start, setStart] = useState("");
+  const bounds = hireDateBounds(hire.delivered_at, todayEt());
+  // E3 Confirm: the partner's reported start month prefills the start date (first of the month) when it's allowed.
+  const prefillStart = startFromReport(report?.startMonth ?? null, bounds);
+  const [start, setStart] = useState(prefillStart ?? "");
   const formRef = useRef<HTMLFormElement>(null);
   const messageRef = useRef<HTMLDivElement>(null);
   const objectionRef = useRef<HTMLDivElement>(null);
@@ -216,7 +218,12 @@ function HireForm({
   const notEligible = err === tg("errors.hire_not_eligible");
   const objection = err === tg("errors.objection_open");
   const errors: FieldErrors = localErrors ?? (state && !state.ok ? state.fieldErrors : undefined);
-  const bounds = hireDateBounds(hire.delivered_at, todayEt());
+  const reportedMonth = report?.startMonth ? f.monthYear(report.startMonth) : null;
+  const startHint = !reportedMonth
+    ? undefined
+    : prefillStart
+      ? start === prefillStart ? t("hire.startFromReport", { partner, month: reportedMonth }) : undefined
+      : t("hire.reportedStart", { partner, month: reportedMonth });
 
   useEffect(() => {
     if (!state || state.ok) return;
@@ -275,8 +282,7 @@ function HireForm({
       {terms && !hire.legacy && variant !== "no_agreement" ? <input type="hidden" name="termsVersionId" value={terms.effective.id} /> : null}
       <div className="grid min-h-0 flex-1 content-start gap-4 overflow-y-auto px-6 pb-4">
         {termsChanged || notEligible ? (
-          <Alert role="alert" className="rounded-2xl border-warning/30 bg-warning-soft text-warning">
-            {notEligible ? <CircleAlert aria-hidden /> : <RefreshCw aria-hidden />}
+          <Alert role="alert" tone="warning" icon={notEligible ? CircleAlert : RefreshCw}>
             <AlertDescription className="grid gap-2 text-foreground">
               <span className="text-pretty">{err}</span>
               {notEligible ? (
@@ -291,13 +297,11 @@ function HireForm({
 
         {/* Notice per variant (spec S3 order: notice → common fields → terms → fee → result → I ≠ C). */}
         {variant === "confirmed" ? (
-          <p className="flex items-start gap-2 rounded-2xl bg-info-soft px-3.5 py-3 text-sm text-foreground">
-            <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden />
-            <span className="text-pretty">{t("hire.anyStatusNote", { status: statusLabel })}</span>
-          </p>
+          <Alert tone="info" icon={Info} role={undefined}>
+            <span className="text-pretty text-foreground">{t("hire.anyStatusNote", { status: statusLabel })}</span>
+          </Alert>
         ) : variant === "deemed" ? (
-          <Alert className="rounded-2xl border-info/30 bg-info-soft text-info">
-            <Info aria-hidden />
+          <Alert role="alert" tone="info" icon={Info}>
             <AlertTitle className={ALERT_TITLE}>{t("hire.deemedTitle")}</AlertTitle>
             <AlertDescription className="text-foreground">
               {/* V3 + V6: a legacy referral has no terms version or date, so it gets the legacy body. */}
@@ -307,27 +311,20 @@ function HireForm({
             </AlertDescription>
           </Alert>
         ) : variant === "no_agreement" ? (
-          <Alert className="rounded-2xl border-border bg-muted/50 text-foreground">
-            <Info aria-hidden />
+          <Alert role="alert" tone="neutral" icon={Info}>
             <AlertTitle className={ALERT_TITLE}>{t("hire.noAgreementTitle")}</AlertTitle>
             <AlertDescription className="text-foreground">{t("hire.noAgreementBody")}</AlertDescription>
           </Alert>
         ) : null}
 
-        {report?.startMonth ? (
-          <p className="flex items-start gap-2 rounded-2xl bg-muted/50 px-3.5 py-3 text-sm text-pretty">
-            <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-            {t("hire.reportedStart", { partner, month: f.monthYear(report.startMonth) })}
-          </p>
-        ) : null}
-        {common ? <CommonFields hire={hire} start={start} setStart={setStart} errors={errors} bounds={bounds} reportedRole={report?.role ?? null} /> : null}
+        {common ? <CommonFields hire={hire} start={start} setStart={setStart} errors={errors} bounds={bounds} reportedRole={report?.role ?? null} startHint={startHint} /> : null}
 
         {variant === "no_agreement" ? (
           terms ? <p className="text-xs text-muted-foreground">{t("hire.noAgreementTermsLine", { version: String(terms.snapshot.version_no), date: f.date(terms.snapshot.created_at) })}</p> : null
         ) : legacy ? (
-          <LegacyFields partner={partner} currency={defaultCurrency} errors={errors} showStart={!common} bounds={bounds} />
+          <LegacyFields partner={partner} currency={defaultCurrency} errors={errors} showStart={!common} bounds={bounds} defaultStart={prefillStart} startHint={startHint} />
         ) : (
-          <SnapshotFields terms={terms!} partner={partner} errors={errors} start={start} setStart={setStart} showStart={!common} bounds={bounds} />
+          <SnapshotFields terms={terms!} partner={partner} errors={errors} start={start} setStart={setStart} showStart={!common} bounds={bounds} startHint={startHint} />
         )}
         <div ref={messageRef} tabIndex={-1} className="outline-none">
           {termsChanged || notEligible ? null : <FormMessage state={localErrors ? null : state} />}
@@ -345,9 +342,21 @@ type Bounds = ReturnType<typeof hireDateBounds>;
 
 const ids = (...xs: (string | false | null | undefined)[]) => xs.filter(Boolean).join(" ") || undefined;
 
+/** A YYYY-MM-DD value outside [min, max] (an empty value is never outside). */
+const outOfRange = (v: string | null | undefined, min: string | null | undefined, max: string | null | undefined) =>
+  !!v && ((!!min && v < min) || (!!max && v > max));
+
+/** The first day of the partner's reported start month ("YYYY-MM" or a date), when it lies within the PD-077 bounds. */
+function startFromReport(month: string | null, b: Bounds): string | null {
+  if (!month || !/^\d{4}-\d{2}/.test(month)) return null;
+  const d = `${month.slice(0, 7)}-01`;
+  return outOfRange(d, b.min, b.max) ? null : d;
+}
+
 /**
- * PD-077 allowed range, under a date input (`hire.startRange`). It stays visible when the field shows
- * `errors.hire_dates_invalid`, because that error points to it. Rendered only when both ends are known.
+ * PD-077 allowed range (`hire.startRange`), shown under a date input only when its value is out of range or the
+ * field shows an error (`errors.hire_dates_invalid` points to it); the picker's min / max enforce it otherwise.
+ * Rendered only when both ends are known.
  */
 export function DateRangeHint({ id, min, max }: { id: string; min: string | null | undefined; max: string | null | undefined }) {
   const t = useT("referrals");
@@ -356,58 +365,58 @@ export function DateRangeHint({ id, min, max }: { id: string; min: string | null
   return <p id={id} className="text-xs text-pretty text-muted-foreground">{t("hire.startRange", { min: f.date(min), max: f.date(max) })}</p>;
 }
 
-/** BR-8 common fields (V2–V6): acceptance date or "unknown", start date, role hired into. */
-function CommonFields({ hire, start, setStart, errors, bounds, reportedRole }: { hire: HireDialogState; start: string; setStart: (v: string) => void; errors: FieldErrors; bounds: Bounds; reportedRole?: string | null }) {
+/**
+ * BR-8 common fields (V2–V6): acceptance date (optional — left empty, it's unknown and the start date is used for
+ * timing, as `hireCommonFields` and `report_hire` treat a null date), start date, role hired into. A single possible
+ * role (no "another role" option, BR-3 / AC-9) is plain text, still posted as `this_job`.
+ */
+function CommonFields({
+  hire,
+  start,
+  setStart,
+  errors,
+  bounds,
+  reportedRole,
+  startHint,
+}: {
+  hire: HireDialogState;
+  start: string;
+  setStart: (v: string) => void;
+  errors: FieldErrors;
+  bounds: Bounds;
+  reportedRole?: string | null;
+  startHint?: ReactNode;
+}) {
   const t = useT("referrals");
   const uid = useId();
   const [accepted, setAccepted] = useState("");
-  const [unknown, setUnknown] = useState(false);
   // BR-24: "Another role at this client" with the report's role when it differs from the job title.
   const otherFromReport = !!reportedRole?.trim() && hire.other_role_allowed && reportedRole.trim().toLowerCase() !== hire.job_title.trim().toLowerCase();
   const [role, setRole] = useState<"this_job" | "other">(otherFromReport ? "other" : "this_job");
   const [title, setTitle] = useState(otherFromReport ? reportedRole!.trim().slice(0, 120) : "");
-  const unknownRef = useRef<HTMLButtonElement>(null);
   const acceptedErr = fieldError(errors, "offerAcceptedOn");
   const startErr = fieldError(errors, "startDate");
   const titleErr = fieldError(errors, "otherRoleTitle");
+  const acceptedRange = !!bounds.min && (!!acceptedErr || outOfRange(accepted, bounds.min, bounds.today));
+  const startRange = !!bounds.min && (!!startErr || outOfRange(start, bounds.min, bounds.max));
   return (
     <>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid content-start gap-2">
-          {!unknown ? (
-            <FormField id={`${uid}-accepted`} label={t("hire.acceptedOn")} error={acceptedErr}>
-              <Input
-                id={`${uid}-accepted`}
-                name="offerAcceptedOn"
-                type="date"
-                value={accepted}
-                min={bounds.min ?? undefined}
-                max={bounds.today}
-                onChange={(e) => setAccepted(e.target.value)}
-                aria-invalid={acceptedErr ? true : undefined}
-                aria-describedby={ids(bounds.min && `${uid}-accepted-range`, acceptedErr && `${uid}-accepted-error`)}
-              />
-              <DateRangeHint id={`${uid}-accepted-range`} min={bounds.min} max={bounds.today} />
-            </FormField>
-          ) : null}
-          <Label className="flex min-h-11 items-start gap-3 py-2 leading-5 font-normal">
-            <Checkbox
-              ref={unknownRef}
-              name="acceptanceUnknown"
-              checked={unknown}
-              onCheckedChange={(v) => {
-                const on = v === true;
-                setUnknown(on);
-                // Ticking hides and clears the date; focus stays on the checkbox (spec §6).
-                if (on) setAccepted("");
-                requestAnimationFrame(() => unknownRef.current?.focus());
-              }}
-              className="mt-0.5"
-            />
-            <span className="text-sm text-pretty">{t("hire.acceptanceUnknown")}</span>
-          </Label>
-        </div>
-        <FormField id={`${uid}-start`} label={t("hire.startDate")} required error={startErr} hint={unknown ? t("hire.startUsedForTiming") : undefined}>
+        <FormField id={`${uid}-accepted`} label={t("hire.acceptedOn")} hint={t("hire.acceptedOnHint")} error={acceptedErr}>
+          <Input
+            id={`${uid}-accepted`}
+            name="offerAcceptedOn"
+            type="date"
+            value={accepted}
+            min={bounds.min ?? undefined}
+            max={bounds.today}
+            onChange={(e) => setAccepted(e.target.value)}
+            aria-invalid={acceptedErr ? true : undefined}
+            aria-describedby={ids(acceptedRange && `${uid}-accepted-range`, acceptedErr ? `${uid}-accepted-error` : `${uid}-accepted-hint`)}
+          />
+          {acceptedRange ? <DateRangeHint id={`${uid}-accepted-range`} min={bounds.min} max={bounds.today} /> : null}
+        </FormField>
+        <FormField id={`${uid}-start`} label={t("hire.startDate")} required error={startErr} hint={startHint}>
           <Input
             id={`${uid}-start`}
             name="startDate"
@@ -418,43 +427,49 @@ function CommonFields({ hire, start, setStart, errors, bounds, reportedRole }: {
             onChange={(e) => setStart(e.target.value)}
             aria-required
             aria-invalid={startErr ? true : undefined}
-            aria-describedby={ids(bounds.min && `${uid}-start-range`, startErr ? `${uid}-start-error` : unknown && `${uid}-start-hint`)}
+            aria-describedby={ids(startRange && `${uid}-start-range`, startErr ? `${uid}-start-error` : startHint ? `${uid}-start-hint` : null)}
           />
-          <DateRangeHint id={`${uid}-start-range`} min={bounds.min} max={bounds.max} />
+          {startRange ? <DateRangeHint id={`${uid}-start-range`} min={bounds.min} max={bounds.max} /> : null}
         </FormField>
       </div>
 
-      <fieldset className="grid gap-2">
-        <legend id={`${uid}-role`} className="mb-1.5 text-sm font-medium">{t("hire.roleGroup")}</legend>
-        <RadioGroup name="role" value={role} onValueChange={(v) => setRole(v as "this_job" | "other")} aria-labelledby={`${uid}-role`} className="gap-2">
-          <Label className="flex min-h-11 items-start gap-3 rounded-2xl border border-border p-3 leading-5 font-normal">
-            <RadioGroupItem value="this_job" className="mt-0.5" />
-            <span className="min-w-0 text-sm text-pretty break-words">{t("hire.roleThisJob", { job: hire.job_title })}</span>
-          </Label>
-          {/* BR-3 / AC-9: not rendered when the referral's job had no client key. */}
-          {hire.other_role_allowed ? (
+      {hire.other_role_allowed ? (
+        <fieldset className="grid gap-2">
+          <legend id={`${uid}-role`} className="mb-1.5 text-sm font-medium">{t("hire.roleGroup")}</legend>
+          <RadioGroup name="role" value={role} onValueChange={(v) => setRole(v as "this_job" | "other")} aria-labelledby={`${uid}-role`} className="gap-2">
+            <Label className="flex min-h-11 items-start gap-3 rounded-2xl border border-border p-3 leading-5 font-normal">
+              <RadioGroupItem value="this_job" className="mt-0.5" />
+              <span className="min-w-0 text-sm text-pretty break-words">{t("hire.roleThisJob", { job: hire.job_title })}</span>
+            </Label>
             <Label className="flex min-h-11 items-start gap-3 rounded-2xl border border-border p-3 leading-5 font-normal">
               <RadioGroupItem value="other" className="mt-0.5" />
               <span className="text-sm text-pretty">{t("hire.roleOther")}</span>
             </Label>
+          </RadioGroup>
+          {role === "other" ? (
+            <FormField id={`${uid}-title`} label={t("hire.otherRoleTitle")} required hint={t("hire.otherRoleHint")} error={titleErr}>
+              <Input
+                id={`${uid}-title`}
+                name="otherRoleTitle"
+                value={title}
+                maxLength={120}
+                onChange={(e) => setTitle(e.target.value)}
+                aria-required
+                aria-invalid={titleErr ? true : undefined}
+                aria-describedby={titleErr ? `${uid}-title-error` : `${uid}-title-hint`}
+              />
+              <CharCount count={title.length} max={120} />
+            </FormField>
           ) : null}
-        </RadioGroup>
-        {role === "other" && hire.other_role_allowed ? (
-          <FormField id={`${uid}-title`} label={t("hire.otherRoleTitle")} required hint={t("hire.otherRoleHint")} error={titleErr}>
-            <Input
-              id={`${uid}-title`}
-              name="otherRoleTitle"
-              value={title}
-              maxLength={120}
-              onChange={(e) => setTitle(e.target.value)}
-              aria-required
-              aria-invalid={titleErr ? true : undefined}
-              aria-describedby={titleErr ? `${uid}-title-error` : `${uid}-title-hint`}
-            />
-            <CharCount count={title.length} max={120} />
-          </FormField>
-        ) : null}
-      </fieldset>
+        </fieldset>
+      ) : (
+        // BR-3 / AC-9: the referral's job had no client key, so this job is the only possible role.
+        <div className="grid gap-1">
+          <input type="hidden" name="role" value="this_job" />
+          <p className="text-sm font-medium">{t("hire.roleGroup")}</p>
+          <p className="min-w-0 text-sm text-pretty break-words text-muted-foreground">{hire.job_title}</p>
+        </div>
+      )}
     </>
   );
 }
@@ -472,6 +487,7 @@ export function SnapshotFields({
   setStart,
   showStart,
   bounds,
+  startHint,
 }: {
   terms: Recorded;
   partner: string;
@@ -481,6 +497,8 @@ export function SnapshotFields({
   /** False when the common fields already render the start date (V2–V6). */
   showStart: boolean;
   bounds?: Bounds;
+  /** Optional line under the start date (e.g. where a prefilled date came from). */
+  startHint?: ReactNode;
 }) {
   const t = useT("referrals");
   const tj = useT("jobs");
@@ -517,6 +535,7 @@ export function SnapshotFields({
   const invoicedMinor = different && invoiced.trim() ? parseMajorToMinor(invoiced, cur) : null;
   const diff = computed !== null && invoicedMinor !== null && invoicedMinor !== computed ? invoicedMinor - computed : null;
   const startErr = fieldError(errors, "startDate");
+  const showRange = !!bounds?.min && (!!startErr || outOfRange(start, bounds.min, bounds.max));
 
   return (
     <>
@@ -557,7 +576,7 @@ export function SnapshotFields({
         </div>
       ) : null}
       {showStart ? (
-        <FormField id={`${uid}-start`} label={t("hire.startDate")} error={startErr}>
+        <FormField id={`${uid}-start`} label={t("hire.startDate")} error={startErr} hint={startHint}>
           <Input
             id={`${uid}-start`}
             name="startDate"
@@ -568,9 +587,9 @@ export function SnapshotFields({
             onChange={(ev) => setStart(ev.target.value)}
             required
             aria-invalid={startErr ? true : undefined}
-            aria-describedby={ids(bounds?.min && `${uid}-start-range`, startErr && `${uid}-start-error`)}
+            aria-describedby={ids(showRange && `${uid}-start-range`, startErr ? `${uid}-start-error` : startHint ? `${uid}-start-hint` : null)}
           />
-          <DateRangeHint id={`${uid}-start-range`} min={bounds?.min} max={bounds?.max} />
+          {showRange ? <DateRangeHint id={`${uid}-start-range`} min={bounds?.min} max={bounds?.max} /> : null}
         </FormField>
       ) : null}
 
@@ -662,14 +681,32 @@ export function SnapshotFields({
 }
 
 /** Legacy free entry (N2 BR-26, PD-074), shared with the fee-details dialog. */
-export function LegacyFields({ partner, currency, errors, showStart, bounds, defaultStart }: { partner: string; currency: string; errors: FieldErrors; showStart: boolean; bounds?: Bounds; defaultStart?: string | null }) {
+export function LegacyFields({
+  partner,
+  currency,
+  errors,
+  showStart,
+  bounds,
+  defaultStart,
+  startHint,
+}: {
+  partner: string;
+  currency: string;
+  errors: FieldErrors;
+  showStart: boolean;
+  bounds?: Bounds;
+  defaultStart?: string | null;
+  /** Optional line under the start date (e.g. where a prefilled date came from). */
+  startHint?: ReactNode;
+}) {
   const t = useT("referrals");
   const uid = useId();
   const startErr = fieldError(errors, "startDate");
+  // Uncontrolled date: the allowed range shows with an error only.
+  const showRange = !!bounds?.min && !!startErr;
   return (
     <>
-      <Alert className="rounded-2xl border-info/30 bg-info-soft text-info">
-        <Info aria-hidden />
+      <Alert role="alert" tone="info" icon={Info}>
         <AlertTitle className={ALERT_TITLE}>{t("hire.legacyTitle")}</AlertTitle>
         <AlertDescription className="text-foreground">{t("hire.legacyDescription", { partner })}</AlertDescription>
       </Alert>
@@ -684,9 +721,9 @@ export function LegacyFields({ partner, currency, errors, showStart, bounds, def
         </FormField>
       </div>
       {showStart ? (
-        <FormField id={`${uid}-start`} label={t("hire.startDate")} error={startErr}>
-          <Input id={`${uid}-start`} name="startDate" type="date" required defaultValue={defaultStart ?? undefined} min={bounds?.min ?? undefined} max={bounds?.max} aria-invalid={startErr ? true : undefined} aria-describedby={ids(bounds?.min && `${uid}-start-range`, startErr && `${uid}-start-error`)} />
-          <DateRangeHint id={`${uid}-start-range`} min={bounds?.min} max={bounds?.max} />
+        <FormField id={`${uid}-start`} label={t("hire.startDate")} error={startErr} hint={startHint}>
+          <Input id={`${uid}-start`} name="startDate" type="date" required defaultValue={defaultStart ?? undefined} min={bounds?.min ?? undefined} max={bounds?.max} aria-invalid={startErr ? true : undefined} aria-describedby={ids(showRange && `${uid}-start-range`, startErr ? `${uid}-start-error` : startHint ? `${uid}-start-hint` : null)} />
+          {showRange ? <DateRangeHint id={`${uid}-start-range`} min={bounds?.min} max={bounds?.max} /> : null}
         </FormField>
       ) : null}
       <FormField id={`${uid}-guarantee`} label={t("hire.guarantee")} error={fieldError(errors, "guaranteeDays")}>

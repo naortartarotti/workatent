@@ -8,7 +8,7 @@ import { ArrowRight, Bookmark, BookmarkCheck, Building2, CheckCircle2, CircleAle
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { StatTile } from "@/components/shared/stat-tile";
+import { KpiTile } from "@/components/shared/kpi-tile";
 import { SkillChips } from "@/components/shared/skill-chips";
 import { Disclosure } from "@/components/shared/disclosure";
 import { BAND, type REFERRAL_STATUS, type ARRANGEMENT, type CONTRACT, type SENIORITY } from "@/lib/labels";
@@ -169,8 +169,9 @@ function MatchDetail({ opp, orgSlug, headerAction, inPanel = false }: { opp: Opp
       {/* Key numbers */}
       <div className="grid grid-cols-3 gap-2">
         {/* N2 (BR-9): amounts only when the server sent them; otherwise the fee basis, never a guess. */}
-        <StatTile label={t("panel.share")} wrap value={shareFigure(opp, tg, f).amount ?? "—"} tone={opp.estimated_share_minor !== null ? "success" : undefined} />
-        <StatTile
+        <KpiTile size="compact" label={t("panel.share")} wrap value={shareFigure(opp, tg, f).amount ?? "—"} valueTone={opp.estimated_share_minor !== null ? "success" : undefined} />
+        <KpiTile
+          size="compact"
           label={t("panel.fee")}
           wrap
           value={
@@ -179,7 +180,7 @@ function MatchDetail({ opp, orgSlug, headerAction, inPanel = false }: { opp: Opp
               : feeShort({ feeBasis: opp.fee_basis, rateBps: opp.rate_bps, flatFeeMinor: opp.flat_fee_minor, currency }, tg, f)
           }
         />
-        <StatTile label={t("panel.posted")} wrap value={f.relative(opp.job_posted_at)} />
+        <KpiTile size="compact" label={t("panel.posted")} wrap value={f.relative(opp.job_posted_at)} />
       </div>
 
       {/* Skills */}
@@ -205,7 +206,7 @@ function MatchDetail({ opp, orgSlug, headerAction, inPanel = false }: { opp: Opp
           ) : null}
           <div className="grid content-start gap-2">
             <h3 className="text-sm font-semibold">{t("panel.gaps")}</h3>
-            <EvidenceList items={[...opp.blockers, ...gaps]} icon={CircleAlert} className="text-amber-500" empty={t("panel.noGaps")} />
+            <EvidenceList items={[...opp.blockers, ...gaps]} icon={CircleAlert} className="text-attention" empty={t("panel.noGaps")} />
           </div>
         </section>
       ) : null}
@@ -251,18 +252,15 @@ function MatchDetail({ opp, orgSlug, headerAction, inPanel = false }: { opp: Opp
   );
 }
 
-function MatchSheet({ opp, orgSlug, triggerVariant, iconOnly = false }: { opp: OpportunityView; orgSlug: string; triggerVariant: "ghost" | "outline"; iconOnly?: boolean }) {
+/** "Why this match" for the candidate page, which has no split-view panel: the same detail, in a sheet. */
+function MatchSheet({ opp, orgSlug, triggerVariant }: { opp: OpportunityView; orgSlug: string; triggerVariant: "ghost" | "outline" }) {
   const t = useT("opportunities");
   return (
     <Sheet>
       <SheetTrigger asChild>
-        {iconOnly ? (
-          <Button variant={triggerVariant} size="icon" aria-label={t("sheet.trigger")} title={t("sheet.trigger")}>
-            <Info className="size-4" aria-hidden />
-          </Button>
-        ) : (
-          <Button variant={triggerVariant} size="sm">{t("sheet.trigger")}</Button>
-        )}
+        <Button variant={triggerVariant} size="icon" aria-label={t("sheet.trigger")} title={t("sheet.trigger")}>
+          <Info className="size-4" aria-hidden />
+        </Button>
       </SheetTrigger>
       <SheetContent className="w-full overflow-y-auto px-6 pt-6 sm:max-w-lg">
         <SheetHeader className="sr-only">
@@ -380,112 +378,59 @@ export function TriageActions({ opp, orgSlug, compact = false }: { opp: Opportun
 }
 
 /**
- * One candidate × job match.
- * - `context="list"`: standalone card (job title, candidate underneath).
- * - `context="job"`: row inside a job group — the candidate is the headline.
- * - `context="candidate"`: row inside a candidate group — the job is the headline.
+ * One candidate × job match, shown as a row in the candidate's "Matches" tab: the job is the
+ * headline and "Why this match" opens the detail in a sheet (that page has no split-view panel).
  */
 export function OpportunityCard({
   opp,
   orgSlug,
-  context = "list",
-  showCandidate = true,
-  detailHref,
-  selected = false,
 }: {
   opp: OpportunityView;
   orgSlug: string;
-  context?: "list" | "job" | "candidate";
-  /** When set, "Why this match" opens the split-view panel at this URL instead of a sheet. */
-  detailHref?: string;
-  selected?: boolean;
-  /** @deprecated use context="candidate" */
-  showCandidate?: boolean;
+  /** The candidate page passes this; it is the only layout left. */
+  context?: "candidate";
 }) {
   const t = useT("opportunities");
   const tg = useGlobalT();
-  const ctx = context === "list" && !showCandidate ? "candidate" : context;
   const submitted = isSubmitted(opp);
   const canAct = !submitted && opp.band !== "not_eligible";
-  const nested = ctx !== "list";
-
-  const jobMeta = (
-    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-      <span className="inline-flex items-center gap-1"><Building2 className="size-3.5" aria-hidden />{t("card.via", { client: opp.client_label, org: opp.job_org_name })}</span>
-      {opp.internal ? <InternalBadge org={opp.job_org_name} /> : null}
-      <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" aria-hidden />{tg(`labels.arrangement.${opp.work_arrangement}`)}{opp.location ? ` · ${opp.location}` : ""}</span>
-    </p>
-  );
 
   return (
-    // Container query: the row layout follows the card's own width, so it adapts when the split-view panel is open.
-    <article
-      className={cn(
-        "@container transition-colors",
-        nested ? "rounded-2xl px-3 py-3 hover:bg-muted/50" : "rounded-3xl border border-border/60 bg-card p-5",
-        selected && (nested ? "bg-muted" : "border-foreground/40 ring-1 ring-foreground/20"),
-        opp.triage_state === "dismissed" && "opacity-70",
-      )}
-    >
+    // Container query: the row layout follows the card's own width.
+    <article className={cn("@container rounded-2xl px-3 py-3 transition-colors hover:bg-muted/50", opp.triage_state === "dismissed" && "opacity-70")}>
       <div className="flex flex-col gap-4 @4xl:flex-row @4xl:items-center">
-      <div className="flex min-w-0 flex-1 items-center gap-4">
-      <ScoreRing score={opp.score} className={nested ? "size-12" : undefined} />
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          {ctx === "job" ? (
-            <h4 className="text-[15px] font-semibold">
-              <Link href={`/workspace/${orgSlug}/candidates/${opp.candidate_id}`} className="underline-offset-4 hover:underline">{opp.candidate_name}</Link>
-            </h4>
-          ) : (
-            <h3 className={cn("font-semibold", nested ? "text-[15px]" : "text-base")}>{opp.job_title}</h3>
-          )}
-          {opp.is_new && canAct ? <NewDot /> : null}
-          {ctx !== "job" ? <ShareChip opp={opp} /> : null}
+        <div className="flex min-w-0 flex-1 items-center gap-4">
+          <ScoreRing score={opp.score} className="size-12" />
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <h3 className="text-[15px] font-semibold">{opp.job_title}</h3>
+              {opp.is_new && canAct ? <NewDot /> : null}
+              <ShareChip opp={opp} />
+            </div>
+            <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+              <span className="inline-flex items-center gap-1"><Building2 className="size-3.5" aria-hidden />{t("card.via", { client: opp.client_label, org: opp.job_org_name })}</span>
+              {opp.internal ? <InternalBadge org={opp.job_org_name} /> : null}
+              <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" aria-hidden />{tg(`labels.arrangement.${opp.work_arrangement}`)}{opp.location ? ` · ${opp.location}` : ""}</span>
+            </p>
+            {opp.triage_state === "dismissed" && opp.dismiss_reason ? (
+              <p className="mt-1 text-xs text-muted-foreground">{t("card.dismissedReason", { reason: t(`dismissReasons.${opp.dismiss_reason}`) })}</p>
+            ) : null}
+          </div>
         </div>
-        {ctx === "job" ? (
-          <p className="mt-0.5 text-sm text-muted-foreground">
-            {opp.candidate_headline ?? t("card.noHeadline")}
-            {" · "}
-            {opp.gaps.length ? t("card.gapsToCheck", { count: opp.gaps.length }) : t("card.noGaps")}
-          </p>
-        ) : (
-          jobMeta
-        )}
-        {ctx === "list" ? (
-          <p className="mt-2 inline-flex items-center gap-1.5 text-sm">
-            <User className="size-3.5 text-muted-foreground" aria-hidden />
-            <span className="text-muted-foreground">{t("card.yourCandidate")} </span>
-            <Link href={`/workspace/${orgSlug}/candidates/${opp.candidate_id}`} className="font-medium underline-offset-4 hover:underline">{opp.candidate_name}</Link>
-            {opp.candidate_headline ? <span className="text-muted-foreground"> · {opp.candidate_headline}</span> : null}
-          </p>
-        ) : null}
-        {opp.triage_state === "dismissed" && opp.dismiss_reason ? (
-          <p className="mt-1 text-xs text-muted-foreground">{t("card.dismissedReason", { reason: t(`dismissReasons.${opp.dismiss_reason}`) })}</p>
-        ) : null}
-      </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-1.5 @4xl:justify-end">
-        {submitted && opp.referral_id ? (
-          <Button variant="outline" size="sm" asChild>
-            <Link href={`/workspace/${orgSlug}/referrals/${opp.referral_id}`}>{tg(`labels.referralStatus.${opp.referral_status!}`)}</Link>
-          </Button>
-        ) : null}
-        {canAct ? <TriageActions opp={opp} orgSlug={orgSlug} compact /> : null}
-        {detailHref ? (
-          <Button variant={selected ? "secondary" : submitted || canAct ? "ghost" : "outline"} size="icon" asChild>
-            <Link href={detailHref} scroll={false} aria-current={selected ? "true" : undefined} aria-label={t("sheet.trigger")} title={t("sheet.trigger")}>
-              <Info className="size-4" aria-hidden />
-            </Link>
-          </Button>
-        ) : (
-          <MatchSheet opp={opp} orgSlug={orgSlug} triggerVariant={submitted || canAct ? "ghost" : "outline"} iconOnly />
-        )}
-        {canAct && opp.triage_state !== "dismissed" ? (
-          <Button size="sm" asChild>
-            <Link href={`/workspace/${orgSlug}/opportunities/${opp.match_id}`}>{t("card.reviewSubmit")}</Link>
-          </Button>
-        ) : null}
-      </div>
+        <div className="flex flex-wrap items-center gap-1.5 @4xl:justify-end">
+          {submitted && opp.referral_id ? (
+            <Button variant="outline" size="sm" asChild>
+              <Link href={`/workspace/${orgSlug}/referrals/${opp.referral_id}`}>{tg(`labels.referralStatus.${opp.referral_status!}`)}</Link>
+            </Button>
+          ) : null}
+          {canAct ? <TriageActions opp={opp} orgSlug={orgSlug} compact /> : null}
+          <MatchSheet opp={opp} orgSlug={orgSlug} triggerVariant={submitted || canAct ? "ghost" : "outline"} />
+          {canAct && opp.triage_state !== "dismissed" ? (
+            <Button size="sm" asChild>
+              <Link href={`/workspace/${orgSlug}/opportunities/${opp.match_id}`}>{t("card.reviewSubmit")}</Link>
+            </Button>
+          ) : null}
+        </div>
       </div>
     </article>
   );

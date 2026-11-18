@@ -30,6 +30,9 @@ const nextConfig: NextConfig = {
       { source: "/workspace/:orgSlug/wallet", destination: "/workspace/:orgSlug/commissions", permanent: true },
       { source: "/workspace/:orgSlug/wallet/placements/:placementId", destination: "/workspace/:orgSlug/commissions/:placementId", permanent: true },
       { source: "/w/:path*", destination: "/workspace/:path*", permanent: true },
+      // Marketing pages moved into the Product menu.
+      { source: "/commissions", destination: "/product/commissions", permanent: true },
+      { source: "/privacy", destination: "/security", permanent: true },
     ];
   },
   async headers() {

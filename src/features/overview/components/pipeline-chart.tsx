@@ -95,7 +95,7 @@ export function PipelineChart({
                 <span className="relative flex h-8 items-center border-l border-border" tabIndex={0} aria-label={`${s.label}: ${s.value} · ${s.share}`}>
                   {s.count > 0 ? (
                     <span
-                      className="h-5 rounded-r-[4px] bg-[#2f62a8] transition-[width,opacity] duration-500 ease-out group-hover:opacity-85 dark:bg-[#4f86d6]"
+                      className="h-5 rounded-r-[4px] bg-chart-bar transition-[width,opacity] duration-500 ease-out group-hover:opacity-85"
                       style={{ width: `max(${pct}%, 4px)` }}
                       aria-hidden
                     />

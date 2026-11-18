@@ -50,6 +50,21 @@ test("A finds the partner opportunity and submits with a recorded authorization"
   // N9 made the candidate-email path the default; this journey records an existing authorization.
   await page.getByRole("radio", { name: /I already have the candidate's authorization/ }).click();
 
+  // UX simplification: the submit button lives in a sticky action bar; the full terms sit behind
+  // "Show full terms"; the legal basis is a one-line value behind "Change".
+  const bar = page.locator("[data-action-bar]");
+  await expect(bar.getByRole("button", { name: "Submit candidate" })).toBeVisible();
+  expect(await bar.evaluate((el) => getComputedStyle(el).position)).toBe("sticky");
+  await expect(page.locator("#partner-terms-full")).toBeHidden();
+  await page.getByRole("button", { name: "Show full terms" }).click();
+  await expect(page.locator("#partner-terms-full")).toBeVisible();
+  await page.getByRole("button", { name: "Hide full terms" }).click();
+  await expect(page.locator("#newConsentBasis")).toHaveCount(0);
+  await expect(page.getByText("Legal basis: Consent")).toBeVisible();
+  await page.getByRole("button", { name: "Change legal basis" }).click();
+  await expect(page.locator("#newConsentBasis")).toBeFocused();
+  await expect(page.locator("#newConsentBasis")).toHaveValue("consent");
+
   // Submitting without confirming interest is rejected and keeps the form.
   await page.getByLabel("Evidence").fill("Candidate approved sharing by email on 2026-11-07 after reading the role summary.");
   await page.getByRole("button", { name: "Submit candidate" }).click();
@@ -154,6 +169,8 @@ test("B moves the candidate to offer, reports the hire and invoices the client",
   // The legacy free-entry fee field ("Placement fee", renamed from "Contracted placement fee", copy-review P4) is absent.
   await expect(hire.getByLabel("Placement fee", { exact: true })).toHaveCount(0);
   await expect(hire.getByLabel(/Currency/)).toHaveCount(0);
+  // UX simplification: no "acceptance date unknown" checkbox anywhere in the hire dialog.
+  await expect(hire.getByRole("checkbox", { name: /unknown|don.t know/i })).toHaveCount(0);
   await hire.getByLabel("First-year base salary (CAD)").fill("100000");
   await expect(hire.getByRole("status").first()).toContainText("CAD 20,000.00");
   await hire.getByLabel("Start date").fill(today);

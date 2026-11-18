@@ -92,7 +92,8 @@ export const candidateFormSchema = z
     notes: optText(10000),
     source: z.enum(["manual", "csv_import", "resume_upload", "referral", "other"]).default("manual"),
     sourceDetail: optText(200),
-    legalBasis: z.enum(["consent", "contract", "legitimate_interest", "other_documented"]).default("consent"),
+    // Not on the candidate form any more (the authorization records it). Optional so an edit never resets it.
+    legalBasis: z.enum(["consent", "contract", "legitimate_interest", "other_documented"]).optional(),
     privacyNoticeGiven: z.string().optional().transform((v) => v === "on"),
   })
   .refine((v) => v.salaryMin === null || v.salaryMax === null || v.salaryMin <= v.salaryMax, {
@@ -108,7 +109,8 @@ export const consentSchema = z.object({
   legalBasis: z.enum(["consent", "contract", "legitimate_interest", "other_documented"]),
   scope: z.string().trim().min(5, msg("candidates.validation.scope")).max(1000, tooLong(1000)),
   evidence: z.string().trim().min(5, msg("candidates.validation.evidence")).max(2000, tooLong(2000)),
-  expiresAt: z.string().optional().transform((v) => v || null),
+  // A real calendar date or nothing: a malformed value must fail here, before anything is saved.
+  expiresAt: z.union([z.iso.date(msg("candidates.validation.expiresAt")), z.literal("")]).optional().transform((v) => v || null),
 });
 
 export const statusSchema = z.object({

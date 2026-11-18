@@ -18,7 +18,7 @@
     "ref": "ref {reference}",
     "fees": "fees {amount}",
     "ownRecord": "You recorded this; another platform admin must verify it.",
-    "description": "Client payments, refunds and remittances recorded by organizations. A second person must verify each one.",
+    "description": "Payments recorded by organizations, each verified by a second admin.",
     "emptyHint": "New evidence shows up here as soon as it's recorded.",
     "placement": "Placement",
     "history": "Recently reviewed",
@@ -36,7 +36,7 @@
     "title": "Disputes",
     "empty": "No open disputes.",
     "openedBy": "Opened by {org} · {date}",
-    "description": "Disagreements about a placement, its payment, or a contested prior-presentation objection. Each card says what resolving it changes.",
+    "description": "Disagreements about a placement, its payment or a prior-presentation objection.",
     "emptyHint": "Organizations open disputes from a placement's page, or by contesting a prior-presentation objection.",
     "between": "{source} ↔ {target}",
     "open": "Open",
@@ -85,12 +85,12 @@
     "line": "{earned} earned · {outstanding} awaiting remittance"
   },
   "rules": {
-    "title": "Commission rules",
+    "title": "Fee rules",
     "sourcing": "Sourcing recruiter %",
     "jobOwner": "Hiring recruiter %",
     "platform": "Platform %",
     "publish": "Publish new version",
-    "description": "The default split for new collaboration agreements. Each change publishes a new version.",
+    "description": "Default split for new agreements. Each change publishes a new version.",
     "currentTitle": "Current split · v{version}",
     "none": "No default rule yet",
     "snapshotNote": "Accepted referrals keep the split that was in force when they were accepted.",
@@ -179,19 +179,26 @@
     "organizations": "Organizations",
     "users": "Users",
     "finance": "Finance",
-    "evidence": "Payment evidence",
-    "disputes": "Disputes",
-    "rules": "Commission rules",
+    "cases": "Cases",
+    "rules": "Fee rules",
     "compliance": "Compliance",
     "audit": "Audit log",
     "pending": "pending",
     "referralTerms": "Referral terms",
-    "networkRules": "Network Rules",
-    "hireReports": "Hire reports"
+    "networkRules": "Network Rules"
+  },
+  "cases": {
+    "title": "Cases",
+    "tabsLabel": "Case queues",
+    "tabs": {
+      "evidence": "Payment evidence",
+      "disputes": "Disputes",
+      "hireReports": "Hire reports"
+    }
   },
   "overview": {
     "title": "Overview",
-    "description": "Platform health at a glance. Admins never see candidate records, only aggregates.",
+    "description": "Platform health at a glance, aggregates only.",
     "attention": "Needs attention",
     "pending": "Pending",
     "clear": "All clear",
@@ -312,7 +319,7 @@
   },
   "users": {
     "title": "Users",
-    "description": "Everyone with an account, the organizations they belong to and their role in each.",
+    "description": "Everyone with an account, their organizations and roles.",
     "search": "Search by name or email",
     "filterLabel": "Filter users",
     "filter": {
@@ -331,7 +338,7 @@
   },
   "audit": {
     "title": "Audit log",
-    "description": "Every sensitive action across the platform, newest first.",
+    "description": "Every sensitive action, newest first.",
     "search": "Filter by action, e.g. referral. or organization.suspended",
     "filteredBy": "Showing events for {org}.",
     "clear": "Show all",
@@ -377,7 +384,7 @@
   },
   "referralTerms": {
     "title": "Referral terms",
-    "description": "Find a referral to see its terms, or record an amendment both organizations asked for in writing.",
+    "description": "Find a referral to see or amend its terms.",
     "lookupLabel": "Referral link or ID",
     "lookupHint": "Paste the referral link from the organizations' written request.",
     "find": "Find referral",
@@ -454,7 +461,7 @@
   "hireReports": {
     "noticeSentLine": "Rule 6.4 notice sent on {date}.",
     "title": "Hire reports",
-    "description": "Contested and unanswered hire reports, authorization checks and overdue duties. You decide whether a hire counts, never the amount.",
+    "description": "Contested hire reports, authorization checks and overdue duties.",
     "sections": {
       "decide": "To decide",
       "waiting": "Waiting on a party",
@@ -852,6 +859,11 @@
       "other": "Other"
     },
     "newCaseReferral": "Related referral (optional)",
+    "newCaseReferralHint": "Paste the referral link or its ID.",
+    "newCaseReferralChecking": "Looking up the referral…",
+    "newCaseReferralFound": "{job} · {source} → {target}",
+    "newCaseReferralNotFound": "No referral matches this ID.",
+    "newCaseReferralOtherOrg": "The organization above isn't part of this referral.",
     "newCaseDescription": "Description",
     "newCaseDescriptionHint": "Only platform admins see this. The organization sees only the notice you send.",
     "newCaseFiles": "Files (optional)",

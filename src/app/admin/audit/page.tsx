@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ADMIN_PAGE_SIZE, searchTerm } from "@/features/admin/queries";
 import { getFormatter, getT } from "@/i18n/server";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export async function generateMetadata() {
   return { title: (await getT("admin"))("audit.title") };
@@ -61,34 +62,34 @@ export default async function AdminAuditPage({ searchParams }: PageProps<"/admin
         <EmptyState icon={ScrollText} title={t("audit.empty")} description={t("orgs.emptyHint")} />
       ) : (
         <Panel className="overflow-x-auto p-0">
-          <table className="w-full min-w-[760px] text-sm">
-            <caption className="sr-only">{t("audit.title")}</caption>
-            <thead>
-              <tr className="border-b border-border text-left text-muted-foreground">
-                <th scope="col" className="px-5 py-3 font-medium">{t("audit.when")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("audit.action")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("audit.actor")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("audit.organization")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("audit.entity")}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table variant="panel" stackOnMobile className="sm:min-w-[760px]">
+            <TableCaption className="sr-only">{t("audit.title")}</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("audit.when")}</TableHead>
+                <TableHead scope="col">{t("audit.action")}</TableHead>
+                <TableHead scope="col">{t("audit.actor")}</TableHead>
+                <TableHead scope="col">{t("audit.organization")}</TableHead>
+                <TableHead scope="col">{t("audit.entity")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {rows.map((e) => (
-                <tr key={e.id} className="border-b border-border/60 last:border-0">
-                  <td className="px-5 py-3 whitespace-nowrap text-muted-foreground" title={e.created_at}>{f.relative(e.created_at)}</td>
-                  <td className="px-5 py-3"><code className="rounded-md bg-muted px-1.5 py-0.5 text-xs">{e.action}</code></td>
-                  <td className="px-5 py-3">
+                <TableRow key={e.id}>
+                  <TableCell data-label={t("audit.when")} className="whitespace-nowrap text-muted-foreground" title={e.created_at}>{f.relative(e.created_at)}</TableCell>
+                  <TableCell><code className="rounded-md bg-muted px-1.5 py-0.5 text-xs">{e.action}</code></TableCell>
+                  <TableCell data-label={t("audit.actor")}>
                     <span className="block">{e.actor?.full_name || t("audit.system")}</span>
                     {e.actor?.email ? <span className="block text-xs text-muted-foreground">{e.actor.email}</span> : null}
-                  </td>
-                  <td className="px-5 py-3">
+                  </TableCell>
+                  <TableCell data-label={t("audit.organization")}>
                     {e.organization ? <Link href={`/admin/organizations/${e.organization.id}`} className="hover:underline">{e.organization.name}</Link> : <span className="text-muted-foreground">{t("audit.platform")}</span>}
-                  </td>
-                  <td className="px-5 py-3 text-muted-foreground">{e.entity_type}</td>
-                </tr>
+                  </TableCell>
+                  <TableCell data-label={t("audit.entity")} className="text-muted-foreground">{e.entity_type}</TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         </Panel>
       )}
       <Pagination base="/admin/audit" params={{ ...(action ? { action } : {}), ...(org ? { org } : {}) }} page={page} total={count ?? 0} pageSize={PAGE_SIZE} />

@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
-import { admin, createAccount, createOrg, openToReferrals, signIn, termsOf, type Account } from "./support";
+import { admin, chooseMoreAction, createAccount, createOrg, expectActionUnavailable, openToReferrals, signIn, termsOf, type Account } from "./support";
 
 /**
  * N3 journeys through the UI (docs/specs/referral-claims-two-sided-hire, QA pass):
@@ -81,7 +81,10 @@ test("A files a hire report; B sees text (no XSS, no links) and contests 'not th
   const xss = `<img src=x onerror="window.__xss=1"><script>window.__xss=2</script> The candidate's profile shows the new role.`;
   const pa = await page(browser, a);
   await pa.goto(`/workspace/${orgA.slug}/referrals/${rid}`);
-  await pa.getByRole("button", { name: "Report a hire" }).click();
+  // QA-UX-E2E-05 fix: while the referral is in progress (here "submitted"), Report a hire is a More actions item,
+  // never the primary button.
+  await expect(pa.getByRole("button", { name: "Report a hire" })).toHaveCount(0);
+  await chooseMoreAction(pa, "Report a hire");
   const dlg = pa.getByRole("dialog");
   await expect(dlg.getByRole("heading", { name: /Report a hire to/ })).toBeVisible();
   await dlg.getByLabel("Employer, as you know it").fill("Acme <b>Analytics</b>");
@@ -102,7 +105,7 @@ test("A files a hire report; B sees text (no XSS, no links) and contests 'not th
   await expect(pa.getByText(xss)).toBeVisible();
   await expect(pa.locator('a[href="https://example.com/n3-e2e-secret-link"]')).toHaveCount(1); // A sees its own link
   expect(await xssFired(pa)).toBeNull();
-  await expect(pa.getByRole("button", { name: "Report a hire" })).toHaveCount(0); // one pending report per referral
+  await expectActionUnavailable(pa, "Report a hire"); // one pending report per referral (not in More actions either)
 
   const pb = await page(browser, b);
   await pb.goto(`/workspace/${orgB.slug}/referrals/${rid}`);
@@ -111,7 +114,7 @@ test("A files a hire report; B sees text (no XSS, no links) and contests 'not th
   expect(await pb.content()).not.toContain("n3-e2e-secret-link");
   await expect(pb.getByText(/Only .* and Workatent admins can see the links\./)).toBeVisible();
   expect(await xssFired(pb)).toBeNull();
-  await expect(pb.getByRole("button", { name: "Report a hire" })).toHaveCount(0);
+  await expectActionUnavailable(pb, "Report a hire");
   await pb.getByRole("button", { name: "Contest" }).click();
   const cdlg = pb.getByRole("dialog");
   await cdlg.getByRole("radio", { name: "Not this client" }).click();
@@ -131,6 +134,18 @@ test("A files a hire report; B sees text (no XSS, no links) and contests 'not th
   await pb.context().close();
 });
 
+test("QA-UX-E2E-05: once the referral is no longer in progress (declined), Report a hire is the primary button for the sourcing side", async ({ browser }) => {
+  const rid = await referral(`N3 Closed ${tag()}`);
+  const { data: r } = await admin().from("referrals").select("version").eq("id", rid).single();
+  const dec = await b.client.rpc("transition_referral", { p_referral: rid, p_to: "declined" as never, p_reason: "Not the right fit for this role.", p_expected_version: r!.version });
+  expect(dec.error).toBeNull();
+  const pa = await page(browser, a);
+  await pa.goto(`/workspace/${orgA.slug}/referrals/${rid}`);
+  await pa.getByRole("button", { name: "Report a hire" }).click();
+  await expect(pa.getByRole("dialog").getByRole("heading", { name: /Report a hire to/ })).toBeVisible();
+  await pa.context().close();
+});
+
 test("B records a hire on a declined referral with the flag off: V4 and the record-only result", async ({ browser }) => {
   const rid = await referral(`N3 Declined ${tag()}`);
   const { data: r } = await admin().from("referrals").select("version").eq("id", rid).single();
@@ -142,6 +157,10 @@ test("B records a hire on a declined referral with the flag off: V4 and the reco
   const dlg = pb.getByRole("dialog");
   await expect(dlg.getByText("No placement will be created")).toBeVisible();
   await expect(dlg.getByLabel(/First-year base salary/)).toHaveCount(0);
+  // UX simplification: the acceptance date is optional (no "unknown" checkbox). Two possible roles here, so radios.
+  await expect(dlg.getByRole("checkbox", { name: /unknown|don.t know/i })).toHaveCount(0);
+  await expect(dlg.getByLabel("Offer accepted on (optional)")).toHaveValue("");
+  await expect(dlg.getByRole("radio", { name: /This job: N3 Declined/ })).toBeChecked();
   await dlg.getByLabel("Start date").fill(ymd(new Date()));
   await dlg.getByRole("button", { name: "Record hire" }).click();
   // AC-23 / AC-26: the dialog shows the record-only result state (QA-N3-F1 when it doesn't).
@@ -155,7 +174,7 @@ test("B records a hire on a declined referral with the flag off: V4 and the reco
   // QA-N3-08 (round 1): no split or expected share in the Terms panel after a no-split hire.
   await expect(pb.getByText("Sourcing recruiter's expected share")).toHaveCount(0);
   await expect(pb.getByText(/Sourcing 45% · Hiring 45%/)).toHaveCount(0);
-  await expect(pb.getByRole("button", { name: "Record hire" })).toHaveCount(0);
+  await expectActionUnavailable(pb, "Record hire");
   if (process.env.QA_SHOTS) await pb.screenshot({ path: `${process.env.QA_SHOTS}/v4-after-record.png`, fullPage: true });
   expect(sql(`select kind from public.hire_records where referral_id = '${rid}'`)).toEqual(["record_only_no_agreement"]);
   await pb.context().close();
@@ -176,7 +195,9 @@ test("admin upholds an unanswered report from the queue; B enters the fee detail
 
   const po = await page(browser, ops, /\/(admin|workspace|onboarding)/);
   await po.goto("/admin/hire-reports");
-  await expect(po.getByRole("heading", { name: "Hire reports" })).toBeVisible();
+  // UX simplification: hire reports are a tab of the admin "Cases" page.
+  await expect(po.getByRole("heading", { name: "Cases", level: 1 })).toBeVisible();
+  await expect(po.getByRole("navigation", { name: "Case queues" }).getByRole("link", { name: "Hire reports" })).toHaveAttribute("aria-current", "page");
   await expect(po.getByText("Unanswered: notice not delivered").first()).toBeVisible();
   await po.goto(`/admin/hire-reports/${reportId}`);
   await expect(po.getByText("No email delivery records (emails start with N7).")).toBeVisible();

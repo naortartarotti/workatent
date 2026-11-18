@@ -21,11 +21,12 @@ import {
   UserRound,
   X,
   type LucideIcon,
-  KanbanSquare,
   Lock,
   RotateCcw,
   Ban,
   CalendarClock,
+  ChevronDown,
+  Flag,
 } from "lucide-react";
 import { PIPELINE_STAGES, type PipelineStage } from "@/features/pipeline/stages";
 import { getPipelineOwnership } from "@/features/pipeline/queries";
@@ -42,10 +43,7 @@ import { getHireReports } from "@/features/hire-reports/queries";
 import { HireReportDialog } from "@/features/hire-reports/components/hire-report-dialog";
 import { HireReportPanel } from "@/features/hire-reports/components/hire-report-panel";
 import { AuthCheckPanel } from "@/features/hire-reports/components/auth-check";
-import { PriorPresentationClaimDialog } from "@/features/referrals/components/claim-dialog";
-import { ReleaseDialog } from "@/features/referrals/components/release-dialogs";
-import { GrantDownload, MessageForm, ResendCandidateButton, TransitionButtons } from "@/features/referrals/components/referral-actions";
-import { ReportHireDialog } from "@/features/referrals/components/report-hire-dialog";
+import { GrantDownload, MessageForm, ReferralActionBar, type PrimaryAction } from "@/features/referrals/components/referral-actions";
 import { HireResultHost } from "@/features/referrals/components/hire-result";
 import { DISCLOSURE_FIELDS, type DisclosureKey } from "@/features/referrals/disclosure";
 import { CLOSED_STATUSES, REFERRAL_STAGES, STAGE_INDEX, isDeclineReason, skillCoverage, type FitEvidence } from "@/features/referrals/review";
@@ -59,14 +57,17 @@ import { StatTile } from "@/components/shared/stat-tile";
 import { SkillChips } from "@/components/shared/skill-chips";
 import { ExpandableText } from "@/components/shared/expandable-text";
 import { InitialsAvatar } from "@/components/shared/initials-avatar";
-import { Flash } from "@/components/shared/flash";
 import { Button } from "@/components/ui/button";
+import { Alert, type AlertTone } from "@/components/ui/alert";
 import { REFERRAL_STATUS, commissionRuleLabel, type ARRANGEMENT, type SENIORITY } from "@/lib/labels";
 import { bpsToPercent } from "@/lib/money/format";
 import { cn } from "@/lib/utils";
 import { getFormatter, getGlobalT, getLocale, getT } from "@/i18n/server";
 import { INTL_LOCALE } from "@/i18n/config";
 import { countryNamer, mobilityLines } from "@/features/candidates/mobility";
+import { profileName } from "@/features/profile/display-name";
+import { ClosedOrgPill } from "@/features/organizations/components/closed-org-pill";
+import { isClosedOrg } from "@/features/organizations/closed";
 
 export async function generateMetadata() {
   return { title: (await getT("referrals"))("detail.title") };
@@ -155,6 +156,40 @@ function Label({ children }: { children: ReactNode }) {
   return <h3 className="mb-2 text-xs font-medium text-muted-foreground">{children}</h3>;
 }
 
+type Notice = { id: string; tone: "danger" | "warning" | "info" | "success" | "muted"; icon: LucideIcon; content: ReactNode; alert?: boolean };
+
+/** Notice tones map onto the shared Alert tones ("muted" is the neutral one). */
+const NOTICE_TONE: Record<Notice["tone"], AlertTone> = { danger: "danger", warning: "warning", info: "info", success: "success", muted: "neutral" };
+
+/** One prominent notice; the others stay one click away (folded, never dropped). */
+function Notices({ notices, moreLabel }: { notices: Notice[]; moreLabel: (count: number) => string }) {
+  if (!notices.length) return null;
+  const [top, ...rest] = notices;
+  return (
+    <div className="-mt-2 grid gap-2">
+      <Alert tone={NOTICE_TONE[top.tone]} icon={top.icon} role={top.alert ? "alert" : "status"}>
+        <span>{top.content}</span>
+      </Alert>
+      {rest.length ? (
+        <details className="group px-1 text-sm">
+          <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-md text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none [&::-webkit-details-marker]:hidden">
+            {moreLabel(rest.length)}
+            <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+          </summary>
+          <ul className="mt-2 grid gap-1.5">
+            {rest.map((n) => (
+              <li key={n.id} className="flex items-start gap-2 text-muted-foreground">
+                <n.icon className="mt-0.5 size-4 shrink-0" aria-hidden />
+                <span>{n.content}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
+    </div>
+  );
+}
+
 function Count({ n }: { n: number }) {
   return <span className="ml-2 rounded-full bg-muted px-2 py-0.5 align-middle text-xs font-medium text-muted-foreground tabular-nums">{n}</span>;
 }
@@ -221,6 +256,7 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
     : null;
   const snap = (d.profile?.snapshot ?? null) as Snapshot | null;
   const partner = (side === "source" ? r.target_org?.name : r.source_org?.name) ?? "";
+  const partnerClosed = isClosedOrg(side === "source" ? r.target_org : r.source_org);
   const st = REFERRAL_STATUS[r.status];
   // Partner jobs are hidden by RLS, so only the job owner can compare the profile with the requirements.
   const { data: job } =
@@ -268,10 +304,55 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
   const lockedToOwner = !!ownership && !ownership.canMove;
   const awaiting = r.status === "awaiting_candidate" && side === "source";
   const ownerActions = !lockedToOwner && (awaiting || d.transitions.length > 0 || (side === "source" && agreement?.status === "pending_source") || canRelease || !!claimCtx);
+  const pipelineHref = side === "target" && !ctx.settlementMode && PIPELINE_STAGES.includes(r.status as PipelineStage) ? `/workspace/${orgSlug}/referrals?tab=pipeline&job=${r.job_id}` : null;
   const hasActions = ownerActions || showRecord || showReport;
   // N9: a rotated request whose issuance or email failed keeps the old `sent_at` but has no live link
   // (`token_issued_at` null), so it counts as "not sent yet" with Resend as the primary action.
   const requestNotSent = !!request && (!request.sent_at || !request.token_issued_at);
+
+  // ---- AC-1: the one primary action for this viewer and status. Everything else goes to "More actions".
+  // Priority: confirm the split → resend a dead candidate link → answer an info request → the next pipeline
+  // step (accept → interviewing → offer), with Record hire taking over at the offer stage or when nothing else
+  // moves it forward → report a hire. Ending moves (decline, withdraw, release…) are never the primary.
+  const tos = ownerActions ? d.transitions.map((x) => x.to_status as string) : [];
+  const forward = (["accepted", "interviewing", "offer"] as const).find((s) => tos.includes(s));
+  const IN_PROGRESS = new Set<string>(["awaiting_candidate", "submitted", "under_review", "info_requested", "accepted", "interviewing", "offer"]);
+  const primary: PrimaryAction =
+    ownerActions && side === "source" && agreement?.status === "pending_source"
+      ? "agreement"
+      : ownerActions && awaiting && (!request || requestNotSent || isPast(request.expires_at))
+        ? "resend"
+        : side === "source" && r.status === "info_requested" && tos.includes("under_review")
+          ? "to:under_review"
+          : showRecord && (r.status === "offer" || !forward)
+            ? "recordHire"
+            : forward
+              ? `to:${forward}`
+              : side === "target" && tos.includes("under_review")
+                ? "to:under_review"
+                : // Reporting a hire is the fallback when the partner didn't record one: it's the next step only once
+                  // the referral is no longer moving. While it's in progress it stays under "More actions".
+                  showReport && !IN_PROGRESS.has(r.status)
+                  ? "reportHire"
+                  : null;
+  // S4-b (BR-6): A's filing limit, printed once: in the next-step sentence (or under it), never again in the timeline.
+  const filingLimit = showReport && sourceHire?.report_until
+    ? sourceHire.report_tail && sourceHire.report_tail_until
+      ? t("hireReport.limitTail", { date: f.date(sourceHire.report_tail_until), windowEnd: f.date(sourceHire.window_end) })
+      : t("hireReport.limit", { date: f.date(sourceHire.report_until) })
+    : null;
+  const doNext = (): string | null => {
+    switch (primary) {
+      case "agreement": return t("detail.next.do.agreement", { partner });
+      case "to:accepted": case "to:under_review": return t("detail.next.do.review");
+      case "to:interviewing": return t("detail.next.do.interviewing");
+      case "to:offer": return t("detail.next.do.offer");
+      case "recordHire": return t("detail.next.do.recordHire");
+      case "reportHire": return filingLimit;
+      default: return null;
+    }
+  };
+  const lockLine = lockedToOwner ? (ownership.name ? tp("ownedBy", { name: ownership.name }) : tp("ownerOnlyUnknown")) : null;
   const awaitingBody = () => {
     if (!request) return null;
     const email = request.destination;
@@ -319,9 +400,11 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
         }
       : r.status === "info_requested" && side === "source"
         ? { tone: "warning", icon: MessageCircleQuestion, title: t("detail.next.infoRequested", { partner }), body: reasonText(lastEvent?.reason) ?? t("detail.guidanceSource") }
-        : hasActions
-          ? { tone: "info", icon: ArrowRight, title: t("detail.next.yourMove"), body: side === "target" ? t("detail.guidanceTarget") : t("detail.guidanceSource") }
+        : hasActions && doNext()
+          ? { tone: "info", icon: ArrowRight, title: t("detail.next.yourMove"), body: doNext() }
           : { tone: "neutral", icon: Clock, title: t("detail.next.waiting", { partner }), body: reasonText(lastEvent?.reason) ?? t("detail.next.waitingBody") };
+  // The filing limit and the pipeline lock ride under the sentence when the sentence itself isn't about them.
+  const nextHint = [next.hint, primary !== "reportHire" ? filingLimit : null, lockLine].filter(Boolean).join(" ") || null;
 
   // ---- Profile facts. `undefined` = the field was not disclosed; `null` = disclosed but empty.
   const notShared = t("detail.notShared");
@@ -379,8 +462,9 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
         if (!hire.protected_until) return null;
         return { text: side === "source" ? t("detail.protectedUntil", { date: f.date(hire.protected_until) }) : t("detail.protectedUnlessReleased", { date: f.date(hire.protected_until) }) };
       case "closed": {
-        // Window ended, not in progress: A sees its filing limit (BR-6), B sees nothing.
-        if (!sourceHire?.report_until || !sourceHire.report_tail_until) return null;
+        // Window ended, not in progress: A sees its filing limit (BR-6), B sees nothing. Printed once (AC-2):
+        // when the next-step bar already carries it, the footer stays silent.
+        if (!sourceHire?.report_until || !sourceHire.report_tail_until || filingLimit) return null;
         if (!isPast(sourceHire.report_until)) return { filing: true, text: t("hireReport.limit", { date: f.date(sourceHire.report_until) }) };
         if (!isPast(sourceHire.report_tail_until)) return { filing: true, text: t("hireReport.limitTail", { date: f.date(sourceHire.report_tail_until), windowEnd: f.date(sourceHire.window_end ?? sourceHire.report_until) }) };
         return { filing: true, text: t("hireReport.limitClosed", { date: f.date(sourceHire.report_tail_until) }) };
@@ -409,6 +493,42 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
   };
   const tn = await getT("network");
 
+  // ---- AC-2: at most one prominent notice, highest priority first; the rest fold under "N more notices".
+  // Notices that repeat the next-step sentence are merged into it (awaiting-candidate flashes).
+  const notices: Notice[] = [];
+  if (r.sharing_revoked_at) {
+    notices.push({ id: "revoked", tone: "danger", icon: ShieldOff, content: <>{t("detail.revoked", { date: f.date(r.sharing_revoked_at) })} {side === "target" ? t("detail.revokedTarget") : t("detail.revokedSource")}</> });
+  }
+  if (r.claim_rejected_at && inReview) {
+    notices.push({
+      id: "claimRejected",
+      tone: "info",
+      icon: RotateCcw,
+      content: side === "target" ? t("detail.claimRejected.target", { date: f.date(r.claim_rejected_at) }) : t("detail.claimRejected.source", { date: f.date(r.claim_rejected_at), partner }),
+    });
+  }
+  // The awaiting sentence already says when the email wasn't sent / was sent: no second banner for it.
+  if (sp.notSent && !(awaiting && request)) notices.push({ id: "notSent", tone: "warning", icon: CircleAlert, alert: true, content: t("detail.awaitingNotSentFlash") });
+  if (sp.submitted) notices.push({ id: "submitted", tone: "success", icon: CheckCircle2, content: t("detail.submittedFlash", { partner }) });
+  if (sp.awaiting && request && !awaiting) notices.push({ id: "awaiting", tone: "success", icon: CheckCircle2, content: t("detail.awaitingFlash", { email: request.destination, partner }) });
+  if (profileChanges) notices.push({ id: "profile", tone: "muted", icon: UserRound, content: t("detail.profileUpdated", { fields: profileChanges }) });
+  // BR-38 (S4-i): the sourcing side only; never the hiring side.
+  if (sourceHire?.record_created_at) notices.push({ id: "record", tone: "muted", icon: Info, content: t("detail.recordCreated", { date: f.date(sourceHire.record_created_at) }) });
+  if (myReport) {
+    notices.push({
+      id: "report",
+      tone: "muted",
+      icon: Flag,
+      content: (
+        <>
+          {tn("report.youReported", { date: f.etDate(myReport.created_at) })}{" "}
+          <Link href={`/workspace/${orgSlug}/reports/${myReport.id}`} className="font-medium text-foreground underline underline-offset-4">{tn("report.youReportedLink")}</Link>
+        </>
+      ),
+    });
+  }
+  if (partnerJob?.status === "no_longer_member") notices.push({ id: "partnerJob", tone: "muted", icon: Info, content: tn("partner.noLongerMember", { org: partnerJob.org_name }) });
+
   return (
     // One shrinkable track: the sticky header's truncated title and the action bar can't widen the page at 375px (AC-62).
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -420,6 +540,7 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
           <span className="inline-flex flex-wrap items-center gap-2">
             <DirectionBadge direction={side === "source" ? "outbound" : "inbound"} label={t(side === "source" ? "direction.outbound.badge" : "direction.inbound.badge")} />
             <span>{side === "source" ? t("detail.sentTo", { partner }) : t("detail.receivedFrom", { partner })} · {f.date(r.submitted_at)}</span>
+            {partnerClosed ? <ClosedOrgPill label={t("closedOrg")} /> : null}
           </span>
         }
         title={d.candidateName ?? r.candidate_label}
@@ -435,49 +556,53 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
           </>
         }
       />
-      {myReport ? (
-        <p className="-mt-3 text-sm text-muted-foreground">
-          {tn("report.youReported", { date: f.etDate(myReport.created_at) })}{" "}
-          <Link href={`/workspace/${orgSlug}/reports/${myReport.id}`} className="font-medium text-foreground underline underline-offset-4">{tn("report.youReportedLink")}</Link>
+      {/* Next step first (AC-1): one sentence for this viewer and one primary button; the rest in "More actions". */}
+      <div id="referral-actions" className="flex scroll-mt-28 flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-border/60 bg-card px-4 py-3">
+        <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", TONE_SOFT[next.tone])} aria-hidden>
+          <next.icon className="size-4" />
+        </span>
+        <p className="min-w-0 flex-1 text-sm">
+          <span className="font-semibold">{next.title}</span>
+          {next.body ? <span className="text-muted-foreground"> · {next.body}</span> : null}
+          {nextHint ? <span className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">{lockLine ? <Lock className="mt-px size-3.5 shrink-0" aria-hidden /> : filingLimit ? <CalendarClock className="mt-px size-3.5 shrink-0" aria-hidden /> : null}{nextHint}</span> : null}
         </p>
-      ) : null}
-      {partnerJob?.status === "no_longer_member" ? <p className="-mt-3 text-sm text-muted-foreground">{tn("partner.noLongerMember", { org: partnerJob.org_name })}</p> : null}
-      {sp.submitted ? <Flash message={t("detail.submittedFlash", { partner })} /> : null}
-      {sp.awaiting && request ? <Flash message={t("detail.awaitingFlash", { email: request.destination, partner })} /> : null}
-      {sp.notSent ? (
-        <div role="alert" className="flex items-start gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning">
-          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("detail.awaitingNotSentFlash")}
-        </div>
-      ) : null}
-      {/* BR-38 (S4-i): the sourcing side only; never the hiring side. */}
-      {sourceHire?.record_created_at ? (
-        <p className="flex items-start gap-2 rounded-2xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
-          <Info className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("detail.recordCreated", { date: f.date(sourceHire.record_created_at) })}
-        </p>
-      ) : null}
-      {profileChanges ? (
-        <p className="flex items-start gap-2 rounded-2xl bg-muted/50 px-4 py-3 text-sm text-muted-foreground">
-          <UserRound className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("detail.profileUpdated", { fields: profileChanges })}
-        </p>
-      ) : null}
-
-      {r.sharing_revoked_at ? (
-        <div role="status" className="flex items-start gap-2 rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">
-          <ShieldOff className="mt-0.5 size-4 shrink-0" aria-hidden />
-          {t("detail.revoked", { date: f.date(r.sharing_revoked_at) })} {side === "target" ? t("detail.revokedTarget") : t("detail.revokedSource")}
-        </div>
-      ) : null}
-
-      {r.claim_rejected_at && inReview ? (
-        <div role="status" className="flex items-start gap-2 rounded-2xl bg-info-soft px-4 py-3 text-sm">
-          <RotateCcw className="mt-0.5 size-4 shrink-0 text-info" aria-hidden />
-          <span>
-            {side === "target"
-              ? t("detail.claimRejected.target", { date: f.date(r.claim_rejected_at) })
-              : t("detail.claimRejected.source", { date: f.date(r.claim_rejected_at), partner })}
-          </span>
-        </div>
-      ) : null}
+        {hasActions || pipelineHref ? (
+          <ReferralActionBar
+            orgSlug={orgSlug}
+            referralId={r.id}
+            version={r.version}
+            side={side}
+            status={r.status}
+            transitions={ownerActions ? d.transitions : []}
+            primary={primary}
+            agreement={ownerActions && side === "source" && agreement?.status === "pending_source" ? <AgreementDialog orgSlug={orgSlug} referralId={r.id} terms={terms} agreement={agreement} /> : null}
+            resend={ownerActions && awaiting}
+            withdraw={side === "source" ? { canRelease: !!source?.can_release_on_withdraw, counts: !!source?.counts, partner, ownershipUntil: r.ownership_protected_until ?? "" } : undefined}
+            release={ownerActions && canRelease ? { partner, ownershipUntil: r.ownership_protected_until ?? "" } : null}
+            claim={ownerActions ? claimCtx : null}
+            recordHire={showRecord && targetHire ? { hire: targetHire, terms, partner, defaultCurrency: ctx.currency } : null}
+            reportHire={showReport && sourceHire ? {
+              href: `/workspace/${orgSlug}/referrals/${r.id}?reportHire=1`,
+              node: (
+                <HireReportDialog
+                  key={sp.reportHire ? "open" : "closed"}
+                  orgSlug={orgSlug}
+                  referralId={r.id}
+                  partner={partner}
+                  defaultRole={r.job_title_snapshot}
+                  primary={primary === "reportHire"}
+                  deliveredAt={sourceHire.delivered_at}
+                  tail={!!sourceHire.report_tail}
+                  windowEnd={sourceHire.window_end}
+                  defaultOpen={!!sp.reportHire}
+                />
+              ),
+            } : null}
+            pipelineHref={pipelineHref}
+          />
+        ) : null}
+      </div>
+      <Notices notices={notices} moreLabel={(count) => t("detail.moreNotices", { count })} />
 
       {/* Where it stands + what happens next */}
       <section className="grid gap-3">
@@ -497,9 +622,9 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
                   <div className={cn("h-1.5 rounded-full", neutralStop ? "bg-muted-foreground/60" : stopped ? "bg-danger" : done ? "bg-foreground" : "bg-border")} />
                   <div className="mt-3 flex items-center gap-1.5">
                     {neutralStop ? (
-                      <span className="grid size-4 shrink-0 place-items-center rounded-full bg-muted-foreground/70 text-white dark:text-black" aria-hidden><Info className="size-2.5" strokeWidth={3} /></span>
+                      <span className="grid size-4 shrink-0 place-items-center rounded-full bg-muted-foreground/70 text-on-solid" aria-hidden><Info className="size-2.5" strokeWidth={3} /></span>
                     ) : stopped ? (
-                      <span className="grid size-4 shrink-0 place-items-center rounded-full bg-danger text-white dark:text-black" aria-hidden><X className="size-2.5" strokeWidth={3} /></span>
+                      <span className="grid size-4 shrink-0 place-items-center rounded-full bg-danger text-on-solid" aria-hidden><X className="size-2.5" strokeWidth={3} /></span>
                     ) : done && !isCurrent ? (
                       <span className="grid size-4 shrink-0 place-items-center rounded-full bg-foreground text-background" aria-hidden><Check className="size-2.5" strokeWidth={3} /></span>
                     ) : (
@@ -518,71 +643,6 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
           </ol>
         </Panel>
 
-        <div id="referral-actions" className="flex scroll-mt-28 flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-border/60 bg-card px-4 py-3">
-          <span className={cn("grid size-9 shrink-0 place-items-center rounded-full", TONE_SOFT[next.tone])} aria-hidden>
-            <next.icon className="size-4" />
-          </span>
-          <p className="min-w-0 flex-1 text-sm">
-            <span className="font-semibold">{next.title}</span>
-            {next.body ? <span className="text-muted-foreground"> · {next.body}</span> : null}
-            {next.hint ? <span className="mt-1 block text-xs text-muted-foreground">{next.hint}</span> : null}
-          </p>
-          {hasActions ? (
-            <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-              {ownerActions && side === "source" && agreement?.status === "pending_source" ? <AgreementDialog orgSlug={orgSlug} referralId={r.id} terms={terms} agreement={agreement} /> : null}
-              {ownerActions && awaiting ? <ResendCandidateButton orgSlug={orgSlug} referralId={r.id} primary={!request || requestNotSent || isPast(request.expires_at)} /> : null}
-              {ownerActions ? <TransitionButtons
-                orgSlug={orgSlug}
-                referralId={r.id}
-                version={r.version}
-                transitions={d.transitions}
-                side={side}
-                status={r.status}
-                withdraw={source ? { canRelease: source.can_release_on_withdraw, counts: source.counts, partner, ownershipUntil: r.ownership_protected_until ?? "" } : undefined}
-                afterNegative={claimCtx ? <PriorPresentationClaimDialog orgSlug={orgSlug} ctx={claimCtx} /> : null}
-              /> : null}
-              {ownerActions && canRelease ? <ReleaseDialog orgSlug={orgSlug} referralId={r.id} partner={partner} ownershipUntil={r.ownership_protected_until ?? ""} /> : null}
-              {showRecord && targetHire ? (
-                <ReportHireDialog orgSlug={orgSlug} referralId={r.id} hire={targetHire} terms={terms} partner={partner} defaultCurrency={ctx.currency} />
-              ) : null}
-              {showReport && sourceHire ? (
-                <HireReportDialog
-                  key={sp.reportHire ? "open" : "closed"}
-                  orgSlug={orgSlug}
-                  referralId={r.id}
-                  partner={partner}
-                  deliveredAt={sourceHire.delivered_at}
-                  tail={!!sourceHire.report_tail}
-                  windowEnd={sourceHire.window_end}
-                  defaultOpen={!!sp.reportHire}
-                />
-              ) : null}
-            </div>
-          ) : null}
-          {/* S4-b: A's filing limit under the action bar (BR-6). */}
-          {showReport && sourceHire?.report_until ? (
-            <p className="flex w-full items-start gap-2 text-xs text-pretty text-muted-foreground">
-              <CalendarClock className="mt-px size-3.5 shrink-0" aria-hidden />
-              {sourceHire.report_tail && sourceHire.report_tail_until
-                ? t("hireReport.limitTail", { date: f.date(sourceHire.report_tail_until), windowEnd: f.date(sourceHire.window_end) })
-                : t("hireReport.limit", { date: f.date(sourceHire.report_until) })}
-            </p>
-          ) : null}
-          {lockedToOwner ? (
-            <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
-              <Lock className="size-4 shrink-0" aria-hidden />
-              {ownership.name ? tp("ownedBy", { name: ownership.name }) : tp("ownerOnlyUnknown")}
-            </p>
-          ) : null}
-          {side === "target" && !ctx.settlementMode && PIPELINE_STAGES.includes(r.status as PipelineStage) ? (
-            <Button variant="ghost" asChild>
-              <Link href={`/workspace/${orgSlug}/referrals?tab=pipeline&job=${r.job_id}`}>
-                <KanbanSquare className="size-4" aria-hidden />
-                {tp("viewInPipeline")}
-              </Link>
-            </Button>
-          ) : null}
-        </div>
         {claim && source ? <ClaimPanel side="source" claim={source.claim!} orgSlug={orgSlug} referralId={r.id} partner={partner} /> : null}
         {claim && target ? <ClaimPanel side="target" claim={target.claim!} orgSlug={orgSlug} referralId={r.id} partner={partner} authCheckRequestedAt={targetHire?.auth_check_requested_at ?? null} /> : null}
         {authCheck ? <AuthCheckPanel orgSlug={orgSlug} referralId={r.id} check={authCheck} /> : null}
@@ -743,7 +803,7 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
               <ul className="mb-4 grid gap-3">
                 {d.messages.map((m) => {
                   const mine = m.author_side === side;
-                  const author = mine ? t("detail.you") : m.author?.full_name || t("detail.partnerRecruiter", { partner });
+                  const author = mine ? t("detail.you") : profileName(m.author, tg("common.deletedUser")) || t("detail.partnerRecruiter", { partner });
                   return (
                     <li key={m.id} className={cn("flex max-w-[85%] items-end gap-2", mine && "ml-auto flex-row-reverse")}>
                       {!mine ? <InitialsAvatar name={author} className="size-7 text-[10px]" /> : null}

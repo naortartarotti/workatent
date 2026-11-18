@@ -109,42 +109,59 @@ test("QA-N10-04: the accept page's Back link never leaves the app origin", async
   expect(new URL(resolved).origin).toBe(new URL(baseURL!).origin);
 });
 
-test("onboarding Rules step: two unticked boxes, language switch unticks, acceptances stored with the shown locale (AC-14, AC-15, AC-17)", async ({ page }) => {
+// UX simplification: onboarding is one screen with no language switch; the Rules are accepted in the UI's
+// locale (fr UI → fr-CA). The language switch (AC-17) lives on the gate and re-acceptance pages, tested below.
+test("onboarding: one unticked combined statement, the create button waits for it, both acceptances stored with the shown locale (AC-14, AC-15)", async ({ page, context, baseURL }) => {
   const user = await createAccount("QA10 Founder", { acceptRules: false }); // a brand-new user: no acceptance yet
   await signIn(page, user, /\/onboarding/);
+  await context.addCookies([{ name: "mh-locale", value: "fr", url: baseURL! }]);
+  await page.reload();
   const slug = `qa10-onb-${randomUUID().slice(0, 6)}`;
-  await page.getByLabel("Organization name").fill(`QA10 Onboarding ${slug}`);
-  await page.getByLabel("Workspace URL").fill(slug);
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Step 2 of 4", { exact: false })).toBeVisible();
-  await page.getByRole("button", { name: "Continue" }).click();
-  await expect(page.getByText("Step 3 of 4", { exact: false })).toBeVisible();
+  await page.locator("#name").fill(`QA10 Onboarding ${slug}`);
+  await page.locator("#country").click();
+  await page.getByRole("option", { name: "Canada", exact: true }).click();
+  await page.getByRole("button", { name: "Modifier" }).click();
+  await page.locator("#slug").fill(slug);
+  // One combined statement (personal + on behalf of the org); both acceptances are still stored (below).
   const boxes = page.getByRole("checkbox");
-  await expect(boxes).toHaveCount(2);
+  await expect(boxes).toHaveCount(1);
   await expect(boxes.nth(0)).not.toBeChecked();
-  await expect(boxes.nth(1)).not.toBeChecked();
-  const cont = page.getByRole("button", { name: "Continue" });
-  await expect(cont).toBeDisabled();
-  await expect(page.getByText("Tick both boxes to continue.")).toBeVisible();
+  const create = page.getByRole("button", { name: "Créer l'organisation" });
+  await expect(create).toBeDisabled();
+  await expect(page.getByText("Cochez la case pour continuer.")).toBeVisible();
+  // The onboarding card has no language switch (the text opens on /network-rules in a new tab).
+  await expect(page.locator("button[lang][aria-pressed]")).toHaveCount(0); // the rules language switch (gate/reaccept only)
   await boxes.nth(0).check();
-  await expect(cont).toBeDisabled();
-  await boxes.nth(1).check();
-  await expect(cont).toBeEnabled();
-  // Switching the language unticks both and says so (AC-17).
-  await page.getByRole("button", { name: "Français" }).click();
-  await expect(boxes.nth(0)).not.toBeChecked();
-  await expect(boxes.nth(1)).not.toBeChecked();
-  await expect(page.getByText("The language changed. Tick the boxes again.")).toBeVisible();
-  await boxes.nth(0).check();
-  await boxes.nth(1).check();
-  await cont.click();
-  await page.getByRole("button", { name: /Create organization/ }).click();
+  await expect(create).toBeEnabled();
+  await create.click();
   await page.waitForURL(`**/workspace/${slug}/overview`);
   const db = admin();
   const { data: org } = await db.from("organizations").select("id").eq("slug", slug).single();
   const { data: oa } = await db.from("network_rules_org_acceptances").select("locale, accepted_by").eq("organization_id", org!.id);
   const { data: ma } = await db.from("network_rules_member_acceptances").select("locale").eq("user_id", user.id);
   expect(oa).toEqual([{ locale: "fr-CA", accepted_by: user.id }]);
+  expect(ma).toEqual([{ locale: "fr-CA" }]);
+});
+
+test("gate: switching the language unticks the box and says so; the acceptance is stored in the language shown (AC-17)", async ({ page }) => {
+  const owner = await createAccount("QA10 Gate Owner");
+  const org = await createOrg(owner, `QA10 Gate ${randomUUID().slice(0, 6)}`);
+  const member = await createAccount("QA10 Gate Member", { acceptRules: false });
+  const { error } = await admin().from("organization_memberships").insert({ organization_id: org.id, user_id: member.id, role: "recruiter", status: "active" });
+  if (error) throw error;
+  await signIn(page, member);
+  const box = page.getByRole("checkbox", { name: /accept them personally/ });
+  const accept = page.getByRole("button", { name: "Accept and continue" });
+  await box.check();
+  await expect(accept).toBeEnabled();
+  await page.getByRole("button", { name: "Français" }).click();
+  await expect(page.getByRole("checkbox")).not.toBeChecked();
+  await expect(page.getByText("The language changed. Tick the boxes again.")).toBeVisible();
+  await expect(accept).toBeDisabled();
+  await page.getByRole("checkbox").check();
+  await accept.click();
+  await expect(page.getByText("Network Rules accepted.")).toBeVisible();
+  const { data: ma } = await admin().from("network_rules_member_acceptances").select("locale").eq("user_id", member.id);
   expect(ma).toEqual([{ locale: "fr-CA" }]);
 });
 

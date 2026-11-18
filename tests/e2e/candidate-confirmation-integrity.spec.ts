@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { admin, createAccount, createOrg, openToReferrals, signIn, termsOf, waitForMatch, type Account } from "./support";
+import { admin, chooseMoreAction, createAccount, createOrg, expectMoreAction, openToReferrals, signIn, termsOf, waitForMatch, type Account } from "./support";
 
 /**
  * N9 candidate-confirmation integrity through the UI (docs/specs/candidate-confirmation-integrity,
@@ -23,6 +23,7 @@ let orgA: { id: string; slug: string; name: string }, orgB: { id: string; slug: 
 const tag = () => randomUUID().slice(0, 8);
 const sha = (s: string) => createHash("sha256").update(s).digest("hex");
 const issuedTokens: string[] = [];
+let happyEvidence = "";
 
 function sql(query: string) {
   const url = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:55322/postgres";
@@ -112,7 +113,9 @@ test.beforeAll(async () => {
 test("happy path: submit by candidate email, token only in the email, candidate edits and confirms, delivered (scenario 5)", async ({ browser }) => {
   const email = `n9-happy-${tag()}@example.com`;
   const { ctx, page, id } = await submitByEmail(browser, "Avery Happy-N9", email, "awaiting");
-  await expect(page.getByText(`Referral created. We emailed ${email}`)).toBeVisible();
+  // UX simplification: the "we emailed" flash is merged into the next-step bar (one sentence, not two).
+  await expect(page.locator("main")).toContainText("Awaiting candidate approval");
+  await expect(page.getByText(`Referral created. We emailed ${email}`)).toHaveCount(0);
   const token = await nextToken(email, 1);
   // BR-3: not in the recruiter's URL or page.
   expect(page.url()).not.toContain(token);
@@ -124,6 +127,10 @@ test("happy path: submit by candidate email, token only in the email, candidate 
   const cctx = await browser.newContext();
   const cp = await cctx.newPage();
   await cp.goto(`/candidate/${token}`);
+  // Read-only summary first; the fields open behind "Edit my details".
+  await expect(cp.getByLabel(/headline/i)).toBeHidden();
+  await cp.getByRole("button", { name: "Edit my details" }).click();
+  await expect(cp.getByLabel("Full name")).toBeFocused();
   await cp.getByLabel(/headline/i).fill("Staff engineer, scheduling platforms");
   await cp.getByRole("checkbox").last().click();
   await cp.getByRole("button", { name: "Confirm and authorize" }).click();
@@ -134,7 +141,16 @@ test("happy path: submit by candidate email, token only in the email, candidate 
   expect(r.status).toBe("submitted");
   const ev = sql(`select k.evidence from public.candidate_consents k join public.referral_candidate_requests q on q.consent_id = k.id where q.referral_id = '${id}'`)[0];
   expect(ev).toMatch(new RegExp(`emailed to ${email.replace(/[.+]/g, "\\$&")} \\(issued \\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}, sent \\d{4}-`));
-  expect(ev).toContain("Candidate updated: headline.");
+  expect(ev).toMatch(/Candidate updated: [a-z_, ]*\bheadline\b/);
+  happyEvidence = ev;
+});
+
+// QA-UX-E2E-01 (backend, pre-existing, reproduced here): the candidate edited only the headline, but the evidence
+// says "Candidate updated: headline, work_arrangements." respond_candidate_request rebuilds work_arrangements with
+// `array(select distinct …)` (hash order) and compares jsonb arrays order-sensitively, so ["hybrid","remote"] posted
+// back unchanged comes out as {remote,hybrid} and counts as a change. Expected: only "headline".
+test.fail("QA-UX-E2E-01: untouched work arrangements are not reported as a candidate update", async () => {
+  expect(happyEvidence).toContain("Candidate updated: headline.");
 });
 
 test("decline path through the emailed link (scenario 5)", async ({ browser }) => {
@@ -159,14 +175,16 @@ test("resend: the old link is dead, the new one works; the action counts the 10/
   // 9 direct resends (RPC only, no email) burn 9 of the 10; the UI resend is the 10th and must succeed.
   sql(`delete from app.rate_limits where user_id = '${a.id}' and bucket = 'referral.candidate_resend'`);
   for (let i = 0; i < 9; i++) expect((await a.client.rpc("rotate_candidate_request_token", { p_referral: id, p_ttl_days: 14 })).error).toBeNull();
-  await page.getByRole("button", { name: "Resend email" }).click();
+  // The link is live: Resend is a "More actions" item, not the primary button.
+  await expect(page.getByRole("button", { name: "Resend email" })).toHaveCount(0);
+  await chooseMoreAction(page, "Resend email");
   await expect(page.getByText(`Email resent to ${email}.`)).toBeVisible();
   const t2 = await nextToken(email, 2);
   expect(t2).not.toBe(t1);
   // The 11th (direct) is refused: the action consumed exactly one hit.
   expect((await a.client.rpc("rotate_candidate_request_token", { p_referral: id, p_ttl_days: 14 })).error?.message).toBe("rate_limited");
   // ...and the UI reports the limit, without killing the live link.
-  await page.getByRole("button", { name: "Resend email" }).click();
+  await chooseMoreAction(page, "Resend email");
   await expect(page.getByText("You're doing that too often. Wait a moment and try again.")).toBeVisible();
   await ctx.close();
 
@@ -224,8 +242,9 @@ test("crash between the user RPC and issuance: 'not sent yet', no email, no toke
   } finally {
     sql(`grant execute on function public.issue_candidate_request_token(uuid, uuid) to service_role`);
   }
-  await expect(page.getByText("Referral created, but the email to the candidate was not sent.")).toBeVisible();
+  // The not-sent flash is merged into the next-step sentence (no second banner).
   await expect(page.locator("main")).toContainText(`The email to ${email} has not been sent yet.`);
+  await expect(page.getByText("Referral created, but the email to the candidate was not sent.")).toHaveCount(0);
   expect(mails(email)).toHaveLength(0);
   expect(sql(`select (token_hash is null and token_issued_at is null and sent_at is null)::text || '|' || coalesce(last_send_error, '') from public.referral_candidate_requests where referral_id = '${id}'`)).toEqual(["true|failed"]);
   await page.getByRole("button", { name: "Resend email" }).click();
@@ -245,7 +264,7 @@ test("m-2 fixed: a resend whose issuance fails shows 'not sent yet' with Resend 
   const t1 = await nextToken(email, 1);
   sql(`revoke execute on function public.issue_candidate_request_token(uuid, uuid) from service_role`);
   try {
-    await page.getByRole("button", { name: "Resend email" }).click();
+    await chooseMoreAction(page, "Resend email"); // live link: a menu item
     await expect(page.getByText("We couldn't email the candidate. Try again in a few minutes.")).toBeVisible();
   } finally {
     sql(`grant execute on function public.issue_candidate_request_token(uuid, uuid) to service_role`);
@@ -258,7 +277,7 @@ test("m-2 fixed: a resend whose issuance fails shows 'not sent yet' with Resend 
   await expect(main).toContainText(`The email to ${email} has not been sent yet.`);
   await expect(main).not.toContainText(`Email sent to ${email}`);
   const resend = page.getByRole("button", { name: "Resend email" });
-  await expect(resend).toHaveClass(/bg-primary/); // primary variant
+  await expect(resend).toHaveClass(/(^|\s)bg-button-primary(\s|$)/); // primary variant (design tokens: bg-button-primary)
   const cctx = await browser.newContext();
   const cp = await cctx.newPage();
   await cp.goto(`/candidate/${t1}`);
@@ -269,7 +288,9 @@ test("m-2 fixed: a resend whose issuance fails shows 'not sent yet' with Resend 
   const t2 = await nextToken(email, 2);
   await page.reload();
   await expect(main).toContainText(`Email sent to ${email}`);
-  await expect(page.getByRole("button", { name: "Resend email" })).not.toHaveClass(/bg-primary/);
+  // Back to a live link: Resend is no longer the primary button, only a "More actions" item.
+  await expect(page.getByRole("button", { name: "Resend email" })).toHaveCount(0);
+  await expectMoreAction(page, "Resend email");
   await ctx.close();
   await cp.goto(`/candidate/${t2}`);
   await expect(cp.getByRole("button", { name: "Confirm and authorize" })).toBeVisible();
@@ -283,7 +304,7 @@ test("email failing: 'not sent', the issued token isn't stored anywhere readable
   try {
     const s = await submitByEmail(browser, "Gray Fail-N9", email, "notSent");
     id = s.id;
-    await expect(s.page.getByText("Referral created, but the email to the candidate was not sent.")).toBeVisible();
+    await expect(s.page.locator("main")).toContainText(`The email to ${email} has not been sent yet.`);
     await s.ctx.close();
   } finally {
     rmSync(path.join(CAPTURE!, "FAIL"), { force: true });

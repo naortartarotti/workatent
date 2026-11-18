@@ -9,7 +9,7 @@
     "start": "next start",
     "worker": "tsx --conditions=react-server scripts/worker.mts",
     "worker:once": "tsx --conditions=react-server scripts/worker.mts --once",
-    "lint": "eslint",
+    "lint": "eslint && node scripts/check-tokens.mjs",
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "test": "vitest run",

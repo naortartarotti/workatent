@@ -1,15 +1,15 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRequestContext } from "@/server/auth/context";
 import { getPlacement, getPlacementFeeState } from "@/features/commissions/queries";
 import { BusinessDeadline } from "@/features/referrals/components/business-deadline";
 import { ledgerBalances, projectedSplit } from "@/features/commissions/domain";
-import { DisputeButton, EvidenceDialog, InvoiceDialog, ReviewEvidenceButtons } from "@/features/commissions/components/finance-forms";
+import { PlacementActions, ReviewEvidenceButtons, type PlacementPrimary } from "@/features/commissions/components/finance-forms";
 import { Panel } from "@/components/shared/card";
+import { Alert } from "@/components/ui/alert";
 import { PageHeader, SectionTitle } from "@/components/shared/page-header";
 import { StatusPill } from "@/components/shared/status-pill";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Flash } from "@/components/shared/flash";
-import { Button } from "@/components/ui/button";
 import { PLACEMENT_STATUS, commissionRuleLabel } from "@/lib/labels";
 import { minorToMajorString } from "@/lib/money/format";
 import { computeFee, type FeeDifferenceReason } from "@/lib/money/terms";
@@ -56,6 +56,12 @@ export default async function PlacementPage({ params, searchParams }: PageProps<
   const locked = ["settled", "cancelled", "disputed"].includes(p.status);
   const openDispute = d.disputes.find((x) => x.status === "open");
   const payable = ["commission_payable", "payment_partially_verified"].includes(p.status);
+  // AC-5: the job owner records the money; one primary per status (invoice → client payment → payouts).
+  const canFinance = side === "target" && !locked && !feePending;
+  const primary: PlacementPrimary = !canFinance ? null : payable ? "payout" : d.invoices.length ? "payment" : "invoice";
+  // Evidence prefills from figures the page already has: invoiced fee not yet received, each party's outstanding share.
+  const invoicedMinor = d.invoices.reduce((sum, i) => sum + (i.currency === cur ? i.amount_minor : 0), 0);
+  const majorOrBlank = (minor: number) => (minor > 0 ? minorToMajorString(minor, cur) : "");
 
   /**
    * S9 Fee-pending panel (BR-31, spec §2.4): the hire counts, the fee details aren't in yet. The estimate line is
@@ -168,8 +174,7 @@ export default async function PlacementPage({ params, searchParams }: PageProps<
               <span className="text-muted-foreground">{p.fee_difference_note ? t("detail.fee.note", { note: p.fee_difference_note }) : t("detail.fee.noNote")}</span>
             </p>
             {/* Neutral callout (RD-031): no warning or danger tone, side-specific. */}
-            <div role="status" className="flex items-start gap-2 rounded-2xl bg-muted/50 px-4 py-3 text-sm text-foreground">
-              <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <Alert tone="neutral" icon={Info} contentClassName="text-pretty">
               <div className="grid gap-1 text-pretty">
                 {!lower ? (
                   <p>{t("detail.fee.higher")}</p>
@@ -182,7 +187,7 @@ export default async function PlacementPage({ params, searchParams }: PageProps<
                   </>
                 )}
               </div>
-            </div>
+            </Alert>
           </div>
         ) : null}
       </Panel>
@@ -210,7 +215,7 @@ export default async function PlacementPage({ params, searchParams }: PageProps<
       {sp.created ? <Flash message={t("detail.flashCreated")} /> : null}
 
       {openDispute ? (
-        <div role="status" className="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{t("detail.disputeOpen", { date: f.date(openDispute.created_at), reason: openDispute.reason })}</div>
+        <Alert tone="danger" role="status">{t("detail.disputeOpen", { date: f.date(openDispute.created_at), reason: openDispute.reason })}</Alert>
       ) : null}
 
       {feePanel}
@@ -234,19 +239,19 @@ export default async function PlacementPage({ params, searchParams }: PageProps<
         ))}
       </div>
 
-      <Panel className="flex flex-wrap items-center gap-2">
-        {side === "target" && !locked && !feePending ? (
-          <>
-            <InvoiceDialog orgSlug={orgSlug} placementId={p.id} currency={cur} defaultAmount={minorToMajorString(p.contracted_fee_minor ?? 0, cur)} />
-            {d.invoices.length ? <EvidenceDialog orgSlug={orgSlug} placementId={p.id} currency={cur} kinds={["client_payment", "client_refund"]} label={t("detail.recordClientPayment")} /> : null}
-            {payable ? (
-              <EvidenceDialog orgSlug={orgSlug} placementId={p.id} currency={cur} kinds={["sourcing_payout", "platform_remittance"]} label={t("detail.recordPayout")} />
-            ) : null}
-          </>
-        ) : null}
-        {!locked ? <DisputeButton orgSlug={orgSlug} placementId={p.id} /> : null}
-        <Button variant="ghost" asChild><Link href={`/workspace/${orgSlug}/referrals/${p.referral?.id}`}>{t("detail.openReferral")}</Link></Button>
-        <p className="ml-auto text-xs text-muted-foreground">{t("detail.agreement", { rule: commissionRuleLabel(a.rule_name, tg), version: String(a.rule_version), terms: a.terms_version })}</p>
+      <Panel className="flex flex-wrap items-center gap-x-4 gap-y-3">
+        <PlacementActions
+          orgSlug={orgSlug}
+          placementId={p.id}
+          currency={cur}
+          primary={primary}
+          invoice={canFinance ? { defaultAmount: minorToMajorString(p.contracted_fee_minor ?? 0, cur) } : null}
+          payment={canFinance && d.invoices.length ? { amount: majorOrBlank(invoicedMinor - b.received) } : null}
+          payout={canFinance && payable ? { sourcing: majorOrBlank(b.sourcingOutstanding), platform: majorOrBlank(b.platformOutstanding) } : null}
+          dispute={!locked}
+          referralHref={p.referral?.id ? `/workspace/${orgSlug}/referrals/${p.referral.id}` : null}
+        />
+        <p className="text-xs text-muted-foreground sm:ml-auto">{t("detail.agreement", { rule: commissionRuleLabel(a.rule_name, tg), version: String(a.rule_version), terms: a.terms_version })}</p>
       </Panel>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-2">
@@ -291,22 +296,26 @@ export default async function PlacementPage({ params, searchParams }: PageProps<
           {d.ledger.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("detail.ledgerEmpty")}</p>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <caption className="sr-only">{t("detail.ledgerCaption")}</caption>
-                <thead><tr className="border-b border-border text-left text-muted-foreground"><th scope="col" className="py-2 font-medium">{t("detail.entry")}</th><th scope="col" className="py-2 font-medium">{t("detail.partyColumn")}</th><th scope="col" className="py-2 text-right font-medium">{t("detail.amount")}</th></tr></thead>
-                <tbody>
-                  {d.ledger.map((l) => (
-                    <tr key={l.id} className="border-b border-border/60 last:border-0">
-                      <td className="py-2"><span className="capitalize">{t(`detail.entryType.${l.entry_type}`)}</span><span className="block text-xs text-muted-foreground">{f.date(l.created_at)}{l.memo ? ` · ${l.memo}` : ""}</span></td>
-                      <td className="py-2">{t(`party.${l.party}`)}</td>
-                      {/* Reversals and payouts are muted; a negative job-owner allocation (I < C) isn't a reversal. */}
-                      <td className={`py-2 text-right tabular-nums ${l.amount_minor < 0 && l.entry_type !== "allocation" ? "text-muted-foreground" : ""}`}>{money(l.amount_minor, l.currency)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <Table variant="panel" stackOnMobile containerClassName="-mx-5 w-auto">
+              <TableCaption className="sr-only">{t("detail.ledgerCaption")}</TableCaption>
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">{t("detail.entry")}</TableHead>
+                  <TableHead scope="col">{t("detail.partyColumn")}</TableHead>
+                  <TableHead scope="col" className="text-right">{t("detail.amount")}</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {d.ledger.map((l) => (
+                  <TableRow key={l.id}>
+                    <TableCell><span className="capitalize">{t(`detail.entryType.${l.entry_type}`)}</span><span className="block text-xs text-muted-foreground">{f.date(l.created_at)}{l.memo ? ` · ${l.memo}` : ""}</span></TableCell>
+                    <TableCell data-label={t("detail.partyColumn")}>{t(`party.${l.party}`)}</TableCell>
+                    {/* Reversals and payouts are muted; a negative job-owner allocation (I < C) isn't a reversal. */}
+                    <TableCell data-label={t("detail.amount")} className={`text-right tabular-nums ${l.amount_minor < 0 && l.entry_type !== "allocation" ? "text-muted-foreground" : ""}`}>{money(l.amount_minor, l.currency)}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
           )}
           <h3 className="mt-6 mb-2 text-sm font-semibold">{t("detail.statusHistory")}</h3>
           <ol className="grid gap-1.5 text-sm">

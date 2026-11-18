@@ -4,8 +4,10 @@ import { ArrowLeft, Check, Clock, ShieldCheck, X } from "lucide-react";
 import { can, getRequestContext } from "@/server/auth/context";
 import { env } from "@/server/env";
 import { Panel } from "@/components/shared/card";
+import { Alert } from "@/components/ui/alert";
 import { SectionTitle } from "@/components/shared/page-header";
 import { StatusPill } from "@/components/shared/status-pill";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getConnector } from "@/features/connectors/catalog";
 import { ConnectorTile } from "@/features/connectors/components/connector-tile";
 import { ConnectForm } from "@/features/connectors/components/connect-form";
@@ -15,6 +17,7 @@ import { ConnectionStatus } from "@/features/connectors/components/connection-st
 import { CopyBlock, CreateApiKeyForm, RevokeKeyButton } from "@/features/connectors/components/api-keys";
 import { listApiKeys, listConnections } from "@/features/connectors/queries";
 import { getFormatter, getT } from "@/i18n/server";
+import { profileName } from "@/features/profile/display-name";
 
 export async function generateMetadata({ params }: PageProps<"/workspace/[orgSlug]/settings/connectors/[provider]">) {
   const { provider } = await params;
@@ -27,11 +30,12 @@ export default async function ConnectorPage({ params }: PageProps<"/workspace/[o
   if (!def) notFound();
   const ctx = await getRequestContext(orgSlug);
   const manage = can(ctx, "integrations:manage");
-  const [connections, keys, t, f] = await Promise.all([
+  const [connections, keys, t, f, tc] = await Promise.all([
     def.mode === "api" ? Promise.resolve([]) : listConnections(ctx, def.id),
     def.mode === "api" && manage ? listApiKeys(ctx) : Promise.resolve([]),
     getT("connectors"),
     getFormatter(),
+    getT("common"),
   ]);
   const p = (key: string) => t(`providers.${def.id}.${key}` as never);
   const apiBase = `${env.NEXT_PUBLIC_APP_URL ?? ""}/api/v1`;
@@ -80,10 +84,9 @@ export default async function ConnectorPage({ params }: PageProps<"/workspace/[o
               </ol>
             </div>
           ) : null}
-          <p className="flex gap-2 rounded-2xl bg-muted/60 p-3 text-xs text-muted-foreground">
-            <ShieldCheck className="size-4 shrink-0 text-foreground" aria-hidden />
+          <Alert tone="neutral" icon={ShieldCheck} role={undefined} className="p-3 text-xs">
             {def.entities.includes("candidates") ? t("detail.privacyCandidates") : t("detail.privacyJobs")}
-          </p>
+          </Alert>
         </Panel>
 
         <Panel className="grid content-start gap-4">
@@ -124,7 +127,7 @@ export default async function ConnectorPage({ params }: PageProps<"/workspace/[o
                       <span className="min-w-0 flex-1">
                         <span className="block font-medium">{k.name} <code className="ml-1 text-xs font-normal text-muted-foreground">{k.prefix}…</code></span>
                         <span className="block text-xs text-muted-foreground">
-                          {t("api.keyMeta", { who: k.creator?.full_name || k.creator?.email || "—", created: f.date(k.created_at) })}
+                          {t("api.keyMeta", { who: profileName(k.creator, tc("deletedUser")) || k.creator?.email || "—", created: f.date(k.created_at) })}
                           {" · "}
                           {k.last_used_at ? t("api.lastUsed", { when: f.relative(k.last_used_at) }) : t("api.neverUsed")}
                         </span>
@@ -202,7 +205,7 @@ export default async function ConnectorPage({ params }: PageProps<"/workspace/[o
                 <div className="min-w-0">
                   <p className="font-medium">{def.mode === "upload" ? def.name : c.name}</p>
                   <p className="text-sm text-muted-foreground">
-                    {t("connection.owner", { name: c.owner?.full_name || c.owner?.email || "—" })}
+                    {t("connection.owner", { name: profileName(c.owner, tc("deletedUser")) || c.owner?.email || "—" })}
                     {" · "}
                     {c.last_sync_at ? t("connected.lastSync", { when: f.relative(c.last_sync_at) }) : t("connected.firstSyncPending")}
                     {def.mode === "sync" && c.status === "active" ? ` · ${t("connection.next", { when: f.relative(c.next_sync_at) })}` : ""}
@@ -223,35 +226,33 @@ export default async function ConnectorPage({ params }: PageProps<"/workspace/[o
                 />
               ) : null}
               {c.runs.length ? (
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[560px] text-sm">
-                    <caption className="sr-only">{t("runs.caption")}</caption>
-                    <thead>
-                      <tr className="border-b border-border text-left text-muted-foreground">
-                        <th scope="col" className="py-2 font-medium">{t("runs.when")}</th>
-                        <th scope="col" className="py-2 font-medium">{t("runs.result")}</th>
-                        <th scope="col" className="py-2 text-right font-medium">{t("runs.created")}</th>
-                        <th scope="col" className="py-2 text-right font-medium">{t("runs.updated")}</th>
-                        <th scope="col" className="py-2 text-right font-medium">{t("runs.paused")}</th>
-                        <th scope="col" className="py-2 text-right font-medium">{t("runs.failed")}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {c.runs.map((r) => (
-                        <tr key={r.id} className="border-b border-border/60 last:border-0">
-                          <td className="py-2 text-muted-foreground">{f.dateTime(r.started_at)} · {t(`runs.trigger.${r.trigger}` as never)}</td>
-                          <td className="py-2">
-                            <StatusPill tone={r.status === "succeeded" ? "success" : r.status === "failed" ? "danger" : "info"} label={t(`runs.status.${r.status}` as never)} />
-                          </td>
-                          <td className="py-2 text-right tabular-nums">{r.created_count}</td>
-                          <td className="py-2 text-right tabular-nums">{r.updated_count}</td>
-                          <td className="py-2 text-right tabular-nums">{r.closed_count}</td>
-                          <td className="py-2 text-right tabular-nums">{r.failed_count}</td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <Table variant="panel" stackOnMobile className="sm:min-w-[560px]" containerClassName="-mx-5 w-auto">
+                  <TableCaption className="sr-only">{t("runs.caption")}</TableCaption>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead scope="col">{t("runs.when")}</TableHead>
+                      <TableHead scope="col">{t("runs.result")}</TableHead>
+                      <TableHead scope="col" className="text-right">{t("runs.created")}</TableHead>
+                      <TableHead scope="col" className="text-right">{t("runs.updated")}</TableHead>
+                      <TableHead scope="col" className="text-right">{t("runs.paused")}</TableHead>
+                      <TableHead scope="col" className="text-right">{t("runs.failed")}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {c.runs.map((r) => (
+                      <TableRow key={r.id}>
+                        <TableCell className="text-muted-foreground">{f.dateTime(r.started_at)} · {t(`runs.trigger.${r.trigger}` as never)}</TableCell>
+                        <TableCell data-label={t("runs.result")}>
+                          <StatusPill tone={r.status === "succeeded" ? "success" : r.status === "failed" ? "danger" : "info"} label={t(`runs.status.${r.status}` as never)} />
+                        </TableCell>
+                        <TableCell data-label={t("runs.created")} className="text-right tabular-nums">{r.created_count}</TableCell>
+                        <TableCell data-label={t("runs.updated")} className="text-right tabular-nums">{r.updated_count}</TableCell>
+                        <TableCell data-label={t("runs.paused")} className="text-right tabular-nums">{r.closed_count}</TableCell>
+                        <TableCell data-label={t("runs.failed")} className="text-right tabular-nums">{r.failed_count}</TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
               ) : null}
             </Panel>
           ))}

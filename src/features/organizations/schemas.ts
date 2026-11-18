@@ -31,9 +31,6 @@ const checked = z
 export const createOrganizationSchema = workspaceStepSchema.extend({
   country: z.string().trim().toUpperCase().regex(/^[A-Z]{2}$/, msg("onboarding.validation.country")),
   currency: z.enum(ONBOARDING_CURRENCIES),
-  headline: z.string().trim().max(160).optional(),
-  specialties: z.string().trim().max(500).optional(),
-  regions: z.string().trim().max(500).optional(),
   // N10 BR-6 (spec §2.1): the version shown, its locale and both explicit statements. The database
   // refuses the org without them (rules_acceptance_required / rules_version_changed).
   rulesVersionId: z.uuid().optional(),
@@ -59,3 +56,17 @@ export const splitList = (s?: string) =>
     .map((x) => x.trim())
     .filter(Boolean)
     .slice(0, 30);
+
+/** Organization deletion (BR-2): the admin types the org slug; the database compares it (trimmed, lowercase). */
+export const deleteOrganizationSchema = z.object({
+  orgSlug: z.string().trim().min(1).max(64),
+  confirmSlug: z.string().trim().max(64),
+});
+
+export const DELETE_ORGANIZATION_ERRORS = ["confirm_mismatch", "not_admin", "open_obligations", "unknown"] as const;
+export type DeleteOrganizationError = (typeof DELETE_ORGANIZATION_ERRORS)[number];
+export type DeleteOrganizationResult = { ok: true } | { ok: false; error: DeleteOrganizationError };
+
+export type OrganizationDeletionBlockers = {
+  openObligations: { referrals: number; placements: number; disputes: number };
+};

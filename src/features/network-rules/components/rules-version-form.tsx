@@ -20,6 +20,7 @@ import { deleteNetworkRulesDraft, publishNetworkRulesVersion, saveNetworkRulesDr
 import { RULES_LOCALES, VERSION_TYPES, earliestMaterialEffectiveDate, findRulesMarkers, type RulesLocale, type VersionType } from "../domain";
 import { rulesDraftSchema, rulesPublishSchema } from "../schemas";
 import { RulesText } from "./rules-text";
+import { Alert } from "@/components/ui/alert";
 
 type Texts = Record<RulesLocale, string>;
 export type RulesDraftValues = {
@@ -193,10 +194,9 @@ export function RulesVersionForm({ initial, initialAllowed, hasUpcoming }: { ini
   return (
     <form noValidate className="grid gap-6" onSubmit={(e) => e.preventDefault()}>
       {hasErrors ? (
-        <div ref={errorRef} tabIndex={-1} role="alert" className="flex items-start gap-2 rounded-2xl bg-danger-soft px-3.5 py-3 text-sm text-danger outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <Alert ref={errorRef} tabIndex={-1} tone="danger" icon={CircleAlert} className="outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <span>{errors.form ?? tg("errors.invalidFields")}</span>
-        </div>
+        </Alert>
       ) : null}
 
       <Panel className="grid gap-5">
@@ -254,7 +254,7 @@ export function RulesVersionForm({ initial, initialAllowed, hasUpcoming }: { ini
           {RULES_LOCALES.map((l) => (
             <TabsTrigger key={l} value={l} className="min-h-11 sm:min-h-8" translate="no">
               {l}
-              {tabErrors(l) ? <span className="ml-1.5 rounded-full bg-danger px-1.5 text-[10px] font-semibold text-white">{t("networkRules.tabErrors", { count: tabErrors(l) })}</span> : null}
+              {tabErrors(l) ? <span className="ml-1.5 rounded-full bg-danger px-1.5 text-[10px] font-semibold text-danger-foreground">{t("networkRules.tabErrors", { count: tabErrors(l) })}</span> : null}
             </TabsTrigger>
           ))}
         </TabsList>

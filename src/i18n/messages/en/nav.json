@@ -2,16 +2,15 @@
   "main": "Main",
   "openNavigation": "Open navigation",
   "navigation": "Navigation",
-  "opportunities": "Suggestions",
+  "opportunities": "Matches",
   "candidates": "Candidates",
   "jobs": "Jobs",
   "referrals": "Referrals",
   "commissions": "Commissions",
-  "activity": "Activity",
   "badgeNew": "to review",
   "badgePending": "pending",
   "home": "Home",
   "agency": "Agency",
-  "team": "Team",
-  "settings": "Settings"
+  "settings": "Settings",
+  "dismissNotice": "Hide this notice"
 }

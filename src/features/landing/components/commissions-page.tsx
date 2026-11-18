@@ -3,15 +3,23 @@ import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
 import { getT } from "@/i18n/server";
 import { Reveal, SectionHeader, type T } from "./shared";
+import { Related } from "./related";
 
 export async function CommissionsPage() {
   const t = await getT("landing");
-  return <Commissions t={t} />;
+  return (
+    <>
+      <Commissions t={t} />
+      <Related t={t} keys={["calculator", "how", "faq"]} />
+    </>
+  );
 }
 
 /* ------------------------------------------------------------------------------------------ */
 
-function Commissions({ t }: { t: T }) {
+const SECTION_ID = "commissions";
+
+export function Commissions({ t, embedded = false }: { t: T; embedded?: boolean }) {
   const split = [
     { key: "source" as const, pct: 45, tone: "bg-tile-yellow text-tile-foreground" },
     { key: "job" as const, pct: 45, tone: "bg-tile-blue text-tile-foreground" },
@@ -22,12 +30,10 @@ function Commissions({ t }: { t: T }) {
     { key: "payable", icon: CircleDollarSign, tone: "bg-warning-soft text-warning" },
     { key: "paid", icon: BadgeCheck, tone: "bg-success-soft text-success" },
   ];
-  const facts = ["a", "b", "c", "d"] as const;
-  const factTones = ["bg-tile-yellow", "bg-tile-blue", "bg-tile-lilac", "bg-tile-green"];
   return (
-    <section className="px-4 pt-32 pb-24 sm:px-6 sm:pt-44 sm:pb-36">
+    <section id={embedded ? SECTION_ID : undefined} className={embedded ? "scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28" : "px-4 pt-32 pb-24 sm:px-6 sm:pt-44 sm:pb-36"}>
       <div className="mx-auto max-w-7xl">
-        <SectionHeader as="h1" eyebrow={t("commissions.eyebrow")} title={t("commissions.title")} subtitle={t("commissions.subtitle")} className="max-w-4xl" />
+        <SectionHeader as={embedded ? "h2" : "h1"} eyebrow={t("commissions.eyebrow")} title={t("commissions.title")} subtitle={t("commissions.subtitle")} className="max-w-4xl" />
 
         <Reveal className="lp-split mt-16 flex h-auto flex-col gap-2 sm:h-56 sm:flex-row" delay={100}>
           {split.map((s, i) => (
@@ -67,7 +73,7 @@ function Commissions({ t }: { t: T }) {
             </ol>
           </Reveal>
           <Reveal className="flex flex-col justify-between rounded-[2rem] bg-tile-green p-7 text-tile-foreground sm:p-9 lg:col-span-2" delay={200}>
-            <span className="grid size-12 place-items-center rounded-full bg-white/85 text-black dark:bg-black/30 dark:text-white" aria-hidden>
+            <span className="grid size-12 place-items-center rounded-full bg-tile-icon text-tile-icon-foreground " aria-hidden>
               <Info className="size-5" />
             </span>
             <div className="mt-10">
@@ -76,16 +82,6 @@ function Commissions({ t }: { t: T }) {
             </div>
           </Reveal>
         </div>
-
-        <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {facts.map((f, i) => (
-            <Reveal as="li" key={f} delay={i * 80} className="rounded-[2rem] border border-border/60 bg-card p-7">
-              <span className={cn("block h-1.5 w-10 rounded-full", factTones[i])} aria-hidden />
-              <p className="mt-6 text-5xl font-semibold tracking-[-0.05em] tabular-nums">{t(`facts.${f}.value`)}</p>
-              <p className="mt-2 text-[15px] text-muted-foreground">{t(`facts.${f}.label`)}</p>
-            </Reveal>
-          ))}
-        </ul>
       </div>
     </section>
   );

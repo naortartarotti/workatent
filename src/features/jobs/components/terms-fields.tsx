@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { Info } from "lucide-react";
+import { Info, Pencil } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -34,7 +35,7 @@ import {
   type TermsValues,
 } from "@/lib/money/terms";
 import { useFormatter, useGlobalT, useT } from "@/i18n/client";
-import type { SplitView, TermsView } from "../terms-display";
+import { feeShort, type SplitView, type TermsView } from "../terms-display";
 
 /** What the card needs from the server (job page / edit page): the current version, if any. */
 export type TermsFormContext = {
@@ -43,10 +44,14 @@ export type TermsFormContext = {
   referralCount: number;
   /** The current default commission rule (T10, read-only). */
   split: SplitView;
+  /** New job only: the org's latest published terms, used as the card's defaults (never the attestation). */
+  prefill?: TermsView | null;
 };
 
 type Errors = Record<string, string[] | undefined> | undefined;
 const err = (e: Errors, k: string) => e?.[k]?.[0];
+/** Errors on fields inside the collapsible part of the card (the attestation stays outside). */
+const DETAIL_FIELDS = ["feeBasis", "feeRate", "minimumFee", "flatFee", "flatCurrency", "searchType", "guaranteeDays", "guaranteeRemedy", "paymentTermsDays", "ownershipMonths"];
 const OWNERSHIP_MONTHS = Array.from({ length: OWNERSHIP_MONTHS_MAX - OWNERSHIP_MONTHS_MIN + 1 }, (_, i) => OWNERSHIP_MONTHS_MIN + i);
 
 /** Midpoint inputs of the salary band in minor units of the salary currency (either end may be empty). */
@@ -98,24 +103,35 @@ export function TermsFields({
   const f = useFormatter();
   const uid = useId();
   const cur = ctx.current;
+  // A saved version wins; a new job starts from the org's latest published terms, else TERMS_DEFAULTS.
+  const prefill = !amend && !cur ? (ctx.prefill ?? null) : null;
+  const src = cur ?? prefill;
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  const [basis, setBasis] = useState<FeeBasis>(cur?.feeBasis ?? TERMS_DEFAULTS.feeBasis);
-  const [rate, setRate] = useState(bpsToRateInput(cur?.rateBps));
-  const [minimum, setMinimum] = useState(cur?.minFeeMinor != null ? minorToMajorString(cur.minFeeMinor, cur.currency) : "");
-  const [flatFee, setFlatFee] = useState(cur?.flatFeeMinor != null ? minorToMajorString(cur.flatFeeMinor, cur.currency) : "");
-  const [flatCurrency, setFlatCurrency] = useState<string>(
-    cur?.feeBasis === "flat" ? cur.currency : (FLAT_FEE_CURRENCIES as readonly string[]).includes(salaryCurrency) ? salaryCurrency : "CAD",
+  const [basis, setBasis] = useState<FeeBasis>(src?.feeBasis ?? TERMS_DEFAULTS.feeBasis);
+  const [rate, setRate] = useState(bpsToRateInput(src?.rateBps));
+  // A prefilled minimum is in the earlier job's salary currency: keep it only when the currency matches.
+  const [minimum, setMinimum] = useState(
+    src?.minFeeMinor != null && (cur || src.currency === salaryCurrency) ? minorToMajorString(src.minFeeMinor, src.currency) : "",
   );
-  const [searchType, setSearchType] = useState<SearchType>(cur?.searchType ?? TERMS_DEFAULTS.searchType);
-  const [guaranteeDays, setGuaranteeDays] = useState(String(cur?.guaranteeDays ?? TERMS_DEFAULTS.guaranteeDays));
-  const [remedy, setRemedy] = useState<GuaranteeRemedy | "">(cur?.guaranteeRemedy ?? (cur ? "" : TERMS_DEFAULTS.guaranteeRemedy));
-  const [paymentDays, setPaymentDays] = useState(String(cur?.paymentTermsDays ?? TERMS_DEFAULTS.paymentTermsDays));
-  const [months, setMonths] = useState(String(cur?.ownershipMonths ?? TERMS_DEFAULTS.ownershipMonths));
+  const [flatFee, setFlatFee] = useState(src?.flatFeeMinor != null ? minorToMajorString(src.flatFeeMinor, src.currency) : "");
+  const [flatCurrency, setFlatCurrency] = useState<string>(
+    src?.feeBasis === "flat" ? src.currency : (FLAT_FEE_CURRENCIES as readonly string[]).includes(salaryCurrency) ? salaryCurrency : "CAD",
+  );
+  const [searchType, setSearchType] = useState<SearchType>(src?.searchType ?? TERMS_DEFAULTS.searchType);
+  const [guaranteeDays, setGuaranteeDays] = useState(String(src?.guaranteeDays ?? TERMS_DEFAULTS.guaranteeDays));
+  const [remedy, setRemedy] = useState<GuaranteeRemedy | "">(src ? (src.guaranteeRemedy ?? "") : TERMS_DEFAULTS.guaranteeRemedy);
+  const [paymentDays, setPaymentDays] = useState(String(src?.paymentTermsDays ?? TERMS_DEFAULTS.paymentTermsDays));
+  const [months, setMonths] = useState(String(src?.ownershipMonths ?? TERMS_DEFAULTS.ownershipMonths));
+  // Saved or prefilled terms start collapsed to a one-line summary; amend mode and blank cards stay open.
+  const collapsible = !amend && Boolean(src);
+  const [open, setOpen] = useState(!collapsible);
 
   // Deep link from the nudge (`/edit#terms`): focus the panel heading (spec §6).
   useEffect(() => {
     if (window.location.hash !== "#terms") return;
+    // "Edit terms" from the job page: arrive with the fields open, not the summary.
+    requestAnimationFrame(() => setOpen(true));
     headingRef.current?.scrollIntoView({ block: "start" });
     headingRef.current?.focus({ preventScroll: true });
   }, []);
@@ -143,6 +159,26 @@ export function TermsFields({
     };
   })();
   const willPublish = !cur || !draft || termsDiffer(cur, draft);
+  // Incomplete values or a refused field inside the details force them open (nothing hides an error).
+  const forced = !draft || DETAIL_FIELDS.some((k) => err(errors, k));
+  const expanded = !collapsible || open || forced;
+  const detailsId = `${uid}-details`;
+
+  const summary = draft
+    ? {
+        main: [
+          draft.minFeeMinor !== null
+            ? t("form.terms.summary.feeWithMinimum", { fee: feeShort(draft, tg, f), minimum: f.money(draft.minFeeMinor, draft.currency, { code: true, whole: true }) })
+            : feeShort(draft, tg, f),
+          draft.guaranteeDays > 0 && draft.guaranteeRemedy
+            ? t("form.terms.summary.guarantee", { count: draft.guaranteeDays, remedy: tg(`labels.guaranteeRemedy.${draft.guaranteeRemedy}`).toLowerCase() })
+            : t("terms.noGuarantee"),
+          draft.paymentTermsDays === 0 ? t("form.terms.summary.paymentZero") : t("form.terms.summary.payment", { count: draft.paymentTermsDays }),
+          t("form.terms.summary.ownership", { count: draft.ownershipMonths }),
+        ].join(" · "),
+        sub: [tg(`labels.searchType.${draft.searchType}`), shareSalary ? t("form.terms.summary.salaryShown") : t("form.terms.summary.salaryHidden")].join(" · "),
+      }
+    : null;
 
   // Preview (existing split-preview styling): % → band midpoint estimate, flat → exact shares.
   const { salaryMin: lo, salaryMax: hi } = band(salaryMin, salaryMax, salaryCurrency);
@@ -172,6 +208,29 @@ export function TermsFields({
         {amend ? null : <StatusPill tone="neutral" className="text-xs" label={cur ? t("form.terms.versionPill", { version: cur.versionNo, date: f.date(cur.publishedAt) }) : t("form.terms.notPublished")} />}
       </div>
 
+      {collapsible ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-muted/40 p-4">
+          <div className="grid min-w-0 flex-1 gap-0.5">
+            {prefill ? <p className="text-xs text-muted-foreground">{t("form.terms.summary.fromLastJob")}</p> : null}
+            {summary ? (
+              <>
+                <p className="text-sm font-medium text-pretty">{summary.main}</p>
+                <p className="text-xs text-muted-foreground">{summary.sub}</p>
+              </>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t("form.terms.summary.incomplete")}</p>
+            )}
+          </div>
+          {forced ? null : (
+            <Button type="button" variant="outline" size="sm" aria-expanded={expanded} aria-controls={detailsId} onClick={() => setOpen((o) => !o)} className="min-h-11 sm:min-h-8">
+              <Pencil className="size-4" aria-hidden /> {expanded ? t("form.terms.summary.hide") : t("form.terms.summary.edit")}
+            </Button>
+          )}
+        </div>
+      ) : null}
+
+      {/* Collapsed details stay mounted (display: none) so every field still posts. */}
+      <div id={detailsId} className={expanded ? "grid gap-6" : "hidden"}>
       {/* 1. Placement fee */}
       <fieldset className="grid gap-4">
         <legend id={`${uid}-fee`} className="mb-3 text-sm font-semibold">{t("form.terms.feeLegend")}</legend>
@@ -408,6 +467,7 @@ export function TermsFields({
           </dd>
         </dl>
         <p className="text-xs text-muted-foreground">{amend ? ta("referralTerms.splitLocked") : t("form.terms.splitNote")}</p>
+      </div>
       </div>
 
       {amend ? <p className="flex items-start gap-2 text-sm text-muted-foreground"><Info className="mt-0.5 size-4 shrink-0" aria-hidden />{ta("referralTerms.attestationCarried")}</p> : null}

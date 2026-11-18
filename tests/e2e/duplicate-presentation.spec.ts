@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { admin, createAccount, createOrg, openToReferrals, signIn, termsOf, waitForMatch, type Account } from "./support";
+import { admin, chooseMoreAction, createAccount, createOrg, expectActionUnavailable, openToReferrals, signIn, termsOf, waitForMatch, type Account } from "./support";
 
 /**
  * N1 main journeys through the UI (docs/specs/duplicate-prior-presentation): stop, two-step pending
@@ -163,7 +163,9 @@ test("objection with a file: B uploads a PDF, waits for the scan, files the obje
   claimed = await deliver(a, orgA.id, await candidate(a, orgA.id, "Taylor Claim-E2E", `claim-${tag()}@example.com`), jobId);
   const { ctx, page } = await asUser(browser, b);
   await page.goto(`/workspace/${orgB.slug}/referrals/${claimed}`);
-  await page.getByRole("button", { name: "File objection" }).first().click();
+  // UX simplification: the objection is a "More actions" item, not a button of its own.
+  await expect(page.getByRole("button", { name: "File objection" })).toHaveCount(0);
+  await chooseMoreAction(page, "File objection");
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText("File a prior-presentation objection")).toBeVisible();
   await expect(dialog).toContainText("ET");
@@ -232,7 +234,7 @@ test("admin reject: the objection is rejected; the referral goes back to the hir
   await hiring.page.goto(`/workspace/${orgB.slug}/referrals/${claimed}`);
   await expect(hiring.page.locator("main")).toContainText(/Objection rejected on/);
   await expect(hiring.page.locator("main")).toContainText("Workatent admin"); // timeline actor for the admin decision (m-7)
-  await expect(hiring.page.getByRole("button", { name: "File objection" })).toHaveCount(0);
+  await expectActionUnavailable(hiring.page, "File objection"); // neither a button nor a More actions item
   await expect(hiring.page.locator("main")).not.toContainText("We introduced this candidate first"); // contest reason: admins only
   await hiring.ctx.close();
 });
@@ -247,13 +249,13 @@ test("release later: two explicit steps; the hiring side still sees Withdrawn an
 
   const { ctx, page } = await asUser(browser, a);
   await page.goto(`/workspace/${orgA.slug}/referrals/${id}`);
-  await page.getByRole("button", { name: "Release candidate" }).click();
+  await chooseMoreAction(page, "Release candidate");
   const dialog = page.getByRole("dialog");
   await expect(dialog.getByText("Release this candidate for this client?")).toBeVisible();
   // Step 1 alone releases nothing: Cancel / Escape.
   await page.keyboard.press("Escape");
   expect((await a.client.rpc("get_referral_presentation", { p_referral: id, p_acting_org: orgA.id })).data).toMatchObject({ ownership_state: "protected" });
-  await page.getByRole("button", { name: "Release candidate" }).click();
+  await chooseMoreAction(page, "Release candidate");
   await dialog.getByRole("button", { name: "Continue" }).click();
   await expect(dialog.getByText("Release permanently?")).toBeVisible();
   await dialog.getByRole("button", { name: "Back" }).click();
@@ -261,7 +263,7 @@ test("release later: two explicit steps; the hiring side still sees Withdrawn an
   await dialog.getByRole("button", { name: "Continue" }).click();
   await dialog.getByRole("button", { name: "Release permanently" }).click();
   await expect(page.locator("main")).toContainText(/Released on /);
-  await expect(page.getByRole("button", { name: "Release candidate" })).toHaveCount(0);
+  await expectActionUnavailable(page, "Release candidate");
   await ctx.close();
 
   const hiring = await asUser(browser, b);
@@ -271,6 +273,7 @@ test("release later: two explicit steps; the hiring side still sees Withdrawn an
   // N3 BR-35 / AC-76: B's ownership line always carries "unless the sourcing recruiter released the candidate",
   // identical with or without a release; nothing else about the release reaches B.
   await expect(main).not.toContainText(/Released on|Release candidate|was released/i);
+  await expectActionUnavailable(hiring.page, "Release candidate");
   await expect(main).toContainText(/Protected while in progress and until .* ET, unless the sourcing recruiter released the candidate\./);
   await hiring.ctx.close();
 
@@ -300,5 +303,44 @@ test("candidate page: a closed referral shows 'already sent' on every reopen (AC
   await page.reload();
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/already sent/i);
   await expect(page.getByRole("button", { name: "Confirm and authorize" })).toHaveCount(0);
+  await ctx.close();
+});
+
+test("referral detail: Decline is a More actions item with the review queue's reason chips; Withdraw is a menu item for the sourcing side", async ({ browser }) => {
+  const jobId = await job(`N1 Decline ${tag()}`);
+  const id = await deliver(a, orgA.id, await candidate(a, orgA.id, "Sasha Decline-E2E", `dec-${tag()}@example.com`), jobId);
+
+  // Sourcing side: Withdraw is offered, but only inside "More actions".
+  const src = await asUser(browser, a);
+  await src.page.goto(`/workspace/${orgA.slug}/referrals/${id}`);
+  await expect(src.page.getByRole("button", { name: "Withdraw" })).toHaveCount(0);
+  await src.page.getByRole("button", { name: "More actions" }).click();
+  await expect(src.page.getByRole("menuitem", { name: "Withdraw" })).toBeVisible();
+  await expect(src.page.getByRole("menuitem", { name: "Decline" })).toHaveCount(0); // the hiring side's move
+  await src.page.keyboard.press("Escape");
+  await src.ctx.close();
+
+  const { ctx, page } = await asUser(browser, b);
+  await page.goto(`/workspace/${orgB.slug}/referrals/${id}`);
+  await expect(page.getByRole("button", { name: "Decline", exact: true })).toHaveCount(0);
+  await chooseMoreAction(page, "Decline");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading", { name: "Decline this candidate?" })).toBeVisible();
+  const chips = dialog.getByRole("radiogroup", { name: "Reason" }).getByRole("radio");
+  await expect(chips).toHaveCount(7);
+  const confirm = dialog.getByRole("button", { name: "Decline", exact: true });
+  await expect(confirm).toBeDisabled();
+  // "Other" needs a note.
+  await dialog.getByRole("radio", { name: "Other" }).click();
+  await expect(confirm).toBeDisabled();
+  await dialog.getByRole("radio", { name: "Missing skills" }).click();
+  await expect(dialog.getByRole("radio", { name: "Missing skills" })).toHaveAttribute("aria-checked", "true");
+  await dialog.getByLabel("Note for the partner").fill("No production PostgreSQL experience.");
+  await confirm.click();
+  await expect(dialog).toHaveCount(0);
+  await expect.poll(async () => (await admin().from("referrals").select("status, decline_reason").eq("id", id).single()).data).toEqual({ status: "declined", decline_reason: "skills" });
+  // Declined: Decline is no longer offered anywhere.
+  await page.reload();
+  await expectActionUnavailable(page, /^Decline$/);
   await ctx.close();
 });

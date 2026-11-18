@@ -100,6 +100,12 @@ const AUTHENTICATED_RPCS = new Set([
   "admin_decide_conduct_case", "admin_apply_immediate_hold", "admin_lift_sanction", "request_sanction_review",
   "admin_decide_sanction_review", "admin_conduct_incident_options", "admin_send_incident_notice", "get_incident_notice",
   "get_network_standing", "admin_org_conduct_file",
+  // Self-service account deletion (20261117001300): both act on auth.uid() only and take no tenant input.
+  "delete_own_account",
+  "account_deletion_blockers",
+  // Organization deletion (20261117001400): org_admin of p_org only (re-checked inside); blockers for members only.
+  "delete_organization",
+  "organization_deletion_blockers",
 ]);
 
 // The only RPCs anon may execute: the candidate's confirmation page, where the token is the

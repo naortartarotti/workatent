@@ -1,84 +1,72 @@
 {
   "meta": {
-    "title": "Workatent · Le réseau privé de recommandation pour recruteurs",
-    "description": "Associez vos candidats privés aux postes ouverts d'autres recruteurs. Rien n'est partagé sans votre autorisation, et chaque placement se conclut par un partage de commission 45/45/10 vérifiable."
+    "title": "Workatent · Le partage de placements pour recruteurs",
+    "description": "Partagez vos placements sans risque. Associez vos candidats aux postes d'agences partenaires, rien n'est partagé sans autorisation, honoraires 45/45/10."
   },
   "nav": {
     "label": "Principal",
     "skip": "Aller au contenu",
-    "how": "Fonctionnement",
-    "privacy": "Confidentialité",
-    "commissions": "Commissions",
-    "faq": "FAQ",
     "signIn": "Se connecter",
     "getStarted": "Commencer",
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu"
   },
   "hero": {
-    "eyebrow": "Le réseau privé de recommandation pour recruteurs",
-    "line1": "Vos candidats.",
-    "line2": "Leurs postes.",
-    "line3": "Une réussite partagée.",
-    "subtitle": "Workatent associe les candidats de votre bassin aux postes ouverts d'agences partenaires. Rien ne sort de vos mains sans votre accord, et chaque placement se conclut par un partage clair et vérifiable.",
-    "primary": "Créer votre espace",
+    "eyebrow": "Pour les recruteurs indépendants et les boutiques",
+    "line1": "Des placements partagés,",
+    "line2": "sans risque.",
+    "subtitle": "Associez les candidats que vous ne pouvez pas placer aux postes ouverts d'autres agences, et l'inverse. Rien n'est partagé sans l'autorisation du candidat.",
+    "primary": "Rejoindre le réseau",
     "secondary": "Voir le fonctionnement",
-    "note": "Gratuit pour commencer · Aucune donnée de candidat partagée sans autorisation",
-    "imageAlt": "Deux recruteurs célébrant un placement réussi avec un tope-là",
     "card": {
       "matchLabel": "Correspondance forte",
-      "matchJob": "Designer produit principal",
-      "anonTitle": "Correspondances partenaires",
-      "anonBody": "3 candidats correspondent · identités masquées",
       "splitTitle": "Partage de commission",
       "splitBody": "45 · 45 · 10"
+    },
+    "loop": {
+      "label": "Nouvelles correspondances",
+      "hidden": "Identité masquée jusqu'à l'autorisation",
+      "items": {
+        "a": {
+          "job": "Ingénieur de données principal · Toronto",
+          "candidate": "Ingénieur de données · 8 ans"
+        },
+        "b": {
+          "job": "Contrôleur financier · Montréal",
+          "candidate": "CPA, contrôleur · 10 ans"
+        },
+        "c": {
+          "job": "Gestionnaire de comptes bilingue · Montréal",
+          "candidate": "Gestionnaire de comptes, FR/EN · 6 ans"
+        },
+        "d": {
+          "job": "Designer produit principal · À distance",
+          "candidate": "Designer produit · 7 ans"
+        },
+        "e": {
+          "job": "Spécialiste de la paie · Toronto",
+          "candidate": "Spécialiste de la paie · 5 ans"
+        }
+      }
     }
   },
-  "marquee": {
-    "label": "Postes que les recruteurs pourvoient ensemble",
+  "illustrative": "Exemple illustratif",
+  "focus": {
+    "label": "Pour commencer",
     "items": {
-      "a": "Génie logiciel",
+      "a": "Logiciel et données",
       "b": "Finance et comptabilité",
-      "c": "Santé",
-      "d": "Direction des ventes",
-      "e": "Produit et design",
-      "f": "Construction",
-      "g": "Juridique",
-      "h": "Données et IA",
-      "i": "Opérations",
-      "j": "Recrutement de cadres"
+      "c": "Postes bilingues FR/EN",
+      "d": "Montréal – Toronto"
     }
   },
   "statement": {
     "text": "Chaque recruteur a d'excellents candidats qui ne conviennent à aucun de ses postes. Chaque recruteur a des postes qu'il n'arrive pas à pourvoir assez vite. Workatent relie les deux, sans que personne ne cède son réseau."
   },
-  "explore": {
-    "eyebrow": "Découvrir Workatent",
-    "title": "Tout ce qu'il faut savoir, une page à la fois.",
-    "more": "En savoir plus",
-    "items": {
-      "how": {
-        "title": "Comment ça marche",
-        "body": "Quatre étapes autorisées, d'un candidat privé à un placement partagé, pour les deux côtés de la recommandation."
-      },
-      "privacy": {
-        "title": "Confidentialité dès la conception",
-        "body": "Vos partenaires voient des nombres de correspondances anonymisés, jamais d'identités, tant que vous n'autorisez pas une soumission."
-      },
-      "commissions": {
-        "title": "Commissions",
-        "body": "Un partage 45/45/10 convenu d'avance et suivi dans un registre vérifiable."
-      },
-      "faq": {
-        "title": "FAQ",
-        "body": "Des réponses claires aux questions que les recruteurs posent avant de se joindre à nous."
-      }
-    }
-  },
   "how": {
     "eyebrow": "Fonctionnement",
     "title": "D'un bassin dormant à un placement partagé.",
-    "subtitle": "Quatre étapes. Chacune explicite, autorisée et consignée.",
+    "subtitle": "Quatre étapes. Chacune demande votre accord et laisse une trace.",
     "steps": {
       "one": {
         "title": "Ajoutez vos candidats en privé",
@@ -94,12 +82,12 @@
       },
       "four": {
         "title": "Embauchez et partagez les honoraires",
-        "body": "Suivez entrevues, offres et embauche. La commission passe par un registre versionné : prévue, payable, payée."
+        "body": "Suivez entrevues, offres et embauche. Chaque étape des honoraires est consignée : prévue, payable, payée."
       }
     }
   },
   "sides": {
-    "eyebrow": "Deux côtés, un marché",
+    "eyebrow": "Deux côtés, un réseau privé",
     "title": "Conçu pour les deux bouts de la recommandation.",
     "owner": {
       "badge": "Vous avez le candidat",
@@ -114,7 +102,7 @@
     },
     "jobOwner": {
       "badge": "Vous avez le poste",
-      "title": "Pourvoyez vos postes plus vite grâce à un réseau de confiance.",
+      "title": "Pourvoyez vos postes difficiles plus vite, avec des candidats déjà associés à votre poste.",
       "body": "Ouvrez un poste aux recommandations partenaires et voyez combien de candidats correspondent déjà, avant que le moindre nom soit partagé. Évaluez, acceptez ou refusez au même endroit.",
       "points": {
         "a": "Collez une description de poste, obtenez des exigences suggérées",
@@ -139,7 +127,7 @@
     "features": {
       "isolation": {
         "title": "Isolation par organisation",
-        "body": "La sécurité au niveau des lignes garde les données de chaque organisation dans son propre espace."
+        "body": "Les données de chaque agence restent dans son propre espace. Les autres agences ne peuvent pas les consulter."
       },
       "consent": {
         "title": "Autorisations consignées",
@@ -176,24 +164,6 @@
     "note": "Aucun fonds ne transite par Workatent. Les paiements se font entre vous et vos partenaires, et la plateforme conserve les pièces justificatives.",
     "configurable": "Les règles de partage sont configurables et versionnées."
   },
-  "facts": {
-    "a": {
-      "value": "0",
-      "label": "donnée de candidat partagée avant autorisation"
-    },
-    "b": {
-      "value": "45/45/10",
-      "label": "partage de commission par défaut, versionné"
-    },
-    "c": {
-      "value": "3",
-      "label": "langues : English, Français, Português"
-    },
-    "d": {
-      "value": "100 %",
-      "label": "des écritures du registre vérifiables"
-    }
-  },
   "faq": {
     "eyebrow": "FAQ",
     "title": "Les premières questions des recruteurs.",
@@ -221,15 +191,13 @@
     }
   },
   "cta": {
-    "title": "Votre prochain placement est déjà dans le bassin de quelqu'un d'autre.",
-    "subtitle": "Configurez votre espace en quelques minutes. Apportez vos candidats, ouvrez vos postes et lancez les correspondances.",
-    "primary": "Créer votre espace",
-    "secondary": "Se connecter",
+    "title": "Votre prochain placement pourrait être dans le bassin de quelqu'un d'autre.",
+    "subtitle": "Inscrivez-vous en quelques minutes. Apportez vos candidats, ouvrez vos postes et lancez les correspondances.",
+    "primary": "Rejoindre le réseau",
     "imageAlt": "Deux professionnels se serrant la main"
   },
   "footer": {
     "tagline": "Le réseau privé de recommandation pour recruteurs, fondé sur les autorisations.",
-    "product": "Produit",
     "account": "Compte",
     "createAccount": "Créer un compte",
     "signIn": "Se connecter",
@@ -240,11 +208,7 @@
   "pages": {
     "how": {
       "title": "Comment ça marche",
-      "description": "Découvrez comment Workatent mène un candidat de votre bassin privé jusqu'au poste ouvert d'un partenaire en quatre étapes autorisées, et ce que la plateforme offre à chaque recruteur."
-    },
-    "privacy": {
-      "title": "Confidentialité dès la conception",
-      "description": "Les recruteurs des postes voient des nombres de correspondances anonymisés, jamais d'identités. Voyez comment Workatent isole les données de chaque agence, consigne l'autorisation des candidats et garde une piste d'audit complète."
+      "description": "Comment Workatent mène un candidat de votre bassin privé à un poste partenaire en quatre étapes, pour le recruteur du candidat et celui du poste."
     },
     "commissions": {
       "title": "Commissions",
@@ -252,7 +216,432 @@
     },
     "faq": {
       "title": "Questions fréquentes",
-      "description": "Les réponses aux premières questions des recruteurs sur Workatent : confidentialité des candidats, partage des commissions, paiements, correspondances et accès d'équipe."
+      "description": "Les réponses aux premières questions des recruteurs : confidentialité des candidats, partage des commissions, paiements et équipe."
+    },
+    "matching": {
+      "title": "Correspondances",
+      "description": "Comment Workatent associe candidats et postes partenaires : critères éliminatoires, puis un score pondéré en trois niveaux, expliqué clairement."
+    },
+    "integrations": {
+      "title": "Import et intégrations",
+      "description": "Importez candidats et postes depuis un CSV, Google Sheets, des CV lus par l'IA, Greenhouse, Lever, Ashby, Workable ou l'API Workatent."
+    },
+    "security": {
+      "title": "Confidentialité et sécurité",
+      "description": "Les recruteurs voient le nombre de correspondances, jamais les identités. Isolement des données, autorisations consignées et piste d'audit."
+    },
+    "independent": {
+      "title": "Pour les recruteurs indépendants",
+      "description": "Faites travailler les candidats que vous ne pouvez pas placer : associez-les aux postes partenaires et partagez les honoraires."
+    },
+    "agencies": {
+      "title": "Pour les agences boutiques",
+      "description": "Transformez la base inactive de votre équipe en revenus partagés, avec des rôles, des accès contrôlés et des imports depuis vos outils."
+    },
+    "hiring": {
+      "title": "Pour les recruteurs avec le poste",
+      "description": "Ouvrez un poste aux recommandations partenaires et voyez combien de candidats conviennent avant que quiconque partage un nom."
+    },
+    "calculator": {
+      "title": "Calculateur de partage",
+      "description": "Calculez des honoraires de placement et voyez ce que gagnent le recruteur du candidat, celui du poste et Workatent avec un partage 45/45/10."
+    },
+    "about": {
+      "title": "À propos",
+      "description": "Pourquoi Workatent existe : rendre le partage de placements sûr et normal, privé par défaut, autorisé par le candidat et consigné."
+    },
+    "careers": {
+      "title": "Carrières",
+      "description": "Bâtissez une infrastructure de confiance pour les recruteurs. Notre façon de travailler et comment nous joindre quand nous embauchons."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Joignez Workatent pour adhérer au réseau, un partenariat, de l'aide avec le produit ou une question de confidentialité."
     }
+  },
+  "menu": {
+    "groups": {
+      "product": "Produit",
+      "audiences": "Pour qui",
+      "resources": "Ressources",
+      "company": "Entreprise"
+    },
+    "items": {
+      "how": {
+        "title": "Fonctionnement",
+        "desc": "Quatre étapes, d'un candidat privé à un placement partagé."
+      },
+      "matching": {
+        "title": "Correspondances",
+        "desc": "Des scores explicables, avec les raisons de chaque correspondance."
+      },
+      "integrations": {
+        "title": "Import et intégrations",
+        "desc": "CSV, CV lus par l'IA, connecteurs ATS et API."
+      },
+      "commissions": {
+        "title": "Commissions",
+        "desc": "Un partage 45/45/10 convenu d'avance, chaque étape consignée."
+      },
+      "security": {
+        "title": "Confidentialité et sécurité",
+        "desc": "Anonyme jusqu'à l'autorisation, avec une piste d'audit complète."
+      },
+      "independent": {
+        "title": "Recruteurs indépendants",
+        "desc": "Faites travailler les candidats que vous ne pouvez pas placer."
+      },
+      "agencies": {
+        "title": "Agences boutiques",
+        "desc": "La base de toute votre équipe, au service du réseau."
+      },
+      "hiring": {
+        "title": "Recruteurs avec le poste",
+        "desc": "Des candidats associés avant que quiconque partage un nom."
+      },
+      "calculator": {
+        "title": "Calculateur de partage",
+        "desc": "Voyez ce que chaque partie gagne sur un placement."
+      },
+      "faq": {
+        "title": "FAQ",
+        "desc": "Des réponses claires aux premières questions des recruteurs."
+      },
+      "about": {
+        "title": "À propos",
+        "desc": "Pourquoi nous créons Workatent, et ce en quoi nous croyons."
+      },
+      "careers": {
+        "title": "Carrières",
+        "desc": "Aidez-nous à rendre le partage de placements sûr et normal."
+      },
+      "contact": {
+        "title": "Contact",
+        "desc": "Partenariats, soutien et questions de confidentialité."
+      }
+    }
+  },
+  "tour": {
+    "eyebrow": "Le produit",
+    "title": "Tout ce qu'il faut pour un placement partagé, une page à la fois.",
+    "items": {
+      "how": "D'un candidat de votre bassin à une embauche, en quatre étapes qui demandent chacune votre accord et laissent une trace.",
+      "matching": "Un moteur en deux étapes : d'abord les critères éliminatoires, puis un score pondéré expliqué clairement.",
+      "integrations": "Importez candidats et postes depuis un CSV, une feuille de calcul, des CV, Greenhouse, Lever, Ashby, Workable ou l'API.",
+      "commissions": "Des modalités convenues avant de commencer et chaque étape des honoraires consignée : prévue, payable, payée.",
+      "security": "Les partenaires voient le nombre de correspondances, jamais les identités, jusqu'à votre soumission autorisée par le candidat."
+    }
+  },
+  "whoFor": {
+    "eyebrow": "Pour qui",
+    "title": "Conçu pour les deux côtés d'un partage."
+  },
+  "learnMore": "En savoir plus",
+  "related": "Continuer l'exploration",
+  "audienceShared": {
+    "today": "Aujourd'hui",
+    "withWorkatent": "Avec Workatent"
+  },
+  "audience": {
+    "independent": {
+      "title": "Votre base contient des candidats que vous ne placerez jamais. Faites-les travailler pour vous.",
+      "subtitle": "Partagez un placement sur les candidats qui ne conviennent à aucun de vos postes, sans céder votre réseau.",
+      "pains": {
+        "a": {
+          "title": "De bons candidats, les mauvais postes",
+          "body": "Vous rencontrez des gens que vous ne pouvez pas placer ce mois-ci, et ils se refroidissent."
+        },
+        "b": {
+          "title": "Pas de temps pour le développement",
+          "body": "Trouver de nouveaux clients prend les heures que vous préféreriez passer à recruter."
+        },
+        "c": {
+          "title": "Les partages informels sont risqués",
+          "body": "Une entente conclue au téléphone ou par message ne laisse aucune trace quand les choses tournent mal."
+        }
+      },
+      "gains": {
+        "a": {
+          "title": "Associés aux postes partenaires",
+          "body": "Voyez quels postes partenaires conviennent à vos candidats, et pourquoi."
+        },
+        "b": {
+          "title": "Vous choisissez ce qui est partagé",
+          "body": "Rien ne sort de vos mains avant votre soumission, champ par champ, avec l'autorisation du candidat."
+        },
+        "c": {
+          "title": "Le partage consigné",
+          "body": "Les modalités sont convenues d'avance et chaque étape des honoraires est consignée."
+        }
+      }
+    },
+    "agencies": {
+      "title": "Transformez la base inactive de votre équipe en revenus partagés.",
+      "subtitle": "Faites travailler les candidats et les postes de chaque recruteur dans le réseau, avec des rôles et des accès que vous contrôlez.",
+      "pains": {
+        "a": {
+          "title": "Des candidats qui dorment dans l'ATS",
+          "body": "Les anciens candidats ont rarement une deuxième chance de placement."
+        },
+        "b": {
+          "title": "Des partages dans les boîtes courriel",
+          "body": "Chaque recruteur gère ses partenaires à sa façon, et personne n'a la vue d'ensemble."
+        },
+        "c": {
+          "title": "Tout ressaisir",
+          "body": "Déplacer candidats et postes d'un outil à l'autre gruge des heures chaque semaine."
+        }
+      },
+      "gains": {
+        "a": {
+          "title": "Un seul espace pour l'équipe",
+          "body": "Invitez des recruteurs, attribuez des rôles et suspendez les accès depuis les paramètres."
+        },
+        "b": {
+          "title": "Apportez ce que vous avez déjà",
+          "body": "Importez depuis un CSV ou une feuille de calcul, ou connectez Greenhouse, Lever, Ashby ou Workable pour les postes."
+        },
+        "c": {
+          "title": "Tous les placements au même endroit",
+          "body": "Suivez recommandations, embauches et honoraires à chaque étape, pour toute l'équipe."
+        }
+      }
+    },
+    "hiring": {
+      "title": "Pourvoyez les postes difficiles avec des candidats déjà associés par vos partenaires.",
+      "subtitle": "Ouvrez un poste aux recommandations partenaires et voyez combien de candidats conviennent avant que quiconque partage un nom.",
+      "pains": {
+        "a": {
+          "title": "Certains postes ne se pourvoient pas",
+          "body": "Les postes pointus ou urgents stagnent pendant que le client attend."
+        },
+        "b": {
+          "title": "Du volume, pas de l'adéquation",
+          "body": "Les appels ouverts amènent des piles de CV qui ne correspondent pas au mandat."
+        },
+        "c": {
+          "title": "Réécrire le mandat",
+          "body": "Transformer une description de poste en exigences claires prend un temps que vous n'avez pas."
+        }
+      },
+      "gains": {
+        "a": {
+          "title": "Le nombre avant les noms",
+          "body": "Voyez combien de candidats partenaires conviennent, et à quel point, avant toute recommandation."
+        },
+        "b": {
+          "title": "Tout réviser au même endroit",
+          "body": "Acceptez, refusez avec une raison ou demandez plus d'information."
+        },
+        "c": {
+          "title": "Collez le poste, révisez les exigences",
+          "body": "Collez une description et vérifiez les exigences suggérées avant d'ouvrir le poste."
+        }
+      }
+    }
+  },
+  "matching": {
+    "eyebrow": "Correspondances",
+    "title": "Des correspondances que vous pouvez expliquer à un client.",
+    "subtitle": "Workatent compare chaque candidat actif à chaque poste partenaire ouvert. Il écarte ce qui ne peut pas fonctionner, classe le reste et vous dit pourquoi.",
+    "mock": {
+      "job": "Ingénieur de données principal · Toronto",
+      "why": "Pourquoi cette correspondance",
+      "rows": {
+        "skills": "7 compétences requises sur 8",
+        "seniority": "Senior pour un poste senior",
+        "location": "Toronto, hybride"
+      }
+    },
+    "stages": {
+      "eyebrow": "Deux étapes",
+      "title": "Aucune boîte noire.",
+      "one": {
+        "title": "D'abord les critères éliminatoires",
+        "body": "Lieu et relocalisation, autorisation de travail, parrainage de visa et déplacements écartent une correspondance avant le calcul du score."
+      },
+      "two": {
+        "title": "Ensuite, un score pondéré",
+        "body": "Ce qui reste reçoit un score sur 100 selon les signaux ci-dessous, chacun expliqué."
+      }
+    },
+    "weights": {
+      "eyebrow": "Ce qui compte",
+      "title": "Les signaux, et leur poids.",
+      "subtitle": "Les compétences comptent le plus. Les compétences apparentées valent un crédit partiel, pour ne pas écarter une correspondance proche.",
+      "points": "{points} pts"
+    },
+    "signals": {
+      "skills": "Compétences requises",
+      "preferred_skills": "Compétences souhaitées",
+      "seniority": "Niveau",
+      "experience": "Expérience",
+      "location": "Lieu",
+      "languages": "Langues",
+      "compensation": "Rémunération"
+    },
+    "bands": {
+      "eyebrow": "Trois niveaux",
+      "title": "Classées pour savoir où regarder en premier.",
+      "strong": {
+        "title": "Forte",
+        "body": "Passe les critères éliminatoires avec un score élevé. Vaut une conversation dès aujourd'hui."
+      },
+      "partial": {
+        "title": "Partielle",
+        "body": "Passe les critères éliminatoires avec quelques écarts. L'explication indique lesquels."
+      },
+      "none": {
+        "title": "Non admissible",
+        "body": "Bloquée par un critère éliminatoire ou sous le seuil. Tenue à l'écart."
+      },
+      "note": "Le score est un repère, pas une décision. Rien n'est soumis sans vous et sans l'autorisation du candidat."
+    },
+    "both": {
+      "eyebrow": "Dans les deux sens",
+      "title": "Chaque côté voit ce dont il a besoin, rien de plus.",
+      "owner": {
+        "title": "Vous avez le candidat",
+        "body": "Voyez les occasions partenaires classées par force, chacune avec le détail « Pourquoi cette correspondance »."
+      },
+      "job": {
+        "title": "Vous avez le poste",
+        "body": "Voyez combien de candidats partenaires conviennent, et à quel point, sans savoir qui ils sont."
+      }
+    }
+  },
+  "integrations": {
+    "eyebrow": "Import et intégrations",
+    "title": "Apportez votre bassin. Oubliez la ressaisie.",
+    "subtitle": "Ajoutez candidats et postes depuis les fichiers et les outils que vous utilisez déjà, puis révisez avant toute correspondance.",
+    "methods": {
+      "files": {
+        "title": "CSV et feuilles de calcul",
+        "body": "Téléversez un CSV ou liez une feuille Google, associez les colonnes une fois et importez candidats ou postes."
+      },
+      "resumes": {
+        "title": "Des CV lus par l'IA",
+        "body": "Déposez des CV et l'IA prépare chaque profil. Vous le révisez et le corrigez avant l'enregistrement."
+      },
+      "jobs": {
+        "title": "Collez une description de poste",
+        "body": "Collez la description et obtenez des exigences suggérées à réviser avant d'ouvrir le poste."
+      }
+    },
+    "connectors": {
+      "eyebrow": "Connecteurs",
+      "title": "Compatible avec vos outils.",
+      "subtitle": "Connectez-vous une fois et gardez postes et candidats synchronisés, sans changer la façon de travailler de votre équipe.",
+      "jobs": "Postes",
+      "candidates": "Candidats",
+      "both": "Candidats et postes"
+    },
+    "api": {
+      "title": "API Workatent",
+      "body": "Envoyez candidats et postes depuis votre propre système avec une clé d'API, créée et révoquée depuis les paramètres."
+    },
+    "ats": {
+      "title": "Votre ATS reste en place.",
+      "body": "Workatent fonctionne à côté de votre ATS, pas à sa place. Il gère le partage : correspondances, partage autorisé et honoraires consignés."
+    }
+  },
+  "calculator": {
+    "title": "Ce que vaut un partage.",
+    "subtitle": "Entrez un salaire et des honoraires pour voir ce que chaque partie gagne sur un placement.",
+    "salary": "Salaire annuel",
+    "feePct": "Honoraires de placement (%)",
+    "currency": "Devise",
+    "fee": "Honoraires de placement",
+    "note": "Une illustration avec le partage par défaut 45/45/10. Les règles de partage peuvent être définies pour chaque collaboration."
+  },
+  "about": {
+    "eyebrow": "À propos",
+    "title": "Le partage de placements fonctionne. La façon de le faire, non.",
+    "subtitle": "Workatent existe pour rendre le partage de placements assez sûr pour devenir la norme : privé par défaut, autorisé par le candidat et consigné de la première correspondance au dernier paiement.",
+    "problem": {
+      "title": "Chaque recruteur vit les deux mêmes gaspillages.",
+      "a": "De bons candidats qui ne conviennent à aucun de vos postes dorment dans l'ATS. Des postes obtenus mais difficiles à pourvoir stagnent pendant que le client attend.",
+      "b": "Un partage transforme les deux en revenus : un recruteur a le candidat, un autre a le poste, et ils partagent les honoraires. Les recruteurs le font depuis des décennies, surtout sur une poignée de main, un appel ou un courriel d'une page.",
+      "c": "Cette façon informelle est gratuite et repose sur la confiance, mais rien n'est consigné quand ça tourne mal. Workatent garde ce qui fonctionne et ajoute ce qui manque : les correspondances, l'autorisation du candidat, des modalités convenues d'avance et une trace de chaque étape."
+    },
+    "beliefs": {
+      "eyebrow": "Ce en quoi nous croyons",
+      "title": "Quatre règles qui guident notre travail.",
+      "consent": {
+        "title": "Le candidat d'abord",
+        "body": "Personne n'est partagé sans son autorisation consignée pour ce poste précis."
+      },
+      "private": {
+        "title": "Privé par défaut",
+        "body": "Les partenaires voient un nombre de correspondances, pas des personnes, jusqu'à votre soumission."
+      },
+      "record": {
+        "title": "Le partage consigné",
+        "body": "Les modalités sont convenues avant de commencer et chaque étape des honoraires est consignée."
+      },
+      "decide": {
+        "title": "Les recruteurs décident, pas les algorithmes",
+        "body": "Chaque correspondance vient avec ses raisons. Le score est un repère; la décision vous appartient."
+      }
+    },
+    "start": {
+      "title": "On commence au Canada.",
+      "body": "Nous commençons avec un réseau fondateur de recruteurs indépendants et de boutiques dans le corridor Montréal–Toronto, en logiciel et données, en finance et comptabilité et pour les postes bilingues français–anglais. Le produit fonctionne en français (Canada), en anglais et en portugais (Brésil)."
+    }
+  },
+  "careers": {
+    "eyebrow": "Carrières",
+    "title": "Aidez-nous à rendre le partage de placements sûr et normal.",
+    "subtitle": "Nous sommes une petite équipe qui bâtit une infrastructure de confiance pour les recruteurs. Le travail est minutieux, les problèmes sont réels, et nos utilisateurs remarquent chaque détail.",
+    "values": {
+      "title": "Notre façon de travailler",
+      "trust": {
+        "title": "La confiance, c'est le produit",
+        "body": "Confidentialité, sécurité et honnêteté ne sont pas des fonctionnalités. Si ce n'est pas sûr, ça ne sort pas."
+      },
+      "plain": {
+        "title": "Simples et directs",
+        "body": "Des mots clairs, des décisions claires, aucun chiffre inventé. Dans le produit comme entre nous."
+      },
+      "recruiters": {
+        "title": "Proches des recruteurs",
+        "body": "Nous parlons chaque semaine aux gens qui utilisent Workatent et nous bâtissons à partir de ce qu'ils font vraiment."
+      }
+    },
+    "open": {
+      "title": "Aucun poste ouvert pour l'instant",
+      "body": "Nous publierons les postes ici quand nous embaucherons. Si ce problème vous tient à cœur, écrivez-nous et dites-nous comment vous aideriez.",
+      "bodyNoEmail": "Nous publierons les postes ici quand nous embaucherons.",
+      "cta": "Nous écrire",
+      "subject": "Travailler chez Workatent"
+    }
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Parlons-en.",
+    "subtitle": "Une question sur le réseau, sur l'adhésion comme membre fondateur ou sur le produit : nous lisons chaque message.",
+    "write": "Nous écrire",
+    "reasons": {
+      "sales": {
+        "title": "Adhérer ou collaborer",
+        "body": "Recruteur indépendant ou agence boutique qui pense adhérer, ou partenaire qui veut travailler avec nous.",
+        "subject": "Adhérer à Workatent"
+      },
+      "support": {
+        "title": "Aide avec le produit",
+        "body": "Déjà membre? Écrivez-nous depuis le courriel de votre compte, pour que nous trouvions votre organisation rapidement.",
+        "subject": "Aide avec Workatent"
+      },
+      "privacy": {
+        "title": "Questions de confidentialité",
+        "body": "Une question sur la façon dont Workatent traite les renseignements personnels, ou une demande au sujet de vos données.",
+        "subject": "Question de confidentialité"
+      }
+    }
+  },
+  "accountDeleted": {
+    "title": "Votre compte a été supprimé",
+    "body": "Vos données personnelles ont été retirées et vous avez été déconnecté.",
+    "dismiss": "Fermer"
   }
 }

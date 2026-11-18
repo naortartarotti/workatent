@@ -23,8 +23,8 @@ export default async function ConnectorsPage({ params }: PageProps<"/workspace/[
 
   return (
     <div className="grid gap-6">
-      <div className="grid gap-1">
-        <h2 className="text-lg font-semibold">{t("title")}</h2>
+      <div>
+        <SectionTitle>{t("title")}</SectionTitle>
         <p className="max-w-prose text-sm text-muted-foreground">{t("description")}</p>
       </div>
 

@@ -4,18 +4,27 @@ import { BadgeCheck, Building2, CircleDashed, EyeOff, FileCheck2, Lock, ScrollTe
 import { cn } from "@/lib/utils";
 import { getT } from "@/i18n/server";
 import { display, Reveal, type T } from "./shared";
+import { Related } from "./related";
 import portrait1 from "../assets/portrait1.jpg";
 import portrait2 from "../assets/portrait2.jpg";
 import portrait3 from "../assets/portrait3.jpg";
 
 export async function PrivacyPage() {
   const t = await getT("landing");
-  return <Privacy t={t} />;
+  return (
+    <>
+      <Privacy t={t} />
+      <div className="pt-20">
+        <Related t={t} keys={["matching", "how", "faq"]} />
+      </div>
+    </>
+  );
 }
 
 /* ------------------------------------------------------------------------------------------ */
 
-function Privacy({ t }: { t: T }) {
+export function Privacy({ t, embedded = false }: { t: T; embedded?: boolean }) {
+  const Heading = embedded ? "h2" : "h1";
   const features: { key: "isolation" | "consent" | "audit" | "requests"; icon: LucideIcon }[] = [
     { key: "isolation", icon: Lock },
     { key: "consent", icon: FileCheck2 },
@@ -23,7 +32,7 @@ function Privacy({ t }: { t: T }) {
     { key: "requests", icon: ShieldCheck },
   ];
   return (
-    <section className="px-3 pt-24 pb-6 sm:px-5 sm:pt-28">
+    <section id={embedded ? "privacy" : undefined} className={embedded ? "scroll-mt-24 px-3 py-6 sm:px-5" : "px-3 pt-24 pb-6 sm:px-5 sm:pt-28"}>
       <div className="relative mx-auto max-w-[90rem] overflow-hidden rounded-[2.5rem] bg-primary px-5 py-20 text-primary-foreground sm:rounded-[3.5rem] sm:px-10 sm:py-28">
         <div aria-hidden className="pointer-events-none absolute -top-48 right-[-8rem] size-[36rem] rounded-full bg-tile-lilac/25 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-56 -left-24 size-[32rem] rounded-full bg-tile-yellow/20 blur-3xl" />
@@ -35,7 +44,7 @@ function Privacy({ t }: { t: T }) {
               </p>
             </Reveal>
             <Reveal delay={80}>
-              <h1 className={cn(display, "mt-5 text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.92]")}>{t("privacy.title")}</h1>
+              <Heading className={cn(display, "mt-5 text-[clamp(2.6rem,6.5vw,5.5rem)] leading-[0.92]")}>{t("privacy.title")}</Heading>
             </Reveal>
             <Reveal delay={160}>
               <p className="mt-6 max-w-xl text-lg leading-relaxed opacity-70 sm:text-xl">{t("privacy.subtitle")}</p>
@@ -64,7 +73,7 @@ function Privacy({ t }: { t: T }) {
 
 function PrivacyMock({ t }: { t: T }) {
   return (
-    <div className="relative mx-auto max-w-lg rotate-[-1.5deg] rounded-[2.25rem] bg-card p-6 text-card-foreground shadow-[0_50px_120px_-40px_rgb(0_0_0/0.6)] transition-transform duration-700 hover:rotate-0 sm:p-8">
+    <div className="relative mx-auto max-w-lg rotate-[-1.5deg] rounded-[2.25rem] bg-card p-6 text-card-foreground shadow-hero transition-transform duration-700 hover:rotate-0 sm:p-8">
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <span className="grid size-11 place-items-center rounded-2xl bg-tile-blue text-tile-foreground" aria-hidden>
@@ -98,6 +107,7 @@ function PrivacyMock({ t }: { t: T }) {
       <p className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
         <Lock className="size-4" aria-hidden /> {t("privacy.mock.hidden")}
       </p>
+      <p className="mt-4 text-xs text-muted-foreground">{t("illustrative")}</p>
     </div>
   );
 }

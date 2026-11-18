@@ -13,7 +13,15 @@ import { sendEmail } from "@/server/integrations/email";
 import { teamInviteEmail } from "@/server/email/templates";
 import { getGlobalT, getLocale } from "@/i18n/server";
 import { fromZodError, toActionError, type ActionResult } from "@/lib/actions/result";
-import { createOrganizationSchema, inviteSchema, memberUpdateSchema, splitList } from "./schemas";
+import {
+  createOrganizationSchema,
+  DELETE_ORGANIZATION_ERRORS,
+  deleteOrganizationSchema,
+  inviteSchema,
+  memberUpdateSchema,
+  type DeleteOrganizationError,
+  type DeleteOrganizationResult,
+} from "./schemas";
 import { msg } from "@/i18n/translate";
 
 export async function createOrganization(_: ActionResult | null, formData: FormData): Promise<ActionResult> {
@@ -43,9 +51,6 @@ export async function createOrganization(_: ActionResult | null, formData: FormD
     const { error: pErr } = await supabase
       .from("profiles")
       .update({
-        headline: parsed.data.headline || null,
-        specialties: splitList(parsed.data.specialties),
-        regions: splitList(parsed.data.regions),
         onboarded_at: new Date().toISOString(),
       })
       .eq("id", user.id);
@@ -180,4 +185,33 @@ export async function updateOrganization(orgSlug: string, _: ActionResult | null
     revalidatePath(`/workspace/${orgSlug}`, "layout");
     return { ok: true, message: msg("onboarding.messages.organizationUpdated") };
   });
+}
+
+const RPC_DELETE_ORG_ERRORS = new Set<DeleteOrganizationError>(DELETE_ORGANIZATION_ERRORS.filter((e) => e !== "unknown"));
+
+/**
+ * Organization deletion (BR-1..BR-5): an active org_admin closes the org. Tenant from the slug (never an id
+ * from the client); the SECURITY DEFINER RPC re-checks the role, the typed slug and open obligations, then
+ * wipes and tombstones the org in one transaction. On success the client navigates to `/workspace`.
+ */
+export async function deleteOrganization(input: { orgSlug: string; confirmSlug: string }): Promise<DeleteOrganizationResult> {
+  const result = await guard(async (): Promise<ActionResult> => {
+    const v = parse(deleteOrganizationSchema, input);
+    const ctx = await getRequestContext(v.orgSlug);
+    if (ctx.membershipRole !== "org_admin") return { ok: false, error: "not_admin", code: "not_admin" };
+    assertCan(ctx, "team:manage");
+    await rateLimit(ctx.db, "org.delete", 5, 3600);
+    const { error } = await ctx.db.rpc("delete_organization", { p_org: ctx.organizationId, p_confirm_slug: v.confirmSlug });
+    if (error) {
+      const code = error.message as DeleteOrganizationError;
+      if (RPC_DELETE_ORG_ERRORS.has(code)) return { ok: false, error: code, code };
+      console.error(JSON.stringify({ evt: "organization.delete.error", code: error.code }));
+      return { ok: false, error: "unknown", code: "unknown" };
+    }
+    revalidatePath("/workspace", "layout");
+    return { ok: true };
+  });
+  if (result.ok) return { ok: true };
+  const code = result.code as DeleteOrganizationError | undefined;
+  return { ok: false, error: code && RPC_DELETE_ORG_ERRORS.has(code) ? code : "unknown" };
 }

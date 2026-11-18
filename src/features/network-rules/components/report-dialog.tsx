@@ -24,6 +24,7 @@ import type { ConductCategory } from "../domain";
 import type { ReportContext } from "../types";
 import { EvidenceUploadList, useEvidenceBlockReason, type EvidenceState } from "./evidence-upload-list";
 import { SupportSentence } from "./support-sentence";
+import { Alert } from "@/components/ui/alert";
 
 /**
  * "Use the right tool" lines (RD-044), decided on the server for this referral and side. Links close
@@ -226,8 +227,7 @@ function ReportDialog({ orgSlug, target, rightTool, supportEmail, onClose }: { o
                     </DialogDescription>
 
                     {serverError ? (
-                      <div ref={errorRef} tabIndex={-1} role="alert" className="flex items-start gap-2 rounded-2xl bg-danger-soft px-3.5 py-3 text-sm text-danger outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                        <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+                      <Alert ref={errorRef} tabIndex={-1} tone="danger" icon={CircleAlert} className="outline-none focus-visible:ring-2 focus-visible:ring-ring">
                         {rateLimit === "user" ? (
                           <SupportSentence before={t("report.errors.userLimitBefore")} after={t("report.errors.userLimitAfter")} noSupport={t("report.errors.userLimitNoSupport")} email={supportEmail} />
                         ) : rateLimit === "org" ? (
@@ -235,7 +235,7 @@ function ReportDialog({ orgSlug, target, rightTool, supportEmail, onClose }: { o
                         ) : (
                           <span>{serverError.text}</span>
                         )}
-                      </div>
+                      </Alert>
                     ) : null}
                     {errorCount > 1 ? <p role="status" className="text-sm font-medium text-danger">{t("report.errorSummary", { count: errorCount })}</p> : null}
 
@@ -309,10 +309,9 @@ function ReportDialog({ orgSlug, target, rightTool, supportEmail, onClose }: { o
 
                     <EvidenceUploadList orgSlug={orgSlug} label={t("report.files")} hint={t("report.filesHint")} onChange={setFiles} filedRef={filedRef} />
 
-                    <p className="flex items-start gap-2 rounded-2xl bg-info-soft px-3.5 py-3 text-sm text-foreground">
-                      <Info className="mt-0.5 size-4 shrink-0 text-info" aria-hidden />
-                      <span className="text-pretty">{ctx.side === "job" ? t("report.identityJob", { org: orgName }) : t("report.identity", { org: orgName })}</span>
-                    </p>
+                    <Alert tone="info" icon={Info} role={undefined}>
+                      <span className="text-pretty text-foreground">{ctx.side === "job" ? t("report.identityJob", { org: orgName }) : t("report.identity", { org: orgName })}</span>
+                    </Alert>
 
                     <div className="grid gap-1.5">
                       <Label className="flex min-h-11 items-start gap-2.5 rounded-2xl bg-muted/50 p-3 leading-5 font-normal">

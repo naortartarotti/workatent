@@ -25,5 +25,46 @@
   "validation": {
     "headlineTooLong": "Utilisez au plus 160 caractères"
   },
-  "menu": "Profil"
+  "menu": "Profil",
+  "deleteAccount": {
+    "title": "Supprimer le compte",
+    "description": "Supprimez définitivement votre compte Workatent. Vous perdrez l'accès à toutes vos organisations. Cette action est irréversible.",
+    "trigger": "Supprimer le compte",
+    "blocked": {
+      "title": "Vous ne pouvez pas encore supprimer votre compte",
+      "platformAdmin": "Un administrateur de la plateforme ne peut pas supprimer son propre compte. Demandez d'abord à un autre administrateur de la plateforme de retirer votre accès.",
+      "lastAdmin": "Vous êtes le seul administrateur de l'organisation {org}. Nommez d'abord un autre membre administrateur de l'organisation.",
+      "openTeam": "Ouvrir l'équipe",
+      "openObligations": "Vous êtes le seul membre de {org}, et des recommandations, placements ou litiges y sont encore en cours. Réglez-les d'abord, ou invitez un membre pour prendre le relais."
+    },
+    "dialog": {
+      "title": "Supprimer votre compte?",
+      "description": "Votre compte sera supprimé définitivement et vous serez déconnecté. Si vous êtes le seul membre d'une organisation, elle sera fermée aussi. Cette action est irréversible.",
+      "deletedTitle": "Ce que nous supprimons",
+      "deleted": {
+        "profile": "Votre nom, votre titre, vos spécialités et vos régions",
+        "login": "Votre courriel de connexion, votre mot de passe et vos méthodes de connexion associées",
+        "access": "Votre accès à toutes vos organisations",
+        "personal": "Vos notifications, vos connexions personnelles et les clés API que vous avez créées",
+        "soleOrg": "Toute organisation dont vous êtes le seul membre. Nous la fermons, comme si un administrateur la supprimait"
+      },
+      "keptTitle": "Ce que nous conservons",
+      "kept": {
+        "history": "L'historique et les messages des recommandations, affichés au nom de « Utilisateur supprimé »",
+        "records": "Les autorisations, les conditions de commission, les placements et le journal d'audit, conservés comme l'exige la loi",
+        "ownership": "Les candidats et les postes dont vous êtes responsable passent à un administrateur de l'organisation"
+      },
+      "confirmLabel": "Pour confirmer, saisissez votre courriel : {email}",
+      "cancel": "Annuler",
+      "confirm": "Supprimer le compte définitivement",
+      "deleting": "Suppression…"
+    },
+    "errors": {
+      "confirm_mismatch": "Ce courriel ne correspond pas à votre courriel de connexion. Vérifiez-le et réessayez.",
+      "last_admin": "Vous êtes le seul administrateur d'une organisation qui compte d'autres membres. Nommez d'abord un autre membre administrateur de l'organisation.",
+      "open_obligations": "Vous êtes le seul membre d'une organisation où des recommandations, placements ou litiges sont encore en cours.",
+      "platform_admin": "Un administrateur de la plateforme ne peut pas supprimer son propre compte.",
+      "unknown": "Impossible de supprimer votre compte. Réessayez dans un instant."
+    }
+  }
 }

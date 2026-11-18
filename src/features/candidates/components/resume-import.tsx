@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition, type DragEvent } from "react";
+import { useState, useTransition, type DragEvent } from "react";
 import {
   CheckCircle2,
   FileText,
@@ -34,7 +34,10 @@ const formatSize = (n: number) =>
     ? `${Math.max(1, Math.round(n / 1024))} KB`
     : `${(n / 1024 / 1024).toFixed(1)} MB`;
 
-/** New-candidate page: optional resume import that seeds the candidate form below. */
+// The candidate document store takes PDF and DOCX (schemas.ts ALLOWED_DOC_TYPES); TXT/MD resumes are only read.
+const KEEPABLE = new Set(["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"]);
+
+/** New-candidate page: the resume import leads; the form below starts with just the name. */
 export function NewCandidateFlow({
   orgSlug,
   ai,
@@ -42,6 +45,7 @@ export function NewCandidateFlow({
   cancelHref,
   submitLabel,
   defaults,
+  countryDefault,
 }: {
   orgSlug: string;
   ai: boolean;
@@ -52,45 +56,45 @@ export function NewCandidateFlow({
   cancelHref: string;
   submitLabel: string;
   defaults: CandidateDefaults;
+  countryDefault?: string;
 }) {
   const [imported, setImported] = useState<{
     result: ResumeImportResult;
+    file: File | null;
     version: number;
   } | null>(null);
-  const formRef = useRef<HTMLDivElement>(null);
+  const keep = imported?.file ?? null;
+  // The resume used for the import is attached to the candidate on save (no second upload).
+  const submit = (state: ActionResult | null, formData: FormData) => {
+    if (keep) formData.set("resumeFile", keep);
+    return action(state, formData);
+  };
   return (
-    <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
-      <div className="lg:sticky lg:top-6 lg:order-last">
-        <ResumeImport
-          orgSlug={orgSlug}
-          ai={ai}
-          result={imported?.result ?? null}
-          onReset={() => setImported(null)}
-          onImported={(result) => {
-            setImported((prev) => ({
-              result,
-              version: (prev?.version ?? 0) + 1,
-            }));
-            // Side-by-side on desktop: the form is already in view. Stacked on mobile: bring it up.
-            if (!window.matchMedia("(min-width: 1024px)").matches)
-              requestAnimationFrame(() =>
-                formRef.current?.scrollIntoView({
-                  behavior: "smooth",
-                  block: "start",
-                }),
-              );
-          }}
-        />
-      </div>
-      <div ref={formRef} className="scroll-mt-6">
-        <CandidateForm
-          key={imported?.version ?? 0}
-          action={action}
-          cancelHref={cancelHref}
-          submitLabel={submitLabel}
-          defaults={{ ...defaults, ...(imported?.result.draft ?? {}) }}
-        />
-      </div>
+    <div className="grid w-full max-w-4xl gap-5">
+      <ResumeImport
+        orgSlug={orgSlug}
+        ai={ai}
+        result={imported?.result ?? null}
+        keepsFile={!!keep}
+        onReset={() => setImported(null)}
+        onImported={(result, file) =>
+          setImported((prev) => ({
+            result,
+            file: file && KEEPABLE.has(file.type) ? file : null,
+            version: (prev?.version ?? 0) + 1,
+          }))
+        }
+      />
+      <CandidateForm
+        key={imported?.version ?? 0}
+        variant="new"
+        imported={!!imported}
+        countryDefault={countryDefault}
+        action={submit}
+        cancelHref={cancelHref}
+        submitLabel={submitLabel}
+        defaults={{ ...defaults, ...(imported?.result.draft ?? {}) }}
+      />
     </div>
   );
 }
@@ -99,13 +103,15 @@ function ResumeImport({
   orgSlug,
   ai,
   result,
+  keepsFile,
   onImported,
   onReset,
 }: {
   orgSlug: string;
   ai: boolean;
   result: ResumeImportResult | null;
-  onImported: (r: ResumeImportResult) => void;
+  keepsFile: boolean;
+  onImported: (r: ResumeImportResult, file: File | null) => void;
   onReset: () => void;
 }) {
   const t = useT("candidates");
@@ -143,7 +149,7 @@ function ResumeImport({
       if (mode === "file" && file) fd.set("file", file);
       const r = await importResume(orgSlug, fd);
       if (!r.ok) return setError(r.error);
-      if (r.data) onImported(r.data);
+      if (r.data) onImported(r.data, mode === "file" ? file : null);
     });
 
   const onDrop = (e: DragEvent) => {
@@ -154,8 +160,8 @@ function ResumeImport({
 
   if (result) {
     return (
-      <Panel className="flex flex-wrap items-center gap-4 border-success/30 bg-success-soft/50 p-5 lg:flex-col lg:items-start">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-success text-white dark:text-black">
+      <Panel className="flex flex-wrap items-center gap-4 border-success/30 bg-success-soft/50 p-5">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-success text-on-solid">
           <CheckCircle2 className="size-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1" role="status">
@@ -165,6 +171,7 @@ function ResumeImport({
           <p className="text-sm text-muted-foreground">
             {result.ai ? t("resume.doneAi") : t("resume.doneBasic")}
           </p>
+          {keepsFile ? <p className="text-sm text-muted-foreground">{t("resume.keepsFile")}</p> : null}
         </div>
         <Button variant="outline" size="sm" onClick={onReset}>
           <RotateCcw className="size-4" aria-hidden /> {t("resume.again")}

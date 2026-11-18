@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CheckCircle2, Loader2, PlugZap, Search } from "lucide-react";
+import { CheckCircle2, ChevronDown, Loader2, PlugZap, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FormField } from "@/components/shared/form-field";
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { SYNC_INTERVALS, type ConnectorDef } from "../catalog";
 import { createConnection, testConnector, type ConnectorPreview } from "../actions";
+import { Alert } from "@/components/ui/alert";
 
 type Values = Record<string, string>;
 
@@ -139,13 +140,25 @@ export function ConnectForm({ orgSlug, def }: { orgSlug: string; def: ConnectorD
         </fieldset>
       ) : null}
 
-      <FormField id="cf-interval" label={t("connect.interval")}>
-        <NativeSelect id="cf-interval" value={values.interval} onChange={(e) => setValues((s) => ({ ...s, interval: e.target.value }))}>
-          {SYNC_INTERVALS.map((m) => <option key={m} value={m}>{t(`interval.${m}`)}</option>)}
-        </NativeSelect>
-      </FormField>
+      {/* Defaults to hourly; still sent with the form when left closed. */}
+      <details className="group rounded-2xl border border-border/60 px-4 py-3 text-sm">
+        <summary className="flex cursor-pointer list-none items-center justify-between rounded-md font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+          <span>
+            {t("connect.advanced")}
+            <span className="ml-2 font-normal text-muted-foreground">{t(`interval.${values.interval}` as never)}</span>
+          </span>
+          <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+        </summary>
+        <div className="mt-3">
+          <FormField id="cf-interval" label={t("connect.interval")}>
+            <NativeSelect id="cf-interval" value={values.interval} onChange={(e) => setValues((s) => ({ ...s, interval: e.target.value }))}>
+              {SYNC_INTERVALS.map((m) => <option key={m} value={m}>{t(`interval.${m}`)}</option>)}
+            </NativeSelect>
+          </FormField>
+        </div>
+      </details>
 
-      {error ? <p role="alert" className="rounded-2xl bg-danger-soft px-4 py-3 text-sm text-danger">{error}</p> : null}
+      {error ? <Alert tone="danger" className="px-4">{error}</Alert> : null}
 
       {preview ? (
         <div className="grid gap-3 rounded-2xl border border-success/40 bg-success-soft/40 p-4" aria-live="polite">

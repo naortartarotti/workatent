@@ -1,0 +1,100 @@
+/*
+ * GLOBAL TOKENS: the raw palette, type families and shadow primitives. The only place in the app
+ * where a literal color or font name may appear.
+ *
+ * Nothing in the UI references these directly: they are not registered with Tailwind (no
+ * `bg-gray-500` utility exists). Semantic tokens (semantic.css) pick from this palette, and component
+ * tokens (component.css) pick from the semantic layer:
+ *
+ *   global  →  semantic  →  component  →  UI
+ *   blue-600   info         chart-bar      <PipelineChart>
+ */
+:root {
+  /* Neutrals */
+  --white: #ffffff;
+  --black: #000000;
+  --gray-0: #ffffff;
+  --gray-25: #fbfbfb;
+  --gray-50: #f2f2f3;
+  --gray-75: #f0f0f2;
+  --gray-100: #efeff1;
+  --gray-125: #ededef;
+  --gray-150: #ececee;
+  --gray-200: #e9e9eb;
+  --gray-250: #e5e5e8;
+  --gray-300: #dcdce0;
+  --gray-350: #d4d4d8;
+  --gray-400: #a1a1a8;
+  --gray-450: #8a8a8f;
+  --gray-500: #63636a;
+  --gray-600: #34343a;
+  --gray-625: #333333;
+  --gray-650: #2c2c31;
+  --gray-700: #2a2a2e;
+  --gray-725: #26262a;
+  --gray-750: #232326;
+  --gray-775: #1f1f22;
+  --gray-800: #1f1f21;
+  --gray-825: #1c1c1e;
+  --gray-850: #1b1b1e;
+  --gray-875: #161618;
+  --gray-900: #131315;
+  --gray-950: #0c0c0d;
+
+  /* Yellow */
+  --yellow-300: #f7da82;
+  --yellow-900: #4d4220;
+
+  /* Blue */
+  --blue-50: #e5eef9;
+  --blue-100: #cfdcea;
+  --blue-300: #7fa9e6;
+  --blue-400: #4f86d6;
+  --blue-600: #2f62a8;
+  --blue-900: #233140;
+  --blue-950: #1d2a3d;
+
+  /* Green */
+  --green-50: #e3f3e7;
+  --green-100: #d5eadb;
+  --green-300: #6fcf8d;
+  --green-600: #2f8a4c;
+  --green-900: #213628;
+  --green-950: #1d3325;
+
+  /* Orange */
+  --orange-50: #fcefe0;
+  --orange-300: #f0a861;
+  --orange-600: #b8651a;
+  --orange-950: #3a2a18;
+
+  /* Red */
+  --red-50: #fbe6e6;
+  --red-300: #f07373;
+  --red-600: #c93a3a;
+  --red-950: #3d1f1f;
+
+  /* Violet */
+  --violet-50: #efe8f8;
+  --violet-100: #e6d9ee;
+  --violet-300: #b79cf0;
+  --violet-600: #6b4fa8;
+  --violet-900: #362b3d;
+  --violet-950: #2c2340;
+
+  /* Type families (Inter is loaded by next/font in app/layout.tsx as --font-inter) */
+  --font-family-inter: var(--font-inter);
+  --font-family-system: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Shadow ink: elevation tokens mix black at these strengths */
+  --shadow-ink-3: color-mix(in srgb, var(--black) 3%, transparent);
+  --shadow-ink-5: color-mix(in srgb, var(--black) 5%, transparent);
+  --shadow-ink-10: color-mix(in srgb, var(--black) 10%, transparent);
+  --shadow-ink-25: color-mix(in srgb, var(--black) 25%, transparent);
+  --shadow-ink-35: color-mix(in srgb, var(--black) 35%, transparent);
+  --shadow-ink-45: color-mix(in srgb, var(--black) 45%, transparent);
+
+  /* Radius base */
+  --radius-base: 0.875rem;
+}

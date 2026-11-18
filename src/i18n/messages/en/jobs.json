@@ -112,23 +112,16 @@
     "client": "Hiring client",
     "hideClient": "Hide the client's name from partner recruiters",
     "description": "Job description",
-    "descriptionHint": "Paste the full job post. We can suggest skills and seniority from it. Suggestions only use words in your text, and you review them before saving.",
-    "analyzing": "Analyzing…",
-    "suggest": "Suggest requirements from description",
-    "suggestTooShort": "Paste a fuller job description first.",
-    "suggested": {
-      "one": "Suggested {count} skill from the text. Review before saving.",
-      "other": "Suggested {count} skills from the text. Review before saving."
-    },
+    "descriptionHint": "Paste the full job post.",
     "requirements": "Requirements",
     "requiredSkills": "Required skills",
-    "requiredSkillsHint": "Genuinely mandatory skills only, comma-separated",
+    "requiredSkillsHint": "Only skills the role can't do without.",
     "niceToHave": "Nice to have",
     "seniority": "Seniority",
     "notSpecified": "Not specified",
     "minYears": "Minimum years of experience",
     "languages": "Required working languages",
-    "languagesHint": "Only list languages the role genuinely requires",
+    "languagesHint": "Only languages the role truly requires.",
     "workArrangement": "Work arrangement",
     "city": "City",
     "region": "Province / state",
@@ -141,9 +134,9 @@
     "splitPlatform": "Platform · {percent}",
     "partnerReferrals": "Partner referrals",
     "openToPartners": "Open this job to partner recruiters",
-    "openToPartnersHint": "Recruiters with candidates who fit will see this job and can submit them. You'll see how many fit, but not who, until someone is submitted.",
+    "openToPartnersHint": "Partner recruiters with matching candidates can see this job and submit them.",
     "visibleTitle": "What partners can see before submitting",
-    "visibleHint": "Title, seniority, work arrangement and skills are always shown. The client's name follows the setting above.",
+    "visibleHint": "Title, seniority, work arrangement and skills are always shown.",
     "shareDescription": "Job description",
     "shareLocation": "Location",
     "cancel": "Cancel",
@@ -153,11 +146,11 @@
     "travel": "Travel",
     "visaSponsorship": "Sponsors work visas",
     "relocationSupport": "Offers relocation support",
-    "clientInternalHint": "Optional. Partners never see this name. Platform admins see it only to resolve a dispute. If you add it, Workatent catches duplicate referrals across all your jobs for this client. If you leave it blank, protection covers this job only, and you can't cite an earlier referral from another job in an objection.",
-    "clientDuplicateHint": "Workatent also uses the client name to catch duplicate referrals across all your jobs for this client.",
+    "clientInternalHint": "Optional, never shown to partners. Add it to catch duplicate referrals across this client's jobs.",
+    "clientDuplicateHint": "Also used to catch duplicate referrals across this client's jobs.",
     "terms": {
       "title": "Terms for partners",
-      "description": "Partners see these terms before they submit a candidate. Each referral keeps the terms in force when it was submitted.",
+      "description": "Partners see these before they submit. Each referral keeps the terms in force when sent.",
       "notPublished": "Not published yet",
       "versionPill": "Version {version} · {date}",
       "feeLegend": "Placement fee",
@@ -179,7 +172,7 @@
       "previewBonus": "plus {rate} of the target bonus",
       "previewFlat": "If hired",
       "previewHint": "From the salary band midpoint. The fee is computed at hire from the actual salary.",
-      "previewNoBand": "Add a salary band to see an estimate.",
+      "previewNoBand": "Add a salary band under More requirements to see an estimate.",
       "searchLegend": "Search type",
       "guaranteeLegend": "Guarantee",
       "guaranteeLength": "Length",
@@ -192,7 +185,7 @@
       "noGuaranteeNote": "Partners will see that there's no guarantee.",
       "paymentTerms": "Client payment terms",
       "paymentDays": "days",
-      "paymentHint": "Days the client has to pay after the invoice. The invoice is issued at the start date.",
+      "paymentHint": "Days the client has to pay the invoice, issued at the start date.",
       "window": "Ownership window",
       "windowMonths": {
         "one": "{count} month",
@@ -212,15 +205,34 @@
         "one": "{count} referral was sent under earlier terms and keeps them. Partners with referrals in progress are told the terms changed.",
         "other": "{count} referrals were sent under earlier terms and keep them. Partners with referrals in progress are told the terms changed."
       },
-      "permanentOnly": "Only permanent jobs can be open to partner referrals. Change the contract type or turn off partner referrals."
+      "permanentOnly": "Only permanent jobs can be open to partner referrals. Change the contract type or turn off partner referrals.",
+      "summary": {
+        "fromLastJob": "From your last published job. Check them before you publish.",
+        "feeWithMinimum": "{fee} (min. {minimum})",
+        "guarantee": "{count}-day guarantee, {remedy}",
+        "payment": {
+          "one": "net {count} day",
+          "other": "net {count} days"
+        },
+        "paymentZero": "due on invoice",
+        "ownership": "{count}-month ownership",
+        "salaryShown": "Salary band shown to partners",
+        "salaryHidden": "Salary band hidden from partners",
+        "incomplete": "Some terms are missing. Complete them below.",
+        "edit": "Edit terms",
+        "hide": "Hide details"
+      }
     },
-    "clientRequiredForPartners": "Required to open this job to partners. If you hide the client's name, partners never see it.",
+    "clientRequiredForPartners": "Required to open this job to partners. Hide it and partners never see it.",
     "restrictedHold": "Saved, but hidden from partners while your organization is on a network hold.",
     "restrictedRules": "Saved, but hidden from partners until an organization admin accepts the current Network Rules.",
     "userMustAccept": "Accept Network Rules {label} to open jobs to partners.",
     "errors": {
       "userMustAccept": "Accept Network Rules {label} before you open a job to partners. Then save again."
-    }
+    },
+    "tagPlaceholder": "Type and press Enter",
+    "moreRequirements": "More requirements",
+    "moreRequirementsHint": "Nice-to-have skills, languages, experience, travel, salary"
   },
   "messages": {
     "activated": "Job published. Match counts appear within a minute.",

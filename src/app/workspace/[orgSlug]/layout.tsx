@@ -9,9 +9,7 @@ import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { OrgSwitcher } from "@/components/layout/org-switcher";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { MobileNav } from "@/components/layout/mobile-nav";
-import { DashboardOnly } from "@/components/layout/dashboard-only";
 import { ActivityPopover } from "@/features/notifications/components/activity-popover";
-import { ActivityProvider } from "@/features/notifications/components/activity-context";
 import { getSettlementSummary, listMyConductReports } from "@/features/network-rules/queries";
 import { NetworkBanners } from "@/features/network-rules/components/network-banners";
 import { SettlementProvider, type SettlementInfo } from "@/features/network-rules/components/settlement";
@@ -53,14 +51,18 @@ export default async function WorkspaceLayout({ children, params }: LayoutProps<
   const rulesHref = `/network-rules?org=${encodeURIComponent(orgSlug)}&from=${encodeURIComponent(`/workspace/${orgSlug}/overview`)}`;
 
   const activityItems = recent.data ?? [];
-  // Desktop has no top bar: each page's sticky PageHeader is the header; the dashboard's carries the bell.
-  // Organization (switch) sits at the top, team and settings in the nav's Agency section; the person's own account menu at the bottom.
+  // Desktop has no top bar: the bell sits beside the logo in the sidebar, on every page. Organization (switch)
+  // at the top, settings in the nav's Agency section; the person's own account menu at the bottom.
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="mb-6 flex items-center justify-between gap-2">
         <Link href={`/workspace/${orgSlug}/overview`} className="rounded-xl px-2 py-1">
           <Logo />
         </Link>
+        {/* Desktop only; on phones the top bar carries the bell (the sidebar is in the menu sheet there). */}
+        <div className="hidden lg:block">
+          <ActivityPopover orgSlug={orgSlug} items={activityItems} unread={badges.notifications} placement="beside" />
+        </div>
       </div>
       <div className="mb-6 lg:mb-8">{switcher}</div>
       <SidebarNav orgSlug={orgSlug} badges={badges} showAgency={canSeeAgency(ctx)} settlement={ctx.settlementMode} />
@@ -91,23 +93,19 @@ export default async function WorkspaceLayout({ children, params }: LayoutProps<
       <div className="flex min-h-dvh">
         <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 overflow-y-auto border-r border-sidebar-border bg-sidebar px-5 py-8 lg:block">{sidebar}</aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Mobile only: menu, logo and (on the dashboard) the bell; the sidebar is hidden here. */}
+          {/* Mobile only: menu, logo and the bell; the sidebar is hidden here. */}
           <header className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-8 lg:hidden">
             <div className="flex items-center gap-3">
               <MobileNav>{sidebar}</MobileNav>
               <Logo compact />
             </div>
-            <DashboardOnly>
-              <ActivityPopover orgSlug={orgSlug} items={activityItems} unread={badges.notifications} />
-            </DashboardOnly>
+            <ActivityPopover orgSlug={orgSlug} items={activityItems} unread={badges.notifications} />
           </header>
           <main id="main" className="flex-1 px-4 pb-12 sm:px-8 lg:px-10">
             {/* S3: restriction / notice banners, above the page header (BR-38, BR-8). */}
             <NetworkBanners ctx={ctx} />
             <SettlementProvider value={settlement}>
-              <ActivityProvider orgSlug={orgSlug} items={activityItems} unread={badges.notifications}>
-                {children}
-              </ActivityProvider>
+              {children}
             </SettlementProvider>
           </main>
         </div>

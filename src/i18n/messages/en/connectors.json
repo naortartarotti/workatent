@@ -220,6 +220,7 @@
       "active": "Open for matching as soon as they arrive."
     },
     "interval": "Check for changes",
+    "advanced": "Advanced",
     "foundJobs": {
       "one": "{count} job found",
       "other": "{count} jobs found"
@@ -314,6 +315,8 @@
     "dropHint": "Up to 5 MB and 2,000 rows",
     "columnsHint": "Column names in English, Portuguese, French or Spanish are recognised.",
     "template": "Download the template",
+    "reviewFirst": "Want to check each row before anything is saved?",
+    "reviewFirstLink": "Use the candidate import",
     "result": "{created} new · {updated} updated · {unchanged} unchanged · {failed} with problems",
     "rowError": "Row {line} · {field}: {message}",
     "importing": "Importing…",

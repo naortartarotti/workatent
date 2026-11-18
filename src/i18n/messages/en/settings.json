@@ -9,7 +9,17 @@
     "audit": "Audit log",
     "preferences": "Preferences",
     "connectors": "Connectors",
-    "standing": "Network standing"
+    "standing": "Network standing",
+    "compliance": "Compliance"
+  },
+  "compliance": {
+    "privacy": "Log candidate data requests and track their deadlines.",
+    "audit": "Important changes in your organization, and who made them.",
+    "standing": "Notices, decisions and sanctions for your organization.",
+    "reports": "Problems you reported to Workatent, and where they stand.",
+    "rules": "The rules every organization on the network agrees to.",
+    "noNoticesBody": "If Workatent sends your organization a notice, it shows up here with its deadline.",
+    "historyEmptyBody": "Closed notices, decisions and sanctions will be listed here."
   },
   "organization": {
     "title": "Organization",
@@ -17,19 +27,6 @@
     "currency": "Default currency",
     "currencyHint": "Used for new jobs and dashboard totals. Amounts are never converted.",
     "adminOnly": "Only organization admins can change these settings."
-  },
-  "integrations": {
-    "title": "Integrations",
-    "aiName": "AI (OpenAI)",
-    "aiDescription": "Reads job postings (link, PDF, scanned files) and resumes, and adds semantic skill matching. Without it, extraction and scoring are rule-based.",
-    "emailName": "Transactional email",
-    "emailDescription": "Without it, notifications are in-app only.",
-    "paymentsName": "Payments provider",
-    "paymentsDescription": "Settlement is recorded through a verified manual ledger. No funds move through Workatent.",
-    "configured": "Configured",
-    "notConfigured": "Not configured",
-    "manualLedger": "Manual ledger",
-    "residency": "Data residency: configure your Supabase project in a Canadian region (ca-central-1). Subprocessors such as AI or email vendors may process data outside Canada."
   },
   "team": {
     "metaTitle": "Team",
@@ -127,6 +124,9 @@
     "entity": "Entity",
     "system": "Partner / system",
     "empty": "No events yet.",
+    "emptyDescription": "Changes to candidates, jobs, referrals, the team and settings will be listed here.",
+    "filterPlaceholder": "Filter by action or record type",
+    "filterLabel": "Filter the audit log",
     "actions": {
       "network_rules_org_accepted": "Network Rules accepted for the organization",
       "network_rules_member_accepted": "Network Rules accepted by a member",
@@ -160,5 +160,54 @@
     },
     "saved": "Language updated",
     "description": "Your language and appearance on this browser. They don't affect your teammates."
+  },
+  "deleteOrg": {
+    "title": "Delete organization",
+    "description": "Close {name} for good. Every member loses access, and it leaves the Workatent network. You can't undo this.",
+    "trigger": "Delete organization",
+    "blocked": {
+      "title": "You can't delete this organization yet",
+      "body": "It still has work in progress. Close or finish it first:",
+      "referrals": {
+        "one": "{count} referral in progress",
+        "other": "{count} referrals in progress"
+      },
+      "placements": {
+        "one": "{count} placement in progress or under guarantee",
+        "other": "{count} placements in progress or under guarantee"
+      },
+      "disputes": {
+        "one": "{count} open dispute",
+        "other": "{count} open disputes"
+      },
+      "openReferrals": "Open referrals"
+    },
+    "dialog": {
+      "title": "Delete {name}?",
+      "description": "This closes the organization for every member. You can't undo this.",
+      "deletedTitle": "What we delete",
+      "deleted": {
+        "access": "Every member's access, and pending invitations",
+        "network": "Its place in the network: partners can no longer find it or send it referrals",
+        "records": "Candidates and jobs no referral depends on. Candidates a referral depends on lose their contact details, links, resume and documents",
+        "setup": "Connectors, API keys and notifications"
+      },
+      "keptTitle": "What we keep",
+      "kept": {
+        "history": "Referral history and messages. Partners still see them, with the organization shown as closed",
+        "records": "Authorizations, commission terms, placements, payment records and audit records, kept as the law requires",
+        "accounts": "Members' accounts. They can create or join another organization"
+      },
+      "confirmLabel": "To confirm, type the workspace URL: {slug}",
+      "cancel": "Cancel",
+      "confirm": "Delete organization permanently",
+      "deleting": "Deleting…"
+    },
+    "errors": {
+      "confirm_mismatch": "That doesn't match the workspace URL. Check it and try again.",
+      "not_admin": "Only an organization admin can delete the organization.",
+      "open_obligations": "This organization still has referrals, placements or disputes in progress. Close them first.",
+      "unknown": "We couldn't delete the organization. Try again in a moment."
+    }
   }
 }

@@ -76,5 +76,11 @@
     "mine": "Mine"
   },
   "imported": "Imported",
-  "charCount": "{count} of {max} characters"
+  "charCount": "{count} of {max} characters",
+  "deletedUser": "Deleted user",
+  "search": {
+    "clear": "Clear search",
+    "noResultsTitle": "No results",
+    "noResultsBody": "Nothing matches “{q}”. Check the spelling or try a shorter term."
+  }
 }

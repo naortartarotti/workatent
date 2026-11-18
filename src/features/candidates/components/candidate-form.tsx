@@ -6,8 +6,8 @@ import { ActionForm } from "@/components/shared/action-form";
 import { useActionState, useState, type ReactNode } from "react";
 import Link from "next/link";
 import {
-  BadgeCheck, Building2, Check, ChevronDown, CircleSlash, Ellipsis, FileText, Globe, Handshake, House, Laptop, Link2, Mail, Map, MapPin,
-  Minus, PencilLine, Phone, Plane, PlaneTakeoff, Plus, Sheet, ShieldCheck, Shuffle, Sparkles, UserRound, type LucideIcon,
+  BadgeCheck, Building2, Check, ChevronDown, CircleSlash, Contact, Globe, House, Laptop, Link2, Mail, Map, MapPin, Minus, NotebookPen,
+  PencilLine, Phone, Plane, PlaneTakeoff, Plus, ShieldCheck, Shuffle, Sparkles, UserRound, Wallet, type LucideIcon,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,7 +28,6 @@ import { cn } from "@/lib/utils";
 import { TONE, type Tone } from "@/components/shared/tones";
 import { useGlobalT, useT } from "@/i18n/client";
 
-const SOURCES = ["manual", "resume_upload", "csv_import", "referral", "other"] as const;
 const CURRENCIES = SUPPORTED_CURRENCIES;
 const LANGUAGE_SUGGESTIONS = ["english", "french", "portuguese", "spanish"];
 const TRAVEL = ["none", "occasional", "frequent"] as const;
@@ -37,7 +36,6 @@ const RELOCATION = ["none", "region", "country", "international"] as const;
 const ARRANGEMENT_ICON: Record<keyof typeof ARRANGEMENT, LucideIcon> = { remote: Laptop, hybrid: Shuffle, onsite: Building2 };
 const TRAVEL_ICON: Record<(typeof TRAVEL)[number], LucideIcon> = { none: House, occasional: Plane, frequent: PlaneTakeoff };
 const RELOCATION_ICON: Record<(typeof RELOCATION)[number], LucideIcon> = { none: House, region: MapPin, country: Map, international: Globe };
-const SOURCE_ICON: Record<(typeof SOURCES)[number], LucideIcon> = { manual: PencilLine, resume_upload: FileText, csv_import: Sheet, referral: Handshake, other: Ellipsis };
 
 export type CandidateDefaults = Partial<{
   fullName: string;
@@ -70,7 +68,6 @@ export type CandidateDefaults = Partial<{
   notes: string;
   source: string;
   sourceDetail: string;
-  legalBasis: string;
   privacyNoticeGiven: boolean;
 }>;
 
@@ -93,21 +90,6 @@ function ChipContent({ o, active }: { o: Option; active: boolean }) {
       {Icon ? <Icon className="size-3.5" aria-hidden /> : null}
       {o.label}
     </>
-  );
-}
-
-/** Coloured icon badge + title + one-line explanation that opens each panel. */
-function SectionHeader({ icon: Icon, tone, title, body }: { icon: LucideIcon; tone: Tone; title: string; body?: string }) {
-  return (
-    <div className="flex items-start gap-3">
-      <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", TONE[tone].badge)}>
-        <Icon className="size-[18px]" aria-hidden />
-      </span>
-      <div>
-        <h2 className="text-base font-semibold">{title}</h2>
-        {body ? <p className="mt-0.5 text-sm text-muted-foreground">{body}</p> : null}
-      </div>
-    </div>
   );
 }
 
@@ -240,16 +222,41 @@ function YearsStepper({ defaultValue, error, label, t }: { defaultValue?: string
   );
 }
 
-/** Collapsible group for optional fields. Starts open when it already holds data or an error. */
-function More({ title, hint, open, children }: { title: string; hint?: string; open: boolean; children: ReactNode }) {
+
+/**
+ * One collapsible group of the form. Closed groups stay mounted (a closed <details> still posts its
+ * inputs), so nothing typed or imported is lost.
+ */
+function Section({
+  icon: Icon,
+  tone,
+  title,
+  summary,
+  open,
+  onToggle,
+  children,
+}: {
+  icon: LucideIcon;
+  tone: Tone;
+  title: string;
+  summary: string;
+  open: boolean;
+  onToggle?: (open: boolean) => void;
+  children: ReactNode;
+}) {
   return (
-    <details open={open} className="group rounded-2xl border border-border/70 bg-background/50">
-      <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
-        <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
-        {title}
-        {hint ? <span className="font-normal text-muted-foreground">· {hint}</span> : null}
+    <details open={open} onToggle={onToggle ? (e) => onToggle(e.currentTarget.open) : undefined} className="group/sec rounded-3xl border border-card-border bg-card shadow-card">
+      <summary className="flex cursor-pointer list-none items-center gap-3 rounded-3xl p-5 focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+        <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", TONE[tone].badge)}>
+          <Icon className="size-[18px]" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-base font-semibold">{title}</span>
+          <span className="block text-sm text-muted-foreground">{summary}</span>
+        </span>
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open/sec:rotate-180" aria-hidden />
       </summary>
-      <div className="grid gap-4 px-4 pb-4 pt-1">{children}</div>
+      <div className="grid gap-6 px-5 pt-1 pb-6 sm:px-6">{children}</div>
     </details>
   );
 }
@@ -272,26 +279,53 @@ function ToggleRow({ name, defaultChecked, children }: { name: string; defaultCh
   );
 }
 
+type FieldKey = keyof CandidateDefaults;
+const GROUPS = {
+  contact: ["headline", "email", "phone", "linkedinUrl", "postalCode"],
+  matching: ["skills", "seniority", "yearsExperience", "languages", "workArrangements", "locationCity", "locationRegion", "locationCountry"],
+  details: ["salaryMin", "salaryMax", "availableFrom", "summary"],
+  mobility: ["travelAvailability", "relocationScope", "relocationDestinations", "hasPassport", "passportCountries", "workAuthorization"],
+  notes: ["sourceDetail", "notes", "privacyNoticeGiven"],
+} satisfies Record<string, FieldKey[]>;
+/** Errors that belong to a group but aren't named after one of its defaults. */
+const EXTRA_ERRORS: Partial<Record<keyof typeof GROUPS, string[]>> = { details: ["salaryCurrency"] };
+const CONSENT_FIELDS = ["consentLegalBasis", "consentScope", "consentEvidence", "consentExpiresAt"];
+
+const filled = (v: unknown) => (Array.isArray(v) ? v.length > 0 : Boolean(typeof v === "string" ? v.trim() : v));
+
+/**
+ * New candidate (`variant="new"`): only the name shows until a resume is imported or the recruiter
+ * chooses to fill in manually. Then each group opens when it holds data; the rest stay folded.
+ * Edit: groups with data open, empty ones folded.
+ */
 export function CandidateForm({
   action,
   defaults = {},
   cancelHref,
   submitLabel,
+  variant = "edit",
+  imported = false,
+  countryDefault,
 }: {
   action: (state: ActionResult | null, formData: FormData) => Promise<ActionResult>;
   defaults?: CandidateDefaults;
   cancelHref: string;
   submitLabel: string;
+  variant?: "new" | "edit";
+  /** The defaults came from a resume import. */
+  imported?: boolean;
+  /** Country pre-selected when the candidate has none (the organization's). */
+  countryDefault?: string;
 }) {
   const [state, formAction] = useActionState(action, null);
   const fe = state && !state.ok ? state.fieldErrors : undefined;
   const d = defaults;
   const t = useT("candidates");
   const tg = useGlobalT();
+  const isNew = variant === "new";
 
-  const detailsOpen = Boolean(d.salaryMin || d.salaryMax || d.availableFrom || d.summary || fe?.salaryMin || fe?.salaryMax || fe?.salaryCurrency || fe?.availableFrom || fe?.summary);
-  const sourceOpen = Boolean(d.sourceDetail || d.notes || (d.legalBasis && d.legalBasis !== "consent") || fe?.notes);
-
+  const [manual, setManual] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
   const [name, setName] = useState(d.fullName ?? "");
   const [relocation, setRelocation] = useState(d.relocationScope ?? "");
   const [passport, setPassport] = useState(d.hasPassport ?? "");
@@ -299,14 +333,22 @@ export function CandidateForm({
   const showDestinations = relocation === "international" || (!relocation && Boolean(d.relocationDestinations));
   const showPassportCountries = passport === "yes" || (!passport && Boolean(d.passportCountries));
 
+  const errorKeys = Object.keys(fe ?? {}).filter((k) => fe?.[k]?.length);
+  const expanded = !isNew || imported || manual || errorKeys.some((k) => k !== "fullName");
+  const groupOpen = (g: keyof typeof GROUPS) =>
+    (GROUPS[g] as FieldKey[]).some((k) => filled(d[k])) ||
+    errorKeys.some((k) => (GROUPS[g] as string[]).includes(k) || EXTRA_ERRORS[g]?.includes(k)) ||
+    // Filling in by hand: open the two groups that make matching work.
+    (manual && !imported && (g === "contact" || g === "matching"));
+  const consentErrors = errorKeys.some((k) => CONSENT_FIELDS.includes(k));
+
   return (
-    <ActionForm action={formAction} className="grid gap-5" noValidate>
-      <Panel className="grid gap-6 p-6">
-        <SectionHeader icon={UserRound} tone="orange" title={t("form.identityTitle")} body={t("form.identityBody")} />
+    <ActionForm action={formAction} className="grid gap-4" noValidate>
+      <Panel className="grid gap-4 p-5 sm:p-6">
         <div className="flex items-center gap-4">
           <span
             className={cn(
-              "grid size-16 shrink-0 place-items-center rounded-2xl text-xl font-semibold transition-colors",
+              "grid size-14 shrink-0 place-items-center rounded-2xl text-lg font-semibold transition-colors sm:size-16 sm:text-xl",
               name.trim() ? "bg-tile-yellow text-tile-foreground" : "bg-muted text-muted-foreground",
             )}
             aria-hidden
@@ -319,59 +361,68 @@ export function CandidateForm({
             </FormField>
           </div>
         </div>
-        <FormField id="headline" label={t("form.headline")} error={fe?.headline}>
-          <Input id="headline" name="headline" defaultValue={d.headline} placeholder={t("form.headlineHint")} />
-        </FormField>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <IconInput icon={Mail} id="email" name="email" type="email" label={t("form.email")} defaultValue={d.email} autoComplete="off" error={fe?.email} />
-          <IconInput icon={Phone} id="phone" name="phone" type="tel" label={t("form.phone")} defaultValue={d.phone} autoComplete="off" error={fe?.phone} />
-          <IconInput icon={Link2} id="linkedinUrl" name="linkedinUrl" type="url" inputMode="url" label={t("form.linkedin")} placeholder={`${t("form.linkedin")} · linkedin.com/in/…`} defaultValue={d.linkedinUrl} autoComplete="off" error={fe?.linkedinUrl} />
-          <IconInput icon={MapPin} id="postalCode" name="postalCode" label={t("form.postalCode")} hint={t("form.postalCodeHint")} defaultValue={d.postalCode} autoComplete="off" error={fe?.postalCode} />
-        </div>
+        {!expanded ? (
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/60 pt-4">
+            <Button type="button" variant="outline" onClick={() => setManual(true)} aria-expanded={false} aria-controls="candidate-details">
+              <PencilLine className="size-4" aria-hidden /> {t("form.manual")}
+            </Button>
+            <span className="text-sm text-muted-foreground">{t("form.manualHint")}</span>
+          </div>
+        ) : null}
       </Panel>
 
-      <Panel className="grid gap-6 p-6">
-        <SectionHeader icon={Sparkles} tone="blue" title={t("form.matchingTitle")} body={t("form.matchingBody")} />
+      <div id="candidate-details" hidden={!expanded} className="grid gap-4">
+        <Section icon={Contact} tone="orange" title={t("form.contactTitle")} summary={t("form.contactSummary")} open={groupOpen("contact")}>
+          <FormField id="headline" label={t("form.headline")} error={fe?.headline}>
+            <Input id="headline" name="headline" defaultValue={d.headline} placeholder={t("form.headlineHint")} />
+          </FormField>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <IconInput icon={Mail} id="email" name="email" type="email" label={t("form.email")} defaultValue={d.email} autoComplete="off" error={fe?.email} />
+            <IconInput icon={Phone} id="phone" name="phone" type="tel" label={t("form.phone")} defaultValue={d.phone} autoComplete="off" error={fe?.phone} />
+            <IconInput icon={Link2} id="linkedinUrl" name="linkedinUrl" type="url" inputMode="url" label={t("form.linkedin")} placeholder={`${t("form.linkedin")} · linkedin.com/in/…`} defaultValue={d.linkedinUrl} autoComplete="off" error={fe?.linkedinUrl} />
+            <IconInput icon={MapPin} id="postalCode" name="postalCode" label={t("form.postalCode")} hint={t("form.postalCodeHint")} defaultValue={d.postalCode} autoComplete="off" error={fe?.postalCode} />
+          </div>
+        </Section>
 
-        <ChipList id="skills" name="skills" label={t("form.skills")} error={fe?.skills} placeholder={t("form.skillsPlaceholder")} defaultValue={d.skills} tone="blue" />
+        <Section icon={Sparkles} tone="blue" title={t("form.matchingTitle")} summary={t("form.matchingSummary")} open={groupOpen("matching")}>
+          <ChipList id="skills" name="skills" label={t("form.skills")} error={fe?.skills} placeholder={t("form.skillsPlaceholder")} defaultValue={d.skills} tone="blue" />
 
-        <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto]">
-          <ChoiceChips
-            name="seniority"
-            label={t("form.seniority")}
-            clearable
-            tone="violet"
-            defaultValue={d.seniority}
-            options={(Object.keys(SENIORITY) as (keyof typeof SENIORITY)[]).map((v) => ({ value: v, label: tg(`labels.seniority.${v}`) }))}
+          <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <ChoiceChips
+              name="seniority"
+              label={t("form.seniority")}
+              clearable
+              tone="violet"
+              defaultValue={d.seniority}
+              options={(Object.keys(SENIORITY) as (keyof typeof SENIORITY)[]).map((v) => ({ value: v, label: tg(`labels.seniority.${v}`) }))}
+            />
+            <YearsStepper defaultValue={d.yearsExperience} error={fe?.yearsExperience} label={t("form.yearsExperience")} t={t} />
+          </div>
+          {fe?.seniority ? <p role="alert" className="-mt-4 text-xs font-medium text-danger">{fe.seniority}</p> : null}
+
+          <ChipList id="languages" name="languages" label={t("form.languages")} error={fe?.languages} placeholder={t("form.languagesPlaceholder")} defaultValue={d.languages} suggestions={LANGUAGE_SUGGESTIONS} tone="green" />
+
+          <ToggleChips
+            name="workArrangements"
+            label={t("form.arrangements")}
+            tone="orange"
+            defaultValue={d.workArrangements}
+            options={(Object.keys(ARRANGEMENT) as (keyof typeof ARRANGEMENT)[]).map((v) => ({ value: v, label: tg(`labels.arrangement.${v}`), icon: ARRANGEMENT_ICON[v] }))}
           />
-          <YearsStepper defaultValue={d.yearsExperience} error={fe?.yearsExperience} label={t("form.yearsExperience")} t={t} />
-        </div>
-        {fe?.seniority ? <p role="alert" className="-mt-4 text-xs font-medium text-danger">{fe.seniority}</p> : null}
 
-        <ChipList id="languages" name="languages" label={t("form.languages")} error={fe?.languages} placeholder={t("form.languagesPlaceholder")} defaultValue={d.languages} suggestions={LANGUAGE_SUGGESTIONS} tone="green" />
-
-        <ToggleChips
-          name="workArrangements"
-          label={t("form.arrangements")}
-          tone="orange"
-          defaultValue={d.workArrangements}
-          options={(Object.keys(ARRANGEMENT) as (keyof typeof ARRANGEMENT)[]).map((v) => ({ value: v, label: tg(`labels.arrangement.${v}`), icon: ARRANGEMENT_ICON[v] }))}
-        />
-
-        <div className="grid gap-3">
           <LocationFields
-            defaults={{ country: d.locationCountry ?? "CA", region: d.locationRegion, city: d.locationCity }}
+            defaults={{ country: d.locationCountry ?? countryDefault ?? "", region: d.locationRegion, city: d.locationCity }}
             labels={{ country: t("form.country"), region: t("form.region"), city: t("form.city") }}
             errors={{ country: fe?.locationCountry, region: fe?.locationRegion, city: fe?.locationCity }}
           />
-        </div>
+        </Section>
 
-        <More title={t("form.moreDetails")} hint={t("form.moreDetailsHint")} open={detailsOpen}>
+        <Section icon={Wallet} tone="neutral" title={t("form.moreDetails")} summary={t("form.moreDetailsHint")} open={groupOpen("details")}>
           <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
             <fieldset className="grid gap-1.5">
               <legend className="mb-1.5 text-sm font-medium">{t("form.salaryRange")}</legend>
               <div className="flex items-center gap-2">
-                <NativeSelect id="salaryCurrency" name="salaryCurrency" defaultValue={d.salaryCurrency ?? "CAD"} aria-label={t("form.currency")} className="w-24">
+                <NativeSelect id="salaryCurrency" name="salaryCurrency" defaultValue={d.salaryCurrency ?? "CAD"} aria-label={t("form.currency")} className="w-24 shrink-0">
                   {CURRENCIES.map((c) => (
                     <option key={c}>{c}</option>
                   ))}
@@ -393,97 +444,110 @@ export function CandidateForm({
           <FormField id="summary" label={t("form.summary")} error={fe?.summary}>
             <Textarea id="summary" name="summary" rows={4} defaultValue={d.summary} />
           </FormField>
-        </More>
-      </Panel>
+        </Section>
 
-      <Panel className="grid gap-6 p-6">
-        <SectionHeader icon={Globe} tone="green" title={t("form.mobilityTitle")} body={t("form.mobilityBody")} />
-        <ChoiceChips
-          name="travelAvailability"
-          label={t("form.travel")}
-          clearable
-          tone="blue"
-          defaultValue={d.travelAvailability}
-          options={TRAVEL.map((v) => ({ value: v, label: t(`mobility.travel.${v}`), icon: TRAVEL_ICON[v] }))}
-        />
-        <div className="grid gap-4">
+        <Section icon={Globe} tone="green" title={t("form.mobilityTitle")} summary={t("form.mobilityBody")} open={groupOpen("mobility")}>
           <ChoiceChips
-            name="relocationScope"
-            label={t("form.relocation")}
+            name="travelAvailability"
+            label={t("form.travel")}
             clearable
-            tone="green"
-            defaultValue={d.relocationScope}
-            onValueChange={setRelocation}
-            options={RELOCATION.map((v) => ({ value: v, label: t(`mobility.relocation.${v}`), icon: RELOCATION_ICON[v] }))}
+            tone="blue"
+            defaultValue={d.travelAvailability}
+            options={TRAVEL.map((v) => ({ value: v, label: t(`mobility.travel.${v}`), icon: TRAVEL_ICON[v] }))}
           />
-          {showDestinations ? (
-            <div className="border-l-2 border-success/30 pl-4">
-              <CountryMultiSelect id="relocationDestinations" name="relocationDestinations" label={t("form.destinations")} hint={t("form.destinationsHint")} error={fe?.relocationDestinations} defaultValue={splitList(d.relocationDestinations)} tone="green" />
-            </div>
-          ) : null}
-        </div>
-        <div className="grid gap-4 border-t border-border/60 pt-6">
-          <ChoiceChips
-            name="hasPassport"
-            label={t("form.passport")}
-            clearable
-            tone="violet"
-            defaultValue={d.hasPassport}
-            onValueChange={setPassport}
-            options={[
-              { value: "yes", label: t("mobility.passport.yes"), icon: BadgeCheck },
-              { value: "no", label: t("mobility.passport.no"), icon: CircleSlash },
-            ]}
-          />
-          {showPassportCountries ? (
-            <div className="border-l-2 border-violet/30 pl-4">
-              <CountryMultiSelect id="passportCountries" name="passportCountries" label={t("form.passportCountries")} hint={t("form.passportCountriesHint")} error={fe?.passportCountries} defaultValue={splitList(d.passportCountries)} max={10} tone="violet" />
-            </div>
-          ) : null}
-        </div>
-        <CountryMultiSelect id="workAuthorization" name="workAuthorization" label={t("form.workAuthorization")} hint={t("form.workAuthorizationHint")} error={fe?.workAuthorization} defaultValue={splitList(d.workAuthorization)} tone="blue" />
-      </Panel>
-
-      <Panel className="grid gap-5 p-6">
-        <SectionHeader icon={ShieldCheck} tone="violet" title={t("form.sourceTitle")} />
-        <ChoiceChips
-          name="source"
-          label={t("form.source")}
-          tone="violet"
-          defaultValue={d.source ?? "manual"}
-          options={SOURCES.map((v) => ({ value: v, label: t(`form.sources.${v}`), icon: SOURCE_ICON[v] }))}
-        />
-        <ToggleRow name="privacyNoticeGiven" defaultChecked={d.privacyNoticeGiven}>
-          {t("form.privacyNotice")}
-        </ToggleRow>
-        <More title={t("form.moreSource")} open={sourceOpen}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="sourceDetail" label={t("form.sourceDetail")}>
-              <Input id="sourceDetail" name="sourceDetail" defaultValue={d.sourceDetail} placeholder={t("form.sourceDetailHint")} />
-            </FormField>
-            <FormField id="legalBasis" label={t("form.legalBasis")} hint={t("form.legalBasisHint")}>
-              <NativeSelect id="legalBasis" name="legalBasis" defaultValue={d.legalBasis ?? "consent"}>
-                {(Object.keys(LEGAL_BASIS) as (keyof typeof LEGAL_BASIS)[]).map((v) => (
-                  <option key={v} value={v}>
-                    {tg(`labels.legalBasis.${v}`)}
-                  </option>
-                ))}
-              </NativeSelect>
-            </FormField>
+          <div className="grid gap-4">
+            <ChoiceChips
+              name="relocationScope"
+              label={t("form.relocation")}
+              clearable
+              tone="green"
+              defaultValue={d.relocationScope}
+              onValueChange={setRelocation}
+              options={RELOCATION.map((v) => ({ value: v, label: t(`mobility.relocation.${v}`), icon: RELOCATION_ICON[v] }))}
+            />
+            {showDestinations ? (
+              <div className="border-l-2 border-success/30 pl-4">
+                <CountryMultiSelect id="relocationDestinations" name="relocationDestinations" label={t("form.destinations")} hint={t("form.destinationsHint")} error={fe?.relocationDestinations} defaultValue={splitList(d.relocationDestinations)} tone="green" />
+              </div>
+            ) : null}
           </div>
+          <div className="grid gap-4 border-t border-border/60 pt-6">
+            <ChoiceChips
+              name="hasPassport"
+              label={t("form.passport")}
+              clearable
+              tone="violet"
+              defaultValue={d.hasPassport}
+              onValueChange={setPassport}
+              options={[
+                { value: "yes", label: t("mobility.passport.yes"), icon: BadgeCheck },
+                { value: "no", label: t("mobility.passport.no"), icon: CircleSlash },
+              ]}
+            />
+            {showPassportCountries ? (
+              <div className="border-l-2 border-violet/30 pl-4">
+                <CountryMultiSelect id="passportCountries" name="passportCountries" label={t("form.passportCountries")} hint={t("form.passportCountriesHint")} error={fe?.passportCountries} defaultValue={splitList(d.passportCountries)} max={10} tone="violet" />
+              </div>
+            ) : null}
+          </div>
+          <CountryMultiSelect id="workAuthorization" name="workAuthorization" label={t("form.workAuthorization")} hint={t("form.workAuthorizationHint")} error={fe?.workAuthorization} defaultValue={splitList(d.workAuthorization)} tone="blue" />
+        </Section>
+
+        <Section icon={NotebookPen} tone="violet" title={t("form.notesTitle")} summary={t("form.notesSummary")} open={groupOpen("notes")}>
           <FormField id="notes" label={t("form.notes")} hint={t("form.notesHint")} error={fe?.notes}>
             <Textarea id="notes" name="notes" rows={3} defaultValue={d.notes} />
           </FormField>
-        </More>
-        <input type="hidden" name="tags" value={d.tags ?? ""} />
-      </Panel>
+          <FormField id="sourceDetail" label={t("form.sourceDetail")} error={fe?.sourceDetail}>
+            <Input id="sourceDetail" name="sourceDetail" defaultValue={d.sourceDetail} placeholder={t("form.sourceDetailHint")} />
+          </FormField>
+          <ToggleRow name="privacyNoticeGiven" defaultChecked={d.privacyNoticeGiven}>
+            {t("form.privacyNotice")}
+          </ToggleRow>
+        </Section>
+
+        {isNew ? (
+          <Section icon={ShieldCheck} tone="green" title={t("form.authTitle")} summary={t("form.authSummary")} open={authOpen || consentErrors} onToggle={setAuthOpen}>
+            <FormField id="consentEvidence" label={t("consent.evidenceLabel")} error={fe?.consentEvidence} hint={t("consent.evidenceHint")}>
+              <Textarea id="consentEvidence" name="consentEvidence" rows={2} />
+            </FormField>
+            <FormField id="consentScope" label={t("consent.scope")} error={fe?.consentScope}>
+              <Input id="consentScope" name="consentScope" defaultValue={t("consent.scopeDefault")} />
+            </FormField>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField id="consentLegalBasis" label={t("consent.basisLabel")} error={fe?.consentLegalBasis}>
+                <NativeSelect id="consentLegalBasis" name="consentLegalBasis" defaultValue="consent">
+                  {(Object.keys(LEGAL_BASIS) as (keyof typeof LEGAL_BASIS)[]).map((v) => (
+                    <option key={v} value={v}>
+                      {tg(`labels.legalBasis.${v}`)}
+                    </option>
+                  ))}
+                </NativeSelect>
+              </FormField>
+              <FormField id="consentExpiresAt" label={t("consent.expiresAt")} error={fe?.consentExpiresAt}>
+                <Input id="consentExpiresAt" name="consentExpiresAt" type="date" />
+              </FormField>
+            </div>
+            <p className="text-sm text-muted-foreground">{t("form.authHint")}</p>
+          </Section>
+        ) : null}
+      </div>
+
+      {/* Where the candidate came from is known: a resume import says so, everything else here is manual. */}
+      {isNew ? <input type="hidden" name="source" value={d.source ?? "manual"} /> : null}
+      <input type="hidden" name="tags" value={d.tags ?? ""} />
 
       <FormMessage state={state} />
-      <div className="flex justify-end gap-2">
+      {/* Plain save comes first in the DOM so Enter in a field never turns matching on; row-reverse puts it on the right. */}
+      <div className="flex flex-col gap-2 sm:flex-row-reverse sm:justify-start">
+        <SubmitButton name="intent" value="save">{submitLabel}</SubmitButton>
+        {isNew && expanded ? (
+          <SubmitButton variant="secondary" name="intent" value="activate" onClick={() => setAuthOpen(true)}>
+            <ShieldCheck className="size-4" aria-hidden /> {t("form.saveAndMatch")}
+          </SubmitButton>
+        ) : null}
         <Button variant="outline" asChild>
           <Link href={cancelHref}>{t("form.cancel")}</Link>
         </Button>
-        <SubmitButton>{submitLabel}</SubmitButton>
       </div>
     </ActionForm>
   );

@@ -1,5 +1,6 @@
 import "server-only";
-import type { UserClient } from "@/server/supabase/server";
+import { cache } from "react";
+import { createClient, type UserClient } from "@/server/supabase/server";
 import type { Database } from "@/server/db/database.types";
 
 /** Evidence kinds a platform admin verifies (sourcing payouts are confirmed by the recruiter). */
@@ -21,6 +22,9 @@ export async function getAdminQueues(db: UserClient) {
   };
 }
 export type AdminQueues = Awaited<ReturnType<typeof getAdminQueues>>;
+
+/** Same counts, read once per request: the layout's sidebar badges and the Cases tabs share them. */
+export const getAdminQueuesOnce = cache(async () => getAdminQueues(await createClient()));
 
 /**
  * Makes free text safe to embed in a PostgREST `or=(…ilike…)` filter: drops the characters that

@@ -32,7 +32,7 @@
   },
   "new": {
     "title": "Adicionar candidato",
-    "description": "Apenas dados profissionais são usados no matching. Depois de salvar, você vai registrar a autorização do candidato e ligar o matching.",
+    "description": "Comece por um currículo e revise o que preenchemos. Só o nome é obrigatório.",
     "submit": "Salvar candidato"
   },
   "edit": {
@@ -44,7 +44,7 @@
   "detail": {
     "metaTitle": "Candidato",
     "created": "Candidato salvo. Próximo passo: registrar a autorização e depois ligar o matching.",
-    "updated": "Alterações salvas. As sugestões serão atualizadas em instantes.",
+    "updated": "Alterações salvas. Os matches serão atualizados em instantes.",
     "noHeadline": "Ainda sem título",
     "edit": "Editar",
     "profile": "Perfil",
@@ -64,8 +64,8 @@
     "salaryRange": "{min} – {max}",
     "availableFrom": "Disponível a partir de",
     "owner": "Responsável",
-    "opportunities": "Sugestões",
-    "allOpportunities": "Todas as sugestões",
+    "opportunities": "Matches",
+    "allOpportunities": "Todos os matches",
     "matchingOff": "Ligue o matching para ver vagas de parceiros compatíveis.",
     "noOpportunities": "Nenhuma vaga de parceiro compatível ainda. Verificamos de novo automaticamente.",
     "referrals": "Indicações",
@@ -97,7 +97,7 @@
     "tabs": {
       "label": "Seções do candidato",
       "profile": "Perfil",
-      "opportunities": "Sugestões",
+      "opportunities": "Matches",
       "referrals": "Indicações",
       "documents": "Documentos",
       "privacy": "Privacidade"
@@ -124,18 +124,18 @@
     "experience": "Experiência",
     "noExperience": "Nenhuma experiência registrada. Importar um currículo preenche isso.",
     "present": "atual",
-    "workAuthorizationLine": "Autorizado a trabalhar em: {list}"
+    "workAuthorizationLine": "Autorizado a trabalhar em: {list}",
+    "createdMatching": "Candidato salvo. O matching está ligado.",
+    "matchingFailed": "Candidato salvo, mas o matching ainda não está ligado. Registre a autorização em Documentos.",
+    "resumeFailed": "Candidato salvo, mas o currículo não foi anexado. Envie em Documentos."
   },
   "form": {
-    "identityTitle": "Identidade e contato",
-    "identityBody": "Somente sua organização vê estes dados. Eles nunca são usados no matching e nunca são compartilhados, a menos que você escolha ao enviar o candidato.",
     "fullName": "Nome completo",
     "headline": "Título",
     "headlineHint": "ex.: Engenheiro backend sênior, fintech",
     "email": "E-mail",
     "phone": "Telefone",
     "matchingTitle": "Perfil de matching",
-    "matchingBody": "Estes dados profissionais definem quais vagas de parceiros são compatíveis. Quanto mais você preencher, melhores os matches. Nunca pedimos nem usamos características protegidas.",
     "skills": "Habilidades",
     "skillsHint": "Separadas por vírgula, ex.: TypeScript, React, PostgreSQL",
     "languages": "Idiomas de trabalho",
@@ -155,22 +155,11 @@
     "currency": "Moeda",
     "availableFrom": "Disponível a partir de",
     "summary": "Resumo profissional",
-    "sourceTitle": "Origem e privacidade",
-    "source": "Origem dos dados",
-    "sources": {
-      "manual": "Contato direto / cadastro manual",
-      "resume_upload": "Currículo recebido",
-      "csv_import": "Importação CSV",
-      "referral": "Indicação",
-      "other": "Outro"
-    },
     "sourceDetail": "Detalhe da origem",
     "sourceDetailHint": "ex.: mensagem no LinkedIn, nome do evento",
-    "legalBasis": "Base legal para o tratamento",
-    "legalBasisHint": "A maioria dos recrutadores usa Consentimento. Confirme com seu assessor de privacidade.",
     "privacyNotice": "O candidato recebeu nosso aviso de privacidade",
     "notes": "Notas privadas",
-    "notesHint": "Somente sua organização vê estas notas. Nunca são compartilhadas com parceiros.",
+    "notesHint": "Somente sua organização vê estas notas.",
     "cancel": "Cancelar",
     "skillsPlaceholder": "Digite uma skill e pressione Enter",
     "languagesPlaceholder": "Digite um idioma e pressione Enter",
@@ -182,25 +171,35 @@
     "salaryRange": "Pretensão salarial",
     "salaryFrom": "Mín.",
     "salaryTo": "Máx.",
-    "moreSource": "Detalhe da origem, base legal e notas",
     "linkedin": "LinkedIn",
     "postalCode": "CEP / código postal",
-    "postalCodeHint": "Só para mostrar um endereço resumido. Nunca é compartilhado.",
+    "postalCodeHint": "Só para um endereço resumido. Nunca compartilhado.",
     "mobilityTitle": "Mobilidade e vagas internacionais",
-    "mobilityBody": "Ajuda a saber quem pode aceitar vagas com viagens, mudança ou trabalho no exterior. Só sua organização vê; não é usado no matching.",
+    "mobilityBody": "Viagens, mudança, passaporte, autorização de trabalho. Não usados no matching.",
     "travel": "Disponível para viajar",
     "relocation": "Aceita se mudar",
     "destinations": "Destinos preferidos",
-    "destinationsHint": "Países para onde se mudaria. Deixe vazio se qualquer um serve.",
+    "destinationsHint": "Deixe em branco se qualquer lugar servir.",
     "passport": "Passaporte",
     "passportCountries": "Passaporte emitido por",
-    "passportCountriesHint": "Importa para vistos. Deixe vazio se não souber.",
+    "passportCountriesHint": "Deixe em branco se não souber.",
     "workAuthorization": "Autorizado a trabalhar em",
-    "workAuthorizationHint": "Países onde pode trabalhar sem patrocínio de visto."
+    "workAuthorizationHint": "Onde pode trabalhar sem patrocínio de visto.",
+    "manual": "Preencher manualmente",
+    "manualHint": "Adicione detalhes agora ou depois.",
+    "contactTitle": "Título e contato",
+    "contactSummary": "Título, e-mail, telefone, LinkedIn, CEP",
+    "matchingSummary": "Habilidades, senioridade, idiomas, modelos de trabalho, localização",
+    "notesTitle": "Notas e origem",
+    "notesSummary": "Notas privadas, origem do contato, aviso de privacidade",
+    "authTitle": "Autorização obtida",
+    "authSummary": "Opcional. Registre agora para ligar o matching na hora.",
+    "authHint": "Use “Salvar e ligar o matching” para salvar esta autorização junto com o candidato.",
+    "saveAndMatch": "Salvar e ligar o matching"
   },
   "setup": {
     "toast": {
-      "active_for_matching": "O matching está ligado. Novas sugestões costumam aparecer em menos de um minuto.",
+      "active_for_matching": "O matching está ligado. Novos matches costumam aparecer em menos de um minuto.",
       "unavailable": "Marcado como indisponível. O matching fica pausado até você ligá-lo de novo.",
       "archived": "Candidato arquivado. O matching está desligado."
     },
@@ -281,14 +280,11 @@
     "description": "Envie um CSV, revise cada linha e confirme. A verificação de duplicados é feita somente dentro da sua organização.",
     "reviewDrafts": "Revisar rascunhos",
     "another": "Importar outro arquivo",
-    "stepsLabel": "Etapas da importação",
-    "steps": {
-      "upload": "Enviar",
-      "review": "Revisar linhas",
-      "confirm": "Confirmar"
-    },
     "fileLabel": "Arquivo CSV (máx. 500 linhas, 2 MB)",
-    "columnsHint": "Colunas: {columns}. Use ponto e vírgula dentro de uma célula para listas (ex.: {example}). Somente {required} é obrigatório. travel: none/occasional/frequent · relocation: none/region/country/international · países em códigos ISO (CA;PT) · has_passport: yes/no.",
+    "columnsHint": "Só {required} é obrigatório.",
+    "columnsMore": "Colunas e valores aceitos",
+    "columnsDetail": "Colunas: {columns}. Separe itens de uma lista com ponto e vírgula (ex.: {example}). travel: none/occasional/frequent · relocation: none/region/country/international · países em códigos ISO (CA;PT) · has_passport: yes/no.",
+    "template": "Baixar o modelo",
     "validating": "Validando…",
     "preview": "Pré-visualizar importação",
     "ready": {
@@ -322,6 +318,7 @@
     "row": "linha"
   },
   "validation": {
+    "expiresAt": "Informe uma data válida",
     "nameRequired": "Informe o nome do candidato",
     "emailInvalid": "Informe um e-mail válido",
     "countryCode": "Use um código de país de 2 letras (ex.: BR)",
@@ -360,7 +357,7 @@
     "photoSize": "A foto deve ter até 2 MB."
   },
   "success": {
-    "activated": "O matching está ligado. Novas sugestões costumam aparecer em menos de um minuto.",
+    "activated": "O matching está ligado. Novos matches costumam aparecer em menos de um minuto.",
     "statusUpdated": "Status atualizado.",
     "consentRecorded": "Autorização registrada.",
     "consentRevoked": "Autorização revogada. Todo acesso de parceiros baseado nela foi removido.",
@@ -375,8 +372,8 @@
   },
   "resume": {
     "title": "Comece por um currículo",
-    "subtitle": "Envie um currículo ou cole o texto. Pegamos os contatos e as competências mencionadas — você revisa tudo antes de salvar.",
-    "subtitleAi": "Envie um currículo ou cole o texto (inclusive PDF escaneado). A IA preenche o perfil — você revisa tudo antes de salvar.",
+    "subtitle": "Identificamos contato e habilidades. Você revisa antes de salvar.",
+    "subtitleAi": "A IA preenche o perfil. Você revisa antes de salvar.",
     "tabs": {
       "file": "Arquivo do currículo",
       "url": "Link",
@@ -390,13 +387,13 @@
     "fileChosen": "{name} · {size}",
     "submit": "Preencher o perfil",
     "working": "Lendo…",
-    "skip": "ou preencha o formulário manualmente",
+    "skip": "ou digite o nome abaixo",
     "done": {
       "one": "{count} campo preenchido. Confira abaixo antes de salvar.",
       "other": "{count} campos preenchidos. Confira abaixo antes de salvar."
     },
     "doneAi": "Lido pela IA. Campos vazios não constavam no currículo.",
-    "doneBasic": "Leitura básica: contatos e competências mencionadas. Complete o restante abaixo.",
+    "doneBasic": "Leitura básica: contato e habilidades. Preencha o resto abaixo.",
     "again": "Usar outro currículo",
     "errors": {
       "fileType": "Use um arquivo PDF, DOCX ou TXT.",
@@ -412,7 +409,8 @@
     },
     "urlLabel": "Link do currículo ou perfil",
     "urlPlaceholder": "https://joaosilva.dev ou link de um PDF",
-    "urlHint": "Portfólio, site pessoal, GitHub, um PDF hospedado ou arquivo compartilhado do Google Drive. O LinkedIn bloqueia leitura automática — use “Salvar como PDF” no perfil e envie o arquivo."
+    "urlHint": "Portfólio, GitHub, PDF online ou arquivo compartilhado do Google Drive. Não funciona com LinkedIn: salve o perfil em PDF e envie o arquivo.",
+    "keepsFile": "O arquivo entra nos documentos do candidato quando você salvar."
   },
   "mobility": {
     "travel": {

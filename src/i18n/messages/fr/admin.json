@@ -18,7 +18,7 @@
     "ref": "réf. {reference}",
     "fees": "frais {amount}",
     "ownRecord": "Vous avez consigné cette pièce justificative; un autre administrateur de la plateforme doit la vérifier.",
-    "description": "Paiements clients, remboursements et versements consignés par les organisations. Une deuxième personne doit vérifier chacun.",
+    "description": "Paiements consignés par les organisations, chacun vérifié par un second admin.",
     "emptyHint": "Les nouvelles pièces justificatives apparaissent ici dès qu'elles sont consignées.",
     "placement": "Placement",
     "history": "Vérifiées récemment",
@@ -36,7 +36,7 @@
     "title": "Litiges",
     "empty": "Aucun litige ouvert.",
     "openedBy": "Ouvert par {org} · {date}",
-    "description": "Désaccords sur un placement, son paiement ou une objection pour présentation antérieure contestée. Chaque fiche indique l'effet de la résolution.",
+    "description": "Désaccords sur un placement, son paiement ou une objection pour présentation antérieure.",
     "emptyHint": "Les organisations ouvrent un litige depuis la page d'un placement ou en contestant une objection pour présentation antérieure.",
     "between": "{source} ↔ {target}",
     "open": "Ouvert",
@@ -85,12 +85,12 @@
     "line": "{earned} gagnés · {outstanding} en attente de versement"
   },
   "rules": {
-    "title": "Règles de commission",
+    "title": "Règles d'honoraires",
     "sourcing": "Recruteur d'origine %",
     "jobOwner": "Recruteur du poste %",
     "platform": "Plateforme %",
     "publish": "Publier une nouvelle version",
-    "description": "Le partage par défaut des nouvelles ententes de collaboration. Chaque changement publie une nouvelle version.",
+    "description": "Partage par défaut des nouvelles ententes. Chaque changement publie une nouvelle version.",
     "currentTitle": "Partage actuel · v{version}",
     "none": "Aucune règle par défaut",
     "snapshotNote": "Les recommandations acceptées gardent le partage en vigueur au moment de leur acceptation.",
@@ -179,19 +179,26 @@
     "organizations": "Organisations",
     "users": "Utilisateurs",
     "finance": "Finances",
-    "evidence": "Pièces justificatives de paiement",
-    "disputes": "Litiges",
-    "rules": "Règles de commission",
+    "cases": "Dossiers",
+    "rules": "Règles d'honoraires",
     "compliance": "Conformité",
     "audit": "Journal d'audit",
     "pending": "en attente",
     "referralTerms": "Conditions des recommandations",
-    "networkRules": "Règles du réseau",
-    "hireReports": "Déclarations d'embauche"
+    "networkRules": "Règles du réseau"
+  },
+  "cases": {
+    "title": "Dossiers",
+    "tabsLabel": "Files de dossiers",
+    "tabs": {
+      "evidence": "Pièces de paiement",
+      "disputes": "Litiges",
+      "hireReports": "Déclarations d'embauche"
+    }
   },
   "overview": {
     "title": "Vue d'ensemble",
-    "description": "L'état de la plateforme en un coup d'œil. Les admins ne voient jamais les dossiers des candidats, seulement des agrégats.",
+    "description": "L'état de la plateforme en un coup d'œil, en agrégats seulement.",
     "attention": "À traiter",
     "pending": "En attente",
     "clear": "À jour",
@@ -312,7 +319,7 @@
   },
   "users": {
     "title": "Utilisateurs",
-    "description": "Toutes les personnes ayant un compte, leurs organisations et leur rôle dans chacune.",
+    "description": "Toutes les personnes ayant un compte, leurs organisations et leurs rôles.",
     "search": "Rechercher par nom ou courriel",
     "filterLabel": "Filtrer les utilisateurs",
     "filter": {
@@ -331,7 +338,7 @@
   },
   "audit": {
     "title": "Journal d'audit",
-    "description": "Toutes les actions sensibles de la plateforme, des plus récentes aux plus anciennes.",
+    "description": "Toutes les actions sensibles, des plus récentes aux plus anciennes.",
     "search": "Filtrer par action, ex. referral. ou organization.suspended",
     "filteredBy": "Événements de {org}.",
     "clear": "Tout afficher",
@@ -377,7 +384,7 @@
   },
   "referralTerms": {
     "title": "Conditions des recommandations",
-    "description": "Trouvez une recommandation pour voir ses conditions ou enregistrer une modification demandée par écrit par les deux organisations.",
+    "description": "Trouvez une recommandation pour voir ou modifier ses conditions.",
     "lookupLabel": "Lien ou identifiant de la recommandation",
     "lookupHint": "Collez le lien de la recommandation tiré de la demande écrite des organisations.",
     "find": "Trouver la recommandation",
@@ -454,7 +461,7 @@
   "hireReports": {
     "noticeSentLine": "Avis selon la règle 6.4 envoyé le {date}.",
     "title": "Déclarations d'embauche",
-    "description": "Déclarations d'embauche contestées ou sans réponse, vérifications de l'autorisation et obligations en retard. Vous décidez si une embauche compte, jamais du montant.",
+    "description": "Déclarations d'embauche contestées, vérifications de l'autorisation et obligations en retard.",
     "sections": {
       "decide": "À trancher",
       "waiting": "En attente d'une partie",
@@ -852,6 +859,11 @@
       "other": "Autre"
     },
     "newCaseReferral": "Recommandation liée (facultatif)",
+    "newCaseReferralHint": "Collez le lien de la recommandation ou son identifiant.",
+    "newCaseReferralChecking": "Recherche de la recommandation…",
+    "newCaseReferralFound": "{job} · {source} → {target}",
+    "newCaseReferralNotFound": "Aucune recommandation ne correspond à cet identifiant.",
+    "newCaseReferralOtherOrg": "L'organisation ci-dessus ne fait pas partie de cette recommandation.",
     "newCaseDescription": "Description",
     "newCaseDescriptionHint": "Seuls les administrateurs de la plateforme voient ce texte. L'organisation voit seulement l'avis que vous envoyez.",
     "newCaseFiles": "Fichiers (facultatif)",

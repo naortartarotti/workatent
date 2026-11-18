@@ -11,8 +11,7 @@
   "moved": "Moved to {stage}",
   "waitingAgreement": "Waiting for the partner to confirm the commission split",
   "closeDialog": {
-    "description": "The candidate leaves the pipeline. The partner sees the change and your reason on the referral.",
-    "reason": "Reason"
+    "description": "The candidate leaves the pipeline. The partner sees the change and your reason on the referral."
   },
   "empty": {
     "title": "No accepted candidates yet",

@@ -16,6 +16,7 @@ import type { ActionResult } from "@/lib/actions/result";
 import { replyToConductFollowup, replyToConductInfoRequest, requestSanctionReview, submitConductResponse } from "../actions";
 import { followupReplySchema, reportReplySchema, responseSchema, reviewRequestSchema } from "../schemas";
 import { EvidenceUploadList, useEvidenceBlockReason, type EvidenceState } from "./evidence-upload-list";
+import { Alert } from "@/components/ui/alert";
 
 /**
  * One text + files form for the four member writes that carry evidence (react-hook-form + the same
@@ -122,10 +123,9 @@ export function ConductTextForm({
       onSubmit={(e) => void form.handleSubmit(onValid, () => requestAnimationFrame(() => document.getElementById(`${uid}-text`)?.focus()))(e)}
     >
       {serverError ? (
-        <div ref={errorRef} tabIndex={-1} role="alert" className="flex items-start gap-2 rounded-2xl bg-danger-soft px-3.5 py-3 text-sm text-danger outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+        <Alert ref={errorRef} tabIndex={-1} tone="danger" icon={CircleAlert} className="outline-none focus-visible:ring-2 focus-visible:ring-ring">
           <span>{serverError}</span>
-        </div>
+        </Alert>
       ) : null}
       <div className="grid gap-1.5">
         <Label htmlFor={`${uid}-text`} className="text-sm font-medium">{label}</Label>

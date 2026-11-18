@@ -1,26 +1,10 @@
 {
   "metaTitle": "Configurer votre organisation",
   "footer": "Vous rejoignez une équipe existante? Ouvrez le lien d'invitation envoyé par l'administrateur de votre organisation.",
-  "steps": {
-    "workspace": "Organisation",
-    "profile": "Votre profil",
-    "review": "Vérification",
-    "rules": "Règles du réseau"
-  },
-  "progress": "Progression de la configuration",
-  "stepCompleted": "{label} (terminé, revenir)",
-  "stepCurrent": "{label} (étape actuelle)",
-  "stepStatus": "Étape {current} sur {total} : {label}",
   "titles": {
-    "workspace": "Nommez votre organisation",
-    "workspaceDescription": "Les candidats et les postes appartiennent à cette organisation et ne sont jamais visibles par d'autres organisations.",
-    "profile": "Votre profil de recruteur",
-    "profileDescription": "Vos partenaires le voient lorsque vous collaborez sur une recommandation. C'est facultatif; vous pourrez le remplir plus tard.",
-    "review": "Prêt à commencer?",
-    "reviewDescription": "Vérifiez les détails ci-dessous, puis créez votre organisation.",
     "company": "Configurez votre organisation",
     "companyNamed": "Bienvenue, {name} ! Configurez votre organisation",
-    "companyDescription": "C'est votre agence ou votre entreprise de recrutement sur Workatent. Vos recruteurs la rejoignent sur invitation, et ses candidats et postes ne sont jamais visibles par d'autres organisations.",
+    "companyDescription": "Nommez votre agence et acceptez les Règles du réseau. Vos candidats et vos postes restent privés.",
     "rules": "Accepter les Règles du réseau",
     "rulesDescription": "Chaque organisation accepte ces règles pour adhérer au réseau, tout comme chaque membre."
   },
@@ -32,8 +16,9 @@
     "currency": "Devise par défaut",
     "currencyHint": "Utilisée pour les honoraires et les commissions. Chaque placement peut quand même utiliser sa propre devise.",
     "country": "Pays",
-    "countryHint": "Où votre organisation est établie.",
-    "countryPlaceholder": "Choisissez un pays"
+    "countryPlaceholder": "Choisissez un pays",
+    "derived": "URL de l'espace de travail : {url} · Devise : {currency}",
+    "yourOrganization": "votre organisation"
   },
   "profile": {
     "headline": "Titre",
@@ -41,8 +26,7 @@
     "headlinePlaceholder": "p. ex. Recruteur techno pour les entreprises canadiennes en croissance",
     "specialties": "Spécialités",
     "regions": "Régions où vous recrutez",
-    "tagPlaceholder": "Tapez puis appuyez sur Entrée",
-    "skip": "Passer pour l'instant"
+    "tagPlaceholder": "Tapez puis appuyez sur Entrée"
   },
   "suggestions": {
     "specialties": {
@@ -66,16 +50,6 @@
     }
   },
   "review": {
-    "workspace": "Organisation",
-    "profile": "Profil",
-    "editWorkspace": "Modifier l'organisation",
-    "editProfile": "Modifier le profil",
-    "noTags": "Aucune spécialité ni région pour l'instant",
-    "notFilled": "Pas encore rempli",
-    "protectionTitle": "Comment vos données sont protégées",
-    "protectionPrivate": "Vos candidats et vos postes restent privés à cette organisation.",
-    "protectionAnonymized": "Vos partenaires ne parcourent jamais votre bassin. Ils ne voient que des nombres de correspondances anonymisés.",
-    "protectionConsent": "Vous choisissez exactement ce que vous partagez, pour chaque recommandation, avec l'autorisation du candidat.",
     "creating": "Création de l'organisation…",
     "create": "Créer l'organisation",
     "rules": "Règles du réseau",
@@ -119,5 +93,8 @@
     "subtitle": "Vous êtes connecté en tant que {email}. L'invitation doit correspondre à cette adresse courriel.",
     "joining": "Connexion à l'équipe…",
     "accept": "Accepter l'invitation"
+  },
+  "steps": {
+    "rules": "Règles du réseau"
   }
 }

@@ -11,7 +11,7 @@ import { useFormatter, useT } from "@/i18n/client";
 
 export type ActivityItem = { id: string; title: string; body: string | null; read_at: string | null; created_at: string };
 
-/** Header bell: recent activity in a floating panel, with a link to the full list. */
+/** Notifications bell (sidebar on desktop, top bar on phones, every workspace page): unread count, recent activity in a floating panel, link to the full list. */
 export function ActivityPopover({
   orgSlug,
   items,
@@ -32,7 +32,11 @@ export function ActivityPopover({
       <PopoverTrigger asChild>
         <Button variant={placement === "beside" ? "ghost" : "outline"} size="icon" className="relative" aria-label={unread ? `${t("title")}, ${t("unreadCount", { count: unread })}` : t("title")}>
           <Bell className="size-[18px]" aria-hidden />
-          {unread ? <span className="absolute top-2 right-2.5 size-2 rounded-full bg-danger ring-2 ring-card" aria-hidden /> : null}
+          {unread ? (
+            <span className="absolute -top-1 -right-1 grid h-5 min-w-5 place-items-center rounded-full bg-danger px-1 text-[11px] font-semibold leading-none text-on-solid tabular-nums ring-2 ring-background" aria-hidden>
+              {unread > 99 ? "99+" : unread}
+            </span>
+          ) : null}
         </Button>
       </PopoverTrigger>
       <PopoverContent side={placement === "beside" ? "right" : "bottom"} align={placement === "beside" ? "start" : "end"} sideOffset={placement === "beside" ? 20 : 8} className="w-[min(24rem,calc(100vw-2rem))] rounded-3xl border-border/60 p-0 shadow-lg">

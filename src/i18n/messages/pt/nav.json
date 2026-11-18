@@ -2,16 +2,15 @@
   "main": "Principal",
   "openNavigation": "Abrir navegação",
   "navigation": "Navegação",
-  "opportunities": "Sugestões",
+  "opportunities": "Matches",
   "candidates": "Candidatos",
   "jobs": "Vagas",
   "referrals": "Indicações",
   "commissions": "Comissões",
-  "activity": "Atividade",
   "badgeNew": "para revisar",
   "badgePending": "pendentes",
   "home": "Início",
   "agency": "Agência",
-  "team": "Equipe",
-  "settings": "Configurações"
+  "settings": "Configurações",
+  "dismissNotice": "Ocultar este aviso"
 }
