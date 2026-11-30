@@ -20,6 +20,7 @@ import pipeline from "./pipeline.json";
 import candidate from "./candidate.json";
 import emails from "./emails.json";
 import network from "./network.json";
+import comingSoon from "./comingSoon.json";
 
-const messages = { common, nav, labels, errors, activity, overview, opportunities, candidates, jobs, referrals, commissions, settings, connectors, profile, auth, onboarding, admin, landing, pipeline, candidate, emails, network };
+const messages = { common, nav, labels, errors, activity, overview, opportunities, candidates, jobs, referrals, commissions, settings, connectors, profile, auth, onboarding, admin, landing, pipeline, candidate, emails, network, comingSoon };
 export default messages;
