@@ -212,9 +212,14 @@ function ReportDialog({ orgSlug, target, rightTool, supportEmail, onClose }: { o
                 ) : !ctx ? (
                   <div className="grid gap-3" aria-busy="true">
                     <DialogDescription className="sr-only">{t("report.button")}</DialogDescription>
-                    <Skeleton className="h-16 rounded-2xl" />
-                    <Skeleton className="h-40 rounded-2xl" />
-                    <Skeleton className="h-24 rounded-2xl" />
+                    {/* Same shape as the form below: intro, category choices, description box. */}
+                    <Skeleton className="h-4 w-full rounded-md" />
+                    <Skeleton className="h-4 w-2/3 rounded-md" />
+                    <Skeleton className="mt-2 h-4 w-24 rounded-md" />
+                    {Array.from({ length: 4 }).map((_, i) => (
+                      <Skeleton key={i} className="h-[62px] rounded-2xl" />
+                    ))}
+                    <Skeleton className="mt-2 h-36 rounded-xl" />
                   </div>
                 ) : (
                   <form id={`${uid}-form`} noValidate onSubmit={(e) => void submit(e)} className="grid gap-5">

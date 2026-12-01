@@ -109,7 +109,12 @@ export function SamePersonBlock({ disputeId }: { disputeId: string }) {
       <h4 className="text-sm font-semibold">{t("disputes.claim.samePerson")}</h4>
       {state.status === "loading" ? (
         <div className="grid gap-2" aria-busy>
-          {rows.map((r) => <Skeleton key={r.key} className="h-6 w-full" />)}
+          {rows.map((r) => (
+            <div key={r.key} className="flex items-center justify-between gap-2">
+              <Skeleton className="h-4 w-32 rounded-md" />
+              <Skeleton className="h-7 w-20 rounded-full" />
+            </div>
+          ))}
         </div>
       ) : state.status === "error" ? (
         <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-danger">
