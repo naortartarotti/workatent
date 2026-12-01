@@ -1,5 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  COMING_SOON_PATH,
+  PREVIEW_COOKIE,
+  PREVIEW_PARAM,
+  isAlwaysAllowed,
+  isComingSoon,
+  matchesBypassToken,
+} from "@/lib/coming-soon";
 
 // Refreshes the Supabase session cookie and performs an optimistic redirect for signed-out users.
 // This is NOT the authorization boundary: every page, action and service re-validates on the server.
@@ -33,6 +41,38 @@ export async function proxy(request: NextRequest) {
     return res;
   };
 
+  const path = request.nextUrl.pathname;
+
+  // Pre-launch gate (COMING_SOON=true). Runs before anything else so no app route is reachable.
+  if (isComingSoon() && !isAlwaysAllowed(path)) {
+    const preview = request.nextUrl.searchParams.get(PREVIEW_PARAM);
+    if (matchesBypassToken(preview)) {
+      // Remember the bypass, then drop the token from the address bar.
+      const url = request.nextUrl.clone();
+      url.searchParams.delete(PREVIEW_PARAM);
+      const res = NextResponse.redirect(url);
+      res.cookies.set(PREVIEW_COOKIE, preview!, {
+        httpOnly: true,
+        secure: process.env.NODE_ENV !== "development",
+        sameSite: "lax",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 30,
+      });
+      return withCsp(res);
+    }
+    if (!matchesBypassToken(request.cookies.get(PREVIEW_COOKIE)?.value)) {
+      if (path.startsWith("/api/")) {
+        return NextResponse.json({ error: "coming_soon" }, { status: 503, headers: { "Retry-After": "86400" } });
+      }
+      const url = request.nextUrl.clone();
+      url.pathname = COMING_SOON_PATH;
+      url.search = "";
+      const res = NextResponse.rewrite(url, { request });
+      res.headers.set("X-Robots-Tag", "noindex, nofollow");
+      return withCsp(res);
+    }
+  }
+
   let response = NextResponse.next({ request });
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -55,7 +95,6 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const path = request.nextUrl.pathname;
   const isProtected = path.startsWith("/workspace/") || path.startsWith("/onboarding") || path.startsWith("/admin");
   if (!user && isProtected) {
     const url = request.nextUrl.clone();
