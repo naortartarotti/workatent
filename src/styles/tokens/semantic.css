@@ -94,10 +94,12 @@
   --border: var(--gray-650);
   --input: var(--gray-600);
   --ring: var(--gray-350);
-  --sidebar: var(--gray-875);
+  /* The workspace sidebar is always a dark surface (it carries the `dark` class), so these are also its
+     light-theme values: near-black, a step under the dark canvas. */
+  --sidebar: var(--gray-950);
   --sidebar-foreground: var(--gray-125);
-  --sidebar-accent: var(--gray-750);
-  --sidebar-border: var(--gray-750);
+  --sidebar-accent: var(--gray-775);
+  --sidebar-border: var(--gray-800);
 
   --success: var(--green-300);
   --success-soft: var(--green-950);

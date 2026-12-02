@@ -91,7 +91,7 @@ export default async function WorkspaceLayout({ children, params }: LayoutProps<
         {t("common.skipToContent")}
       </a>
       <div className="flex min-h-dvh">
-        <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 overflow-y-auto border-r border-sidebar-border bg-sidebar px-5 py-8 lg:block">{sidebar}</aside>
+        <aside className="dark sticky top-0 text-foreground hidden h-dvh w-[260px] shrink-0 overflow-y-auto border-r border-sidebar-border bg-sidebar px-5 py-8 lg:block">{sidebar}</aside>
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Mobile only: menu, logo and the bell; the sidebar is hidden here. */}
           <header className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-8 lg:hidden">
