@@ -3,11 +3,17 @@ import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, matchAcceptLanguage, type Locale } from "./config";
 import { loaders } from "./messages";
+import { LOCALE_HEADER } from "./routing";
 import { createFormatter } from "./format";
 import { createGlobalTranslator, createTranslator, type Namespace } from "./translate";
 
-/** Resolution order: the user's chosen language (cookie) → browser language → English. */
+/**
+ * Resolution order: the URL's language on marketing pages (set by the proxy, see i18n/routing.ts) →
+ * the user's chosen language (cookie) → browser language → English.
+ */
 export const getLocale = cache(async (): Promise<Locale> => {
+  const fromUrl = (await headers()).get(LOCALE_HEADER);
+  if (isLocale(fromUrl)) return fromUrl;
   const chosen = (await cookies()).get(LOCALE_COOKIE)?.value;
   if (isLocale(chosen)) return chosen;
   return matchAcceptLanguage((await headers()).get("accept-language")) ?? DEFAULT_LOCALE;

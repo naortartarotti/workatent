@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { MarketingLink as Link } from "./marketing-link";
+import { splitLocale } from "@/i18n/routing";
 import { usePathname } from "next/navigation";
 import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
@@ -18,7 +19,8 @@ export function LandingNav() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<GroupKey | null>(null);
   const [mobileGroup, setMobileGroup] = useState<GroupKey | null>("product");
-  const pathname = usePathname();
+  // Compare against the unprefixed path: /fr/faq is the FAQ page too.
+  const pathname = splitLocale(usePathname()).path;
   const headerRef = useRef<HTMLElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // When a hover just opened a group, the click that follows must not close it again.

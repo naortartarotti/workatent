@@ -8,6 +8,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { useLocale, useT } from "@/i18n/client";
 import { LOCALES, LOCALE_NAMES, INTL_LOCALE } from "@/i18n/config";
 import { setLocale } from "@/i18n/actions";
+import { isMarketingPath, localizePath, splitLocale } from "@/i18n/routing";
 
 export function LanguageSwitcher({ variant = "icon" }: { variant?: "icon" | "full" }) {
   const t = useT("common");
@@ -37,7 +38,11 @@ export function LanguageSwitcher({ variant = "icon" }: { variant?: "icon" | "ful
             onSelect={() =>
               start(async () => {
                 await setLocale(l);
-                router.refresh();
+                // Marketing pages have one URL per language; elsewhere the cookie alone decides. A full
+                // load, because a soft navigation keeps the root layout (and its messages) in the old language.
+                const { path } = splitLocale(window.location.pathname);
+                if (isMarketingPath(path)) window.location.assign(localizePath(path, l) + window.location.search);
+                else router.refresh();
               })
             }
           >
