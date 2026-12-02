@@ -4,11 +4,10 @@ import { SUPPORTED_CURRENCIES } from "@/lib/money/currency";
 import { ActionForm } from "@/components/shared/action-form";
 import { focusFirstInvalid } from "@/components/shared/focus-invalid";
 
-import { useActionState, useEffect, useId, useRef, useState, useTransition } from "react";
+import { useActionState, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { CircleAlert, EyeOff, Sparkles, Wand2 } from "lucide-react";
-import { toast } from "sonner";
+import { ChevronDown, CircleAlert, EyeOff, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -24,8 +23,9 @@ import { NativeSelect } from "@/components/shared/native-select";
 import type { ActionResult } from "@/lib/actions/result";
 import { ARRANGEMENT, CONTRACT, SENIORITY } from "@/lib/labels";
 import { useGlobalT, useT } from "@/i18n/client";
-import { suggestFromDescription } from "../actions";
+import { TagInput } from "@/features/organizations/components/tag-input";
 import { TermsFields, type TermsFormContext } from "./terms-fields";
+import { Alert } from "@/components/ui/alert";
 
 export type JobDefaults = Partial<{
   title: string;
@@ -55,9 +55,12 @@ export type JobDefaults = Partial<{
 }>;
 
 const CURRENCIES = SUPPORTED_CURRENCIES;
+const LANGUAGE_SUGGESTIONS = ["english", "french", "portuguese", "spanish"];
+const splitList = (s?: string) => (s ?? "").split(",").map((x) => x.trim()).filter(Boolean);
+/** Fields under "More requirements": the disclosure opens when one has a value or an error. */
+const MORE_FIELDS = ["preferredSkills", "languages", "minYearsExperience", "travelRequirement", "salaryMin", "salaryMax"] as const;
 
 export function JobForm({
-  orgSlug,
   action,
   defaults = {},
   cancelHref,
@@ -66,6 +69,7 @@ export function JobForm({
   actionsTarget,
   terms,
   network,
+  defaultCountry,
 }: {
   orgSlug: string;
   action: (state: ActionResult | null, formData: FormData) => Promise<ActionResult>;
@@ -80,18 +84,23 @@ export function JobForm({
   terms: TermsFormContext;
   /** N10 (S20-b): why an open job is hidden from partners at org level, or that this member must accept first. */
   network?: JobNetworkState;
+  /** New job: the organization's country, used when no country was imported. */
+  defaultCountry?: string;
 }) {
   const [state, formAction] = useActionState(action, null);
   const fe = state && !state.ok ? state.fieldErrors : undefined;
   const d = defaults;
-  const [pending, start] = useTransition();
   const t = useT("jobs");
   const tg = useGlobalT();
-  const descRef = useRef<HTMLTextAreaElement>(null);
-  const [required, setRequired] = useState(d.requiredSkills ?? "");
-  const [seniority, setSeniority] = useState(d.seniority ?? "");
-  const [years, setYears] = useState(d.minYearsExperience ?? "");
-  const [arrangement, setArrangement] = useState(d.workArrangement ?? "hybrid");
+  const [required, setRequired] = useState(() => splitList(d.requiredSkills));
+  const [preferred, setPreferred] = useState(() => splitList(d.preferredSkills));
+  const [languages, setLanguages] = useState(() => splitList(d.languages));
+  const [moreOpen, setMoreOpen] = useState(
+    () => MORE_FIELDS.some((k) => Boolean(d[k])) || Boolean(d.visaSponsorship || d.relocationSupport),
+  );
+  const moreForced = MORE_FIELDS.some((k) => Boolean(fe?.[k]));
+  const moreExpanded = moreOpen || moreForced;
+  const moreId = useId();
   const [external, setExternal] = useState(d.acceptsExternalReferrals ?? true);
   const [confidential, setConfidential] = useState(d.clientConfidential ?? true);
   const [salaryMin, setSalaryMin] = useState(d.salaryMin ?? "");
@@ -122,23 +131,6 @@ export function JobForm({
         {t("import.autoBadge")}
       </span>
     ) : null;
-
-  const suggest = () =>
-    start(async () => {
-      const text = descRef.current?.value ?? "";
-      if (text.trim().length < 40) {
-        toast.error(t("form.suggestTooShort"));
-        return;
-      }
-      const r = await suggestFromDescription(orgSlug, text);
-      if (!r.ok || !r.data) return;
-      const { skills, seniority: s, years: y, arrangement: a } = r.data;
-      if (skills.length) setRequired((prev) => [...new Set([...prev.split(",").map((x) => x.trim()).filter(Boolean), ...skills])].join(", "));
-      if (s && !seniority) setSeniority(s);
-      if (y !== null && !years) setYears(String(y));
-      if (a) setArrangement(a);
-      toast.success(t("form.suggested", { count: skills.length }));
-    });
 
   // `form` ties the buttons to this form even when portaled outside it (into the page header);
   // the portal keeps them in this React tree, so they still see the form's pending state.
@@ -214,66 +206,91 @@ export function JobForm({
           </Label>
         </div>
         <FormField badge={auto("description")} id="description" label={t("form.description")} hint={t("form.descriptionHint")}>
-          <Textarea id="description" name="description" ref={descRef} rows={8} defaultValue={d.description} />
+          <Textarea id="description" name="description" rows={8} defaultValue={d.description} />
         </FormField>
-        <Button type="button" variant="secondary" onClick={suggest} disabled={pending} className="h-auto min-h-11 max-w-full justify-self-start py-2 text-left whitespace-normal sm:min-h-10">
-          <Wand2 className="size-4" aria-hidden /> {pending ? t("form.analyzing") : t("form.suggest")}
-        </Button>
       </Panel>
 
       <Panel className="grid gap-5 p-6">
         <h2 className="text-base font-semibold">{t("form.requirements")}</h2>
+        <FormField badge={auto("requiredSkills")} id="requiredSkills" label={t("form.requiredSkills")} error={fe?.requiredSkills} hint={t("form.requiredSkillsHint")}>
+          <TagInput id="requiredSkills" value={required} onChange={setRequired} placeholder={t("form.tagPlaceholder")} max={40} tone="blue" describedBy="requiredSkills-hint" />
+          <input type="hidden" name="requiredSkills" value={required.join(", ")} />
+        </FormField>
         <div className="grid gap-4 sm:grid-cols-2">
-          <FormField badge={auto("requiredSkills")} id="requiredSkills" label={t("form.requiredSkills")} error={fe?.requiredSkills} hint={t("form.requiredSkillsHint")}>
-            <Input id="requiredSkills" name="requiredSkills" value={required} onChange={(e) => setRequired(e.target.value)} />
-          </FormField>
-          <FormField badge={auto("preferredSkills")} id="preferredSkills" label={t("form.niceToHave")}>
-            <Input id="preferredSkills" name="preferredSkills" defaultValue={d.preferredSkills} />
-          </FormField>
           <FormField badge={auto("seniority")} id="seniority" label={t("form.seniority")}>
-            <NativeSelect id="seniority" name="seniority" value={seniority} onChange={(e) => setSeniority(e.target.value)}>
+            <NativeSelect id="seniority" name="seniority" defaultValue={d.seniority ?? ""}>
               <option value="">{t("form.notSpecified")}</option>
               {(Object.keys(SENIORITY) as (keyof typeof SENIORITY)[]).map((v) => <option key={v} value={v}>{tg(`labels.seniority.${v}`)}</option>)}
             </NativeSelect>
           </FormField>
-          <FormField badge={auto("minYearsExperience")} id="minYearsExperience" label={t("form.minYears")} error={fe?.minYearsExperience}>
-            <Input id="minYearsExperience" name="minYearsExperience" inputMode="decimal" value={years} onChange={(e) => setYears(e.target.value)} />
-          </FormField>
-          <FormField badge={auto("languages")} id="languages" label={t("form.languages")} hint={t("form.languagesHint")}>
-            <Input id="languages" name="languages" defaultValue={d.languages} />
-          </FormField>
           <FormField badge={auto("workArrangement")} id="workArrangement" label={t("form.workArrangement")}>
-            <NativeSelect id="workArrangement" name="workArrangement" value={arrangement} onChange={(e) => setArrangement(e.target.value)}>
+            <NativeSelect id="workArrangement" name="workArrangement" defaultValue={d.workArrangement ?? "hybrid"}>
               {(Object.keys(ARRANGEMENT) as (keyof typeof ARRANGEMENT)[]).map((v) => <option key={v} value={v}>{tg(`labels.arrangement.${v}`)}</option>)}
             </NativeSelect>
           </FormField>
         </div>
         <LocationFields
-          defaults={{ country: d.locationCountry ?? "CA", region: d.locationRegion, city: d.locationCity }}
+          defaults={{ country: d.locationCountry || defaultCountry || "", region: d.locationRegion, city: d.locationCity }}
           labels={{ country: t("form.country"), region: t("form.region"), city: t("form.city") }}
           errors={{ country: fe?.locationCountry, region: fe?.locationRegion, city: fe?.locationCity }}
           badges={{ country: auto("locationCountry"), region: auto("locationRegion"), city: auto("locationCity") }}
         />
-        <div className="grid gap-4 sm:grid-cols-3 sm:items-end">
-          <FormField id="travelRequirement" label={t("form.travel")}>
-            <NativeSelect id="travelRequirement" name="travelRequirement" defaultValue={d.travelRequirement ?? ""}>
-              <option value="">{t("form.notSpecified")}</option>
-              {(["none", "occasional", "frequent"] as const).map((v) => <option key={v} value={v}>{tg(`labels.travel.${v}`)}</option>)}
-            </NativeSelect>
-          </FormField>
-          <Label className="flex h-10 items-center gap-2 font-normal">
-            <Checkbox name="visaSponsorship" defaultChecked={d.visaSponsorship ?? false} /> {t("form.visaSponsorship")}
-          </Label>
-          <Label className="flex h-10 items-center gap-2 font-normal">
-            <Checkbox name="relocationSupport" defaultChecked={d.relocationSupport ?? false} /> {t("form.relocationSupport")}
-          </Label>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-3">
-          <FormField badge={auto("salaryMin")} id="salaryMin" label={t("form.salaryMin")} error={fe?.salaryMin}><Input id="salaryMin" name="salaryMin" inputMode="decimal" value={salaryMin} onChange={(e) => setSalaryMin(e.target.value)} /></FormField>
-          <FormField badge={auto("salaryMax")} id="salaryMax" label={t("form.salaryMax")} error={fe?.salaryMax}><Input id="salaryMax" name="salaryMax" inputMode="decimal" value={salaryMax} onChange={(e) => setSalaryMax(e.target.value)} /></FormField>
-          <FormField badge={auto("salaryCurrency")} id="salaryCurrency" label={t("form.currency")}>
-            <NativeSelect id="salaryCurrency" name="salaryCurrency" value={salaryCurrency} onChange={(e) => setSalaryCurrency(e.target.value)}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</NativeSelect>
-          </FormField>
+
+        {/* Rarely used requirements: collapsed but mounted (display: none), so every value still posts. */}
+        <div className="grid gap-4 border-t border-border pt-4">
+          {moreForced ? (
+            <h3 className="text-sm font-semibold">{t("form.moreRequirements")}</h3>
+          ) : (
+            <button
+              type="button"
+              aria-expanded={moreExpanded}
+              aria-controls={moreId}
+              onClick={() => setMoreOpen((o) => !o)}
+              className="-mx-2 flex min-h-11 items-center justify-between gap-3 rounded-xl px-2 text-left hover:bg-muted/50 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none"
+            >
+              <span className="min-w-0">
+                <span className="block text-sm font-semibold">{t("form.moreRequirements")}</span>
+                <span className="block text-xs text-muted-foreground">{t("form.moreRequirementsHint")}</span>
+              </span>
+              <ChevronDown className={`size-4 shrink-0 text-muted-foreground transition-transform ${moreExpanded ? "rotate-180" : ""}`} aria-hidden />
+            </button>
+          )}
+          <div id={moreId} className={moreExpanded ? "grid gap-5" : "hidden"}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField badge={auto("preferredSkills")} id="preferredSkills" label={t("form.niceToHave")} error={fe?.preferredSkills}>
+                <TagInput id="preferredSkills" value={preferred} onChange={setPreferred} placeholder={t("form.tagPlaceholder")} max={40} />
+                <input type="hidden" name="preferredSkills" value={preferred.join(", ")} />
+              </FormField>
+              <FormField badge={auto("languages")} id="languages" label={t("form.languages")} error={fe?.languages} hint={t("form.languagesHint")}>
+                <TagInput id="languages" value={languages} onChange={setLanguages} placeholder={t("form.tagPlaceholder")} suggestions={LANGUAGE_SUGGESTIONS} max={40} tone="green" describedBy="languages-hint" />
+                <input type="hidden" name="languages" value={languages.join(", ")} />
+              </FormField>
+              <FormField badge={auto("minYearsExperience")} id="minYearsExperience" label={t("form.minYears")} error={fe?.minYearsExperience}>
+                <Input id="minYearsExperience" name="minYearsExperience" inputMode="decimal" defaultValue={d.minYearsExperience} aria-invalid={fe?.minYearsExperience ? true : undefined} />
+              </FormField>
+              <FormField id="travelRequirement" label={t("form.travel")}>
+                <NativeSelect id="travelRequirement" name="travelRequirement" defaultValue={d.travelRequirement ?? ""}>
+                  <option value="">{t("form.notSpecified")}</option>
+                  {(["none", "occasional", "frequent"] as const).map((v) => <option key={v} value={v}>{tg(`labels.travel.${v}`)}</option>)}
+                </NativeSelect>
+              </FormField>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Label className="flex min-h-11 items-center gap-2 font-normal sm:min-h-10">
+                <Checkbox name="visaSponsorship" defaultChecked={d.visaSponsorship ?? false} /> {t("form.visaSponsorship")}
+              </Label>
+              <Label className="flex min-h-11 items-center gap-2 font-normal sm:min-h-10">
+                <Checkbox name="relocationSupport" defaultChecked={d.relocationSupport ?? false} /> {t("form.relocationSupport")}
+              </Label>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-3">
+              <FormField badge={auto("salaryMin")} id="salaryMin" label={t("form.salaryMin")} error={fe?.salaryMin}><Input id="salaryMin" name="salaryMin" inputMode="decimal" value={salaryMin} onChange={(e) => setSalaryMin(e.target.value)} aria-invalid={fe?.salaryMin ? true : undefined} /></FormField>
+              <FormField badge={auto("salaryMax")} id="salaryMax" label={t("form.salaryMax")} error={fe?.salaryMax}><Input id="salaryMax" name="salaryMax" inputMode="decimal" value={salaryMax} onChange={(e) => setSalaryMax(e.target.value)} aria-invalid={fe?.salaryMax ? true : undefined} /></FormField>
+              <FormField badge={auto("salaryCurrency")} id="salaryCurrency" label={t("form.currency")}>
+                <NativeSelect id="salaryCurrency" name="salaryCurrency" value={salaryCurrency} onChange={(e) => setSalaryCurrency(e.target.value)}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</NativeSelect>
+              </FormField>
+            </div>
+          </div>
         </div>
       </Panel>
 
@@ -289,23 +306,24 @@ export function JobForm({
           </span>
         </Label>
         {external && network?.restriction ? (
-          <p role="status" className="flex items-start gap-2 rounded-2xl bg-warning-soft px-3 py-2.5 text-sm text-warning">
-            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <Alert tone="warning" icon={CircleAlert} className="px-3 py-2.5">
             <span className="text-pretty">{network.restriction === "network_hold" ? t("form.restrictedHold") : t("form.restrictedRules")}</span>
-          </p>
+          </Alert>
         ) : null}
         {external && !network?.restriction && network?.userMustAcceptLabel ? (
-          <p role="status" className="flex flex-wrap items-start gap-2 rounded-2xl bg-warning-soft px-3 py-2.5 text-sm text-warning">
-            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <Alert
+            tone="warning"
+            icon={CircleAlert}
+            className="px-3 py-2.5"
+            action={<a href={network.acceptHref} className="font-medium text-foreground underline underline-offset-4">{tg("network.banner.cta.accept")}</a>}
+          >
             <span className="text-pretty">{t("form.userMustAccept", { label: network.userMustAcceptLabel })}</span>
-            <a href={network.acceptHref} className="font-medium text-foreground underline underline-offset-4">{tg("network.banner.cta.accept")}</a>
-          </p>
+          </Alert>
         ) : null}
         {notPermanent ? (
-          <p id="permanent-only" role="status" className="flex items-start gap-2 rounded-2xl bg-warning-soft px-3 py-2.5 text-sm text-warning">
-            <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
+          <Alert id="permanent-only" tone="warning" icon={CircleAlert} className="px-3 py-2.5">
             <span className="text-pretty">{t("form.terms.permanentOnly")}</span>
-          </p>
+          </Alert>
         ) : null}
         {external ? (
           <fieldset className="grid gap-3">

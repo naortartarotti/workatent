@@ -3,12 +3,13 @@
 import { ActionForm } from "@/components/shared/action-form";
 
 import Link from "next/link";
-import { useActionState, useEffect, useMemo, useRef, useState, type ReactNode, type Ref } from "react";
+import { useActionState, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type Ref } from "react";
 import {
   Briefcase,
   Building2,
   CalendarDays,
   CheckCircle2,
+  ChevronDown,
   CircleAlert,
   Eye,
   EyeOff,
@@ -40,17 +41,17 @@ import { SubmitButton } from "@/components/shared/submit-button";
 import { NativeSelect } from "@/components/shared/native-select";
 import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { SkillChips } from "@/components/shared/skill-chips";
-import { type Tone } from "@/components/shared/status-pill";
+import { StatusPill, type Tone } from "@/components/shared/status-pill";
 import { ScoreRing } from "@/features/matching/components/score-ring";
 import { LEGAL_BASIS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { useFormatter, useGlobalT, useT } from "@/i18n/client";
-import { DISCLOSURE_FIELDS, type DisclosureKey } from "../disclosure";
+import { DEFAULT_DISCLOSURE, DISCLOSURE_FIELDS, DISCLOSURE_GROUPS, type DisclosureKey } from "../disclosure";
 import { submitReferral, type SubmitOutcome } from "../actions";
 import type { ActionResult } from "@/lib/actions/result";
 import type { PartnerTerms } from "@/features/matching/queries";
 import { NetworkRules, TermsSummary } from "@/features/jobs/components/terms-summary";
-import { splitFromPartner, termsFromPartner } from "@/features/jobs/terms-display";
+import { feeShort, splitFromPartner, termsFromPartner } from "@/features/jobs/terms-display";
 
 /** The sourcing recruiter's own view of the candidate, pre-formatted on the server. */
 export type ComposerCandidate = {
@@ -98,6 +99,37 @@ const FACT_ICON: Record<ComposerJob["facts"][number]["icon"], LucideIcon> = {
 const IDENTIFYING = new Set<string>(DISCLOSURE_FIELDS.filter((f) => f.identifying).map((f) => f.key));
 const norm = (s: string) => s.trim().toLowerCase();
 
+// ---- Last share selection, per organization (UX only: the server validates every submitted field) ----
+const KNOWN = new Set<string>(DISCLOSURE_FIELDS.map((f) => f.key));
+const storageKey = (orgSlug: string) => `workatent:referral-share:${orgSlug}`;
+const noopSubscribe = () => () => {};
+function readStored(key: string): string {
+  try {
+    return window.localStorage.getItem(key) ?? "";
+  } catch {
+    return "";
+  }
+}
+/** Stored JSON → known keys only; null when absent, unreadable or empty (callers fall back to the defaults). */
+function parseStored(raw: string): DisclosureKey[] | null {
+  if (!raw) return null;
+  try {
+    const v: unknown = JSON.parse(raw);
+    if (!Array.isArray(v)) return null;
+    const keys = [...new Set(v.filter((k): k is DisclosureKey => typeof k === "string" && KNOWN.has(k)))];
+    return keys.length ? keys : null;
+  } catch {
+    return null;
+  }
+}
+function writeStored(key: string, fields: FormDataEntryValue[]) {
+  try {
+    window.localStorage.setItem(key, JSON.stringify(fields.filter((f) => typeof f === "string")));
+  } catch {
+    /* storage blocked: the next referral just starts from the defaults */
+  }
+}
+
 export function SubmitReferralForm({
   orgSlug,
   matchId,
@@ -129,10 +161,29 @@ export function SubmitReferralForm({
   const t = useT("referrals");
   const tg = useGlobalT();
   const fmt = useFormatter();
-  const [state, action] = useActionState(submitReferral.bind(null, orgSlug), null);
+  const [state, dispatch] = useActionState(submitReferral.bind(null, orgSlug), null);
   const fe = state && !state.ok ? state.fieldErrors : undefined;
   const idempotencyKey = useMemo(() => crypto.randomUUID(), []);
-  const [selected, setSelected] = useState<Set<DisclosureKey>>(() => new Set(DISCLOSURE_FIELDS.filter((f) => f.default).map((f) => f.key)));
+  const [selected, setSelected] = useState<Set<DisclosureKey>>(() => new Set(DEFAULT_DISCLOSURE));
+  // The stored selection is read after hydration (server snapshot null), then applied once as the default.
+  const stored = useSyncExternalStore(noopSubscribe, () => readStored(storageKey(orgSlug)), () => null);
+  const [storedApplied, setStoredApplied] = useState(false);
+  const [usingLast, setUsingLast] = useState(false);
+  if (stored !== null && !storedApplied) {
+    setStoredApplied(true);
+    const last = parseStored(stored);
+    if (last) {
+      setSelected(new Set(last));
+      setUsingLast(true);
+    }
+  }
+  const action = (fd: FormData) => {
+    writeStored(storageKey(orgSlug), fd.getAll("fields"));
+    return dispatch(fd);
+  };
+  const [allReasons, setAllReasons] = useState(false);
+  const [basis, setBasis] = useState<keyof typeof LEGAL_BASIS>("consent");
+  const [basisOpen, setBasisOpen] = useState(false);
   const [docs, setDocs] = useState<string[]>([]);
   const [consentId, setConsentId] = useState(consents[0]?.id ?? "new");
   // Default: the candidate confirms by email (needs an address); the recorded path stays available.
@@ -165,6 +216,13 @@ export function SubmitReferralForm({
   const termsChanged = outcome?.outcome === "terms_changed";
   const resultRef = useRef<HTMLDivElement>(null);
   const submitRef = useRef<HTMLButtonElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    // Field errors sit above the sticky bar, possibly off screen: bring the first one into view.
+    if (!state || state.ok || !state.fieldErrors) return;
+    const el = formRef.current?.querySelector<HTMLElement>('[role="alert"]:not([data-action-bar] *)');
+    el?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  }, [state]);
   useEffect(() => {
     // Stop and warning: announce once, move focus there and bring it into view (the aside sits below the profile on mobile).
     if (!state || !state.ok || !state.data || state.data.outcome === "identifier_required") return;
@@ -197,7 +255,7 @@ export function SubmitReferralForm({
   const toggle = (k: DisclosureKey) => (preview ? null : <ShareToggle on={on(k)} identifying={IDENTIFYING.has(k)} field={label(k)} onClick={() => flip(k)} />);
 
   return (
-    <ActionForm action={action} className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
+    <ActionForm ref={formRef} action={action} className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
       <input type="hidden" name="matchId" value={matchId} />
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
       <input type="hidden" name="termsVersionId" value={card.terms.terms_version_id} />
@@ -223,8 +281,45 @@ export function SubmitReferralForm({
               </button>
             ))}
           </div>
-          <p className="text-sm text-muted-foreground tabular-nums">{t("composer.sharingCount", { count: selected.size, total: DISCLOSURE_FIELDS.length })}</p>
         </div>
+        {!preview ? (
+          <Panel role="group" aria-labelledby="share-chips-title" className="grid gap-3 p-5">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+              <h2 id="share-chips-title" className="text-base font-semibold tracking-tight">{t("composer.shareGroups.title")}</h2>
+              <p className="text-sm text-muted-foreground tabular-nums">{t("composer.sharingCount", { count: selected.size, total: DISCLOSURE_FIELDS.length })}</p>
+            </div>
+            {usingLast ? (
+              <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
+                <span>{t("composer.lastSelection")}</span>
+                <span aria-hidden>·</span>
+                <button
+                  type="button"
+                  className="min-h-6 rounded font-medium text-foreground underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                  onClick={() => {
+                    setSelected(new Set(DEFAULT_DISCLOSURE));
+                    setUsingLast(false);
+                  }}
+                >
+                  {t("composer.resetDefault")}
+                </button>
+              </p>
+            ) : null}
+            <div className="grid gap-3">
+              {DISCLOSURE_GROUPS.map((g) => (
+                <div key={g} role="group" aria-labelledby={`share-group-${g}`} className="grid gap-1.5 sm:grid-cols-[7rem_minmax(0,1fr)] sm:items-start sm:gap-3">
+                  <p id={`share-group-${g}`} className="text-xs font-medium text-muted-foreground sm:pt-1.5">{t(`composer.shareGroups.${g}`)}</p>
+                  <ul className="flex flex-wrap gap-1.5">
+                    {DISCLOSURE_FIELDS.filter((f) => f.group === g).map((f) => (
+                      <li key={f.key}>
+                        <ShareChip on={on(f.key)} identifying={f.identifying} field={label(f.key)} onClick={() => flip(f.key)} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </Panel>
+        ) : null}
         {fe?.fields ? <p role="alert" className="text-xs font-medium text-danger">{fe.fields[0]}</p> : null}
 
         {/* Intro card: cover, avatar, name, headline, key facts */}
@@ -372,15 +467,26 @@ export function SubmitReferralForm({
           <div className="mt-5 border-t border-border/60 pt-5">
             <div className="flex items-center gap-3">
               <ScoreRing score={job.score} className="size-12" />
-              <div>
+              <div className="grid justify-items-start gap-1">
                 <p className="text-sm font-semibold">{t("composer.match")}</p>
+                <StatusPill tone={job.band.tone} label={job.band.label} />
               </div>
             </div>
-            <ul className="mt-4 grid gap-1.5 text-sm">
-              {job.reasons.slice(0, 4).map((r) => <li key={r} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />{r}</li>)}
-              {job.reasons.length > 4 ? <li className="pl-6 text-xs text-muted-foreground">{t("composer.seeMore", { count: job.reasons.length - 4 })}</li> : null}
+            <ul id="match-reasons" className="mt-4 grid gap-1.5 text-sm">
+              {(allReasons ? job.reasons : job.reasons.slice(0, 4)).map((r) => <li key={r} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden />{r}</li>)}
               {job.gaps.map((g) => <li key={g} className="flex gap-2"><CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />{g}</li>)}
             </ul>
+            {job.reasons.length > 4 ? (
+              <button
+                type="button"
+                aria-expanded={allReasons}
+                aria-controls="match-reasons"
+                onClick={() => setAllReasons((v) => !v)}
+                className="mt-2 min-h-11 rounded pl-6 text-left text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-6"
+              >
+                {allReasons ? t("composer.showFewer") : t("composer.seeMore", { count: job.reasons.length - 4 })}
+              </button>
+            ) : null}
           </div>
         </Panel>
 
@@ -394,8 +500,7 @@ export function SubmitReferralForm({
           ) : (
           <>
           {identifierAlert ? (
-            <Alert id="identifier-alert" role={noIdentifier ? "status" : "alert"} className="rounded-2xl border-warning/30 bg-warning-soft text-warning">
-              <CircleAlert aria-hidden />
+            <Alert id="identifier-alert" role={noIdentifier ? "status" : "alert"} tone="warning" icon={CircleAlert}>
               <AlertTitle className={ALERT_TITLE}>{t("form.identifierRequired.title")}</AlertTitle>
               <AlertDescription className="text-foreground">
                 <p>{t("form.identifierRequired.description")}</p>
@@ -443,11 +548,31 @@ export function SubmitReferralForm({
                 ) : <input type="hidden" name="consentId" value="new" />}
                 {consentId === "new" ? (
                   <>
-                    <FormField id="newConsentBasis" label={t("form.legalBasis")} hint={t("form.legalBasisHint")}>
-                      <NativeSelect id="newConsentBasis" name="newConsentBasis" defaultValue="consent">
-                        {(Object.keys(LEGAL_BASIS) as (keyof typeof LEGAL_BASIS)[]).map((v) => <option key={v} value={v}>{tg(`labels.legalBasis.${v}`)}</option>)}
-                      </NativeSelect>
-                    </FormField>
+                    {basisOpen ? (
+                      <FormField id="newConsentBasis" label={t("form.legalBasis")} hint={t("form.legalBasisHint")}>
+                        <NativeSelect id="newConsentBasis" name="newConsentBasis" value={basis} onChange={(e) => setBasis(e.target.value as keyof typeof LEGAL_BASIS)}>
+                          {(Object.keys(LEGAL_BASIS) as (keyof typeof LEGAL_BASIS)[]).map((v) => <option key={v} value={v}>{tg(`labels.legalBasis.${v}`)}</option>)}
+                        </NativeSelect>
+                      </FormField>
+                    ) : (
+                      // Still posted while collapsed: the server keeps its own default, this mirrors it.
+                      <p className="flex flex-wrap items-center gap-x-1.5 text-sm">
+                        <input type="hidden" name="newConsentBasis" value={basis} />
+                        <span>{t("composer.legalBasisValue", { basis: tg(`labels.legalBasis.${basis}`) })}</span>
+                        <span aria-hidden className="text-muted-foreground">·</span>
+                        <button
+                          type="button"
+                          aria-label={t("composer.changeLegalBasis")}
+                          onClick={() => {
+                            setBasisOpen(true);
+                            requestAnimationFrame(() => document.getElementById("newConsentBasis")?.focus());
+                          }}
+                          className="min-h-11 rounded font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-6"
+                        >
+                          {t("composer.change")}
+                        </button>
+                      </p>
+                    )}
                     <FormField id="newConsentEvidence" label={t("form.evidence")} error={fe?.newConsentEvidence} hint={t("form.evidenceHint")}>
                       <Textarea id="newConsentEvidence" name="newConsentEvidence" rows={3} />
                     </FormField>
@@ -466,38 +591,37 @@ export function SubmitReferralForm({
             <Textarea id="note" name="note" rows={3} placeholder={t("form.notePlaceholder")} />
           </FormField>
 
+          {/* One visible line; the standing notices sit behind "Details" (nothing dropped). */}
           <div className="grid gap-2 border-t border-border/60 pt-5">
             {identifying.length ? (
-              <p className="rounded-2xl bg-warning-soft p-3 text-sm text-warning">{t("form.identifyingWarning", { fields: identifying.map((f) => label(f.key).toLocaleLowerCase(fmt.tag)).join(", ") })}</p>
+              <Alert tone="warning" role={undefined} className="p-3">{t("form.identifyingWarning", { fields: identifying.map((f) => label(f.key).toLocaleLowerCase(fmt.tag)).join(", ") })}</Alert>
             ) : (
               <p className="flex items-start gap-2 text-sm text-muted-foreground"><Lock className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("form.anonymous")}</p>
             )}
-            <p className="flex items-start gap-2 text-sm text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("form.revocation")}</p>
+            <details className="group">
+              <summary className="flex min-h-11 w-fit cursor-pointer list-none items-center gap-1.5 rounded text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-8 [&::-webkit-details-marker]:hidden">
+                {t("composer.moreDetails")}
+                <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
+              </summary>
+              <div className="grid gap-2 pt-1">
+                <p className="flex items-start gap-2 text-sm text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("form.revocation")}</p>
+                <p className="flex items-start gap-2 text-sm text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("form.duplicateCheckNote", { partner: recipient })}</p>
+              </div>
+            </details>
           </div>
-          <p className="flex items-start gap-2 text-sm text-muted-foreground"><ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("form.duplicateCheckNote", { partner: recipient })}</p>
-          <FormMessage state={state && !state.ok ? (state.code && codeMessages?.[state.code] ? { ...state, error: codeMessages[state.code] } : state) : null} />
           {termsChanged ? (
-            <Alert ref={resultRef} id="terms-changed" role="alert" tabIndex={-1} className="rounded-2xl border-warning/30 bg-warning-soft text-warning outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <RefreshCw aria-hidden />
+            <Alert ref={resultRef} id="terms-changed" role="alert" tabIndex={-1} tone="warning" icon={RefreshCw} className="outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <AlertTitle className={ALERT_TITLE}>{t("termsChanged.title")}</AlertTitle>
               <AlertDescription className="text-foreground">
                 <p>{t("termsChanged.description", { partner: recipient, date: fmt.date(card.terms.terms_published_at) })}</p>
               </AlertDescription>
             </Alert>
           ) : null}
-          <div className="grid gap-1">
-              <p className="flex items-start gap-2 text-sm">
-                <FileCheck2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
-                {t("form.termsLine", { version: card.terms.terms_version_no, date: fmt.date(card.terms.terms_published_at) })}
-              </p>
-              {authMethod === "candidate_email" ? <p className="pl-6 text-xs text-muted-foreground">{t("form.termsLineConfirm")}</p> : null}
-          </div>
           {blocked ? (
             blocked
           ) : pendingWarning ? (
             <div className="grid gap-3">
-              <Alert ref={resultRef} id="pending-warning" tabIndex={-1} className="rounded-2xl border-warning/30 bg-warning-soft text-warning outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                <CircleAlert aria-hidden />
+              <Alert ref={resultRef} id="pending-warning" role="alert" tabIndex={-1} tone="warning" icon={CircleAlert} className="outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 <AlertTitle className={ALERT_TITLE}>{t("duplicate.pendingTitle", { partner: recipient })}</AlertTitle>
                 <AlertDescription className="text-foreground">
                   <p>{t("duplicate.pendingDescription", { partner: recipient })}</p>
@@ -508,39 +632,72 @@ export function SubmitReferralForm({
                 <span className="text-sm">{t("duplicate.acknowledge")}</span>
               </Label>
               {acknowledged ? <input type="hidden" name="acknowledgePendingWarning" value="true" /> : null}
-              <SubmitButton size="lg" className="w-full" disabled={!acknowledged} aria-describedby="pending-warning" pendingLabel={t("form.submitting")}>
-                {t("duplicate.submitAnyway")}
-              </SubmitButton>
-              <Button
-                type="button"
-                variant="ghost"
-                className="min-h-11 w-full sm:min-h-10"
-                onClick={() => {
-                  setDismissed(state);
-                  setAcknowledged(false);
-                  // The warning (and this button) goes away: put focus on the restored submit button.
-                  requestAnimationFrame(() => submitRef.current?.focus());
-                }}
-              >
-                {tg("common.actions.cancel")}
-              </Button>
             </div>
-          ) : (
-            <SubmitButton
-              ref={submitRef}
-              size="lg"
-              className="w-full"
-              disabled={noIdentifier}
-              aria-describedby={identifierAlert ? "identifier-alert" : termsChanged ? "terms-changed" : undefined}
-              pendingLabel={t("form.submitting")}
-            >
-              {termsChanged ? t("termsChanged.submit") : t("form.submit")}
-            </SubmitButton>
-          )}
+          ) : null}
           </>
           )}
         </Panel>
       </aside>
+
+      {/* ------------------------------------------------------------------ Sticky action bar */}
+      {/* In flow at the end of the form and sticky to the viewport bottom, so it never sits on top of the last fields. */}
+      {!stopped && !blocked ? (
+        <div
+          data-action-bar
+          className="sticky bottom-0 z-20 col-span-full -mx-4 grid gap-3 border-t border-border/60 bg-background/95 px-4 py-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:-mx-8 sm:px-8 lg:bottom-4 lg:mx-0 lg:rounded-3xl lg:border lg:bg-card lg:px-6 lg:py-4 lg:shadow-lg"
+        >
+          <FormMessage state={state && !state.ok ? (state.code && codeMessages?.[state.code] ? { ...state, error: codeMessages[state.code] } : state) : null} />
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+            <div className="grid min-w-0 gap-0.5">
+              <p className="text-sm font-medium tabular-nums">
+                {[
+                  t("composer.bar.fields", { count: selected.size }),
+                  t("composer.bar.documents", { count: docs.length }),
+                  authMethod === "candidate_email" ? t("composer.bar.byEmail") : t("composer.bar.recorded"),
+                ].join(" · ")}
+              </p>
+              <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
+                <FileCheck2 className="mt-px size-3.5 shrink-0" aria-hidden />
+                <span>
+                  {t("form.termsLine", { version: card.terms.terms_version_no, date: fmt.date(card.terms.terms_published_at) })}
+                  {authMethod === "candidate_email" ? <> {t("form.termsLineConfirm")}</> : null}
+                </span>
+              </p>
+            </div>
+            {pendingWarning ? (
+              <div className="flex shrink-0 flex-col-reverse gap-2 sm:flex-row">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  className="min-h-11 sm:min-h-10"
+                  onClick={() => {
+                    setDismissed(state);
+                    setAcknowledged(false);
+                    // The warning (and this button) goes away: put focus on the restored submit button.
+                    requestAnimationFrame(() => submitRef.current?.focus());
+                  }}
+                >
+                  {tg("common.actions.cancel")}
+                </Button>
+                <SubmitButton size="lg" disabled={!acknowledged} aria-describedby="pending-warning" pendingLabel={t("form.submitting")}>
+                  {t("duplicate.submitAnyway")}
+                </SubmitButton>
+              </div>
+            ) : (
+              <SubmitButton
+                ref={submitRef}
+                size="lg"
+                className="w-full shrink-0 sm:w-auto"
+                disabled={noIdentifier}
+                aria-describedby={identifierAlert ? "identifier-alert" : termsChanged ? "terms-changed" : undefined}
+                pendingLabel={t("form.submitting")}
+              >
+                {termsChanged ? t("termsChanged.submit") : t("form.submit")}
+              </SubmitButton>
+            )}
+          </div>
+        </div>
+      ) : null}
     </ActionForm>
   );
 
@@ -631,6 +788,30 @@ function ShareToggle({ on, identifying, field, onClick }: { on: boolean; identif
   );
 }
 
+/** Compact chip for the grouped share list: the field name, with the eye showing its state. */
+function ShareChip({ on, identifying, field, onClick }: { on: boolean; identifying: boolean; field: string; onClick: () => void }) {
+  const t = useT("referrals");
+  return (
+    <button
+      type="button"
+      aria-pressed={on}
+      onClick={onClick}
+      className={cn(
+        "inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-8",
+        on
+          ? identifying
+            ? "border-warning/30 bg-warning-soft text-warning"
+            : "border-success/30 bg-success-soft text-success"
+          : "border-dashed border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+      )}
+    >
+      {on ? <Eye className="size-3.5" aria-hidden /> : <EyeOff className="size-3.5" aria-hidden />}
+      {field}
+      {identifying ? <span className="sr-only">· {t("form.identifying")}</span> : null}
+    </button>
+  );
+}
+
 /** One way of authorizing the share, as a selectable card (radio semantics). */
 function AuthOption({ selected, disabled, icon: Icon, title, body, onSelect }: { selected: boolean; disabled?: boolean; icon: LucideIcon; title: string; body: string; onSelect: () => void }) {
   return (
@@ -666,6 +847,11 @@ function Empty({ children }: { children: ReactNode }) {
  */
 function PartnerTermsPanel({ terms, previous, partner }: { terms: PartnerTerms; previous: PartnerTerms | null; partner: string }) {
   const tj = useT("jobs");
+  const t = useT("referrals");
+  const [expanded, setExpanded] = useState(false);
+  // Changed terms (S5-e) open the full card so the Changed badges are seen.
+  const open = expanded || previous !== null;
+  const tg = useGlobalT();
   const f = useFormatter();
   const view = termsFromPartner(terms);
   const flat = terms.fee_basis === "flat";
@@ -700,24 +886,34 @@ function PartnerTermsPanel({ terms, previous, partner }: { terms: PartnerTerms; 
     <Panel role="region" className="grid gap-4 p-6" aria-labelledby="partner-terms-title">
       <div className="grid gap-1.5">
         <h2 id="partner-terms-title" className="text-lg font-semibold tracking-tight">{tj("terms.partnerTitle")}</h2>
+        <p className="text-sm font-medium text-pretty">{t("composer.termsFee", { fee: feeShort(view, tg, f) })}</p>
         <p className="text-xs text-muted-foreground">{tj("terms.versionLine", { version: terms.terms_version_no, date: f.date(terms.terms_published_at) })}</p>
         {terms.terms_updated_at ? (
-          <span className="inline-flex w-fit max-w-full items-start gap-1.5 rounded-2xl bg-info-soft px-2.5 py-1 text-xs font-medium whitespace-normal text-info">
-            <RefreshCw className="mt-px size-3.5 shrink-0" aria-hidden />
-            {tj("terms.updatedChip", { date: f.date(terms.terms_updated_at) })}
-          </span>
+          <StatusPill size="sm" wrap tone="info" icon={RefreshCw} label={tj("terms.updatedChip", { date: f.date(terms.terms_updated_at) })} className="w-fit" />
         ) : null}
       </div>
-      <TermsSummary
-        variant="partner"
-        terms={view}
-        split={splitFromPartner(terms)}
-        client={terms.client_label}
-        changedFrom={previous ? termsFromPartner(previous) : null}
-        amountShown={flat || hasEstimate}
-        estimate={estimate}
-      />
-      <NetworkRules />
+      {estimate}
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="partner-terms-full"
+        onClick={() => setExpanded(!open)}
+        className="flex min-h-11 w-fit items-center gap-1.5 rounded text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-8"
+      >
+        {open ? t("composer.termsHide") : t("composer.termsShow")}
+        <ChevronDown className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-180")} aria-hidden />
+      </button>
+      <div id="partner-terms-full" hidden={!open} className="grid gap-4">
+        <TermsSummary
+          variant="partner"
+          terms={view}
+          split={splitFromPartner(terms)}
+          client={terms.client_label}
+          changedFrom={previous ? termsFromPartner(previous) : null}
+          amountShown={flat || hasEstimate}
+        />
+        <NetworkRules />
+      </div>
     </Panel>
   );
 }
@@ -735,8 +931,7 @@ function StopState({ orgSlug, partner, reference, supportEmail, titleRef }: { or
   const support = supportEmail && /^[^\s@<>"?&]+@[^\s@<>"?&]+$/.test(supportEmail) ? supportEmail : null;
   return (
     <div className="grid gap-4">
-      <Alert className="rounded-2xl bg-muted/40">
-        <Info aria-hidden />
+      <Alert role="alert" tone="neutral" icon={Info}>
         <AlertTitle ref={titleRef} tabIndex={-1} className={cn(ALERT_TITLE, "outline-none focus-visible:ring-2 focus-visible:ring-ring")}>
           {t("duplicate.stopTitle")}
         </AlertTitle>

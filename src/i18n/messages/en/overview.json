@@ -27,15 +27,12 @@
     "referral": {
       "title": "Submit a candidate to a partner job",
       "description": "Review a match, check the fit, and submit when your candidate agrees.",
-      "cta": "See suggestions"
+      "cta": "See matches"
     },
     "open": "Open setup guide",
     "minimize": "Minimize setup guide"
   },
   "stats": {
-    "label": "Summary",
-    "matches": "Suggestions to review",
-    "referrals": "Referrals to review",
     "earned": "Commission earned",
     "earnedProjected": "~{amount} projected"
   },
@@ -54,14 +51,14 @@
       "action": "Open queue"
     },
     "matches": {
-      "title": "Review suggestions",
+      "title": "Review matches",
       "body": {
-        "one": "{count} suggestion across {jobs} partner jobs",
-        "other": "{count} suggestions across {jobs} partner jobs"
+        "one": "{count} match across {jobs} partner jobs",
+        "other": "{count} matches across {jobs} partner jobs"
       },
       "bodyOneJob": {
-        "one": "{count} suggestion for 1 partner job",
-        "other": "{count} suggestions for 1 partner job"
+        "one": "{count} match for 1 partner job",
+        "other": "{count} matches for 1 partner job"
       },
       "fresh": {
         "one": "{count} new",
@@ -95,7 +92,7 @@
     }
   },
   "best": {
-    "title": "Best suggestions for your candidates",
+    "title": "Best matches for your candidates",
     "viewAll": "View all",
     "more": {
       "one": "+{count} more",
@@ -107,24 +104,6 @@
     "noneInactive": "No matches yet.",
     "noneInactiveLink": "Turn on matching for a candidate",
     "noneInactiveTail": "and partner jobs that fit will appear here."
-  },
-  "activity": {
-    "title": "Your recruiting activity",
-    "viewAll": "View all",
-    "candidates": {
-      "title": "Referrals you sent",
-      "sent": "Sent",
-      "progressing": "In progress",
-      "hired": "Hired"
-    },
-    "jobs": {
-      "title": "Your jobs",
-      "open": "Open",
-      "fits": "Partner fits",
-      "progressing": "In progress",
-      "none": "No job open to partners yet.",
-      "create": "New job"
-    }
   },
   "pipeline": {
     "title": "Pipeline",

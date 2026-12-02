@@ -7,6 +7,7 @@ import { listOpportunities } from "@/features/matching/queries";
 import { AnonymizeButton, CandidateStatusMenu, ConsentPanel, DocumentsPanel, MatchingSetup } from "@/features/candidates/components/candidate-panels";
 import { OpportunityCard, type OpportunityView } from "@/features/matching/components/opportunity-card";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import { Panel } from "@/components/shared/card";
 import { PageHeader, SectionTitle } from "@/components/shared/page-header";
 import { StatusPill } from "@/components/shared/status-pill";
@@ -57,6 +58,15 @@ function Fact({ label, children }: { label: string; children: React.ReactNode })
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd className="mt-0.5 break-words">{children || "—"}</dd>
     </div>
+  );
+}
+
+/** Saved, but a follow-up step (attaching the resume, turning on matching) didn't go through. */
+function Notice({ children }: { children: React.ReactNode }) {
+  return (
+    <Alert tone="warning" icon={ShieldAlert}>
+      {children}
+    </Alert>
   );
 }
 
@@ -163,7 +173,9 @@ export default async function CandidatePage({ params, searchParams }: PageProps<
           ) : null
         }
       />
-      {sp.created ? <Flash message={t("detail.created")} /> : null}
+      {sp.created ? <Flash message={sp.matching === "1" ? t("detail.createdMatching") : t("detail.created")} /> : null}
+      {sp.matching === "failed" ? <Notice>{t("detail.matchingFailed")}</Notice> : null}
+      {sp.resume === "failed" ? <Notice>{t("detail.resumeFailed")}</Notice> : null}
       {sp.updated ? <Flash message={t("detail.updated")} /> : null}
 
       <div className="grid items-start gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">

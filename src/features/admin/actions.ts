@@ -51,6 +51,24 @@ export async function resolvePriorPresentationDispute(input: { disputeId: string
   });
 }
 
+export type ReferralSummary = { jobTitle: string; sourcingOrgId: string; sourcingOrg: string; hiringOrgId: string; hiringOrg: string };
+
+/**
+ * S18 helper: what a pasted referral id points to, so the admin sees it before opening a case. Read-only;
+ * reuses the admin terms RPC (re-checks platform admin). `null` when nothing matches.
+ */
+export async function lookupReferralSummary(referralId: string): Promise<ActionResult<ReferralSummary | null>> {
+  return guard(async () => {
+    const db = await adminDb();
+    parse(id, referralId);
+    const r = await getAdminReferralTerms(db, referralId);
+    return {
+      ok: true,
+      data: r ? { jobTitle: r.job_title, sourcingOrgId: r.sourcing_org_id, sourcingOrg: r.sourcing_org_name, hiringOrgId: r.hiring_org_id, hiringOrg: r.hiring_org_name } : null,
+    };
+  });
+}
+
 export type ContactMatch = "match" | "no_match" | "not_available";
 
 /** "Same person" signal for referral-evidence disputes (PD-024): per channel, never values. Audited. */

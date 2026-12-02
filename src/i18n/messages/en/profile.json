@@ -25,5 +25,46 @@
   "validation": {
     "headlineTooLong": "Use up to 160 characters"
   },
-  "menu": "Profile"
+  "menu": "Profile",
+  "deleteAccount": {
+    "title": "Delete account",
+    "description": "Permanently delete your Workatent account. You'll lose access to every organization you belong to. You can't undo this.",
+    "trigger": "Delete account",
+    "blocked": {
+      "title": "You can't delete your account yet",
+      "platformAdmin": "Platform admins can't delete their own account. Ask another platform admin to remove your access first.",
+      "lastAdmin": "You're the only organization admin of {org}. Make another member an organization admin first.",
+      "openTeam": "Open team",
+      "openObligations": "You're the only member of {org}, and it still has referrals, placements or disputes in progress. Close them first, or invite a member to take over."
+    },
+    "dialog": {
+      "title": "Delete your account?",
+      "description": "This permanently deletes your account and signs you out. If you're the only member of an organization, that organization is closed too. You can't undo this.",
+      "deletedTitle": "What we delete",
+      "deleted": {
+        "profile": "Your name, headline, specialties and regions",
+        "login": "Your sign-in email, password and connected sign-in methods",
+        "access": "Your access to every organization you belong to",
+        "personal": "Your notifications, personal connections and the API keys you created",
+        "soleOrg": "Any organization where you're the only member. We close it, the same way an admin deleting it would"
+      },
+      "keptTitle": "What we keep",
+      "kept": {
+        "history": "Referral history and messages, shown as written by \"Deleted user\"",
+        "records": "Authorizations, commission terms, placements and audit records, kept as the law requires",
+        "ownership": "Candidates and jobs you own move to an organization admin"
+      },
+      "confirmLabel": "To confirm, type your email: {email}",
+      "cancel": "Cancel",
+      "confirm": "Delete account permanently",
+      "deleting": "Deleting…"
+    },
+    "errors": {
+      "confirm_mismatch": "The email doesn't match your sign-in email. Check it and try again.",
+      "last_admin": "You're the only organization admin of an organization with other members. Make another member an organization admin first.",
+      "open_obligations": "You're the only member of an organization that still has referrals, placements or disputes in progress.",
+      "platform_admin": "Platform admins can't delete their own account.",
+      "unknown": "We couldn't delete your account. Try again in a moment."
+    }
+  }
 }

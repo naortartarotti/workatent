@@ -3,6 +3,7 @@ import { assertCan, type RequestContext } from "@/server/auth/context";
 import { DEFAULT_SPLIT, type CommissionSplit } from "@/lib/money/allocate";
 import { DEFAULT_COMMISSION_RULE_NAME } from "@/lib/labels";
 import type { SplitView } from "@/features/jobs/terms-display";
+import { isPastLastPage, searchTerm } from "@/lib/search";
 
 export async function listPlacements(ctx: RequestContext) {
   assertCan(ctx, "commissions:read");
@@ -17,13 +18,46 @@ export async function listPlacements(ctx: RequestContext) {
   return data ?? [];
 }
 
+export const PLACEMENT_PAGE_SIZE = 25;
+
+const PLACEMENT_ROW =
+  "id, status, currency, contracted_fee_minor, computed_fee_minor, start_date, created_at, source_org_id, target_org_id, referral:referrals(job_title_snapshot, candidate_label), agreement:collaboration_agreements(sourcing_bps, job_owner_bps, platform_bps, platform_basis), ledger:commission_ledger_entries(party, entry_type, amount_minor, organization_id)";
+// Same columns; `!inner` lets the search filter on the referral drop non-matching placements.
+const PLACEMENT_ROW_SEARCH = PLACEMENT_ROW.replace("referral:referrals(", "referral:referrals!inner(") as typeof PLACEMENT_ROW;
+
+/**
+ * One page of the commissions table, newest first. Same scope as `listPlacements` (both sides of the
+ * org's placements, same permission); `q` only narrows it, matching the job title or the candidate
+ * label the table shows (the term goes through `searchTerm`).
+ */
+export async function listPlacementsPage(ctx: RequestContext, opts: { q?: string; page?: number }) {
+  assertCan(ctx, "commissions:read");
+  let page = Math.max(1, opts.page ?? 1);
+  const run = async () => {
+  const q = searchTerm(opts.q);
+  let query = ctx.db
+    .from("placements")
+    .select(q ? PLACEMENT_ROW_SEARCH : PLACEMENT_ROW, { count: "exact" })
+    .or(`source_org_id.eq.${ctx.organizationId},target_org_id.eq.${ctx.organizationId}`)
+    .order("created_at", { ascending: false })
+    .range((page - 1) * PLACEMENT_PAGE_SIZE, page * PLACEMENT_PAGE_SIZE - 1);
+  if (q) query = query.or(`job_title_snapshot.ilike.%${q}%,candidate_label.ilike.%${q}%`, { referencedTable: "referral" });
+  return query;
+  };
+  let res = await run();
+  if (isPastLastPage(res.error) && page > 1) { page = 1; res = await run(); }
+  const { data, count, error } = res;
+  if (error) throw error;
+  return { rows: data ?? [], total: count ?? 0, page };
+}
+
 export async function getPlacement(ctx: RequestContext, id: string) {
   assertCan(ctx, "commissions:read");
   const { data: p, error } = await ctx.db
     .from("placements")
     // N2: placement.* includes computed_fee_minor, reported_base_minor, reported_bonus_minor, fee_difference_reason,
     // fee_difference_note; `terms` is the effective terms version used at hire (null for legacy placements).
-    .select("*, terms:job_terms_versions!placements_terms_version_id_fkey(id, kind, version_no, created_at, fee_basis, rate_bps, flat_fee_minor, min_fee_minor, currency, guarantee_days, guarantee_remedy, payment_terms_days, ownership_months), referral:referrals(id, job_title_snapshot, candidate_label), agreement:collaboration_agreements(*), source_org:organizations!placements_source_org_id_fkey(name), target_org:organizations!placements_target_org_id_fkey(name)")
+    .select("*, terms:job_terms_versions!placements_terms_version_id_fkey(id, kind, version_no, created_at, fee_basis, rate_bps, flat_fee_minor, min_fee_minor, currency, guarantee_days, guarantee_remedy, payment_terms_days, ownership_months), referral:referrals(id, job_title_snapshot, candidate_label), agreement:collaboration_agreements(*), source_org:organizations!placements_source_org_id_fkey(name, deleted_at), target_org:organizations!placements_target_org_id_fkey(name, deleted_at)")
     .eq("id", id)
     .or(`source_org_id.eq.${ctx.organizationId},target_org_id.eq.${ctx.organizationId}`)
     .maybeSingle();

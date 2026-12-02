@@ -1,6 +1,10 @@
 {
   "title": "Comissões",
-  "description": "Acompanhe cada colocação da contratação ao repasse. Os valores são estimativas até o cliente pagar. As partes passam a ser devidas quando esse pagamento é verificado. As partes são pagas fora do Workatent e registradas aqui.",
+  "search": {
+    "placeholder": "Buscar por vaga ou candidato",
+    "label": "Buscar colocações"
+  },
+  "description": "Cada colocação, da contratação ao repasse. As partes são pagas fora do Workatent e registradas aqui.",
   "kpi": {
     "projected": "Previsto",
     "projectedHint": "Contratações ainda não pagas pelo cliente",
@@ -49,6 +53,7 @@
     "recordClientPayment": "Registrar pagamento do cliente",
     "recordPayout": "Registrar repasse",
     "openReferral": "Abrir indicação",
+    "moreActions": "Mais ações",
     "agreement": "Acordo: {rule} v{version} · {terms}",
     "invoicesTitle": "Faturas e comprovantes",
     "nothingRecorded": "Nada registrado ainda.",

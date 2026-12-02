@@ -2,10 +2,9 @@ import { getRequestContext } from "@/server/auth/context";
 import { GettingStarted } from "@/components/shared/getting-started";
 import { PageHeader } from "@/components/shared/page-header";
 import { loadOverview } from "@/features/overview/data";
-import { OverviewStats } from "@/features/overview/components/overview-stats";
+import { EarnedTile } from "@/features/overview/components/earned-tile";
 import { AttentionQueue } from "@/features/overview/components/attention-queue";
 import { BestOpportunities } from "@/features/overview/components/best-opportunities";
-import { RecruitingActivity } from "@/features/overview/components/recruiting-activity";
 import { PipelineChart, type PipelineChartView, type PipelineSide } from "@/features/overview/components/pipeline-chart";
 import { getFormatter, getT } from "@/i18n/server";
 import { SettlementHome } from "@/features/network-rules/components/settlement-home";
@@ -15,8 +14,8 @@ export async function generateMetadata() {
 }
 
 /**
- * The recruiter's workspace home, ordered by "what do I do next":
- * headline numbers → actions waiting on me → best matches for my candidates → pipeline progress.
+ * The recruiter's workspace home, ordered around action: what is waiting on me → best matches for my
+ * candidates → (first run) setup guide → pipeline progress with the one money number.
  */
 export default async function OverviewPage({ params }: PageProps<"/workspace/[orgSlug]/overview">) {
   const { orgSlug } = await params;
@@ -84,9 +83,12 @@ export default async function OverviewPage({ params }: PageProps<"/workspace/[or
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8">
-      <PageHeader title={t("welcome", { name: firstName })} description={t("subtitle")} showBell />
-      {/* Pipeline at a glance, sharing the first row with the headline numbers */}
-      <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+      <PageHeader title={t("welcome", { name: firstName })} description={t("subtitle")} />
+      <AttentionQueue base={base} data={data} />
+      {data.canMatch ? <BestOpportunities base={base} data={data} /> : null}
+      {/* Floating first-run guide (fixed bottom-right); renders nothing once every step is done. */}
+      <GettingStarted steps={setupSteps} />
+      <div className={data.canMoney ? "grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]" : "grid grid-cols-[minmax(0,1fr)]"}>
         <PipelineChart
           title={t("pipeline.title")}
           subtitle={t("pipeline.subtitle")}
@@ -96,12 +98,8 @@ export default async function OverviewPage({ params }: PageProps<"/workspace/[or
           views={views}
           initial={initialSide}
         />
-        <OverviewStats base={base} data={data} stacked />
+        {data.canMoney ? <EarnedTile base={base} data={data} /> : null}
       </div>
-      <GettingStarted steps={setupSteps} />
-      <AttentionQueue base={base} data={data} />
-      {data.canMatch ? <BestOpportunities base={base} data={data} /> : null}
-      <RecruitingActivity base={base} data={data} />
     </div>
   );
 }

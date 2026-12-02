@@ -9,7 +9,17 @@
     "audit": "Journal d'audit",
     "preferences": "Préférences",
     "connectors": "Connecteurs",
-    "standing": "Statut réseau"
+    "standing": "Statut réseau",
+    "compliance": "Conformité"
+  },
+  "compliance": {
+    "privacy": "Consignez les demandes des candidats sur leurs données et suivez les délais.",
+    "audit": "Les changements importants dans votre organisation, et qui les a faits.",
+    "standing": "Avis, décisions et sanctions de votre organisation.",
+    "reports": "Les problèmes signalés à Workatent, et où ils en sont.",
+    "rules": "Les règles que chaque organisation du réseau accepte.",
+    "noNoticesBody": "Si Workatent envoie un avis à votre organisation, il s'affichera ici avec son délai.",
+    "historyEmptyBody": "Les avis clos, décisions et sanctions s'afficheront ici."
   },
   "organization": {
     "title": "Organisation",
@@ -17,19 +27,6 @@
     "currency": "Devise par défaut",
     "currencyHint": "Utilisée pour les nouveaux postes et les totaux du tableau de bord. Les montants ne sont jamais convertis.",
     "adminOnly": "Seuls les administrateurs de l'organisation peuvent modifier ces paramètres."
-  },
-  "integrations": {
-    "title": "Intégrations",
-    "aiName": "IA (OpenAI)",
-    "aiDescription": "Lit les offres (lien, PDF, fichiers numérisés) et les CV, et ajoute la correspondance sémantique des compétences. Sans elle, l'extraction et la notation reposent sur des règles.",
-    "emailName": "Courriels transactionnels",
-    "emailDescription": "Sans cela, les notifications sont uniquement dans l'application.",
-    "paymentsName": "Fournisseur de paiements",
-    "paymentsDescription": "Le règlement est consigné dans un registre manuel vérifié. Aucun fonds ne transite par Workatent.",
-    "configured": "Configuré",
-    "notConfigured": "Non configuré",
-    "manualLedger": "Registre manuel",
-    "residency": "Résidence des données : configurez votre projet Supabase dans une région canadienne (ca-central-1). Des sous-traitants comme les fournisseurs d'IA ou de courriel peuvent traiter des données hors du Canada."
   },
   "team": {
     "metaTitle": "Équipe",
@@ -127,6 +124,9 @@
     "entity": "Entité",
     "system": "Partenaire / système",
     "empty": "Aucun événement pour l'instant.",
+    "emptyDescription": "Les changements aux candidats, postes, recommandations, à l'équipe et aux paramètres s'afficheront ici.",
+    "filterPlaceholder": "Filtrer par action ou type d'élément",
+    "filterLabel": "Filtrer le journal d'audit",
     "actions": {
       "network_rules_org_accepted": "Règles du réseau acceptées pour l'organisation",
       "network_rules_member_accepted": "Règles du réseau acceptées par un membre",
@@ -160,5 +160,54 @@
     },
     "saved": "Langue mise à jour",
     "description": "Votre langue et votre apparence sur ce navigateur. Elles n'affectent pas vos coéquipiers."
+  },
+  "deleteOrg": {
+    "title": "Supprimer l'organisation",
+    "description": "Fermez {name} définitivement. Tous les membres perdent l'accès et l'organisation quitte le réseau Workatent. Cette action est irréversible.",
+    "trigger": "Supprimer l'organisation",
+    "blocked": {
+      "title": "Vous ne pouvez pas encore supprimer cette organisation",
+      "body": "Des éléments sont encore en cours. Réglez-les d'abord :",
+      "referrals": {
+        "one": "{count} recommandation en cours",
+        "other": "{count} recommandations en cours"
+      },
+      "placements": {
+        "one": "{count} placement en cours ou sous garantie",
+        "other": "{count} placements en cours ou sous garantie"
+      },
+      "disputes": {
+        "one": "{count} litige ouvert",
+        "other": "{count} litiges ouverts"
+      },
+      "openReferrals": "Ouvrir les recommandations"
+    },
+    "dialog": {
+      "title": "Supprimer {name}?",
+      "description": "L'organisation sera fermée pour tous ses membres. Cette action est irréversible.",
+      "deletedTitle": "Ce que nous supprimons",
+      "deleted": {
+        "access": "L'accès de tous les membres et les invitations en attente",
+        "network": "Sa place dans le réseau : les partenaires ne peuvent plus la trouver ni lui envoyer de recommandations",
+        "records": "Les candidats et les postes dont aucune recommandation ne dépend. Les candidats liés à une recommandation perdent leurs coordonnées, leurs liens, leur CV et leurs documents",
+        "setup": "Les connecteurs, les clés API et les notifications"
+      },
+      "keptTitle": "Ce que nous conservons",
+      "kept": {
+        "history": "L'historique et les messages des recommandations. Les partenaires les voient toujours, avec l'organisation indiquée comme fermée",
+        "records": "Les autorisations, les conditions de commission, les placements, les pièces justificatives de paiement et le journal d'audit, conservés comme l'exige la loi",
+        "accounts": "Les comptes des membres. Ils peuvent créer une autre organisation ou en rejoindre une"
+      },
+      "confirmLabel": "Pour confirmer, saisissez l'adresse de l'espace : {slug}",
+      "cancel": "Annuler",
+      "confirm": "Supprimer l'organisation définitivement",
+      "deleting": "Suppression…"
+    },
+    "errors": {
+      "confirm_mismatch": "Ce texte ne correspond pas à l'adresse de l'espace. Vérifiez-le et réessayez.",
+      "not_admin": "Seul un administrateur de l'organisation peut la supprimer.",
+      "open_obligations": "Des recommandations, placements ou litiges de cette organisation sont encore en cours. Réglez-les d'abord.",
+      "unknown": "Impossible de supprimer l'organisation. Réessayez dans un instant."
+    }
   }
 }

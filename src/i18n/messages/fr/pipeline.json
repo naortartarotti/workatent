@@ -11,8 +11,7 @@
   "moved": "Déplacé vers {stage}",
   "waitingAgreement": "En attente de la confirmation du partage de commission par le partenaire",
   "closeDialog": {
-    "description": "Le candidat quitte le pipeline. Le partenaire voit le changement et votre motif sur la recommandation.",
-    "reason": "Motif"
+    "description": "Le candidat quitte le pipeline. Le partenaire voit le changement et votre motif sur la recommandation."
   },
   "empty": {
     "title": "Aucun candidat accepté pour l'instant",

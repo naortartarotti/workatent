@@ -17,12 +17,11 @@ import { CharCount } from "@/components/shared/char-count";
 import { focusFirstInvalid } from "@/components/shared/focus-invalid";
 import { BusinessDeadline } from "@/features/referrals/components/business-deadline";
 import { todayEt } from "@/features/referrals/hire-dates";
-import { cn } from "@/lib/utils";
 import { useGlobalT, useT } from "@/i18n/client";
 import type { ActionResult } from "@/lib/actions/result";
 import { contestHireReport, rebutHireReport } from "../actions";
 import { HIRE_CONTEST_REASONS } from "../schemas";
-import { EvidenceItems, itemsToPost, validateItems, type ItemDraft, type ItemErrors } from "./evidence-items";
+import { EvidenceHelp, EvidenceItems, itemsToPost, validateItems, type ItemDraft, type ItemErrors } from "./evidence-items";
 import { EMPTY_EVIDENCE, HireEvidenceList, useHireEvidenceBlockReason, type HireEvidenceState } from "./hire-evidence-list";
 
 const BTN = "h-auto min-h-11 w-full whitespace-normal sm:min-h-10 sm:w-auto";
@@ -65,8 +64,7 @@ export function AnswerFooter({ pending, blockReason, label, pendingLabel, onSubm
 export function ServerAlert({ text }: { text: string | null }) {
   if (!text) return null;
   return (
-    <Alert role="alert" className="rounded-2xl border-danger/30 bg-danger-soft text-danger">
-      <CircleAlert aria-hidden />
+    <Alert role="alert" tone="danger" icon={CircleAlert}>
       <AlertDescription className="text-pretty text-foreground">{text}</AlertDescription>
     </Alert>
   );
@@ -277,11 +275,11 @@ function RebuttalForm({ orgSlug, referralId, reportId, partner, onDone }: { orgS
           <Textarea id={`${uid}-statement`} rows={5} maxLength={2000} value={statement} onChange={(e) => setStatement(e.target.value)} aria-required aria-invalid={errors.statement ? true : undefined} aria-describedby={errors.statement ? `${uid}-statement-error` : undefined} />
           <CharCount count={statement.length} max={2000} />
         </FormField>
-        <fieldset className={cn("grid gap-2")}>
+        <fieldset className="grid gap-2">
           <legend className="text-sm font-medium">{t("hireReport.evidence")}</legend>
-          <EvidenceItems items={items} setItems={setItems} errors={itemErrors} min={0} today={today} tail={false} />
+          <EvidenceHelp partner={partner} />
+          <EvidenceItems items={items} setItems={setItems} errors={itemErrors} min={0} today={today} tail={false} orgSlug={orgSlug} referralId={referralId} kind="hire_rebuttal" filedRef={filedRef} onFilesChange={setFiles} />
         </fieldset>
-        <HireEvidenceList orgSlug={orgSlug} referralId={referralId} kind="hire_rebuttal" label={t("hireReport.files")} hint={t("hireReport.filesHint", { partner })} onChange={setFiles} filedRef={filedRef} />
         <Attestation checked={attested} onChange={setAttested} text={t("hireReport.attestation")} error={errors.attestation} />
       </div>
       <AnswerFooter pending={pending} blockReason={blockReason} label={t("hireRebuttal.submit")} pendingLabel={tg("common.actions.working")} onSubmit={submit} onCancel={onDone} />

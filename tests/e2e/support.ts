@@ -129,3 +129,45 @@ export async function signIn(page: Page, acct: Account, landing: RegExp = /\/wor
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL(landing);
 }
+
+/**
+ * Referral detail (UX simplification): one primary button in the next-step bar; every other action is a
+ * menu item under "More actions". Opens the menu and picks `name`.
+ */
+export async function chooseMoreAction(page: Page, name: string | RegExp) {
+  await page.getByRole("button", { name: "More actions" }).click();
+  await page.getByRole("menuitem", { name }).click();
+}
+
+/**
+ * The action is genuinely unavailable: no button with that name anywhere on the page, and not an item
+ * under "More actions" either (when the menu exists). Leaves the menu closed.
+ */
+export async function expectActionUnavailable(page: Page, name: string | RegExp) {
+  await expect(page.getByRole("button", { name })).toHaveCount(0);
+  const more = page.getByRole("button", { name: "More actions" });
+  if (await more.count()) {
+    await more.click();
+    await expect(page.getByRole("menu")).toBeVisible();
+    await expect(page.getByRole("menuitem", { name })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("menu")).toHaveCount(0);
+  }
+}
+
+/** Opens the "More actions" menu and asserts `name` is one of its items (then closes it). */
+export async function expectMoreAction(page: Page, name: string | RegExp) {
+  await page.getByRole("button", { name: "More actions" }).click();
+  await expect(page.getByRole("menuitem", { name })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("menu")).toHaveCount(0);
+}
+
+/** Tag inputs (skills, languages): type each value and press Enter so it becomes a chip. */
+export async function addTags(page: Page, inputSelector: string, tags: string[]) {
+  const input = page.locator(inputSelector);
+  for (const t of tags) {
+    await input.fill(t);
+    await input.press("Enter");
+  }
+}

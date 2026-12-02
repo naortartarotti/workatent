@@ -24,11 +24,8 @@ function termsAwareZodError(error: z.ZodError): ActionResult {
 import { extractJobFromText, type ExtractResult, type JobDraft } from "./import/extract";
 import { htmlToText, pageTitle, readJobPosting } from "./import/html";
 import { fetchPage, ImportError, readImportFile } from "./import/sources";
-import { findSkills } from "./import/vocab";
 import { extractJobWithAi } from "./import/ai";
-import { aiEnabled, structured, tryAi, untrusted, UNTRUSTED_RULES } from "@/server/integrations/openai";
-import { SENIORITY_VALUES, ARRANGEMENT_VALUES } from "@/features/candidates/schemas";
-import { normalizeSkills } from "@/features/matching/domain/skills";
+import { aiEnabled, tryAi } from "@/server/integrations/openai";
 
 function toRow(v: JobFormValues) {
   const m = (n: number | null, cur: string) => (n === null ? null : parseMajorToMinor(String(n), cur));
@@ -193,49 +190,6 @@ export async function setJobStatus(orgSlug: string, input: { jobId: string; stat
             ? msg("jobs.messages.statusUpdatedReleased", { count: released })
             : msg("jobs.messages.statusUpdated"),
     };
-  });
-}
-
-const suggestSchema = z.object({
-  skills: z.array(z.string()),
-  seniority: z.enum(SENIORITY_VALUES).nullable(),
-  years: z.number().nullable(),
-  arrangement: z.enum(ARRANGEMENT_VALUES).nullable(),
-});
-
-/**
- * Requirement suggestions from a pasted description. With OpenAI configured the model reads it
- * (only what the text states); otherwise, or if the call fails, the rule-based extractor runs.
- */
-export async function suggestFromDescription(orgSlug: string, description: string): Promise<ActionResult<{ skills: string[]; seniority: string | null; years: number | null; arrangement: string | null }>> {
-  return guard(async () => {
-    const ctx = await getRequestContext(orgSlug);
-    assertCan(ctx, "jobs:write");
-    await rateLimit(ctx.db, "job.suggest", 60, 3600);
-    const raw = parse(z.string().max(50000, msg("jobs.validation.descriptionTooLong")), description).slice(0, 20000);
-
-    const ai = await tryAi(() =>
-      structured({
-        task: "job.suggest",
-        system: `You list the requirements a job description states explicitly. ${UNTRUSTED_RULES}
-skills: concrete, matchable skills/tools/technologies/certifications, lowercase short canonical names, no soft skills, max 25.
-seniority: intern | junior | mid | senior | lead | principal | executive. years: minimum years asked. arrangement: remote | hybrid | onsite.`,
-        user: untrusted("Job description", raw),
-        schema: suggestSchema,
-        schemaName: "job_requirements",
-      }),
-    );
-    if (ai) {
-      const years = ai.years !== null && ai.years > 0 && ai.years <= 40 ? Math.round(ai.years) : null;
-      return { ok: true, data: { skills: normalizeSkills(ai.skills).slice(0, 40), seniority: ai.seniority, years, arrangement: ai.arrangement } };
-    }
-
-    const text = raw.toLowerCase();
-    const skills = findSkills(text);
-    const seniority = (["principal", "lead", "senior", "junior", "intern"] as const).find((s) => text.includes(s)) ?? (text.includes("intermediate") ? "mid" : null);
-    const yrs = text.match(/(\d{1,2})\+?\s*(?:years|yrs)/);
-    const arrangement = text.includes("remote") ? (text.includes("hybrid") ? "hybrid" : "remote") : text.includes("hybrid") ? "hybrid" : text.includes("on-site") || text.includes("onsite") ? "onsite" : null;
-    return { ok: true, data: { skills, seniority, years: yrs ? Number(yrs[1]) : null, arrangement } };
   });
 }
 

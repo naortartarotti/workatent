@@ -2,7 +2,8 @@ import { AlertTriangle, Check, CircleAlert, FileText, Info, RotateCcw } from "lu
 import { BusinessDeadline } from "@/features/referrals/components/business-deadline";
 import { createClient } from "@/server/supabase/server";
 import { Panel } from "@/components/shared/card";
-import { PageHeader, SectionTitle } from "@/components/shared/page-header";
+import { SectionTitle } from "@/components/shared/page-header";
+import { CasesHeader } from "@/features/admin/components/cases-header";
 import { StatusPill } from "@/components/shared/status-pill";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Badge } from "@/components/ui/badge";
@@ -71,7 +72,7 @@ export default async function AdminDisputesPage({ searchParams }: PageProps<"/ad
 
   return (
     <div className="grid gap-6">
-      <PageHeader title={t("disputes.title")} description={t("disputes.description")} />
+      <CasesHeader active="disputes" />
       <SegmentedNav label={t("disputes.filter.label")} segments={segments} active={filter} />
       {showConduct && conductRaw === null ? (
         // Still counted: never drop conduct cases silently when the read fails.

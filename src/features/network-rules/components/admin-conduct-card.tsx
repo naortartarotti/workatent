@@ -3,7 +3,7 @@ import { Clock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/shared/card";
-import { StatusPill } from "@/components/shared/status-pill";
+import { AlertTriangle, StatusPill } from "@/components/shared/status-pill";
 import { getFormatter, getGlobalT, getT } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 import type { ConductCategory } from "../domain";
@@ -64,8 +64,8 @@ export async function AdminConductCard({ c }: { c: AdminConductListItem }) {
         <div className="grid min-w-0 gap-1.5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="outline">{tg("labels.disputeType.conduct")}</Badge>
-            {c.possible_94 ? <Badge variant="destructive">{t("conduct.possible94")}</Badge> : null}
-            {c.decision_overdue ? <Badge variant="destructive">{t("conduct.decisionOverdue")}</Badge> : null}
+            {c.possible_94 ? <StatusPill size="sm" tone="danger" icon={AlertTriangle} label={t("conduct.possible94")} /> : null}
+            {c.decision_overdue ? <StatusPill size="sm" tone="danger" icon={Clock} label={t("conduct.decisionOverdue")} /> : null}
           </div>
           <p className="text-base font-semibold text-pretty">
             {c.reporter_org ? t("conduct.reportedBy", { reported: c.reported_org.name, reporter: c.reporter_org.name }) : t("conduct.openedByWorkatent", { reported: c.reported_org.name })}

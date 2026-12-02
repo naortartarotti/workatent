@@ -18,7 +18,7 @@
     "ref": "ref. {reference}",
     "fees": "taxas {amount}",
     "ownRecord": "Você registrou este comprovante; outro admin da plataforma precisa verificá-lo.",
-    "description": "Pagamentos de clientes, reembolsos e repasses registrados pelas organizações. Uma segunda pessoa precisa verificar cada um.",
+    "description": "Pagamentos registrados pelas organizações, cada um verificado por um segundo admin.",
     "emptyHint": "Novos comprovantes aparecem aqui assim que forem registrados.",
     "placement": "Colocação",
     "history": "Revisados recentemente",
@@ -36,7 +36,7 @@
     "title": "Disputas",
     "empty": "Nenhuma disputa aberta.",
     "openedBy": "Aberta por {org} · {date}",
-    "description": "Divergências sobre uma colocação, o pagamento dela ou uma objeção por apresentação anterior contestada. Cada cartão indica o efeito da resolução.",
+    "description": "Divergências sobre uma colocação, o pagamento ou uma objeção por apresentação anterior.",
     "emptyHint": "As organizações abrem disputas na página da colocação ou ao contestar uma objeção por apresentação anterior.",
     "between": "{source} ↔ {target}",
     "open": "Aberta",
@@ -85,12 +85,12 @@
     "line": "{earned} recebidos · {outstanding} aguardando repasse"
   },
   "rules": {
-    "title": "Regras de comissão",
+    "title": "Regras de taxa",
     "sourcing": "Recrutador de origem %",
     "jobOwner": "Recrutador da vaga %",
     "platform": "Plataforma %",
     "publish": "Publicar nova versão",
-    "description": "A divisão padrão para novos acordos de colaboração. Cada mudança publica uma nova versão.",
+    "description": "Divisão padrão para novos acordos. Cada mudança publica uma nova versão.",
     "currentTitle": "Divisão atual · v{version}",
     "none": "Nenhuma regra padrão ainda",
     "snapshotNote": "Indicações aceitas mantêm a divisão vigente no momento do aceite.",
@@ -179,19 +179,26 @@
     "organizations": "Organizações",
     "users": "Usuários",
     "finance": "Financeiro",
-    "evidence": "Comprovantes",
-    "disputes": "Disputas",
-    "rules": "Regras de comissão",
+    "cases": "Casos",
+    "rules": "Regras de taxa",
     "compliance": "Conformidade",
     "audit": "Auditoria",
     "pending": "pendentes",
     "referralTerms": "Termos das indicações",
-    "networkRules": "Regras da rede",
-    "hireReports": "Relatos de contratação"
+    "networkRules": "Regras da rede"
+  },
+  "cases": {
+    "title": "Casos",
+    "tabsLabel": "Filas de casos",
+    "tabs": {
+      "evidence": "Comprovantes de pagamento",
+      "disputes": "Disputas",
+      "hireReports": "Relatos de contratação"
+    }
   },
   "overview": {
     "title": "Visão geral",
-    "description": "A saúde da plataforma num relance. Admins nunca veem dados de candidatos, apenas agregados.",
+    "description": "A saúde da plataforma em resumo, só com dados agregados.",
     "attention": "Precisa de atenção",
     "pending": "Pendente",
     "clear": "Em dia",
@@ -312,7 +319,7 @@
   },
   "users": {
     "title": "Usuários",
-    "description": "Todas as pessoas com conta, as organizações de que fazem parte e o papel em cada uma.",
+    "description": "Todas as pessoas com conta, suas organizações e papéis.",
     "search": "Buscar por nome ou e-mail",
     "filterLabel": "Filtrar usuários",
     "filter": {
@@ -331,7 +338,7 @@
   },
   "audit": {
     "title": "Auditoria",
-    "description": "Todas as ações sensíveis da plataforma, das mais recentes para as mais antigas.",
+    "description": "Todas as ações sensíveis, das mais recentes para as mais antigas.",
     "search": "Filtrar por ação, ex.: referral. ou organization.suspended",
     "filteredBy": "Mostrando eventos de {org}.",
     "clear": "Mostrar tudo",
@@ -377,7 +384,7 @@
   },
   "referralTerms": {
     "title": "Termos das indicações",
-    "description": "Encontre uma indicação para ver os termos ou registrar uma alteração pedida por escrito pelas duas organizações.",
+    "description": "Encontre uma indicação para ver ou alterar os termos.",
     "lookupLabel": "Link ou ID da indicação",
     "lookupHint": "Cole o link da indicação que está no pedido por escrito das organizações.",
     "find": "Buscar indicação",
@@ -454,7 +461,7 @@
   "hireReports": {
     "noticeSentLine": "Aviso pela regra 6.4 enviado em {date}.",
     "title": "Relatos de contratação",
-    "description": "Relatos de contratação contestados ou sem resposta, verificações da autorização e obrigações atrasadas. Você decide se uma contratação conta, nunca o valor.",
+    "description": "Relatos de contratação contestados, verificações da autorização e obrigações atrasadas.",
     "sections": {
       "decide": "Para decidir",
       "waiting": "Aguardando uma das partes",
@@ -852,6 +859,11 @@
       "other": "Outra"
     },
     "newCaseReferral": "Indicação relacionada (opcional)",
+    "newCaseReferralHint": "Cole o link da indicação ou o ID dela.",
+    "newCaseReferralChecking": "Buscando a indicação…",
+    "newCaseReferralFound": "{job} · {source} → {target}",
+    "newCaseReferralNotFound": "Nenhuma indicação corresponde a este ID.",
+    "newCaseReferralOtherOrg": "A organização acima não faz parte desta indicação.",
     "newCaseDescription": "Descrição",
     "newCaseDescriptionHint": "Só admins da plataforma veem isto. A organização vê apenas o aviso que você enviar.",
     "newCaseFiles": "Arquivos (opcional)",

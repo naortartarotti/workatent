@@ -1,5 +1,6 @@
 import { getRequestContext, assertCan } from "@/server/auth/context";
 import { createCandidate } from "@/features/candidates/actions";
+import { getOrganizationCountry } from "@/features/candidates/queries";
 import { NewCandidateFlow } from "@/features/candidates/components/resume-import";
 import { integrations } from "@/server/env";
 import { PageHeader } from "@/components/shared/page-header";
@@ -13,14 +14,13 @@ export default async function NewCandidatePage({ params }: PageProps<"/workspace
   const { orgSlug } = await params;
   const ctx = await getRequestContext(orgSlug);
   assertCan(ctx, "candidates:write");
-  const t = await getT("candidates");
+  const [t, country] = await Promise.all([getT("candidates"), getOrganizationCountry(ctx)]);
   return (
     <div className="grid gap-6">
       <PageHeader
         title={t("new.title")}
         description={t("new.description")}
       />
-      <div className="grid w-full gap-6">
       <NewCandidateFlow
         orgSlug={orgSlug}
         ai={integrations.ai}
@@ -28,8 +28,8 @@ export default async function NewCandidatePage({ params }: PageProps<"/workspace
         cancelHref={`/workspace/${orgSlug}/candidates`}
         submitLabel={t("new.submit")}
         defaults={{ salaryCurrency: ctx.currency }}
+        countryDefault={country ?? undefined}
       />
-    </div>
     </div>
   );
 }

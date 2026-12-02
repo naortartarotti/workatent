@@ -1,9 +1,9 @@
 import { can, getRequestContext } from "@/server/auth/context";
-import { integrations } from "@/server/env";
 import { OrgSettingsForm } from "@/features/organizations/components/org-settings-form";
 import { Panel } from "@/components/shared/card";
 import { SectionTitle } from "@/components/shared/page-header";
-import { StatusPill } from "@/components/shared/status-pill";
+import { DeleteOrganizationZone } from "@/features/organizations/components/delete-organization";
+import { getOrganizationDeletionBlockers } from "@/features/organizations/queries";
 import { getT } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -13,30 +13,16 @@ export async function generateMetadata() {
 export default async function SettingsPage({ params }: PageProps<"/workspace/[orgSlug]/settings">) {
   const { orgSlug } = await params;
   const [ctx, t] = await Promise.all([getRequestContext(orgSlug), getT("settings")]);
+  // team:manage is the org_admin-only permission; only an organization admin can close the org (BR-1).
+  const isAdmin = can(ctx, "team:manage");
+  const deletionBlockers = isAdmin ? await getOrganizationDeletionBlockers(orgSlug) : null;
   return (
-    <div className="grid gap-6 xl:grid-cols-2">
-      <Panel>
+    <div className="grid gap-6">
+      <Panel className="max-w-2xl">
         <SectionTitle>{t("organization.title")}</SectionTitle>
-        <OrgSettingsForm orgSlug={orgSlug} name={ctx.organizationName} currency={ctx.currency} disabled={!can(ctx, "team:manage")} />
+        <OrgSettingsForm orgSlug={orgSlug} name={ctx.organizationName} currency={ctx.currency} disabled={!isAdmin} />
       </Panel>
-      <Panel>
-        <SectionTitle>{t("integrations.title")}</SectionTitle>
-        <ul className="grid gap-3 text-sm">
-          <li className="flex items-center justify-between gap-3">
-            <span><span className="font-medium">{t("integrations.aiName")}</span><span className="block text-muted-foreground">{t("integrations.aiDescription")}</span></span>
-            <StatusPill tone={integrations.ai ? "success" : "neutral"} label={integrations.ai ? t("integrations.configured") : t("integrations.notConfigured")} />
-          </li>
-          <li className="flex items-center justify-between gap-3">
-            <span><span className="font-medium">{t("integrations.emailName")}</span><span className="block text-muted-foreground">{t("integrations.emailDescription")}</span></span>
-            <StatusPill tone={integrations.email ? "success" : "neutral"} label={integrations.email ? t("integrations.configured") : t("integrations.notConfigured")} />
-          </li>
-          <li className="flex items-center justify-between gap-3">
-            <span><span className="font-medium">{t("integrations.paymentsName")}</span><span className="block text-muted-foreground">{t("integrations.paymentsDescription")}</span></span>
-            <StatusPill tone="neutral" label={t("integrations.manualLedger")} />
-          </li>
-        </ul>
-        <p className="mt-4 text-xs text-muted-foreground">{t("integrations.residency")}</p>
-      </Panel>
+      {deletionBlockers ? <DeleteOrganizationZone orgSlug={orgSlug} orgName={ctx.organizationName} blockers={deletionBlockers} /> : null}
     </div>
   );
 }

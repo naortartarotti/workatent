@@ -1,84 +1,72 @@
 {
   "meta": {
-    "title": "Workatent · The private referral network for recruiters",
-    "description": "Match your private candidates to other recruiters' open jobs. Nothing is shared until you authorize it, and every placement ends in an auditable 45/45/10 commission split."
+    "title": "Workatent · Split placements for recruiters",
+    "description": "Split placements without the risk. Match your candidates to partner agencies' jobs, share nothing until authorized, and split the fee 45/45/10."
   },
   "nav": {
     "label": "Main",
     "skip": "Skip to content",
-    "how": "How it works",
-    "privacy": "Privacy",
-    "commissions": "Commissions",
-    "faq": "FAQ",
     "signIn": "Sign in",
     "getStarted": "Get started",
     "openMenu": "Open menu",
     "closeMenu": "Close menu"
   },
   "hero": {
-    "eyebrow": "The private referral network for recruiters",
-    "line1": "Your candidates.",
-    "line2": "Their jobs.",
-    "line3": "One shared win.",
-    "subtitle": "Workatent matches the candidates sitting in your pipeline with open roles from partner agencies. Nothing leaves your hands until you say so, and every placement ends in a clear, auditable split.",
-    "primary": "Create your workspace",
+    "eyebrow": "For independent and boutique recruiters",
+    "line1": "Split placements,",
+    "line2": "without the risk.",
+    "subtitle": "Match the candidates you can't place with other agencies' open jobs, and the other way around. Nothing is shared without the candidate's authorization.",
+    "primary": "Join the network",
     "secondary": "See how it works",
-    "note": "Free to start · No candidate data shared without authorization",
-    "imageAlt": "Two recruiters celebrating a successful placement with a high five",
     "card": {
       "matchLabel": "Strong match",
-      "matchJob": "Senior Product Designer",
-      "anonTitle": "Partner matches",
-      "anonBody": "3 candidates fit · identities hidden",
       "splitTitle": "Commission split",
       "splitBody": "45 · 45 · 10"
+    },
+    "loop": {
+      "label": "New matches",
+      "hidden": "Identity hidden until authorized",
+      "items": {
+        "a": {
+          "job": "Senior Data Engineer · Toronto",
+          "candidate": "Data engineer · 8 years"
+        },
+        "b": {
+          "job": "Financial Controller · Montréal",
+          "candidate": "CPA, controller · 10 years"
+        },
+        "c": {
+          "job": "Bilingual Account Manager · Montréal",
+          "candidate": "Account manager, FR/EN · 6 years"
+        },
+        "d": {
+          "job": "Senior Product Designer · Remote",
+          "candidate": "Product designer · 7 years"
+        },
+        "e": {
+          "job": "Payroll Specialist · Toronto",
+          "candidate": "Payroll specialist · 5 years"
+        }
+      }
     }
   },
-  "marquee": {
-    "label": "Roles recruiters place together",
+  "illustrative": "Illustrative example",
+  "focus": {
+    "label": "Starting with",
     "items": {
-      "a": "Software engineering",
+      "a": "Software & data",
       "b": "Finance & accounting",
-      "c": "Healthcare",
-      "d": "Sales leadership",
-      "e": "Product & design",
-      "f": "Construction",
-      "g": "Legal",
-      "h": "Data & AI",
-      "i": "Operations",
-      "j": "Executive search"
+      "c": "Bilingual FR/EN roles",
+      "d": "Montréal – Toronto"
     }
   },
   "statement": {
     "text": "Every recruiter has great candidates that don't fit any of their own open roles. Every recruiter has roles they can't fill fast enough. Workatent connects the two, without anyone giving away their network."
   },
-  "explore": {
-    "eyebrow": "Explore Workatent",
-    "title": "Everything you need to know, one page at a time.",
-    "more": "Learn more",
-    "items": {
-      "how": {
-        "title": "How it works",
-        "body": "Four permissioned steps, from a private candidate to a shared placement, for both sides of the referral."
-      },
-      "privacy": {
-        "title": "Privacy by design",
-        "body": "Partners see anonymized match counts, never identities, until you authorize a submission."
-      },
-      "commissions": {
-        "title": "Commissions",
-        "body": "A 45/45/10 split agreed up front and tracked in an auditable ledger."
-      },
-      "faq": {
-        "title": "FAQ",
-        "body": "Straight answers to the questions recruiters ask before they join."
-      }
-    }
-  },
   "how": {
     "eyebrow": "How it works",
     "title": "From a quiet pipeline to a shared placement.",
-    "subtitle": "Four steps. Each one is explicit, permissioned and recorded.",
+    "subtitle": "Four steps. Each one needs your approval and leaves a record.",
     "steps": {
       "one": {
         "title": "Add candidates privately",
@@ -94,12 +82,12 @@
       },
       "four": {
         "title": "Hire and split the fee",
-        "body": "Track interviews, offers and the hire. The commission flows through a versioned ledger: projected, payable, paid."
+        "body": "Track interviews, offers and the hire. Each step of the fee is recorded: projected, payable, paid."
       }
     }
   },
   "sides": {
-    "eyebrow": "Two sides, one marketplace",
+    "eyebrow": "Two sides, one private network",
     "title": "Built for both ends of the referral.",
     "owner": {
       "badge": "You have the candidate",
@@ -114,7 +102,7 @@
     },
     "jobOwner": {
       "badge": "You have the job",
-      "title": "Fill roles faster with a trusted bench.",
+      "title": "Fill hard roles faster, with candidates already matched to your job.",
       "body": "Open a role to partner referrals and see how many candidates already fit, before anyone shares a name. Review, accept or decline in one place.",
       "points": {
         "a": "Paste a job description, get suggested requirements",
@@ -139,7 +127,7 @@
     "features": {
       "isolation": {
         "title": "Organization isolation",
-        "body": "Row-level security keeps every organization's data inside its own space."
+        "body": "Each agency's data stays in its own space. Other agencies can't browse it."
       },
       "consent": {
         "title": "Documented authorization",
@@ -176,24 +164,6 @@
     "note": "No funds move through Workatent. Payments happen between you and your partners, and the platform keeps the evidence.",
     "configurable": "Split rules are configurable and versioned."
   },
-  "facts": {
-    "a": {
-      "value": "0",
-      "label": "candidate details shared before authorization"
-    },
-    "b": {
-      "value": "45/45/10",
-      "label": "default commission split, versioned"
-    },
-    "c": {
-      "value": "3",
-      "label": "languages: English, Français, Português"
-    },
-    "d": {
-      "value": "100%",
-      "label": "of ledger entries auditable"
-    }
-  },
   "faq": {
     "eyebrow": "FAQ",
     "title": "Questions recruiters ask first.",
@@ -221,15 +191,13 @@
     }
   },
   "cta": {
-    "title": "Your next placement is already in someone else's pipeline.",
-    "subtitle": "Set up your workspace in minutes. Bring your candidates, open your roles, and start matching.",
-    "primary": "Create your workspace",
-    "secondary": "Sign in",
+    "title": "Your next placement could be in someone else's pipeline.",
+    "subtitle": "Join in minutes. Bring your candidates, open your roles, and start matching.",
+    "primary": "Join the network",
     "imageAlt": "Two professionals shaking hands"
   },
   "footer": {
     "tagline": "The private, permission-based referral network for recruiters.",
-    "product": "Product",
     "account": "Account",
     "createAccount": "Create account",
     "signIn": "Sign in",
@@ -240,11 +208,7 @@
   "pages": {
     "how": {
       "title": "How it works",
-      "description": "See how Workatent takes a candidate from your private pipeline to a partner's open role in four permissioned steps, and what it offers both the candidate's and the job's recruiter."
-    },
-    "privacy": {
-      "title": "Privacy by design",
-      "description": "Hiring recruiters see match counts, never identities. Learn how Workatent isolates agency data, records candidate authorizations and keeps an audit trail."
+      "description": "See how Workatent takes a candidate from your private pipeline to a partner's open role in four steps, for both the candidate's and the job's recruiter."
     },
     "commissions": {
       "title": "Commissions",
@@ -253,6 +217,431 @@
     "faq": {
       "title": "Frequently asked questions",
       "description": "Answers to what recruiters ask first about Workatent: candidate privacy, commission splits, payments, matching and team access."
+    },
+    "matching": {
+      "title": "Matching",
+      "description": "How Workatent matches candidates to partner jobs: hard limits first, then a weighted score in three bands, with a plain explanation of every result."
+    },
+    "integrations": {
+      "title": "Import & integrations",
+      "description": "Import candidates and jobs from CSV, Google Sheets, resumes with AI, Greenhouse, Lever, Ashby, Workable or the Workatent API."
+    },
+    "security": {
+      "title": "Privacy & security",
+      "description": "Hiring recruiters see match counts, never identities. How Workatent isolates agency data, records authorizations and keeps an audit trail."
+    },
+    "independent": {
+      "title": "For independent recruiters",
+      "description": "Put the candidates you can't place to work: match them to partner jobs and split the fee, without giving away your network."
+    },
+    "agencies": {
+      "title": "For boutique agencies",
+      "description": "Turn your team's idle database into split revenue, with roles, access control and imports from the tools you already use."
+    },
+    "hiring": {
+      "title": "For recruiters with the job",
+      "description": "Open a role to partner referrals and see how many candidates fit before anyone shares a name. Review it all in one place."
+    },
+    "calculator": {
+      "title": "Split calculator",
+      "description": "Calculate a placement fee and see what the sourcing recruiter, the hiring recruiter and Workatent each earn with a 45/45/10 split."
+    },
+    "about": {
+      "title": "About us",
+      "description": "Why Workatent exists: to make split placements safe enough to be normal, private by default, authorized by the candidate and on record."
+    },
+    "careers": {
+      "title": "Careers",
+      "description": "Work on trust infrastructure for recruiters. How we work at Workatent, and how to get in touch when we're hiring."
+    },
+    "contact": {
+      "title": "Contact",
+      "description": "Contact Workatent about joining the network, partnerships, help with the product or privacy questions."
     }
+  },
+  "menu": {
+    "groups": {
+      "product": "Product",
+      "audiences": "Who it's for",
+      "resources": "Resources",
+      "company": "Company"
+    },
+    "items": {
+      "how": {
+        "title": "How it works",
+        "desc": "Four steps from a private candidate to a shared placement."
+      },
+      "matching": {
+        "title": "Matching",
+        "desc": "Scores you can explain, and the reasons behind every match."
+      },
+      "integrations": {
+        "title": "Import & integrations",
+        "desc": "CSV, resumes with AI, ATS connectors and an API."
+      },
+      "commissions": {
+        "title": "Commissions",
+        "desc": "A 45/45/10 split agreed up front, every step on record."
+      },
+      "security": {
+        "title": "Privacy & security",
+        "desc": "Anonymous until authorized, with a full audit trail."
+      },
+      "independent": {
+        "title": "Independent recruiters",
+        "desc": "Put the candidates you can't place to work."
+      },
+      "agencies": {
+        "title": "Boutique agencies",
+        "desc": "Your whole team's database, working across the network."
+      },
+      "hiring": {
+        "title": "Recruiters with the job",
+        "desc": "Matched candidates before anyone shares a name."
+      },
+      "calculator": {
+        "title": "Split calculator",
+        "desc": "See what each side earns on a placement."
+      },
+      "faq": {
+        "title": "FAQ",
+        "desc": "Straight answers to what recruiters ask first."
+      },
+      "about": {
+        "title": "About us",
+        "desc": "Why we're building Workatent, and what we believe."
+      },
+      "careers": {
+        "title": "Careers",
+        "desc": "Help make split placements safe enough to be normal."
+      },
+      "contact": {
+        "title": "Contact",
+        "desc": "Partnerships, support and privacy questions."
+      }
+    }
+  },
+  "tour": {
+    "eyebrow": "The product",
+    "title": "Everything a split needs, one page at a time.",
+    "items": {
+      "how": "From a candidate in your pipeline to a hire, in four steps that each need your approval and leave a record.",
+      "matching": "A two-stage engine: hard limits first, then a weighted score with a plain explanation of why.",
+      "integrations": "Bring candidates and jobs from CSV, spreadsheets, resumes, Greenhouse, Lever, Ashby, Workable or the API.",
+      "commissions": "Terms agreed before work starts and each step of the fee recorded: projected, payable, paid.",
+      "security": "Partners see match counts, never identities, until you submit with the candidate's authorization."
+    }
+  },
+  "whoFor": {
+    "eyebrow": "Who it's for",
+    "title": "Built for both ends of a split."
+  },
+  "learnMore": "Learn more",
+  "related": "Keep exploring",
+  "audienceShared": {
+    "today": "Today",
+    "withWorkatent": "With Workatent"
+  },
+  "audience": {
+    "independent": {
+      "title": "Your database has candidates you'll never place. Let them work for you.",
+      "subtitle": "Share a split on the candidates who don't fit your own roles, without giving away your network.",
+      "pains": {
+        "a": {
+          "title": "Great candidates, wrong roles",
+          "body": "You meet people you can't place this month, and they go cold."
+        },
+        "b": {
+          "title": "No time for business development",
+          "body": "Finding new clients takes the hours you'd rather spend recruiting."
+        },
+        "c": {
+          "title": "Informal splits are risky",
+          "body": "A deal made on a call or in a message leaves nothing on record when something goes wrong."
+        }
+      },
+      "gains": {
+        "a": {
+          "title": "Matched to partner jobs",
+          "body": "See which partner roles fit your candidates, and why."
+        },
+        "b": {
+          "title": "You choose what's shared",
+          "body": "Nothing leaves your hands until you submit, field by field, with the candidate's authorization."
+        },
+        "c": {
+          "title": "The split on record",
+          "body": "Terms are agreed up front and every step of the fee is recorded."
+        }
+      }
+    },
+    "agencies": {
+      "title": "Turn your team's idle database into split revenue.",
+      "subtitle": "Put every recruiter's candidates and roles to work across the network, with roles and access you control.",
+      "pains": {
+        "a": {
+          "title": "Candidates sit in the ATS",
+          "body": "Past candidates rarely get a second chance at a placement."
+        },
+        "b": {
+          "title": "Splits live in inboxes",
+          "body": "Each recruiter handles partners their own way, and nobody sees the whole picture."
+        },
+        "c": {
+          "title": "Retyping everything",
+          "body": "Moving candidates and jobs between tools eats hours every week."
+        }
+      },
+      "gains": {
+        "a": {
+          "title": "One space for the team",
+          "body": "Invite recruiters, assign roles and suspend access from Settings."
+        },
+        "b": {
+          "title": "Bring what you already have",
+          "body": "Import from CSV or spreadsheets, or connect Greenhouse, Lever, Ashby or Workable for jobs."
+        },
+        "c": {
+          "title": "Every placement in one place",
+          "body": "Follow referrals, hires and the fee at each step, across the team."
+        }
+      }
+    },
+    "hiring": {
+      "title": "Fill hard roles with candidates partners have already matched.",
+      "subtitle": "Open a role to partner referrals and see how many candidates fit before anyone shares a name.",
+      "pains": {
+        "a": {
+          "title": "Some roles won't fill",
+          "body": "Niche or urgent roles stall while the client waits."
+        },
+        "b": {
+          "title": "Volume, not fit",
+          "body": "Open calls bring piles of resumes that don't match the brief."
+        },
+        "c": {
+          "title": "Writing the brief again",
+          "body": "Turning a job description into clear requirements takes time you don't have."
+        }
+      },
+      "gains": {
+        "a": {
+          "title": "Count before names",
+          "body": "See how many partner candidates fit, and how strongly, before any referral arrives."
+        },
+        "b": {
+          "title": "Review in one place",
+          "body": "Accept, decline with a reason, or ask for more information."
+        },
+        "c": {
+          "title": "Paste the job, review the requirements",
+          "body": "Paste a description and check the suggested requirements before you open the role."
+        }
+      }
+    }
+  },
+  "matching": {
+    "eyebrow": "Matching",
+    "title": "Matches you can explain to a client.",
+    "subtitle": "Workatent compares every active candidate with every open partner job. It rules out what can't work, ranks what can, and tells you why.",
+    "mock": {
+      "job": "Senior Data Engineer · Toronto",
+      "why": "Why this match",
+      "rows": {
+        "skills": "7 of 8 required skills",
+        "seniority": "Senior for a senior role",
+        "location": "Toronto, hybrid"
+      }
+    },
+    "stages": {
+      "eyebrow": "Two stages",
+      "title": "No black box.",
+      "one": {
+        "title": "Hard limits first",
+        "body": "Location and relocation, work authorization, visa sponsorship and travel rule a match out before it's scored."
+      },
+      "two": {
+        "title": "Then a weighted score",
+        "body": "What's left gets a score out of 100 from the signals below, with each one explained."
+      }
+    },
+    "weights": {
+      "eyebrow": "What counts",
+      "title": "The signals, and how much they weigh.",
+      "subtitle": "Skills matter most. Related skills earn partial credit, so a close match isn't thrown away.",
+      "points": "{points} pts"
+    },
+    "signals": {
+      "skills": "Required skills",
+      "preferred_skills": "Preferred skills",
+      "seniority": "Seniority",
+      "experience": "Experience",
+      "location": "Location",
+      "languages": "Languages",
+      "compensation": "Compensation"
+    },
+    "bands": {
+      "eyebrow": "Three bands",
+      "title": "Sorted so you know where to look first.",
+      "strong": {
+        "title": "Strong",
+        "body": "Clears the hard limits and scores high. Worth a conversation today."
+      },
+      "partial": {
+        "title": "Partial",
+        "body": "Clears the hard limits with some gaps. The explanation shows which ones."
+      },
+      "none": {
+        "title": "Not eligible",
+        "body": "Blocked by a hard limit or below the threshold. Kept out of your way."
+      },
+      "note": "The score is a guide, not a decision. Nothing is submitted without you and the candidate's authorization."
+    },
+    "both": {
+      "eyebrow": "Both directions",
+      "title": "Each side sees what it needs, and no more.",
+      "owner": {
+        "title": "You have the candidate",
+        "body": "See partner opportunities sorted by strength, each with a \"why this match\" breakdown."
+      },
+      "job": {
+        "title": "You have the job",
+        "body": "See how many partner candidates fit, and how strongly, without seeing who they are."
+      }
+    }
+  },
+  "integrations": {
+    "eyebrow": "Import & integrations",
+    "title": "Bring your pipeline. Skip the retyping.",
+    "subtitle": "Add candidates and jobs from the files and tools you already use, then review before anything is matched.",
+    "methods": {
+      "files": {
+        "title": "CSV and spreadsheets",
+        "body": "Upload a CSV or link a Google Sheet, map the columns once, and import candidates or jobs."
+      },
+      "resumes": {
+        "title": "Resumes, read by AI",
+        "body": "Drop in resumes and AI drafts each profile. You review and correct it before it's saved."
+      },
+      "jobs": {
+        "title": "Paste a job description",
+        "body": "Paste the description and get suggested requirements to review before you open the role."
+      }
+    },
+    "connectors": {
+      "eyebrow": "Connectors",
+      "title": "Works with the tools you have.",
+      "subtitle": "Connect once and keep jobs and candidates in sync, without changing how your team works.",
+      "jobs": "Jobs",
+      "candidates": "Candidates",
+      "both": "Candidates and jobs"
+    },
+    "api": {
+      "title": "Workatent API",
+      "body": "Push candidates and jobs from your own system with an API key, created and revoked from Settings."
+    },
+    "ats": {
+      "title": "Your ATS stays.",
+      "body": "Workatent works next to your ATS, not instead of it. It handles the split: matching, sharing with authorization, and the fee on record."
+    }
+  },
+  "calculator": {
+    "title": "What a split is worth.",
+    "subtitle": "Enter a salary and a fee to see what each side earns on a placement.",
+    "salary": "Annual salary",
+    "feePct": "Placement fee (%)",
+    "currency": "Currency",
+    "fee": "Placement fee",
+    "note": "An illustration with the default 45/45/10 split. Split rules can be set for each collaboration."
+  },
+  "about": {
+    "eyebrow": "About us",
+    "title": "Splits work. The way we do them doesn't.",
+    "subtitle": "Workatent exists to make split placements safe enough to be normal: private by default, authorized by the candidate, and on record from the first match to the last payment.",
+    "problem": {
+      "title": "Every recruiter has the same two kinds of waste.",
+      "a": "Good candidates who don't fit any of your own roles go stale in the ATS. Roles you won but can't fill fast enough stall while the client waits.",
+      "b": "A split turns both into revenue: one recruiter has the candidate, another has the job, and they share the fee. Recruiters have done this for decades, mostly on a handshake, a phone call or a one-page email.",
+      "c": "That informal way is free and built on trust, but nothing is on record when something goes wrong. Workatent keeps what works about it and adds what's missing: matching, the candidate's authorization, terms agreed up front, and a record of every step."
+    },
+    "beliefs": {
+      "eyebrow": "What we believe",
+      "title": "Four rules we build by.",
+      "consent": {
+        "title": "The candidate comes first",
+        "body": "Nobody is shared without their authorization for that specific job, on record."
+      },
+      "private": {
+        "title": "Private by default",
+        "body": "Partners see match counts, not people, until you decide to submit."
+      },
+      "record": {
+        "title": "The split on record",
+        "body": "Terms are agreed before work starts, and every step of the fee is recorded."
+      },
+      "decide": {
+        "title": "Recruiters decide, not algorithms",
+        "body": "Every match comes with its reasons. The score is a guide; the call is yours."
+      }
+    },
+    "start": {
+      "title": "Starting in Canada.",
+      "body": "We're starting with a founding network of independent and boutique recruiters in the Montréal–Toronto corridor, in software and data, finance and accounting, and bilingual French–English roles. The product works in English, French (Canada) and Portuguese (Brazil)."
+    }
+  },
+  "careers": {
+    "eyebrow": "Careers",
+    "title": "Help make split placements safe enough to be normal.",
+    "subtitle": "We're a small team building trust infrastructure for recruiters. The work is careful, the problems are real, and the people we build for notice every detail.",
+    "values": {
+      "title": "How we work",
+      "trust": {
+        "title": "Trust is the product",
+        "body": "Privacy, security and honesty aren't features. If it isn't safe, it doesn't ship."
+      },
+      "plain": {
+        "title": "Plain and direct",
+        "body": "Clear words, clear decisions, no invented numbers. In the product and between us."
+      },
+      "recruiters": {
+        "title": "Close to recruiters",
+        "body": "We talk to the people who use Workatent every week and build from what they actually do."
+      }
+    },
+    "open": {
+      "title": "No open roles right now",
+      "body": "We'll post roles here when we hire. If you care about this problem, write to us and tell us how you'd help.",
+      "bodyNoEmail": "We'll post roles here when we hire.",
+      "cta": "Write to us",
+      "subject": "Working at Workatent"
+    }
+  },
+  "contact": {
+    "eyebrow": "Contact",
+    "title": "Talk to us.",
+    "subtitle": "Questions about the network, joining as a founding member, or something in the product: we read every message.",
+    "write": "Write to us",
+    "reasons": {
+      "sales": {
+        "title": "Join or partner",
+        "body": "Independent recruiter or boutique agency thinking about joining, or a partner who wants to work with us.",
+        "subject": "Joining Workatent"
+      },
+      "support": {
+        "title": "Help with the product",
+        "body": "Already a member? Write to us from the email on your account, so we can find your organization quickly.",
+        "subject": "Help with Workatent"
+      },
+      "privacy": {
+        "title": "Privacy questions",
+        "body": "Questions about how Workatent handles personal information, or a request about your own data.",
+        "subject": "Privacy question"
+      }
+    }
+  },
+  "accountDeleted": {
+    "title": "Your account has been deleted",
+    "body": "Your personal data has been removed and you've been signed out.",
+    "dismiss": "Dismiss"
   }
 }

@@ -7,7 +7,7 @@ import { POTENTIAL_THRESHOLD, STRONG_THRESHOLD } from "../domain/engine";
 // Same cut-offs the engine uses for Strong / Partial, so the color always agrees with the band label.
 function tone(score: number) {
   if (score >= STRONG_THRESHOLD) return { ring: "stroke-success", track: "stroke-success/15" };
-  if (score >= POTENTIAL_THRESHOLD) return { ring: "stroke-amber-500", track: "stroke-amber-500/15" };
+  if (score >= POTENTIAL_THRESHOLD) return { ring: "stroke-attention", track: "stroke-attention/15" };
   return { ring: "stroke-danger", track: "stroke-danger/15" };
 }
 

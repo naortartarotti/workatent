@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import { Panel } from "@/components/shared/card";
 import { getRequestContext } from "@/server/auth/context";
 import { getFormatter, getT } from "@/i18n/server";
@@ -70,10 +71,9 @@ export default async function IncidentNoticePage({ params }: PageProps<"/workspa
             <p className="text-sm">{notice.to_whom || n.t("incident.toWhomUnknown")}</p>
           </section>
           {guidance.map((g) => (
-            <p key={g.variant} className="flex items-start gap-2 rounded-2xl bg-muted px-3.5 py-3 text-sm text-pretty">
-              <Lock className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+            <Alert key={g.variant} tone="neutral" icon={Lock} role={undefined} className="text-pretty">
               <span>{g.text}</span>
-            </p>
+            </Alert>
           ))}
         </article>
       </Panel>

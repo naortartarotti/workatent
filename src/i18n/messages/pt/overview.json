@@ -27,15 +27,12 @@
     "referral": {
       "title": "Envie um candidato para uma vaga de parceiro",
       "description": "Analise um match, confira se combina e envie quando o candidato concordar.",
-      "cta": "Ver sugestões"
+      "cta": "Ver matches"
     },
     "open": "Abrir guia de primeiros passos",
     "minimize": "Minimizar guia"
   },
   "stats": {
-    "label": "Resumo",
-    "matches": "Sugestões para revisar",
-    "referrals": "Indicações para revisar",
     "earned": "Comissão ganha",
     "earnedProjected": "~{amount} previstos"
   },
@@ -54,14 +51,14 @@
       "action": "Abrir fila"
     },
     "matches": {
-      "title": "Revisar sugestões",
+      "title": "Revisar matches",
       "body": {
-        "one": "{count} sugestão em {jobs} vagas de parceiros",
-        "other": "{count} sugestões em {jobs} vagas de parceiros"
+        "one": "{count} match em {jobs} vagas de parceiros",
+        "other": "{count} matches em {jobs} vagas de parceiros"
       },
       "bodyOneJob": {
-        "one": "{count} sugestão para 1 vaga de parceiro",
-        "other": "{count} sugestões para 1 vaga de parceiro"
+        "one": "{count} match para 1 vaga de parceiro",
+        "other": "{count} matches para 1 vaga de parceiro"
       },
       "fresh": {
         "one": "{count} nova",
@@ -95,7 +92,7 @@
     }
   },
   "best": {
-    "title": "Melhores sugestões para seus candidatos",
+    "title": "Melhores matches para seus candidatos",
     "viewAll": "Ver todas",
     "more": {
       "one": "+{count}",
@@ -103,28 +100,10 @@
     },
     "share": "~{amount} para você",
     "action": "Revisar",
-    "empty": "Nenhuma correspondência aberta agora.",
+    "empty": "Nenhum match aberto agora.",
     "noneInactive": "Nenhum match ainda.",
     "noneInactiveLink": "Ligue o matching de um candidato",
     "noneInactiveTail": "e as vagas de parceiros que combinarem vão aparecer aqui."
-  },
-  "activity": {
-    "title": "Sua atividade de recrutamento",
-    "viewAll": "Ver tudo",
-    "candidates": {
-      "title": "Indicações enviadas",
-      "sent": "Enviadas",
-      "progressing": "Em andamento",
-      "hired": "Contratados"
-    },
-    "jobs": {
-      "title": "Suas vagas",
-      "open": "Abertas",
-      "fits": "Perfis de parceiros",
-      "progressing": "Em andamento",
-      "none": "Nenhuma vaga aberta a parceiros ainda.",
-      "create": "Nova vaga"
-    }
   },
   "pipeline": {
     "title": "Pipeline",

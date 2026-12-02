@@ -7,6 +7,7 @@ import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { getFormatter, getGlobalT, getT } from "@/i18n/server";
 import { getNetworkStanding } from "@/features/network-rules/queries";
 import { SettlementDeactivateButton } from "@/features/network-rules/components/settlement-deactivate";
+import { isDeletedProfile, profileName } from "@/features/profile/display-name";
 
 export async function generateMetadata() {
   return { title: (await getT("settings"))("team.metaTitle") };
@@ -68,11 +69,11 @@ export default async function TeamPage({ params }: PageProps<"/workspace/[orgSlu
         <ul className="divide-y divide-border/60">
           {(members ?? []).map((m) => (
             <li key={m.id} className="flex flex-wrap items-center gap-3 py-3">
-              <InitialsAvatar name={m.profile?.full_name || m.profile?.email || "?"} className="size-9" />
+              <InitialsAvatar name={profileName(m.profile, tg("common.deletedUser")) || m.profile?.email || "?"} className="size-9" />
               <span className="min-w-0 flex-1">
-                <span className="block font-medium">{m.profile?.full_name || "—"}</span>
+                <span className="block font-medium">{profileName(m.profile, tg("common.deletedUser")) || "—"}</span>
                 <span className="block text-sm text-muted-foreground">
-                  {m.profile?.email}
+                  {isDeletedProfile(m.profile) ? null : m.profile?.email}
                   {manage && owned.get(m.user_id) ? ` · ${t("team.owns", owned.get(m.user_id)!)}` : null}
                 </span>
               </span>
@@ -90,9 +91,9 @@ export default async function TeamPage({ params }: PageProps<"/workspace/[orgSlu
                 <TransferPortfolioButton
                   orgSlug={orgSlug}
                   fromUserId={m.user_id}
-                  fromName={m.profile?.full_name || m.profile?.email || ""}
+                  fromName={profileName(m.profile, tg("common.deletedUser")) || m.profile?.email || ""}
                   owned={owned.get(m.user_id) ?? { candidates: 0, jobs: 0 }}
-                  teammates={active.filter((x) => x.user_id !== m.user_id).map((x) => ({ userId: x.user_id, name: x.profile?.full_name || x.profile?.email || "—" }))}
+                  teammates={active.filter((x) => x.user_id !== m.user_id).map((x) => ({ userId: x.user_id, name: profileName(x.profile, tg("common.deletedUser")) || x.profile?.email || "—" }))}
                 />
               ) : null}
               {manage ? (

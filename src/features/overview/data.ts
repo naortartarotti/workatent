@@ -1,19 +1,16 @@
 import "server-only";
 import { getJobsTermsState, type JobTermsState } from "@/features/jobs/queries";
 import { can, type RequestContext } from "@/server/auth/context";
-import { getJobMatchSummary, isToReview, listOpportunities, needsDecision, type Opportunity } from "@/features/matching/queries";
+import { isToReview, listOpportunities, needsDecision, type Opportunity } from "@/features/matching/queries";
 import { listPlacements } from "@/features/commissions/queries";
 import { ledgerBalances, summarizeForOrg, type LedgerEntry } from "@/features/commissions/domain";
-import { receivedCounts } from "@/features/referrals/queries";
-import { BUCKETS, DECIDABLE } from "@/features/referrals/review";
+import { DECIDABLE } from "@/features/referrals/review";
 import type { Database } from "@/server/db/database.types";
 
 type ReferralStatus = Database["public"]["Enums"]["referral_status"];
 
 /** How many rows of one kind the attention queue shows before pointing to the full list. */
 const ATTENTION_PER_KIND = 3;
-/** Partner-fit counts are one RPC per job; above this many open jobs the total is left out rather than undercounted. */
-const MAX_JOBS_FOR_FIT_TOTAL = 12;
 const PAYABLE_STATUSES = new Set(["commission_payable", "payment_partially_verified"]);
 
 /** Dashboard pipeline chart: live stages in order (the review step groups its three statuses). Labels in `overview.pipeline.stages.<key>`. */
@@ -53,13 +50,12 @@ export async function loadOverview(ctx: RequestContext) {
   const canMatch = can(ctx, "referrals:submit");
   const canMoney = can(ctx, "commissions:read");
 
-  const [activeCandidates, allCandidates, openJobs, opportunities, received, toReview, infoRequested, pendingAgreements, sent, placements, receivedAll] = await Promise.all([
+  const [activeCandidates, allCandidates, openJobs, opportunities, toReview, infoRequested, pendingAgreements, sent, placements, receivedAll] = await Promise.all([
     ctx.db.from("candidates").select("id", { count: "exact", head: true }).eq("organization_id", org).eq("status", "active_for_matching"),
     ctx.db.from("candidates").select("id", { count: "exact", head: true }).eq("organization_id", org).neq("status", "deleted"),
     // N2 (QA-N2-04): "open" means partner-visible (BR-3), not just active ∧ open to referrals.
     can(ctx, "jobs:read") ? getJobsTermsState(ctx).then((rows) => rows.filter((r) => r.partner_visible)) : Promise.resolve([] as JobTermsState[]),
     canMatch ? listOpportunities(ctx) : Promise.resolve([] as Opportunity[]),
-    receivedCounts(ctx),
     // Received referrals the job owner can decide on now, longest-waiting first.
     ctx.db
       .from("referrals")
@@ -100,7 +96,7 @@ export async function loadOverview(ctx: RequestContext) {
     }
   }
   const bestOpportunities = [...byJob.values()].sort((a, b) => b.top.score - a.top.score || (b.top.estimated_share_minor ?? 0) - (a.top.estimated_share_minor ?? 0)).slice(0, 3);
-  // Same set as the Suggestions "To review" tab and the sidebar badge, so the numbers agree.
+  // Same set as the Matches "To review" tab and the sidebar badge, so the numbers agree.
   const toReviewMatches = opportunities.filter(isToReview);
   const matches = { count: toReviewMatches.length, fresh: toReviewMatches.filter((o) => o.is_new).length, jobs: new Set(toReviewMatches.map((o) => o.job_id)).size };
 
@@ -119,22 +115,7 @@ export async function loadOverview(ctx: RequestContext) {
   }
   const projected = summarizeForOrg(placements as never, org, cur).projected;
 
-  // ---- Activity -----------------------------------------------------------------------------
   const sentRows = sent.data ?? [];
-  const progressing = new Set<string>(BUCKETS.active);
-  const sentStats = {
-    total: sentRows.length,
-    progressing: sentRows.filter((r) => progressing.has(r.status)).length,
-    hired: sentRows.filter((r) => r.status === "hired").length,
-  };
-
-  const openJobIds = openJobs.map((j) => j.job_id);
-  const openJobCount = openJobIds.length;
-  let partnerFits: number | null = null;
-  if (openJobCount > 0 && openJobCount <= MAX_JOBS_FOR_FIT_TOTAL && can(ctx, "jobs:read")) {
-    const summaries = await Promise.all(openJobIds.map((id) => getJobMatchSummary(ctx, id)));
-    partnerFits = summaries.reduce((n, s) => n + s.strong_count + s.potential_count, 0);
-  }
 
   return {
     canMatch,
@@ -142,10 +123,10 @@ export async function loadOverview(ctx: RequestContext) {
     setup: {
       hasCandidate: (allCandidates.count ?? 0) > 0,
       hasActiveCandidate: (activeCandidates.count ?? 0) > 0,
-      hasOpenJob: openJobCount > 0,
-      hasSentReferral: sentStats.total > 0,
+      hasOpenJob: openJobs.length > 0,
+      hasSentReferral: sentRows.length > 0,
     },
-    stats: { matchesToReview: matches.count, referralsToReview: received.review, earned, projected, currency: cur },
+    stats: { earned, projected, currency: cur },
     attention: {
       referrals: (toReview.data ?? []).map((r) => ({
         id: r.id,
@@ -164,10 +145,6 @@ export async function loadOverview(ctx: RequestContext) {
     bestOpportunities,
     // Where every referral stands right now, on each side of the marketplace.
     pipeline: { received: stageCounts(receivedAll.data ?? []), sent: stageCounts(sentRows) },
-    activity: {
-      sent: sentStats,
-      jobs: { open: openJobCount, partnerFits, progressing: received.active },
-    },
   };
 }
 

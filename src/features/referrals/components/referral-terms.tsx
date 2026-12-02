@@ -14,6 +14,7 @@ import { useFormatter, useGlobalT, useT } from "@/i18n/client";
 import { commissionRuleLabel } from "@/lib/labels";
 import type { getReferralTerms } from "../queries";
 import { confirmAgreement } from "../actions";
+import { Alert } from "@/components/ui/alert";
 
 /** `getReferralTerms` (backend.md §4.4): null = not visible, `recorded: false` = legacy referral. */
 export type ReferralTerms = NonNullable<Awaited<ReturnType<typeof getReferralTerms>>>;
@@ -56,10 +57,9 @@ function VersionLine({ terms }: { terms: Recorded }) {
 function NotRecorded() {
   const t = useT("jobs");
   return (
-    <p className="flex items-start gap-2 rounded-2xl bg-muted/50 px-3 py-2.5 text-sm text-muted-foreground">
-      <Info className="mt-0.5 size-4 shrink-0" aria-hidden />
+    <Alert tone="neutral" icon={Info} role={undefined} className="px-3 py-2.5 text-muted-foreground">
       {t("terms.notRecorded")}
-    </p>
+    </Alert>
   );
 }
 

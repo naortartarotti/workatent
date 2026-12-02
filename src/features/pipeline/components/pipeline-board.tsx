@@ -6,8 +6,9 @@ import { toast } from "sonner";
 import { ArrowRight, CalendarClock, CheckCircle2, CircleDollarSign, CircleDot, CircleSlash, ExternalLink, Handshake, Lock, MoreHorizontal, PartyPopper, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { InitialsAvatar } from "@/components/shared/initials-avatar";
+import { StatusPill } from "@/components/shared/status-pill";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/shared/confirm-dialog";
+import { DeclineDialog, chipReasonText } from "@/features/referrals/components/review-queue";
 import { ReportHireDialog, type HireDialogState } from "@/features/referrals/components/report-hire-dialog";
 import { HireResultHost } from "@/features/referrals/components/hire-result";
 import type { ReferralTerms } from "@/features/referrals/components/referral-terms";
@@ -37,12 +38,6 @@ const ACCENT: Record<ColumnKey, string> = {
 };
 
 /** Card status pill: soft background + matching border, like the rest of the app's badges. */
-const STATUS_STYLE = {
-  success: "border-success/25 bg-success-soft text-success",
-  warning: "border-warning/25 bg-warning-soft text-warning",
-  info: "border-info/25 bg-info-soft text-info",
-  neutral: "border-border bg-muted text-muted-foreground",
-} as const;
 
 /** What a drop (or a card action) will do. */
 type Move =
@@ -206,22 +201,22 @@ export function PipelineBoard({
         />
       ) : null}
 
-      {closeFor ? (
-        <ConfirmDialog
-          open
-          onOpenChange={(o) => !o && setCloseFor(null)}
-          title={tr("actions.confirmTitle", { label: actionLabel(closeFor.to) })}
-          description={<><span className="font-medium text-foreground">{closeFor.card.candidateName}</span> · {t("closeDialog.description")}</>}
-          confirmLabel={actionLabel(closeFor.to)}
-          destructive
-          reasonLabel={t("closeDialog.reason")}
-          reasonRequired
-          onConfirm={async (reason) => {
-            setCloseFor(null);
-            run(closeFor.card, closeFor.to, reason);
-          }}
-        />
-      ) : null}
+      {/* Same reason chips as declining a referral; transition_referral takes text, so the chip label is the reason. */}
+      <DeclineDialog
+        open={!!closeFor}
+        onOpenChange={(o) => !o && setCloseFor(null)}
+        count={1}
+        copy={closeFor ? {
+          title: tr("actions.confirmTitle", { label: actionLabel(closeFor.to) }),
+          description: <><span className="font-medium text-foreground">{closeFor.card.candidateName}</span> · {t("closeDialog.description")}</>,
+          confirmLabel: actionLabel(closeFor.to),
+        } : undefined}
+        onConfirm={async (code, note) => {
+          if (!closeFor) return false;
+          run(closeFor.card, closeFor.to, chipReasonText(code, tr(`declineReasons.${code}`), note));
+          return true;
+        }}
+      />
     </>
   );
 }
@@ -283,7 +278,7 @@ function Card({
       }}
       onDragEnd={onDragEnd}
       className={cn(
-        "rounded-2xl border border-border/60 bg-card p-4 shadow-[0_1px_2px_rgb(0_0_0/0.04)] transition-shadow",
+        "rounded-2xl border border-border/60 bg-card p-4 shadow-card transition-shadow",
         draggable && "cursor-grab active:cursor-grabbing hover:shadow-md",
         dragging && "opacity-40",
         closed && "opacity-75",
@@ -360,16 +355,7 @@ function Card({
         ) : (
           <span />
         )}
-        <span
-          title={status.hint}
-          className={cn(
-            "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
-            STATUS_STYLE[status.tone],
-          )}
-        >
-          <StatusIcon className="size-3.5" aria-hidden />
-          {status.label}
-        </span>
+        <StatusPill size="sm" tone={status.tone} icon={StatusIcon} label={status.label} title={status.hint} className="shrink-0" />
       </div>
     </article>
   );

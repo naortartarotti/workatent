@@ -112,23 +112,16 @@
     "client": "Cliente contratante",
     "hideClient": "Ocultar o nome do cliente dos recrutadores parceiros",
     "description": "Descrição da vaga",
-    "descriptionHint": "Cole o anúncio completo da vaga. Podemos sugerir habilidades e senioridade a partir dele. As sugestões usam apenas palavras do seu texto, e você as revisa antes de salvar.",
-    "analyzing": "Analisando…",
-    "suggest": "Sugerir requisitos a partir da descrição",
-    "suggestTooShort": "Cole primeiro uma descrição de vaga mais completa.",
-    "suggested": {
-      "one": "{count} habilidade sugerida a partir do texto. Revise antes de salvar.",
-      "other": "{count} habilidades sugeridas a partir do texto. Revise antes de salvar."
-    },
+    "descriptionHint": "Cole o anúncio completo da vaga.",
     "requirements": "Requisitos",
     "requiredSkills": "Habilidades obrigatórias",
-    "requiredSkillsHint": "Apenas habilidades realmente obrigatórias, separadas por vírgula",
+    "requiredSkillsHint": "Apenas habilidades indispensáveis para a vaga.",
     "niceToHave": "Desejáveis",
     "seniority": "Senioridade",
     "notSpecified": "Não especificado",
     "minYears": "Mínimo de anos de experiência",
     "languages": "Idiomas de trabalho exigidos",
-    "languagesHint": "Liste apenas os idiomas que a vaga realmente exige",
+    "languagesHint": "Apenas idiomas que a vaga realmente exige.",
     "workArrangement": "Modelo de trabalho",
     "city": "Cidade",
     "region": "Província / estado",
@@ -141,9 +134,9 @@
     "splitPlatform": "Plataforma · {percent}",
     "partnerReferrals": "Indicações de parceiros",
     "openToPartners": "Abrir esta vaga a recrutadores parceiros",
-    "openToPartnersHint": "Recrutadores com candidatos compatíveis verão esta vaga e poderão enviá-los. Você verá quantos se encaixam, mas não quem, até que alguém seja enviado.",
+    "openToPartnersHint": "Recrutadores parceiros com candidatos compatíveis veem esta vaga e podem enviá-los.",
     "visibleTitle": "O que os parceiros veem antes de enviar",
-    "visibleHint": "Título, senioridade, modelo de trabalho e habilidades são sempre exibidos. O nome do cliente segue a configuração acima.",
+    "visibleHint": "Título, senioridade, modelo de trabalho e habilidades são sempre exibidos.",
     "shareDescription": "Descrição da vaga",
     "shareLocation": "Localização",
     "cancel": "Cancelar",
@@ -153,11 +146,11 @@
     "travel": "Viagens",
     "visaSponsorship": "Patrocina visto de trabalho",
     "relocationSupport": "Oferece apoio à mudança",
-    "clientInternalHint": "Opcional. Os parceiros nunca veem este nome. Os admins da plataforma só o veem para resolver uma disputa. Se você informar, o Workatent detecta indicações duplicadas em todas as suas vagas deste cliente. Se deixar em branco, a proteção vale só para esta vaga, e você não poderá citar uma indicação recebida para outra vaga numa objeção.",
-    "clientDuplicateHint": "O Workatent também usa o nome do cliente para detectar indicações duplicadas em todas as suas vagas deste cliente.",
+    "clientInternalHint": "Opcional, nunca exibido aos parceiros. Informe para detectar indicações duplicadas entre as vagas deste cliente.",
+    "clientDuplicateHint": "Também usado para detectar indicações duplicadas entre as vagas deste cliente.",
     "terms": {
       "title": "Termos para parceiros",
-      "description": "Os parceiros veem estes termos antes de enviar um candidato. Cada indicação mantém os termos vigentes no momento do envio.",
+      "description": "Os parceiros veem estes termos antes de enviar. Cada indicação mantém os termos vigentes no envio.",
       "notPublished": "Ainda não publicados",
       "versionPill": "Versão {version} · {date}",
       "feeLegend": "Taxa de colocação",
@@ -179,7 +172,7 @@
       "previewBonus": "mais {rate} do bônus-alvo",
       "previewFlat": "Se houver contratação",
       "previewHint": "Com base no ponto médio da faixa salarial. A taxa é calculada na contratação sobre o salário real.",
-      "previewNoBand": "Adicione uma faixa salarial para ver uma estimativa.",
+      "previewNoBand": "Adicione uma faixa salarial em Mais requisitos para ver uma estimativa.",
       "searchLegend": "Tipo de busca",
       "guaranteeLegend": "Garantia",
       "guaranteeLength": "Duração",
@@ -192,7 +185,7 @@
       "noGuaranteeNote": "Os parceiros verão que não há garantia.",
       "paymentTerms": "Prazo de pagamento do cliente",
       "paymentDays": "dias",
-      "paymentHint": "Dias que o cliente tem para pagar após a fatura. A fatura é emitida na data de início.",
+      "paymentHint": "Dias que o cliente tem para pagar a fatura, emitida na data de início.",
       "window": "Período de titularidade",
       "windowMonths": {
         "one": "{count} mês",
@@ -212,15 +205,34 @@
         "one": "{count} indicação foi enviada com termos anteriores e continua com eles. Os parceiros com indicações em andamento serão avisados da mudança.",
         "other": "{count} indicações foram enviadas com termos anteriores e continuam com eles. Os parceiros com indicações em andamento serão avisados da mudança."
       },
-      "permanentOnly": "Só vagas efetivas podem ser abertas a indicações de parceiros. Mude o tipo de contrato ou desative as indicações de parceiros."
+      "permanentOnly": "Só vagas efetivas podem ser abertas a indicações de parceiros. Mude o tipo de contrato ou desative as indicações de parceiros.",
+      "summary": {
+        "fromLastJob": "Da sua última vaga publicada. Confira antes de publicar.",
+        "feeWithMinimum": "{fee} (mín. {minimum})",
+        "guarantee": "garantia de {count} dias, {remedy}",
+        "payment": {
+          "one": "{count} dia para pagamento",
+          "other": "{count} dias para pagamento"
+        },
+        "paymentZero": "à vista, na data da fatura",
+        "ownership": "titularidade de {count} meses",
+        "salaryShown": "Faixa salarial exibida aos parceiros",
+        "salaryHidden": "Faixa salarial oculta aos parceiros",
+        "incomplete": "Faltam alguns termos. Complete abaixo.",
+        "edit": "Editar termos",
+        "hide": "Ocultar detalhes"
+      }
     },
-    "clientRequiredForPartners": "Obrigatório para abrir esta vaga a parceiros. Se você ocultar o nome do cliente, os parceiros nunca o veem.",
+    "clientRequiredForPartners": "Obrigatório para abrir esta vaga a parceiros. Se você ocultar, os parceiros nunca o veem.",
     "restrictedHold": "Configuração salva, mas a vaga fica oculta para parceiros enquanto sua organização estiver com restrição de rede.",
     "restrictedRules": "Configuração salva, mas a vaga fica oculta para parceiros até um administrador da organização aceitar as Regras da rede em vigor.",
     "userMustAccept": "Aceite a versão {label} das Regras da rede para abrir vagas para parceiros.",
     "errors": {
       "userMustAccept": "Aceite a versão {label} das Regras da rede antes de abrir uma vaga para parceiros. Depois, salve de novo."
-    }
+    },
+    "tagPlaceholder": "Digite e pressione Enter",
+    "moreRequirements": "Mais requisitos",
+    "moreRequirementsHint": "Desejáveis, idiomas, experiência, viagens, salário"
   },
   "messages": {
     "activated": "Vaga publicada. As contagens de matches aparecem em até um minuto.",

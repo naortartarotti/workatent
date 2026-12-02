@@ -112,23 +112,16 @@
     "client": "Client qui embauche",
     "hideClient": "Masquer le nom du client aux recruteurs partenaires",
     "description": "Description du poste",
-    "descriptionHint": "Collez l'offre d'emploi complète. Nous pouvons en suggérer les compétences et le niveau. Les suggestions n'utilisent que les mots de votre texte, et vous les vérifiez avant d'enregistrer.",
-    "analyzing": "Analyse en cours…",
-    "suggest": "Suggérer des exigences à partir de la description",
-    "suggestTooShort": "Collez d'abord une description de poste plus complète.",
-    "suggested": {
-      "one": "{count} compétence suggérée à partir du texte. Vérifiez avant d'enregistrer.",
-      "other": "{count} compétences suggérées à partir du texte. Vérifiez avant d'enregistrer."
-    },
+    "descriptionHint": "Collez l'offre d'emploi complète.",
     "requirements": "Exigences",
     "requiredSkills": "Compétences requises",
-    "requiredSkillsHint": "Seulement les compétences vraiment obligatoires, séparées par des virgules",
+    "requiredSkillsHint": "Seulement les compétences indispensables au poste.",
     "niceToHave": "Atouts",
     "seniority": "Niveau",
     "notSpecified": "Non précisé",
     "minYears": "Années d'expérience minimales",
     "languages": "Langues de travail requises",
-    "languagesHint": "N'indiquez que les langues réellement exigées par le poste",
+    "languagesHint": "Seulement les langues vraiment exigées par le poste.",
     "workArrangement": "Mode de travail",
     "city": "Ville",
     "region": "Province / État",
@@ -141,9 +134,9 @@
     "splitPlatform": "Plateforme · {percent}",
     "partnerReferrals": "Recommandations de partenaires",
     "openToPartners": "Ouvrir ce poste aux recruteurs partenaires",
-    "openToPartnersHint": "Les recruteurs ayant des candidats qui conviennent verront ce poste et pourront les soumettre. Vous verrez combien conviennent, mais pas qui, jusqu'à ce qu'une personne soit soumise.",
+    "openToPartnersHint": "Les recruteurs partenaires ayant des candidats qui conviennent voient ce poste et peuvent les soumettre.",
     "visibleTitle": "Ce que les partenaires voient avant de soumettre",
-    "visibleHint": "Le titre, le niveau, le mode de travail et les compétences sont toujours affichés. Le nom du client suit le réglage ci-dessus.",
+    "visibleHint": "Le titre, le niveau, le mode de travail et les compétences sont toujours affichés.",
     "shareDescription": "Description du poste",
     "shareLocation": "Lieu",
     "cancel": "Annuler",
@@ -153,11 +146,11 @@
     "travel": "Déplacements",
     "visaSponsorship": "Parraine les visas de travail",
     "relocationSupport": "Offre une aide à la relocalisation",
-    "clientInternalHint": "Facultatif. Les partenaires ne voient jamais ce nom. Les administrateurs de la plateforme le voient seulement pour régler un litige. Si vous l'indiquez, Workatent détecte les recommandations en double pour tous vos postes chez ce client. Sinon, la protection couvre seulement ce poste, et vous ne pourrez pas citer une recommandation reçue pour un autre poste dans une objection.",
-    "clientDuplicateHint": "Workatent utilise aussi le nom du client pour détecter les recommandations en double pour tous vos postes chez ce client.",
+    "clientInternalHint": "Facultatif, jamais montré aux partenaires. Indiquez-le pour détecter les recommandations en double entre les postes de ce client.",
+    "clientDuplicateHint": "Sert aussi à détecter les recommandations en double entre les postes de ce client.",
     "terms": {
       "title": "Conditions pour les partenaires",
-      "description": "Les partenaires voient ces conditions avant de soumettre un candidat. Chaque recommandation conserve les conditions en vigueur au moment de sa soumission.",
+      "description": "Les partenaires voient ces conditions avant de soumettre. Chaque recommandation garde les conditions en vigueur à son envoi.",
       "notPublished": "Pas encore publiées",
       "versionPill": "Version {version} · {date}",
       "feeLegend": "Honoraires de placement",
@@ -179,7 +172,7 @@
       "previewBonus": "plus {rate} de la prime cible",
       "previewFlat": "En cas d'embauche",
       "previewHint": "Selon le milieu de la fourchette salariale. Les honoraires sont calculés à l'embauche sur le salaire réel.",
-      "previewNoBand": "Ajoutez une fourchette salariale pour voir une estimation.",
+      "previewNoBand": "Ajoutez une fourchette salariale dans Autres exigences pour voir une estimation.",
       "searchLegend": "Type de mandat",
       "guaranteeLegend": "Garantie",
       "guaranteeLength": "Durée",
@@ -192,7 +185,7 @@
       "noGuaranteeNote": "Les partenaires verront qu'il n'y a aucune garantie.",
       "paymentTerms": "Conditions de paiement du client",
       "paymentDays": "jours",
-      "paymentHint": "Nombre de jours dont le client dispose pour payer après la facture. La facture est émise à la date d'entrée en fonction.",
+      "paymentHint": "Jours dont le client dispose pour payer la facture, émise à la date d'entrée en fonction.",
       "window": "Période de propriété",
       "windowMonths": {
         "one": "{count} mois",
@@ -212,15 +205,34 @@
         "one": "{count} recommandation a été envoyée selon des conditions antérieures et les conserve. Les partenaires qui ont des recommandations en cours seront avisés du changement.",
         "other": "{count} recommandations ont été envoyées selon des conditions antérieures et les conservent. Les partenaires qui ont des recommandations en cours seront avisés du changement."
       },
-      "permanentOnly": "Seuls les postes permanents peuvent être ouverts aux recommandations de partenaires. Changez le type de contrat ou désactivez les recommandations de partenaires."
+      "permanentOnly": "Seuls les postes permanents peuvent être ouverts aux recommandations de partenaires. Changez le type de contrat ou désactivez les recommandations de partenaires.",
+      "summary": {
+        "fromLastJob": "Reprises de votre dernier poste publié. Vérifiez-les avant de publier.",
+        "feeWithMinimum": "{fee} (min. {minimum})",
+        "guarantee": "garantie de {count} jours, {remedy}",
+        "payment": {
+          "one": "net {count} jour",
+          "other": "net {count} jours"
+        },
+        "paymentZero": "payable à la date de la facture",
+        "ownership": "période de propriété de {count} mois",
+        "salaryShown": "Fourchette salariale visible par les partenaires",
+        "salaryHidden": "Fourchette salariale masquée aux partenaires",
+        "incomplete": "Des conditions manquent. Complétez-les ci-dessous.",
+        "edit": "Modifier les conditions",
+        "hide": "Masquer les détails"
+      }
     },
-    "clientRequiredForPartners": "Obligatoire pour ouvrir ce poste aux partenaires. Si vous masquez le nom du client, les partenaires ne le voient jamais.",
+    "clientRequiredForPartners": "Obligatoire pour ouvrir ce poste aux partenaires. Si vous le masquez, les partenaires ne le voient jamais.",
     "restrictedHold": "Enregistré, mais masqué aux partenaires tant que votre organisation fait l'objet d'une restriction réseau.",
     "restrictedRules": "Enregistré, mais masqué aux partenaires tant qu'un administrateur de l'organisation n'a pas accepté les Règles du réseau en vigueur.",
     "userMustAccept": "Acceptez la version {label} des Règles du réseau pour ouvrir des postes aux partenaires.",
     "errors": {
       "userMustAccept": "Acceptez la version {label} des Règles du réseau avant d'ouvrir un poste aux partenaires, puis enregistrez de nouveau."
-    }
+    },
+    "tagPlaceholder": "Tapez puis appuyez sur Entrée",
+    "moreRequirements": "Autres exigences",
+    "moreRequirementsHint": "Atouts, langues, expérience, déplacements, salaire"
   },
   "messages": {
     "activated": "Poste publié. Le nombre de correspondances s'affiche d'ici une minute.",

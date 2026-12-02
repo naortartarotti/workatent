@@ -1,5 +1,9 @@
 {
   "title": "Indicações",
+  "search": {
+    "placeholder": "Buscar por candidato, vaga ou parceiro",
+    "label": "Buscar indicações"
+  },
   "description": "Acompanhe cada indicação, do envio à contratação: candidatos que você enviou para vagas de parceiros e candidatos que parceiros enviaram para as suas.",
   "directionNav": "Direção das indicações",
   "tabs": {
@@ -11,8 +15,8 @@
   "empty": {
     "sent": {
       "title": "Nenhuma indicação enviada ainda",
-      "description": "Quando uma vaga de parceiro combinar com um dos seus candidatos, envie-o pela página Sugestões. Você acompanhará o progresso aqui.",
-      "action": "Ver sugestões"
+      "description": "Quando uma vaga de parceiro combinar com um dos seus candidatos, envie-o pela página Matches. Você acompanhará o progresso aqui.",
+      "action": "Ver matches"
     },
     "received": {
       "title": "Nenhuma indicação recebida ainda",
@@ -41,7 +45,11 @@
     "revoked": "A autorização de compartilhamento do candidato foi revogada em {date}.",
     "revokedTarget": "O perfil compartilhado e os documentos não estão mais disponíveis para você.",
     "revokedSource": "O parceiro não tem mais acesso ao perfil compartilhado nem aos documentos.",
-    "guidanceTarget": "Analise o perfil aprovado e depois decida. O feedback deve ser relacionado à vaga e não discriminatório.",
+    "moreActions": "Mais ações",
+    "moreNotices": {
+      "one": "Mais {count} aviso",
+      "other": "Mais {count} avisos"
+    },
     "guidanceSource": "Mantenha o parceiro atualizado. Retirar a indicação encerra o acesso dele a novos documentos.",
     "openCandidate": "Abrir ficha do candidato",
     "approvedProfile": "Perfil compartilhado",
@@ -105,6 +113,13 @@
     },
     "next": {
       "yourMove": "Sua vez",
+      "do": {
+        "agreement": "Confirme a divisão para que {partner} possa avançar.",
+        "review": "Analise o perfil e depois aceite ou recuse.",
+        "interviewing": "Mova para entrevistas assim que começarem.",
+        "offer": "Registre a proposta quando o cliente fizer uma.",
+        "recordHire": "Registre a contratação quando o candidato assinar."
+      },
       "waiting": "Aguardando {partner}",
       "waitingBody": "Você será avisado assim que atualizarem esta indicação.",
       "infoRequested": "{partner} pediu mais informações",
@@ -176,9 +191,7 @@
     "cancelled": "Cancelar indicação",
     "markInfoProvided": "Marcar informações como enviadas",
     "confirmTitle": "{label}?",
-    "declineHint": "Compartilhe um feedback relacionado à vaga e não discriminatório. Ele ficará visível para o recrutador parceiro.",
     "noteHint": "Sua nota é registrada na linha do tempo da indicação e fica visível para o parceiro.",
-    "infoQuestion": "De quais informações você precisa?",
     "reason": "Motivo",
     "updated": "Atualizado"
   },
@@ -230,9 +243,9 @@
       "otherRoleTitle": "Informe o título da vaga (até 120 caracteres)"
     },
     "anyStatusNote": "Status desta indicação: {status}. Você ainda pode registrar a contratação: valem os termos da indicação.",
-    "acceptedOn": "Oferta aceita em",
-    "acceptanceUnknown": "Não sei a data do aceite",
-    "startUsedForTiming": "Vamos usar a data de início para verificar os prazos.",
+    "acceptedOn": "Oferta aceita em (opcional)",
+    "acceptedOnHint": "Deixe em branco se não souber. Vamos usar a data de início.",
+    "startFromReport": "Do relato de {partner} (por volta de {month}). Ajuste se precisar.",
     "roleGroup": "Vaga ocupada",
     "roleThisJob": "Esta vaga: {job}",
     "roleOther": "Outra vaga neste cliente",
@@ -303,10 +316,10 @@
     "submit": "Enviar candidato",
     "authMethod": "Como o candidato autoriza",
     "methodEmail": "Pedir confirmação ao candidato por e-mail",
-    "methodEmailHint": "Enviamos um link privado para {email}. A indicação fica como “Aguardando aprovação do candidato” e é entregue a {partner} automaticamente quando ele confirmar. Pelo link, o candidato também pode atualizar o próprio perfil.",
+    "methodEmailHint": "Enviamos um link privado para {email}. Quando o candidato confirmar, a indicação vai para {partner} automaticamente.",
     "methodEmailMissing": "Sem e-mail na ficha do candidato. Adicione um e-mail para pedir a confirmação.",
     "methodRecorded": "Já tenho a autorização do candidato",
-    "methodRecordedHint": "Registre como e quando o candidato autorizou (ex.: por telefone). O Workatent usa os dados de contato do candidato para detectar indicações duplicadas.",
+    "methodRecordedHint": "Registre como e quando o candidato autorizou (ex.: por telefone).",
     "duplicateCheckNote": "O Workatent compara os dados de contato do candidato para checar se ele já foi apresentado a {partner} para este cliente.",
     "identifierRequired": {
       "title": "Adicione dados de contato para enviar",
@@ -356,7 +369,7 @@
     "noteTooLong": "Use no máximo 500 caracteres na nota"
   },
   "errors": {
-    "opportunityGone": "Esta oportunidade não está mais disponível.",
+    "opportunityGone": "Este match não está mais disponível.",
     "notFound": "Indicação não encontrada.",
     "candidateEmailFailed": "Não foi possível enviar o e-mail ao candidato. Tente novamente em alguns minutos.",
     "emailNotConfigured": "O envio de e-mails não está configurado neste ambiente."
@@ -514,15 +527,15 @@
   "pages": {
     "received": {
       "title": "Indicações recebidas",
-      "description": "Candidatos que recrutadores parceiros enviaram para as suas vagas abertas. Avalie cada um e avance ou recuse."
+      "description": "Candidatos que parceiros enviaram às suas vagas abertas. Aceite ou recuse cada um."
     },
     "sent": {
       "title": "Indicações enviadas",
-      "description": "Seus candidatos enviados para vagas de recrutadores parceiros, do envio à contratação."
+      "description": "Seus candidatos nas vagas de parceiros, do envio à contratação."
     },
     "pipeline": {
       "title": "Pipeline",
-      "description": "Mova os candidatos aceitos pelo seu processo seletivo, da aceitação à contratação."
+      "description": "Mova os candidatos aceitos até a contratação."
     }
   },
   "sent": {
@@ -559,7 +572,7 @@
     "contact": "Contato",
     "documents": "Documentos",
     "sharingCount": "Compartilhando {count} de {total} campos",
-    "shareHint": "Use o olho de cada seção para compartilhar ou ocultar. Só o que estiver compartilhado é copiado para o perfil compartilhado.",
+    "shareHint": "Só o que você compartilhar é copiado para o perfil compartilhado.",
     "noSummary": "Nenhum resumo cadastrado.",
     "noExperience": "Nenhum histórico profissional cadastrado.",
     "noContact": "Nenhum contato cadastrado.",
@@ -581,7 +594,35 @@
     "availableFrom": "Disponível a partir de {date}",
     "restrictedHold": "Você não pode enviar indicações enquanto sua organização estiver com restrição de rede.",
     "restrictedRules": "Você não pode enviar indicações até um administrador da organização aceitar as Regras da rede em vigor.",
-    "userMustAccept": "Aceite a versão {label} das Regras da rede para enviar indicações."
+    "userMustAccept": "Aceite a versão {label} das Regras da rede para enviar indicações.",
+    "shareGroups": {
+      "title": "O que você compartilha",
+      "profile": "Perfil",
+      "preferences": "Preferências",
+      "identity": "Identidade"
+    },
+    "lastSelection": "Usando sua última seleção",
+    "resetDefault": "Restaurar padrão",
+    "showFewer": "Mostrar menos",
+    "termsFee": "Taxa: {fee}",
+    "termsShow": "Ver termos completos",
+    "termsHide": "Ocultar termos completos",
+    "legalBasisValue": "Base legal: {basis}",
+    "change": "Alterar",
+    "changeLegalBasis": "Alterar base legal",
+    "moreDetails": "Detalhes",
+    "bar": {
+      "fields": {
+        "one": "{count} campo",
+        "other": "{count} campos"
+      },
+      "documents": {
+        "one": "{count} documento",
+        "other": "{count} documentos"
+      },
+      "byEmail": "o candidato confirma por e-mail",
+      "recorded": "autorização registrada"
+    }
   },
   "duplicate": {
     "pendingTitle": "Este candidato talvez já esteja em processo com {partner}",
@@ -591,7 +632,7 @@
     "stopTitle": "Candidato já apresentado",
     "message": "Este candidato já foi apresentado a {partner} para este cliente, por isso esta indicação não pode ser enviada. Essa regra só define qual indicação conta para a comissão. Ela não impede {partner} de contratar o candidato.",
     "stopNext": "Nada foi enviado ao candidato nem a {partner}.",
-    "backToOpportunities": "Voltar às sugestões",
+    "backToOpportunities": "Voltar aos matches",
     "supportBefore": "Acha que é um engano?",
     "supportLink": "Fale com o suporte do Workatent",
     "supportAfter": "e informe a referência {reference}.",
@@ -599,23 +640,24 @@
   },
   "withdraw": {
     "title": "Retirar esta indicação?",
-    "description": "{partner} será avisado. Retirar não faz você perder a prioridade: até {date}, nenhum outro parceiro pode enviar este candidato a {partner} para este cliente pelo Workatent.",
+    "description": "{partner} será avisado. Você mantém a prioridade para este cliente até {date}.",
+    "descriptionPlain": "{partner} será avisado.",
     "release": "Liberar também este candidato para este cliente",
-    "releaseHint": "Outros parceiros poderão enviar este candidato a {partner} para este cliente. Esta indicação perde a prioridade.",
+    "releaseHint": "Outros parceiros poderão enviar este candidato a {partner} para este cliente.",
     "confirm": "Retirar",
     "continue": "Continuar",
     "releaseConfirmTitle": "Liberar este candidato para este cliente?",
-    "releaseConfirmDescription": "Sua indicação será retirada e perderá a prioridade. Outros parceiros poderão enviar este candidato a {partner} para este cliente. Não é possível desfazer.",
+    "releaseConfirmDescription": "Você perde a prioridade de vez, e outros parceiros poderão enviar este candidato a {partner}. Não é possível desfazer.",
     "releaseConfirm": "Retirar e liberar",
     "back": "Voltar"
   },
   "release": {
     "trigger": "Liberar candidato",
     "title": "Liberar este candidato para este cliente?",
-    "description": "Esta indicação está encerrada, mas mantém a prioridade para este cliente até {date}. Se você liberar o candidato, outros parceiros poderão enviá-lo a {partner} para este cliente.",
+    "description": "Você tem a prioridade até {date}. Liberar permite que outros parceiros enviem este candidato a {partner}.",
     "continue": "Continuar",
     "confirmTitle": "Liberar definitivamente?",
-    "confirmDescription": "Esta indicação perderá a prioridade para este cliente de vez. {partner} não será avisado. Não é possível desfazer.",
+    "confirmDescription": "Você perde a prioridade de vez. {partner} não será avisado. Não é possível desfazer.",
     "back": "Voltar",
     "confirm": "Liberar definitivamente"
   },
@@ -629,10 +671,9 @@
     "evidenceFileHint": "Uma exportação do seu ATS, ou um e-mail salvo em PDF ou imagem, que mostre o candidato em processo seletivo com este cliente.",
     "evidenceReferral": "Usar uma indicação anterior do Workatent",
     "evidenceReferralHint": "Uma indicação que você recebeu para esta vaga ou este cliente antes desta.",
-    "evidenceReferralNone": "Nenhuma indicação anterior para esta vaga ou este cliente pode ser usada.",
     "files": "Arquivos",
     "filesHint": "PDF, PNG ou JPEG. Até 5 arquivos, de até 10 MB cada.",
-    "uploadDeadline": "Prazo da objeção: {when} (horário de Toronto) · {left}. Os arquivos precisam ser processados e a objeção registrada até lá.",
+    "filesDeadlineRule": "Os arquivos precisam ser processados, e a objeção registrada, antes do prazo.",
     "addFiles": "Adicionar arquivos",
     "addMoreFiles": "Adicionar mais arquivos",
     "removeFileAria": "Remover {name}",
@@ -775,17 +816,19 @@
       "linkHint": "Começa com https://. Só os admins do Workatent o veem.",
       "add": "Adicionar outro comprovante",
       "remove": "Remover comprovante {n}",
-      "legend": "Comprovante {n}"
+      "legend": "Comprovante {n}",
+      "attach": "Anexar um arquivo",
+      "more": "Mais detalhes"
     },
     "employer": "Empregador, como você o conhece",
-    "employerHint": "{partner} lê este campo.",
     "startMonth": "Início aproximado",
     "role": "Cargo, se souber",
     "learnedVia": "Como você soube",
     "evidence": "Comprovantes",
     "evidenceHint": "Adicione pelo menos um comprovante datado.",
     "weightHint": "Uma captura de tela sem link nem data é aceita, mas tem menos peso.",
-    "files": "Arquivos (opcional)",
+    "evidenceHelp": "O que conta como comprovante?",
+    "evidenceCounts": "Uma mensagem do candidato, um anúncio da empresa, uma mudança de perfil ou a palavra de um terceiro. Dê a cada comprovante a data que ele mostra.",
     "filesHint": "PDF, PNG ou JPEG. Até 5 arquivos, de até 10 MB cada. Só os admins do Workatent os veem. {partner} vê quando cada um foi carregado e o SHA-256.",
     "statement": "Explicação",
     "statementHint": "O que você sabe e como sabe. {partner} lê este texto. 20 a 2000 caracteres.",
@@ -895,5 +938,6 @@
     "files": "Comprovantes",
     "attestation": "Confirmo que estes comprovantes são autênticos (Regras da rede, regra 4.8).",
     "submit": "Enviar comprovantes"
-  }
+  },
+  "closedOrg": "Encerrada"
 }

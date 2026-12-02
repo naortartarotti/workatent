@@ -56,9 +56,7 @@ export default async function EditCandidatePage({ params }: PageProps<"/workspac
           salaryCurrency: cur,
           availableFrom: c.available_from ?? "",
           notes: c.notes ?? "",
-          source: c.source,
           sourceDetail: c.source_detail ?? "",
-          legalBasis: c.legal_basis,
           privacyNoticeGiven: Boolean(c.privacy_notice_given_at),
         }}
       />

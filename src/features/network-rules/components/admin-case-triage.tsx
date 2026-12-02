@@ -19,6 +19,7 @@ import { applyImmediateHold, closeConductCase, requestConductInfo, sendConductFo
 import { CONDUCT_CATEGORIES, IMMEDIATE_HOLD_GROUNDS, RULES_LOCALES, type ConductCategory, type RulesLocale } from "../domain";
 import { conductCloseSchema, conductFollowupSchema, conductInfoRequestSchema, conductNoticeSchema, immediateHoldSchema } from "../schemas";
 import { TextField, addWeekdays, fill, groupRules, noticeLanguageFor, todayEt, useLengthError, type NoticeTemplates } from "./admin-case-shared";
+import { Alert } from "@/components/ui/alert";
 
 /** admin_conduct_notice_context (backend.md §3.5). */
 export type NoticeContext = {
@@ -263,12 +264,16 @@ export function NoticeDialog({
   const versionFor = (date: string) => [...versions].filter((v) => (v.effective_on ?? v.effective_at.slice(0, 10)) <= date).sort((a, b) => b.effective_at.localeCompare(a.effective_at))[0] ?? null;
   const [language, setLanguage] = useState<RulesLocale>(noticeLanguageFor(ctx?.org_locale));
   const [conductDate, setConductDate] = useState(ctx?.default_conduct_date ?? "");
+  // "When" is part of the notice text the organization reads, so it stays editable; until the admin edits it,
+  // it follows the conduct date, written out in the notice language.
+  const whenFrom = (date: string, lang: RulesLocale) => (date ? new Intl.DateTimeFormat(lang, { dateStyle: "long", timeZone: "UTC" }).format(new Date(`${date}T00:00:00Z`)) : "");
   const [versionId, setVersionId] = useState(ctx?.default_version_id ?? (conductDate ? versionFor(conductDate)?.id : null) ?? versions[0]?.id ?? "");
   const [versionTouched, setVersionTouched] = useState(false);
   const [ground, setGround] = useState<(typeof IMMEDIATE_HOLD_GROUNDS)[number] | "">("");
   const [rules, setRules] = useState<string[]>([]);
   const [allegation, setAllegation] = useState("");
-  const [when, setWhen] = useState("");
+  const [when, setWhen] = useState(() => whenFrom(ctx?.default_conduct_date ?? "", noticeLanguageFor(ctx?.org_locale)));
+  const [whenTouched, setWhenTouched] = useState(false);
   const [evidence, setEvidence] = useState("");
   const [nameReporter, setNameReporter] = useState(false);
   const [errors, setErrors] = useState<Record<string, string | null>>({});
@@ -281,8 +286,13 @@ export function NoticeDialog({
   const groups = groupRules(versionRules, versionSections);
   const tpl = templates[language];
 
+  const changeLanguage = (l: RulesLocale) => {
+    setLanguage(l);
+    if (!whenTouched) setWhen(whenFrom(conductDate, l));
+  };
   const changeDate = (d: string) => {
     setConductDate(d);
+    if (!whenTouched) setWhen(whenFrom(d, language));
     if (!versionTouched && d) {
       const v = versionFor(d);
       if (v) changeVersion(v.id, false);
@@ -381,9 +391,9 @@ export function NoticeDialog({
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
           {alert ? (
-            <div role="alert" className="mb-4 flex items-start gap-2 rounded-2xl bg-danger-soft px-3.5 py-3 text-sm text-danger">
-              <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> <span>{alert.text}</span>
-            </div>
+            <Alert tone="danger" icon={CircleAlert} className="mb-4">
+              <span>{alert.text}</span>
+            </Alert>
           ) : null}
           {!ctx || versions.length === 0 ? (
             <p className="text-sm text-muted-foreground">{t("conduct.notice.rulesEmpty")}</p>
@@ -416,7 +426,7 @@ export function NoticeDialog({
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="grid gap-1.5">
                     <Label htmlFor={`${uid}-lang`} className="text-sm font-medium">{t("conduct.notice.language")}</Label>
-                    <NativeSelect id={`${uid}-lang`} value={language} onChange={(e) => setLanguage(e.target.value as RulesLocale)}>
+                    <NativeSelect id={`${uid}-lang`} value={language} onChange={(e) => changeLanguage(e.target.value as RulesLocale)}>
                       {RULES_LOCALES.map((l) => <option key={l} value={l}>{l}</option>)}
                     </NativeSelect>
                   </div>
@@ -459,7 +469,7 @@ export function NoticeDialog({
                 <TextField label={t("conduct.notice.alleged")} value={allegation} onChange={setAllegation} max={4000} error={errors.allegation} lang={language} required />
                 <div className="grid gap-1.5">
                   <Label htmlFor={`${uid}-when`} className="text-sm font-medium">{t("conduct.notice.when")}</Label>
-                  <Input id={`${uid}-when`} value={when} maxLength={200} lang={language} placeholder={t("conduct.notice.whenPlaceholder")} onChange={(e) => setWhen(e.target.value)} aria-invalid={errors.when ? true : undefined} aria-describedby={errors.when ? `${uid}-when-error` : undefined} />
+                  <Input id={`${uid}-when`} value={when} maxLength={200} lang={language} placeholder={t("conduct.notice.whenPlaceholder")} onChange={(e) => { setWhen(e.target.value); setWhenTouched(true); }} aria-invalid={errors.when ? true : undefined} aria-describedby={errors.when ? `${uid}-when-error` : undefined} />
                   {errors.when ? <p id={`${uid}-when-error`} role="alert" className="text-xs font-medium text-danger">{errors.when}</p> : null}
                 </div>
                 <TextField label={t("conduct.notice.evidence")} hint={t("conduct.notice.evidenceHint")} value={evidence} onChange={setEvidence} max={4000} error={errors.evidence} lang={language} required />

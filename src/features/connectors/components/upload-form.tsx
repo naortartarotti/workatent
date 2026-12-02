@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import Link from "next/link";
 import { Download, FileUp } from "lucide-react";
 import { ActionForm } from "@/components/shared/action-form";
 import { SubmitButton } from "@/components/shared/submit-button";
@@ -9,7 +10,11 @@ import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
 import { uploadSheet } from "../actions";
 
-/** One-off CSV import for candidates or jobs, with templates and a per-row error report. */
+/**
+ * One-off CSV import for candidates or jobs, with templates and a per-row error report. Unlike the
+ * candidate import wizard (/candidates/import: preview, then insert new drafts), this runs the
+ * connector pipeline: rows upsert by external_id, so a re-upload updates what it brought in before.
+ */
 export function UploadForm({ orgSlug, canJobs }: { orgSlug: string; canJobs: boolean }) {
   const t = useT("connectors");
   const [state, action] = useActionState(uploadSheet.bind(null, orgSlug), null);
@@ -51,6 +56,13 @@ export function UploadForm({ orgSlug, canJobs }: { orgSlug: string; canJobs: boo
           <Download className="size-3.5" aria-hidden /> {t("upload.template")}
         </a>
       </p>
+
+      {entity === "candidates" ? (
+        <p className="text-sm text-muted-foreground">
+          {t("upload.reviewFirst")}{" "}
+          <Link href={`/workspace/${orgSlug}/candidates/import`} className="font-medium text-foreground underline-offset-4 hover:underline">{t("upload.reviewFirstLink")}</Link>
+        </p>
+      ) : null}
 
       <FormMessage state={state} />
       {result ? (

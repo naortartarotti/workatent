@@ -10,6 +10,7 @@ import { AmendTermsForm } from "@/features/admin/components/amend-terms-form";
 import { TermsSummary } from "@/features/jobs/components/terms-summary";
 import { SQL_CONFIDENTIAL_CLIENT, termsFromRow, type SplitView } from "@/features/jobs/terms-display";
 import { PageHeader, SectionTitle } from "@/components/shared/page-header";
+import { Alert } from "@/components/ui/alert";
 import { Panel } from "@/components/shared/card";
 import { StatusPill } from "@/components/shared/status-pill";
 import { REFERRAL_STATUS } from "@/lib/labels";
@@ -135,9 +136,8 @@ export default async function AdminReferralTermsPage({ params }: PageProps<"/adm
 
 function Blocked({ text }: { text: string }) {
   return (
-    <p className="flex items-start gap-2 rounded-2xl bg-muted/50 px-4 py-3 text-sm text-pretty">
-      <Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
+    <Alert tone="neutral" icon={Info} role={undefined} className="text-pretty">
       {text}
-    </p>
+    </Alert>
   );
 }

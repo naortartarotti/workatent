@@ -5,6 +5,8 @@ import { Panel } from "@/components/shared/card";
 import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { ProfileForm } from "@/features/profile/components/profile-form";
 import { PasswordForm } from "@/features/profile/components/password-form";
+import { DeleteAccountZone } from "@/features/profile/components/delete-account";
+import { getAccountDeletionBlockers } from "@/features/profile/queries";
 import { getT } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -21,6 +23,7 @@ export default async function ProfilePage() {
     .eq("id", user.id)
     .single();
   if (error) throw error;
+  const blockers = await getAccountDeletionBlockers();
 
   return (
     <div className="grid gap-6">
@@ -47,6 +50,7 @@ export default async function ProfilePage() {
         <SectionTitle>{t("password.title")}</SectionTitle>
         <PasswordForm />
       </Panel>
+      <DeleteAccountZone email={profile.email} blockers={blockers} />
     </div>
   );
 }

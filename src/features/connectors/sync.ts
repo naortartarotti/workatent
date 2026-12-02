@@ -24,8 +24,9 @@ type ConnectionRow = {
 async function loadConnection(db: AdminClient, id: string) {
   const { data } = await db
     .from("connections")
-    .select("id, organization_id, provider, status, config, owner_id, organization:organizations(default_currency)")
+    .select("id, organization_id, provider, status, config, owner_id, organization:organizations!inner(default_currency, deleted_at)")
     .eq("id", id)
+    .is("organization.deleted_at", null) // organization deletion BR-4: a closed org never syncs
     .maybeSingle();
   return data as ConnectionRow | null;
 }

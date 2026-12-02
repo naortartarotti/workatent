@@ -4,7 +4,8 @@ import { createClient } from "@/server/supabase/server";
 import { listAdminHireReports, listAdminHireTasks, type AdminHireReportRow, type AdminHireTask } from "@/features/admin/queries";
 import { NoticeSentDialog } from "@/features/admin/components/hire-report-admin";
 import { BusinessDeadline } from "@/features/referrals/components/business-deadline";
-import { PageHeader, SectionTitle } from "@/components/shared/page-header";
+import { SectionTitle } from "@/components/shared/page-header";
+import { CasesHeader } from "@/features/admin/components/cases-header";
 import { Panel } from "@/components/shared/card";
 import { StatusPill } from "@/components/shared/status-pill";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -95,7 +96,7 @@ export default async function AdminHireReportsPage() {
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-      <PageHeader title={t("hireReports.title")} description={t("hireReports.description")} />
+      <CasesHeader active="hireReports" />
       {allEmpty ? (
         <EmptyState icon={Scale} title={t("hireReports.empty.all")} description={t("hireReports.description")} />
       ) : (

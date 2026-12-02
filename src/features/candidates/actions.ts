@@ -7,7 +7,7 @@ import { guard, id, parse, rateLimit, text } from "@/server/actions/guard";
 import { randomUUID, createHash } from "node:crypto";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { assertCan, getRequestContext } from "@/server/auth/context";
+import { assertCan, getRequestContext, type RequestContext } from "@/server/auth/context";
 import { createAdminClient } from "@/server/supabase/admin";
 import { fromZodError, toActionError, type ActionResult } from "@/lib/actions/result";
 import { formToObject } from "@/lib/validation/form-data";
@@ -48,21 +48,44 @@ function toRow(v: CandidateFormValues) {
     available_from: v.availableFrom,
     notes: v.notes,
     source_detail: v.sourceDetail,
-    legal_basis: v.legalBasis,
+    ...(v.legalBasis ? { legal_basis: v.legalBasis } : {}),
     privacy_notice_given_at: v.privacyNoticeGiven ? new Date().toISOString() : null,
   };
 }
 
+/** The optional "Authorization obtained" block on the new-candidate form: the consent record minus the candidate. */
+const createConsentSchema = consentSchema.omit({ candidateId: true, jobId: true });
+const CONSENT_FIELD: Record<string, string> = { legalBasis: "consentLegalBasis", scope: "consentScope", evidence: "consentEvidence", expiresAt: "consentExpiresAt" };
+
+/**
+ * Creates the candidate. Optionally, in the same submit:
+ * - `resumeFile`: the resume used to pre-fill the form is kept as a candidate document;
+ * - `intent=activate`: records the matching authorization and turns matching on (same rules as the detail page).
+ * The candidate is saved first; a failed attachment or activation is reported on the detail page, not lost.
+ */
 export async function createCandidate(orgSlug: string, _: ActionResult | null, formData: FormData): Promise<ActionResult> {
   return guard(async () => {
     const ctx = await getRequestContext(orgSlug);
     assertCan(ctx, "candidates:write");
-    const parsed = candidateFormSchema.safeParse(formToObject(formData, ["workArrangements"]));
-    if (!parsed.success) return fromZodError(parsed.error);
+    const raw = formToObject(formData, ["workArrangements"]);
+    const parsed = candidateFormSchema.safeParse(raw);
+    const consent =
+      raw.intent === "activate"
+        ? createConsentSchema.safeParse({ kind: "processing", legalBasis: raw.consentLegalBasis, scope: raw.consentScope, evidence: raw.consentEvidence, expiresAt: raw.consentExpiresAt })
+        : null;
+    if (!parsed.success || (consent && !consent.success)) {
+      const fieldErrors: Record<string, string[] | undefined> = parsed.success ? {} : { ...z.flattenError(parsed.error).fieldErrors };
+      if (consent && !consent.success) {
+        for (const [k, v] of Object.entries(z.flattenError(consent.error).fieldErrors)) fieldErrors[CONSENT_FIELD[k] ?? k] = v as string[] | undefined;
+      }
+      return { ok: false, error: msg("errors.invalidFields"), fieldErrors };
+    }
+    const resume = formData.get("resumeFile");
     const { data, error } = await ctx.db
       .from("candidates")
       .insert({
         ...toRow(parsed.data),
+        legal_basis: consent?.data?.legalBasis ?? parsed.data.legalBasis ?? "consent",
         organization_id: ctx.organizationId,
         owner_id: ctx.userId,
         created_by: ctx.userId,
@@ -73,8 +96,22 @@ export async function createCandidate(orgSlug: string, _: ActionResult | null, f
       .select("id")
       .single();
     if (error) return toActionError(error);
+
+    const flags = new URLSearchParams({ created: "1" });
+    if (resume instanceof File && resume.size > 0 && ALLOWED_DOC_TYPES[resume.type as keyof typeof ALLOWED_DOC_TYPES]) {
+      const r = await rateLimit(ctx.db, "candidate.upload", 30, 3600)
+        .then(() => storeDocument(ctx, data.id, resume))
+        .catch(() => ({ ok: false }) as const);
+      if (!r.ok) flags.set("resume", "failed");
+    }
+    if (consent?.data) {
+      const c = await insertConsent(ctx, { ...consent.data, candidateId: data.id, jobId: undefined });
+      const s = c.ok ? await applyStatus(ctx, data.id, "active_for_matching") : c;
+      flags.set("matching", s.ok ? "1" : "failed");
+      revalidatePath(`/workspace/${orgSlug}/opportunities`, "layout");
+    }
     revalidatePath(`/workspace/${orgSlug}/candidates`);
-    redirect(`/workspace/${orgSlug}/candidates/${data.id}?created=1`);
+    redirect(`/workspace/${orgSlug}/candidates/${data.id}?${flags}`);
   });
 }
 
@@ -105,26 +142,8 @@ export async function setCandidateStatus(orgSlug: string, input: { candidateId: 
     assertCan(ctx, "candidates:write");
     const parsed = statusSchema.safeParse(input);
     if (!parsed.success) return fromZodError(parsed.error);
-    if (parsed.data.status === "active_for_matching") {
-      const { count } = await ctx.db
-        .from("candidate_consents")
-        .select("id", { count: "exact", head: true })
-        .eq("candidate_id", parsed.data.candidateId)
-        .eq("organization_id", ctx.organizationId)
-        .eq("kind", "processing")
-        .is("revoked_at", null);
-      if (!count) {
-        return { ok: false, error: msg("candidates.errors.permissionRequired") };
-      }
-    }
-    const { data, error } = await ctx.db
-      .from("candidates")
-      .update({ status: parsed.data.status })
-      .eq("id", parsed.data.candidateId)
-      .eq("organization_id", ctx.organizationId)
-      .select("id");
-    if (error) return toActionError(error);
-    if (!data?.length) return { ok: false, error: msg("candidates.errors.notFound") };
+    const r = await applyStatus(ctx, parsed.data.candidateId, parsed.data.status);
+    if (!r.ok) return r;
     revalidatePath(`/workspace/${orgSlug}/candidates/${parsed.data.candidateId}`);
     revalidatePath(`/workspace/${orgSlug}/candidates`);
     return {
@@ -134,29 +153,61 @@ export async function setCandidateStatus(orgSlug: string, input: { candidateId: 
   });
 }
 
+/** Status change with its precondition: matching needs an active matching authorization. Caller has checked the permission. */
+async function applyStatus(ctx: RequestContext, candidateId: string, status: (typeof statusSchema.shape.status.options)[number]): Promise<ActionResult> {
+  if (status === "active_for_matching") {
+    const { count } = await ctx.db
+      .from("candidate_consents")
+      .select("id", { count: "exact", head: true })
+      .eq("candidate_id", candidateId)
+      .eq("organization_id", ctx.organizationId)
+      .eq("kind", "processing")
+      .is("revoked_at", null);
+    if (!count) {
+      return { ok: false, error: msg("candidates.errors.permissionRequired") };
+    }
+  }
+  const { data, error } = await ctx.db
+    .from("candidates")
+    .update({ status })
+    .eq("id", candidateId)
+    .eq("organization_id", ctx.organizationId)
+    .select("id");
+  if (error) return toActionError(error);
+  if (!data?.length) return { ok: false, error: msg("candidates.errors.notFound") };
+  return { ok: true };
+}
+
 export async function recordConsent(orgSlug: string, _: ActionResult | null, formData: FormData): Promise<ActionResult> {
   return guard(async () => {
     const ctx = await getRequestContext(orgSlug);
     assertCan(ctx, "candidates:write");
     const parsed = consentSchema.safeParse(formToObject(formData));
     if (!parsed.success) return fromZodError(parsed.error);
-    if (parsed.data.kind === "job_sharing" && !parsed.data.jobId) return { ok: false, error: msg("candidates.errors.selectJob") };
-    const { error } = await ctx.db.from("candidate_consents").insert({
-      organization_id: ctx.organizationId,
-      candidate_id: parsed.data.candidateId,
-      kind: parsed.data.kind,
-      job_id: parsed.data.kind === "job_sharing" ? parsed.data.jobId : null,
-      legal_basis: parsed.data.legalBasis,
-      scope: parsed.data.scope,
-      evidence: parsed.data.evidence,
-      expires_at: parsed.data.expiresAt,
-      recorded_by: ctx.userId,
-    });
-    if (error) return toActionError(error);
+    const r = await insertConsent(ctx, parsed.data);
+    if (!r.ok) return r;
     revalidatePath(`/workspace/${orgSlug}/candidates/${parsed.data.candidateId}`);
     revalidatePath(`/workspace/${orgSlug}/opportunities`, "layout");
     return { ok: true, message: msg("candidates.success.consentRecorded") };
   });
+}
+
+/** Inserts an already-validated consent record. Caller has checked the permission. */
+async function insertConsent(ctx: RequestContext, v: z.output<typeof consentSchema>): Promise<ActionResult> {
+  if (v.kind === "job_sharing" && !v.jobId) return { ok: false, error: msg("candidates.errors.selectJob") };
+  const { error } = await ctx.db.from("candidate_consents").insert({
+    organization_id: ctx.organizationId,
+    candidate_id: v.candidateId,
+    kind: v.kind,
+    job_id: v.kind === "job_sharing" ? v.jobId : null,
+    legal_basis: v.legalBasis,
+    scope: v.scope,
+    evidence: v.evidence,
+    expires_at: v.expiresAt,
+    recorded_by: ctx.userId,
+  });
+  if (error) return toActionError(error);
+  return { ok: true };
 }
 
 export async function revokeConsent(orgSlug: string, input: { consentId: string; reason: string }): Promise<ActionResult> {
@@ -186,34 +237,39 @@ export async function uploadDocument(orgSlug: string, candidateId: string, _: Ac
     await rateLimit(ctx.db, "candidate.upload", 30, 3600);
     const file = formData.get("file");
     if (!(file instanceof File) || file.size === 0) return { ok: false, error: msg("candidates.errors.chooseFile") };
-    const ext = ALLOWED_DOC_TYPES[file.type as keyof typeof ALLOWED_DOC_TYPES];
-    if (!ext) return { ok: false, error: msg("candidates.errors.fileType") };
-    if (file.size > MAX_DOC_BYTES) return { ok: false, error: msg("candidates.errors.fileSize") };
-
     // Confirm the candidate belongs to this tenant (RLS also enforces this).
     const { data: cand } = await ctx.db.from("candidates").select("id").eq("id", candidateId).eq("organization_id", ctx.organizationId).maybeSingle();
     if (!cand) return { ok: false, error: msg("candidates.errors.notFound") };
-
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    const sha256 = createHash("sha256").update(bytes).digest("hex");
-    const path = `${ctx.organizationId}/${candidateId}/${randomUUID()}.${ext}`;
-    const { error: upErr } = await ctx.db.storage.from("candidate-documents").upload(path, bytes, { contentType: file.type, upsert: false });
-    if (upErr) return toActionError(upErr);
-    const safeName = file.name.replace(/[^\w.\- ()]/g, "_").slice(0, 160);
-    const { error } = await ctx.db.from("candidate_documents").insert({
-      organization_id: ctx.organizationId,
-      candidate_id: candidateId,
-      storage_path: path,
-      file_name: safeName,
-      mime_type: file.type,
-      size_bytes: file.size,
-      sha256,
-      uploaded_by: ctx.userId,
-    });
-    if (error) return toActionError(error);
+    const r = await storeDocument(ctx, candidateId, file);
+    if (!r.ok) return r;
     revalidatePath(`/workspace/${orgSlug}/candidates/${candidateId}`);
     return { ok: true, message: msg("candidates.success.uploaded") };
   });
+}
+
+/** Checks type and size, stores the file and records it. Caller has checked the permission and the candidate's tenant. */
+async function storeDocument(ctx: RequestContext, candidateId: string, file: File): Promise<ActionResult> {
+  const ext = ALLOWED_DOC_TYPES[file.type as keyof typeof ALLOWED_DOC_TYPES];
+  if (!ext) return { ok: false, error: msg("candidates.errors.fileType") };
+  if (file.size > MAX_DOC_BYTES) return { ok: false, error: msg("candidates.errors.fileSize") };
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  const path = `${ctx.organizationId}/${candidateId}/${randomUUID()}.${ext}`;
+  const { error: upErr } = await ctx.db.storage.from("candidate-documents").upload(path, bytes, { contentType: file.type, upsert: false });
+  if (upErr) return toActionError(upErr);
+  const safeName = file.name.replace(/[^\w.\- ()]/g, "_").slice(0, 160);
+  const { error } = await ctx.db.from("candidate_documents").insert({
+    organization_id: ctx.organizationId,
+    candidate_id: candidateId,
+    storage_path: path,
+    file_name: safeName,
+    mime_type: file.type,
+    size_bytes: file.size,
+    sha256,
+    uploaded_by: ctx.userId,
+  });
+  if (error) return toActionError(error);
+  return { ok: true };
 }
 
 /** Issues a 60-second signed URL only after confirming tenant access through RLS. */

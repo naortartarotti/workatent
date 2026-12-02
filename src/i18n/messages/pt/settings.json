@@ -9,7 +9,17 @@
     "audit": "Log de auditoria",
     "preferences": "Preferências",
     "connectors": "Conectores",
-    "standing": "Situação na rede"
+    "standing": "Situação na rede",
+    "compliance": "Conformidade"
+  },
+  "compliance": {
+    "privacy": "Registre solicitações de candidatos sobre seus dados e acompanhe os prazos.",
+    "audit": "As mudanças importantes na sua organização, e quem as fez.",
+    "standing": "Avisos, decisões e sanções da sua organização.",
+    "reports": "Problemas que você relatou ao Workatent, e em que pé estão.",
+    "rules": "As regras que toda organização da rede aceita.",
+    "noNoticesBody": "Se o Workatent enviar um aviso à sua organização, ele aparece aqui com o prazo.",
+    "historyEmptyBody": "Avisos encerrados, decisões e sanções vão aparecer aqui."
   },
   "organization": {
     "title": "Organização",
@@ -17,19 +27,6 @@
     "currency": "Moeda padrão",
     "currencyHint": "Usada em novas vagas e nos totais do painel. Os valores nunca são convertidos.",
     "adminOnly": "Somente administradores da organização podem alterar estas configurações."
-  },
-  "integrations": {
-    "title": "Integrações",
-    "aiName": "IA (OpenAI)",
-    "aiDescription": "Lê vagas (link, PDF, arquivos escaneados) e currículos, e adiciona correspondência semântica de competências. Sem ela, extração e pontuação são baseadas em regras.",
-    "emailName": "E-mail transacional",
-    "emailDescription": "Sem ele, as notificações ficam apenas no aplicativo.",
-    "paymentsName": "Provedor de pagamentos",
-    "paymentsDescription": "A liquidação é registrada em um extrato manual verificado. Nenhum valor passa pelo Workatent.",
-    "configured": "Configurado",
-    "notConfigured": "Não configurado",
-    "manualLedger": "Extrato manual",
-    "residency": "Residência de dados: configure seu projeto Supabase em uma região canadense (ca-central-1). Subprocessadores, como fornecedores de IA ou de e-mail, podem processar dados fora do Canadá."
   },
   "team": {
     "metaTitle": "Equipe",
@@ -127,6 +124,9 @@
     "entity": "Entidade",
     "system": "Parceiro / sistema",
     "empty": "Nenhum evento ainda.",
+    "emptyDescription": "Mudanças em candidatos, vagas, indicações, equipe e configurações vão aparecer aqui.",
+    "filterPlaceholder": "Filtrar por ação ou tipo de registro",
+    "filterLabel": "Filtrar o registro de auditoria",
     "actions": {
       "network_rules_org_accepted": "Regras da rede aceitas pela organização",
       "network_rules_member_accepted": "Regras da rede aceitas por um membro",
@@ -160,5 +160,54 @@
     },
     "saved": "Idioma atualizado",
     "description": "Seu idioma e aparência neste navegador. Não afetam seus colegas de equipe."
+  },
+  "deleteOrg": {
+    "title": "Excluir organização",
+    "description": "Encerre {name} de vez. Todos os membros perdem o acesso e a organização sai da rede Workatent. Não é possível desfazer.",
+    "trigger": "Excluir organização",
+    "blocked": {
+      "title": "Você ainda não pode excluir esta organização",
+      "body": "Ainda há itens em andamento. Conclua ou encerre-os primeiro:",
+      "referrals": {
+        "one": "{count} indicação em andamento",
+        "other": "{count} indicações em andamento"
+      },
+      "placements": {
+        "one": "{count} colocação em andamento ou em garantia",
+        "other": "{count} colocações em andamento ou em garantia"
+      },
+      "disputes": {
+        "one": "{count} disputa aberta",
+        "other": "{count} disputas abertas"
+      },
+      "openReferrals": "Abrir indicações"
+    },
+    "dialog": {
+      "title": "Excluir {name}?",
+      "description": "A organização será encerrada para todos os membros. Não é possível desfazer.",
+      "deletedTitle": "O que excluímos",
+      "deleted": {
+        "access": "O acesso de todos os membros e os convites pendentes",
+        "network": "O lugar dela na rede: os parceiros não conseguem mais encontrá-la nem enviar indicações a ela",
+        "records": "Candidatos e vagas dos quais nenhuma indicação depende. Candidatos ligados a uma indicação perdem contatos, links, currículo e documentos",
+        "setup": "Conectores, chaves de API e notificações"
+      },
+      "keptTitle": "O que mantemos",
+      "kept": {
+        "history": "O histórico e as mensagens das indicações. Os parceiros continuam vendo, com a organização marcada como encerrada",
+        "records": "Autorizações, termos de comissão, colocações, comprovantes de pagamento e registros de auditoria, mantidos conforme exige a lei",
+        "accounts": "As contas dos membros. Eles podem criar ou entrar em outra organização"
+      },
+      "confirmLabel": "Para confirmar, digite o endereço do workspace: {slug}",
+      "cancel": "Cancelar",
+      "confirm": "Excluir organização definitivamente",
+      "deleting": "Excluindo…"
+    },
+    "errors": {
+      "confirm_mismatch": "Isso não corresponde ao endereço do workspace. Confira e tente novamente.",
+      "not_admin": "Só um administrador da organização pode excluí-la.",
+      "open_obligations": "Esta organização ainda tem indicações, colocações ou disputas em andamento. Encerre-as primeiro.",
+      "unknown": "Não foi possível excluir a organização. Tente novamente em instantes."
+    }
   }
 }

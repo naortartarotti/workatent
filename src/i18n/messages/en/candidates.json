@@ -32,7 +32,7 @@
   },
   "new": {
     "title": "Add candidate",
-    "description": "Only professional details are used for matching. After saving, you'll record the candidate's authorization and turn on matching.",
+    "description": "Start from a resume and review what we fill in. Only the name is required.",
     "submit": "Save candidate"
   },
   "edit": {
@@ -44,7 +44,7 @@
   "detail": {
     "metaTitle": "Candidate",
     "created": "Candidate saved. Next: record their authorization, then turn on matching.",
-    "updated": "Changes saved. Suggestions will refresh in a moment.",
+    "updated": "Changes saved. Matches will refresh in a moment.",
     "noHeadline": "No headline yet",
     "edit": "Edit",
     "profile": "Profile",
@@ -64,8 +64,8 @@
     "salaryRange": "{min} – {max}",
     "availableFrom": "Available from",
     "owner": "Owner",
-    "opportunities": "Suggestions",
-    "allOpportunities": "All suggestions",
+    "opportunities": "Matches",
+    "allOpportunities": "All matches",
     "matchingOff": "Turn on matching to see partner jobs that fit.",
     "noOpportunities": "No partner jobs fit yet. We re-check automatically.",
     "referrals": "Referrals",
@@ -97,7 +97,7 @@
     "tabs": {
       "label": "Candidate sections",
       "profile": "Profile",
-      "opportunities": "Suggestions",
+      "opportunities": "Matches",
       "referrals": "Referrals",
       "documents": "Documents",
       "privacy": "Privacy"
@@ -124,18 +124,18 @@
     "experience": "Experience",
     "noExperience": "No experience recorded yet. Importing a resume fills this in.",
     "present": "present",
-    "workAuthorizationLine": "Authorized to work in {list}"
+    "workAuthorizationLine": "Authorized to work in {list}",
+    "createdMatching": "Candidate saved. Matching is on.",
+    "matchingFailed": "Candidate saved, but matching isn't on yet. Record the authorization under Documents.",
+    "resumeFailed": "Candidate saved, but the resume wasn't attached. Upload it under Documents."
   },
   "form": {
-    "identityTitle": "Identity & contact",
-    "identityBody": "Only your organization sees this. It's never used for matching, and never shared unless you choose to when submitting the candidate.",
     "fullName": "Full name",
     "headline": "Headline",
     "headlineHint": "e.g. Senior backend engineer, fintech",
     "email": "Email",
     "phone": "Phone",
     "matchingTitle": "Matching profile",
-    "matchingBody": "These professional details decide which partner jobs fit. The more you fill in, the better the matches. We never ask for or use protected characteristics.",
     "skills": "Skills",
     "skillsHint": "Comma-separated, e.g. TypeScript, React, PostgreSQL",
     "languages": "Working languages",
@@ -155,22 +155,11 @@
     "currency": "Currency",
     "availableFrom": "Available from",
     "summary": "Professional summary",
-    "sourceTitle": "Source & privacy",
-    "source": "Data source",
-    "sources": {
-      "manual": "Direct contact / manual entry",
-      "resume_upload": "Resume received",
-      "csv_import": "CSV import",
-      "referral": "Referral",
-      "other": "Other"
-    },
     "sourceDetail": "Source detail",
     "sourceDetailHint": "e.g. LinkedIn message, event name",
-    "legalBasis": "Legal basis for processing",
-    "legalBasisHint": "Most recruiters use Consent. Confirm with your privacy counsel.",
     "privacyNotice": "The candidate received our privacy notice",
     "notes": "Private notes",
-    "notesHint": "Only your organization sees these. Never shared with partners.",
+    "notesHint": "Only your organization sees these.",
     "cancel": "Cancel",
     "skillsPlaceholder": "Type a skill and press Enter",
     "languagesPlaceholder": "Type a language and press Enter",
@@ -182,25 +171,35 @@
     "salaryRange": "Salary expectation",
     "salaryFrom": "Min",
     "salaryTo": "Max",
-    "moreSource": "Source detail, legal basis & notes",
     "linkedin": "LinkedIn",
     "postalCode": "Postal code",
-    "postalCodeHint": "Only to show a short address. Never shared.",
+    "postalCodeHint": "Only for a short address. Never shared.",
     "mobilityTitle": "Mobility & international roles",
-    "mobilityBody": "Helps you know who can take roles that involve travel, a move or work abroad. Only your organization sees this; it is not used for matching.",
+    "mobilityBody": "Travel, relocation, passport, work permits. Not used for matching.",
     "travel": "Available to travel",
     "relocation": "Open to relocating",
     "destinations": "Preferred destinations",
-    "destinationsHint": "Countries they'd move to. Leave empty if anywhere works.",
+    "destinationsHint": "Leave empty if anywhere works.",
     "passport": "Passport",
     "passportCountries": "Passport issued by",
-    "passportCountriesHint": "Matters for visas. Leave empty if you don't know.",
+    "passportCountriesHint": "Leave empty if you don't know.",
     "workAuthorization": "Authorized to work in",
-    "workAuthorizationHint": "Countries where they can work without sponsorship."
+    "workAuthorizationHint": "Where they can work without sponsorship.",
+    "manual": "Fill in manually",
+    "manualHint": "Add more details now, or later.",
+    "contactTitle": "Headline & contact",
+    "contactSummary": "Headline, email, phone, LinkedIn, postal code",
+    "matchingSummary": "Skills, seniority, languages, work arrangements, location",
+    "notesTitle": "Notes & source",
+    "notesSummary": "Private notes, where they came from, privacy notice",
+    "authTitle": "Authorization obtained",
+    "authSummary": "Optional. Record it now to turn on matching right away.",
+    "authHint": "Use “Save & turn on matching” to save this authorization with the candidate.",
+    "saveAndMatch": "Save & turn on matching"
   },
   "setup": {
     "toast": {
-      "active_for_matching": "Matching is on. New suggestions usually appear within a minute.",
+      "active_for_matching": "Matching is on. New matches usually appear within a minute.",
       "unavailable": "Marked unavailable. Matching is paused until you turn it back on.",
       "archived": "Candidate archived. Matching is off."
     },
@@ -281,14 +280,11 @@
     "description": "Upload a CSV, review every row, then confirm. Duplicate checks run only within your organization.",
     "reviewDrafts": "Review drafts",
     "another": "Import another file",
-    "stepsLabel": "Import steps",
-    "steps": {
-      "upload": "Upload",
-      "review": "Review rows",
-      "confirm": "Confirm"
-    },
     "fileLabel": "CSV file (max 500 rows, 2 MB)",
-    "columnsHint": "Columns: {columns}. Use semicolons inside a cell for lists (e.g. {example}). Only {required} is required. travel: none/occasional/frequent · relocation: none/region/country/international · countries as ISO codes (CA;PT) · has_passport: yes/no.",
+    "columnsHint": "Only {required} is required.",
+    "columnsMore": "Columns and accepted values",
+    "columnsDetail": "Columns: {columns}. Separate list items with semicolons (e.g. {example}). travel: none/occasional/frequent · relocation: none/region/country/international · countries as ISO codes (CA;PT) · has_passport: yes/no.",
+    "template": "Download the template",
     "validating": "Validating…",
     "preview": "Preview import",
     "ready": {
@@ -322,6 +318,7 @@
     "row": "row"
   },
   "validation": {
+    "expiresAt": "Enter a valid date",
     "nameRequired": "Enter the candidate's name",
     "emailInvalid": "Enter a valid email",
     "countryCode": "Use a 2-letter country code (e.g. CA)",
@@ -360,7 +357,7 @@
     "photoSize": "The photo must be 2 MB or smaller."
   },
   "success": {
-    "activated": "Matching is on. New suggestions usually appear within a minute.",
+    "activated": "Matching is on. New matches usually appear within a minute.",
     "statusUpdated": "Status updated.",
     "consentRecorded": "Authorization recorded.",
     "consentRevoked": "Authorization revoked. Any partner access based on it has been removed.",
@@ -375,8 +372,8 @@
   },
   "resume": {
     "title": "Start from a resume",
-    "subtitle": "Upload a resume or paste its text. We'll pick up contact details and the skills it mentions — you review everything before saving.",
-    "subtitleAi": "Upload a resume or paste its text (scanned PDFs too). AI fills in the profile — you review everything before saving.",
+    "subtitle": "We pick up contact details and skills. You review before saving.",
+    "subtitleAi": "AI fills in the profile. You review before saving.",
     "tabs": {
       "file": "Resume file",
       "url": "Link",
@@ -390,13 +387,13 @@
     "fileChosen": "{name} · {size}",
     "submit": "Fill the profile",
     "working": "Reading…",
-    "skip": "or fill in the form yourself",
+    "skip": "or just type the name below",
     "done": {
       "one": "{count} field filled. Check it below before saving.",
       "other": "{count} fields filled. Check them below before saving."
     },
     "doneAi": "Read by AI. Empty fields weren't in the resume.",
-    "doneBasic": "Basic reading: contact details and skills mentioned. Fill in the rest below.",
+    "doneBasic": "Basic reading: contact details and skills. Fill in the rest below.",
     "again": "Use another resume",
     "errors": {
       "fileType": "Use a PDF, DOCX or TXT file.",
@@ -412,7 +409,8 @@
     },
     "urlLabel": "Link to the resume or profile",
     "urlPlaceholder": "https://janedoe.dev or a link to a PDF",
-    "urlHint": "Portfolio, personal site, GitHub, a hosted PDF or a shared Google Drive file. LinkedIn blocks automatic reading — use “Save to PDF” on the profile and upload it instead."
+    "urlHint": "Portfolio, GitHub, a hosted PDF or a shared Google Drive file. Not LinkedIn: save the profile as a PDF and upload it.",
+    "keepsFile": "The file is added to the candidate's documents when you save."
   },
   "mobility": {
     "travel": {

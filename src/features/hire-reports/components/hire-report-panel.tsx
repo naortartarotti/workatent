@@ -17,6 +17,7 @@ import { getHireEvidenceUrl } from "../actions";
 import type { HireFileView, HireItemView, HireReportStatus, HireReportView } from "../queries";
 import { ContestDialog, RebuttalDialog } from "./answer-dialogs";
 import { RequestAuthCheckDialog } from "./auth-check";
+import { Alert } from "@/components/ui/alert";
 
 const STATUS: Record<HireReportStatus, { tone: Tone; icon: LucideIcon }> = {
   awaiting_answer: { tone: "warning", icon: Clock },
@@ -139,10 +140,9 @@ export function HireReportPanel({
           {r.status === "awaiting_answer" ? <BusinessDeadline at={r.answer_due_at} left={r.answer_business_days_left} /> : null}
           {r.status === "contested" && r.rebuttal_due_at ? <BusinessDeadline at={r.rebuttal_due_at} left={r.rebuttal_business_days_left} /> : null}
           {!target && pending ? (
-            <p className="flex items-start gap-2 rounded-2xl bg-muted/50 px-3 py-2.5 text-muted-foreground">
-              <PauseCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
+            <Alert tone="neutral" icon={PauseCircle} role={undefined} className="px-3 py-2.5 text-muted-foreground">
               <span className="text-pretty">{t("hireReport.panel.releasePaused")}</span>
-            </p>
+            </Alert>
           ) : null}
           {target && r.auth_check_requested_at ? <p className="text-muted-foreground">{t("authCheck.requestedLine", { date: f.date(r.auth_check_requested_at) })}</p> : null}
         </div>

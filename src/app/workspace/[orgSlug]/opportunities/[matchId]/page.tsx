@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Alert } from "@/components/ui/alert";
 import { getPartnerJobAvailability } from "@/features/network-rules/queries";
 import { supportEmail } from "@/features/network-rules/page-data";
 import { ReportProblemButton } from "@/features/network-rules/components/report-dialog";
@@ -149,12 +150,17 @@ export default async function ReviewMatchPage({ params }: PageProps<"/workspace/
         }}
         blocked={
           ctx.rules.userRestricted ? (
-            <div className="grid gap-3 rounded-2xl bg-warning-soft p-4 text-sm">
-              <p className="font-medium">{tr("composer.userMustAccept", { label: rulesLabel })}</p>
-              <Button asChild className="min-h-11 w-full">
-                <Link href={`/workspace/${orgSlug}/accept-rules?v=${encodeURIComponent(rulesLabel)}&next=${encodeURIComponent(`/workspace/${orgSlug}/opportunities/${matchId}`)}`}>{tn("banner.cta.accept")}</Link>
-              </Button>
-            </div>
+            <Alert
+              tone="warning"
+              role={undefined}
+              className="p-4"
+              title={tr("composer.userMustAccept", { label: rulesLabel })}
+              action={
+                <Button asChild className="min-h-11 w-full">
+                  <Link href={`/workspace/${orgSlug}/accept-rules?v=${encodeURIComponent(rulesLabel)}&next=${encodeURIComponent(`/workspace/${orgSlug}/opportunities/${matchId}`)}`}>{tn("banner.cta.accept")}</Link>
+                </Button>
+              }
+            />
           ) : undefined
         }
       />

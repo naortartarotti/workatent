@@ -1,5 +1,5 @@
 {
-  "title": "Suggestions",
+  "title": "Correspondances",
   "description": "Postes partenaires qui conviennent à vos candidats. Soumettez quelqu'un et suivez-le dans Recommandations › Envoyées; vous touchez une part des honoraires à l'embauche.",
   "filteredByCandidate": "Correspondances affichées pour un seul candidat.",
   "statusNav": "Statut des correspondances",
@@ -69,7 +69,7 @@
   },
   "empty": {
     "inactive": {
-      "title": "Activez le jumelage pour voir des occasions",
+      "title": "Activez le jumelage pour voir des correspondances",
       "description": "Aucun de vos candidats n'est encore en jumelage. Ouvrez un candidat, consignez son autorisation de jumelage et activez le jumelage. Les postes partenaires qui conviennent s'afficheront ici.",
       "action": "Aller aux candidats"
     },
@@ -105,12 +105,6 @@
   "card": {
     "via": "{client} · via {org}",
     "noHeadline": "Aucun titre",
-    "gapsToCheck": {
-      "one": "{count} écart à vérifier",
-      "other": "{count} écarts à vérifier"
-    },
-    "noGaps": "Aucun écart notable",
-    "yourCandidate": "Votre candidat :",
     "dismissedReason": "Écartée : {reason}",
     "new": "Nouveau",
     "reviewSubmit": "Examiner et soumettre",

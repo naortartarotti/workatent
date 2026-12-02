@@ -1,6 +1,10 @@
 {
   "title": "Commissions",
-  "description": "Suivez chaque placement de l'embauche au versement. Les montants sont des estimations jusqu'à ce que le client paie. Les parts deviennent dues une fois ce paiement vérifié. Les parts sont payées hors de Workatent et consignées ici.",
+  "search": {
+    "placeholder": "Rechercher par poste ou candidat",
+    "label": "Rechercher des placements"
+  },
+  "description": "Chaque placement, de l'embauche au versement. Les parts sont payées hors de Workatent et consignées ici.",
   "kpi": {
     "projected": "Prévu",
     "projectedHint": "Embauches pas encore payées par le client",
@@ -49,6 +53,7 @@
     "recordClientPayment": "Enregistrer le paiement du client",
     "recordPayout": "Enregistrer un versement",
     "openReferral": "Ouvrir la recommandation",
+    "moreActions": "Plus d'actions",
     "agreement": "Entente : {rule} v{version} · {terms}",
     "invoicesTitle": "Factures et pièces justificatives",
     "nothingRecorded": "Rien d'enregistré pour l'instant.",

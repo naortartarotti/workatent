@@ -2,12 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { requireUser, listMemberships } from "@/server/auth/context";
-import { createClient } from "@/server/supabase/server";
 import { Logo } from "@/components/layout/logo";
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { AdminSidebarNav } from "@/features/admin/components/admin-sidebar-nav";
-import { getAdminQueues } from "@/features/admin/queries";
+import { getAdminQueuesOnce } from "@/features/admin/queries";
 import { getT } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -18,8 +17,7 @@ export async function generateMetadata() {
 export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const user = await requireUser();
   if (!user.isPlatformAdmin) notFound(); // do not reveal the admin area exists
-  const db = await createClient();
-  const [memberships, t, tc, queues] = await Promise.all([listMemberships(), getT("admin"), getT("common"), getAdminQueues(db)]);
+  const [memberships, t, tc, queues] = await Promise.all([listMemberships(), getT("admin"), getT("common"), getAdminQueuesOnce()]);
   const workspace = memberships[0]?.slug;
 
   const sidebar = (
@@ -50,7 +48,7 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
         {tc("skipToContent")}
       </a>
       <div className="flex min-h-dvh">
-        <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 overflow-y-auto border-r border-sidebar-border bg-sidebar px-5 py-8 lg:block">{sidebar}</aside>
+        <aside className="dark sticky top-0 text-foreground hidden h-dvh w-[260px] shrink-0 overflow-y-auto border-r border-sidebar-border bg-sidebar px-5 py-8 lg:block">{sidebar}</aside>
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="flex items-center gap-3 px-4 pt-4 sm:px-8 lg:hidden">
             <MobileNav>{sidebar}</MobileNav>

@@ -1,6 +1,10 @@
 {
   "title": "Commissions",
-  "description": "Follow each placement from hire to payout. Amounts are estimates until the client pays. Shares become owed once that payment is verified. Shares are paid outside Workatent and recorded here.",
+  "search": {
+    "placeholder": "Search by job or candidate",
+    "label": "Search placements"
+  },
+  "description": "Each placement from hire to payout. Shares are paid outside Workatent and recorded here.",
   "kpi": {
     "projected": "Projected",
     "projectedHint": "Hires not yet paid by client",
@@ -49,6 +53,7 @@
     "recordClientPayment": "Record client payment",
     "recordPayout": "Record payout / remittance",
     "openReferral": "Open referral",
+    "moreActions": "More actions",
     "agreement": "Agreement: {rule} v{version} · {terms}",
     "invoicesTitle": "Invoices & evidence",
     "nothingRecorded": "Nothing recorded yet.",

@@ -1,84 +1,72 @@
 {
   "meta": {
-    "title": "Workatent · A rede privada de indicações para recrutadores",
-    "description": "Conecte seus candidatos privados às vagas abertas de outros recrutadores. Nada é compartilhado sem sua autorização, e toda colocação termina em uma divisão de comissão 45/45/10 auditável."
+    "title": "Workatent · Split de comissão entre recrutadores",
+    "description": "Split de comissão sem risco. Conecte seus candidatos às vagas de agências parceiras, nada é compartilhado sem autorização e a divisão é 45/45/10."
   },
   "nav": {
     "label": "Principal",
     "skip": "Pular para o conteúdo",
-    "how": "Como funciona",
-    "privacy": "Privacidade",
-    "commissions": "Comissões",
-    "faq": "FAQ",
     "signIn": "Entrar",
     "getStarted": "Começar",
     "openMenu": "Abrir menu",
     "closeMenu": "Fechar menu"
   },
   "hero": {
-    "eyebrow": "A rede privada de indicações para recrutadores",
-    "line1": "Seus candidatos.",
-    "line2": "As vagas deles.",
-    "line3": "Uma vitória dividida.",
-    "subtitle": "O Workatent conecta os candidatos parados no seu pipeline às vagas abertas de agências parceiras. Nada sai das suas mãos até você autorizar, e toda colocação termina em uma divisão clara e auditável.",
-    "primary": "Criar seu workspace",
+    "eyebrow": "Para recrutadores independentes e boutiques",
+    "line1": "Split de comissão,",
+    "line2": "sem risco.",
+    "subtitle": "Conecte os candidatos que você não consegue colocar às vagas abertas de outras agências, e o contrário também. Nada é compartilhado sem a autorização do candidato.",
+    "primary": "Entrar na rede",
     "secondary": "Ver como funciona",
-    "note": "Comece grátis · Nenhum dado de candidato compartilhado sem autorização",
-    "imageAlt": "Dois recrutadores comemorando uma contratação com um high five",
     "card": {
       "matchLabel": "Match forte",
-      "matchJob": "Product Designer Sênior",
-      "anonTitle": "Matches de parceiros",
-      "anonBody": "3 candidatos compatíveis · identidades ocultas",
       "splitTitle": "Divisão da comissão",
       "splitBody": "45 · 45 · 10"
+    },
+    "loop": {
+      "label": "Novos matches",
+      "hidden": "Identidade oculta até a autorização",
+      "items": {
+        "a": {
+          "job": "Engenheiro de Dados Sênior · Toronto",
+          "candidate": "Engenheiro de dados · 8 anos"
+        },
+        "b": {
+          "job": "Controller Financeiro · Montréal",
+          "candidate": "CPA, controller · 10 anos"
+        },
+        "c": {
+          "job": "Gerente de Contas Bilíngue · Montréal",
+          "candidate": "Gerente de contas, FR/EN · 6 anos"
+        },
+        "d": {
+          "job": "Product Designer Sênior · Remoto",
+          "candidate": "Product designer · 7 anos"
+        },
+        "e": {
+          "job": "Especialista em Folha de Pagamento · Toronto",
+          "candidate": "Especialista em folha · 5 anos"
+        }
+      }
     }
   },
-  "marquee": {
-    "label": "Áreas que recrutadores preenchem juntos",
+  "illustrative": "Exemplo ilustrativo",
+  "focus": {
+    "label": "Começando por",
     "items": {
-      "a": "Engenharia de software",
+      "a": "Software e dados",
       "b": "Finanças e contabilidade",
-      "c": "Saúde",
-      "d": "Liderança comercial",
-      "e": "Produto e design",
-      "f": "Construção civil",
-      "g": "Jurídico",
-      "h": "Dados e IA",
-      "i": "Operações",
-      "j": "Executive search"
+      "c": "Vagas bilíngues FR/EN",
+      "d": "Montréal – Toronto"
     }
   },
   "statement": {
     "text": "Todo recrutador tem ótimos candidatos que não servem para nenhuma das próprias vagas. Todo recrutador tem vagas que não consegue fechar rápido o bastante. O Workatent conecta os dois, sem que ninguém precise entregar sua rede."
   },
-  "explore": {
-    "eyebrow": "Conheça o Workatent",
-    "title": "Tudo o que você precisa saber, uma página de cada vez.",
-    "more": "Saiba mais",
-    "items": {
-      "how": {
-        "title": "Como funciona",
-        "body": "Quatro etapas autorizadas, de um candidato privado a uma colocação compartilhada, para os dois lados da indicação."
-      },
-      "privacy": {
-        "title": "Privacidade desde a concepção",
-        "body": "Parceiros veem apenas contagens anônimas de compatibilidade, nunca identidades, até você autorizar um envio."
-      },
-      "commissions": {
-        "title": "Comissões",
-        "body": "Uma divisão 45/45/10 combinada desde o início e registrada em um extrato auditável."
-      },
-      "faq": {
-        "title": "Perguntas frequentes",
-        "body": "Respostas diretas às perguntas que recrutadores fazem antes de entrar."
-      }
-    }
-  },
   "how": {
     "eyebrow": "Como funciona",
     "title": "De um pipeline parado a uma colocação compartilhada.",
-    "subtitle": "Quatro etapas. Cada uma explícita, autorizada e registrada.",
+    "subtitle": "Quatro etapas. Cada uma precisa da sua aprovação e fica registrada.",
     "steps": {
       "one": {
         "title": "Adicione candidatos com privacidade",
@@ -94,12 +82,12 @@
       },
       "four": {
         "title": "Contrate e divida a taxa",
-        "body": "Acompanhe entrevistas, propostas e a contratação. A comissão passa por um extrato versionado: prevista, a pagar, paga."
+        "body": "Acompanhe entrevistas, propostas e a contratação. Cada etapa da comissão fica registrada: prevista, a pagar, paga."
       }
     }
   },
   "sides": {
-    "eyebrow": "Dois lados, um marketplace",
+    "eyebrow": "Dois lados, uma rede privada",
     "title": "Feito para as duas pontas da indicação.",
     "owner": {
       "badge": "Você tem o candidato",
@@ -114,7 +102,7 @@
     },
     "jobOwner": {
       "badge": "Você tem a vaga",
-      "title": "Feche vagas mais rápido com uma rede de confiança.",
+      "title": "Feche vagas difíceis mais rápido, com candidatos que já combinam com a sua vaga.",
       "body": "Abra uma vaga para indicações de parceiros e veja quantos candidatos já se encaixam, antes de alguém revelar um nome. Avalie, aceite ou recuse em um só lugar.",
       "points": {
         "a": "Cole a descrição da vaga e receba requisitos sugeridos",
@@ -139,7 +127,7 @@
     "features": {
       "isolation": {
         "title": "Isolamento por organização",
-        "body": "Segurança em nível de linha mantém os dados de cada organização isolados no seu próprio espaço."
+        "body": "Os dados de cada agência ficam no seu próprio espaço. Outras agências não conseguem navegar por eles."
       },
       "consent": {
         "title": "Autorização documentada",
@@ -176,24 +164,6 @@
     "note": "Nenhum dinheiro passa pelo Workatent. Os pagamentos acontecem entre você e seus parceiros, e a plataforma guarda os comprovantes.",
     "configurable": "As regras de divisão são configuráveis e versionadas."
   },
-  "facts": {
-    "a": {
-      "value": "0",
-      "label": "dados de candidatos compartilhados antes da autorização"
-    },
-    "b": {
-      "value": "45/45/10",
-      "label": "divisão padrão da comissão, versionada"
-    },
-    "c": {
-      "value": "3",
-      "label": "idiomas: English, Français, Português"
-    },
-    "d": {
-      "value": "100%",
-      "label": "dos lançamentos do extrato auditáveis"
-    }
-  },
   "faq": {
     "eyebrow": "Perguntas frequentes",
     "title": "O que os recrutadores perguntam primeiro.",
@@ -221,15 +191,13 @@
     }
   },
   "cta": {
-    "title": "Sua próxima colocação já está no pipeline de outra pessoa.",
-    "subtitle": "Configure seu workspace em minutos. Traga seus candidatos, abra suas vagas e comece a receber matches.",
-    "primary": "Criar seu workspace",
-    "secondary": "Entrar",
+    "title": "Sua próxima colocação pode estar no pipeline de outra pessoa.",
+    "subtitle": "Entre em minutos. Traga seus candidatos, abra suas vagas e comece a receber matches.",
+    "primary": "Entrar na rede",
     "imageAlt": "Dois profissionais apertando as mãos"
   },
   "footer": {
     "tagline": "A rede privada de indicações para recrutadores, baseada em permissões.",
-    "product": "Produto",
     "account": "Conta",
     "createAccount": "Criar conta",
     "signIn": "Entrar",
@@ -240,11 +208,7 @@
   "pages": {
     "how": {
       "title": "Como funciona",
-      "description": "Veja como o Workatent leva um candidato do seu pipeline privado até a vaga aberta de um parceiro em quatro etapas autorizadas, e o que oferece ao recrutador do candidato e ao da vaga."
-    },
-    "privacy": {
-      "title": "Privacidade desde a concepção",
-      "description": "Recrutadores das vagas veem contagens anônimas de compatibilidade, nunca identidades. Saiba como o Workatent isola os dados de cada agência, registra a autorização de cada candidato e mantém uma trilha de auditoria completa."
+      "description": "Veja como o Workatent leva um candidato do seu pipeline privado até a vaga de um parceiro em quatro etapas, para os dois recrutadores."
     },
     "commissions": {
       "title": "Comissões",
@@ -252,7 +216,432 @@
     },
     "faq": {
       "title": "Perguntas frequentes",
-      "description": "Respostas ao que recrutadores perguntam primeiro sobre o Workatent: privacidade dos candidatos, divisão de comissões, pagamentos, compatibilidade e acesso da equipe."
+      "description": "Respostas ao que os recrutadores perguntam primeiro: privacidade dos candidatos, divisão da comissão, pagamentos, matching e equipe."
+    },
+    "matching": {
+      "title": "Matching",
+      "description": "Como o Workatent conecta candidatos às vagas de parceiros: limites obrigatórios, depois um score ponderado em três faixas, com uma explicação clara."
+    },
+    "integrations": {
+      "title": "Importação e integrações",
+      "description": "Importe candidatos e vagas de CSV, Google Sheets, currículos lidos por IA, Greenhouse, Lever, Ashby, Workable ou da API do Workatent."
+    },
+    "security": {
+      "title": "Privacidade e segurança",
+      "description": "Recrutadores veem a quantidade de matches, nunca as identidades. Dados isolados por agência, autorizações registradas e trilha de auditoria."
+    },
+    "independent": {
+      "title": "Para recrutadores independentes",
+      "description": "Coloque para trabalhar os candidatos que você não consegue colocar: conecte-os às vagas de parceiros e divida a comissão."
+    },
+    "agencies": {
+      "title": "Para agências boutique",
+      "description": "Transforme a base parada da sua equipe em receita de split, com papéis, controle de acesso e importação das ferramentas que você usa."
+    },
+    "hiring": {
+      "title": "Para recrutadores com a vaga",
+      "description": "Abra uma vaga para indicações de parceiros e veja quantos candidatos combinam antes de alguém compartilhar um nome."
+    },
+    "calculator": {
+      "title": "Calculadora de split",
+      "description": "Calcule a comissão de uma colocação e veja quanto ganham o recrutador do candidato, o da vaga e o Workatent em um split 45/45/10."
+    },
+    "about": {
+      "title": "Sobre nós",
+      "description": "Por que o Workatent existe: tornar o split seguro o bastante para ser normal, privado por padrão, autorizado pelo candidato e registrado."
+    },
+    "careers": {
+      "title": "Carreiras",
+      "description": "Construa infraestrutura de confiança para recrutadores. Como trabalhamos no Workatent e como falar com a gente quando estivermos contratando."
+    },
+    "contact": {
+      "title": "Contato",
+      "description": "Fale com o Workatent sobre entrar na rede, parcerias, ajuda com o produto ou dúvidas sobre privacidade."
     }
+  },
+  "menu": {
+    "groups": {
+      "product": "Produto",
+      "audiences": "Para quem",
+      "resources": "Recursos",
+      "company": "Empresa"
+    },
+    "items": {
+      "how": {
+        "title": "Como funciona",
+        "desc": "Quatro etapas, de um candidato privado a uma colocação compartilhada."
+      },
+      "matching": {
+        "title": "Matching",
+        "desc": "Scores explicáveis, com o motivo de cada match."
+      },
+      "integrations": {
+        "title": "Importação e integrações",
+        "desc": "CSV, currículos lidos por IA, conectores de ATS e API."
+      },
+      "commissions": {
+        "title": "Comissões",
+        "desc": "Divisão 45/45/10 combinada antes, cada etapa registrada."
+      },
+      "security": {
+        "title": "Privacidade e segurança",
+        "desc": "Anônimo até a autorização, com trilha de auditoria completa."
+      },
+      "independent": {
+        "title": "Recrutadores independentes",
+        "desc": "Coloque para trabalhar os candidatos que você não consegue colocar."
+      },
+      "agencies": {
+        "title": "Agências boutique",
+        "desc": "A base da sua equipe inteira trabalhando na rede."
+      },
+      "hiring": {
+        "title": "Recrutadores com a vaga",
+        "desc": "Candidatos com match antes de alguém compartilhar um nome."
+      },
+      "calculator": {
+        "title": "Calculadora de split",
+        "desc": "Veja quanto cada lado ganha em uma colocação."
+      },
+      "faq": {
+        "title": "FAQ",
+        "desc": "Respostas diretas ao que os recrutadores perguntam primeiro."
+      },
+      "about": {
+        "title": "Sobre nós",
+        "desc": "Por que estamos criando o Workatent, e no que acreditamos."
+      },
+      "careers": {
+        "title": "Carreiras",
+        "desc": "Ajude a tornar o split seguro o bastante para ser normal."
+      },
+      "contact": {
+        "title": "Contato",
+        "desc": "Parcerias, suporte e dúvidas sobre privacidade."
+      }
+    }
+  },
+  "tour": {
+    "eyebrow": "O produto",
+    "title": "Tudo o que um split precisa, uma página de cada vez.",
+    "items": {
+      "how": "De um candidato no seu pipeline até a contratação, em quatro etapas que precisam da sua aprovação e ficam registradas.",
+      "matching": "Um motor em duas etapas: primeiro os limites obrigatórios, depois um score ponderado com uma explicação clara.",
+      "integrations": "Traga candidatos e vagas de CSV, planilhas, currículos, Greenhouse, Lever, Ashby, Workable ou da API.",
+      "commissions": "Termos combinados antes de começar e cada etapa da comissão registrada: prevista, a pagar, paga.",
+      "security": "Parceiros veem a quantidade de matches, nunca as identidades, até você enviar com a autorização do candidato."
+    }
+  },
+  "whoFor": {
+    "eyebrow": "Para quem",
+    "title": "Feito para os dois lados de um split."
+  },
+  "learnMore": "Saiba mais",
+  "related": "Continue explorando",
+  "audienceShared": {
+    "today": "Hoje",
+    "withWorkatent": "Com o Workatent"
+  },
+  "audience": {
+    "independent": {
+      "title": "Sua base tem candidatos que você nunca vai colocar. Faça eles trabalharem para você.",
+      "subtitle": "Faça split dos candidatos que não servem para as suas vagas, sem entregar a sua rede.",
+      "pains": {
+        "a": {
+          "title": "Bons candidatos, vagas erradas",
+          "body": "Você conhece pessoas que não consegue colocar este mês, e elas esfriam."
+        },
+        "b": {
+          "title": "Sem tempo para prospectar",
+          "body": "Encontrar novos clientes consome as horas que você preferia usar recrutando."
+        },
+        "c": {
+          "title": "Split informal é arriscado",
+          "body": "Um acordo fechado por ligação ou mensagem não deixa nada registrado quando algo dá errado."
+        }
+      },
+      "gains": {
+        "a": {
+          "title": "Match com vagas de parceiros",
+          "body": "Veja quais vagas de parceiros combinam com seus candidatos, e por quê."
+        },
+        "b": {
+          "title": "Você escolhe o que compartilha",
+          "body": "Nada sai das suas mãos até você enviar, campo por campo, com a autorização do candidato."
+        },
+        "c": {
+          "title": "O split registrado",
+          "body": "Os termos são combinados antes e cada etapa da comissão fica registrada."
+        }
+      }
+    },
+    "agencies": {
+      "title": "Transforme a base parada da sua equipe em receita de split.",
+      "subtitle": "Coloque os candidatos e as vagas de cada recrutador para trabalhar na rede, com papéis e acessos que você controla.",
+      "pains": {
+        "a": {
+          "title": "Candidatos parados no ATS",
+          "body": "Candidatos antigos raramente ganham uma segunda chance de colocação."
+        },
+        "b": {
+          "title": "Splits perdidos no e-mail",
+          "body": "Cada recrutador cuida dos parceiros do seu jeito, e ninguém vê o quadro completo."
+        },
+        "c": {
+          "title": "Digitar tudo de novo",
+          "body": "Levar candidatos e vagas de uma ferramenta para outra consome horas toda semana."
+        }
+      },
+      "gains": {
+        "a": {
+          "title": "Um espaço para a equipe",
+          "body": "Convide recrutadores, defina papéis e suspenda acessos nas configurações."
+        },
+        "b": {
+          "title": "Traga o que você já tem",
+          "body": "Importe de CSV ou planilhas, ou conecte Greenhouse, Lever, Ashby ou Workable para as vagas."
+        },
+        "c": {
+          "title": "Todas as colocações em um só lugar",
+          "body": "Acompanhe indicações, contratações e a comissão em cada etapa, de toda a equipe."
+        }
+      }
+    },
+    "hiring": {
+      "title": "Feche vagas difíceis com candidatos que os parceiros já combinaram.",
+      "subtitle": "Abra uma vaga para indicações de parceiros e veja quantos candidatos combinam antes de alguém compartilhar um nome.",
+      "pains": {
+        "a": {
+          "title": "Algumas vagas não fecham",
+          "body": "Vagas de nicho ou urgentes travam enquanto o cliente espera."
+        },
+        "b": {
+          "title": "Volume, não encaixe",
+          "body": "Chamadas abertas trazem pilhas de currículos que não combinam com o briefing."
+        },
+        "c": {
+          "title": "Reescrever o briefing",
+          "body": "Transformar uma descrição de vaga em requisitos claros toma um tempo que você não tem."
+        }
+      },
+      "gains": {
+        "a": {
+          "title": "A quantidade antes dos nomes",
+          "body": "Veja quantos candidatos de parceiros combinam, e o quanto, antes de qualquer indicação."
+        },
+        "b": {
+          "title": "Revise tudo em um só lugar",
+          "body": "Aceite, recuse com um motivo ou peça mais informações."
+        },
+        "c": {
+          "title": "Cole a vaga, revise os requisitos",
+          "body": "Cole uma descrição e confira os requisitos sugeridos antes de abrir a vaga."
+        }
+      }
+    }
+  },
+  "matching": {
+    "eyebrow": "Matching",
+    "title": "Matches que você consegue explicar para o cliente.",
+    "subtitle": "O Workatent compara cada candidato ativo com cada vaga aberta de parceiros. Descarta o que não tem como dar certo, ordena o resto e explica o porquê.",
+    "mock": {
+      "job": "Engenheiro de Dados Sênior · Toronto",
+      "why": "Por que este match",
+      "rows": {
+        "skills": "7 de 8 habilidades obrigatórias",
+        "seniority": "Sênior para uma vaga sênior",
+        "location": "Toronto, híbrido"
+      }
+    },
+    "stages": {
+      "eyebrow": "Duas etapas",
+      "title": "Nada de caixa-preta.",
+      "one": {
+        "title": "Primeiro os limites obrigatórios",
+        "body": "Local e mudança de cidade, autorização de trabalho, patrocínio de visto e viagens descartam um match antes do score."
+      },
+      "two": {
+        "title": "Depois um score ponderado",
+        "body": "O que sobra recebe um score de 0 a 100 pelos sinais abaixo, cada um explicado."
+      }
+    },
+    "weights": {
+      "eyebrow": "O que conta",
+      "title": "Os sinais, e quanto cada um pesa.",
+      "subtitle": "Habilidades contam mais. Habilidades parecidas valem crédito parcial, para um match próximo não ser descartado.",
+      "points": "{points} pts"
+    },
+    "signals": {
+      "skills": "Habilidades obrigatórias",
+      "preferred_skills": "Habilidades desejáveis",
+      "seniority": "Senioridade",
+      "experience": "Experiência",
+      "location": "Local",
+      "languages": "Idiomas",
+      "compensation": "Remuneração"
+    },
+    "bands": {
+      "eyebrow": "Três faixas",
+      "title": "Ordenados para você saber onde olhar primeiro.",
+      "strong": {
+        "title": "Forte",
+        "body": "Passa nos limites obrigatórios com score alto. Vale uma conversa hoje."
+      },
+      "partial": {
+        "title": "Parcial",
+        "body": "Passa nos limites obrigatórios com algumas lacunas. A explicação mostra quais."
+      },
+      "none": {
+        "title": "Não elegível",
+        "body": "Barrado por um limite obrigatório ou abaixo do mínimo. Fica fora do seu caminho."
+      },
+      "note": "O score é uma referência, não uma decisão. Nada é enviado sem você e sem a autorização do candidato."
+    },
+    "both": {
+      "eyebrow": "Nos dois sentidos",
+      "title": "Cada lado vê o que precisa, e nada mais.",
+      "owner": {
+        "title": "Você tem o candidato",
+        "body": "Veja as oportunidades de parceiros ordenadas por força, cada uma com o detalhe \"por que este match\"."
+      },
+      "job": {
+        "title": "Você tem a vaga",
+        "body": "Veja quantos candidatos de parceiros combinam, e o quanto, sem saber quem são."
+      }
+    }
+  },
+  "integrations": {
+    "eyebrow": "Importação e integrações",
+    "title": "Traga seu pipeline. Sem digitar tudo de novo.",
+    "subtitle": "Adicione candidatos e vagas a partir dos arquivos e ferramentas que você já usa, e revise antes de qualquer match.",
+    "methods": {
+      "files": {
+        "title": "CSV e planilhas",
+        "body": "Envie um CSV ou conecte uma planilha do Google, associe as colunas uma vez e importe candidatos ou vagas."
+      },
+      "resumes": {
+        "title": "Currículos lidos por IA",
+        "body": "Solte os currículos e a IA monta cada perfil. Você revisa e corrige antes de salvar."
+      },
+      "jobs": {
+        "title": "Cole a descrição da vaga",
+        "body": "Cole a descrição e receba requisitos sugeridos para revisar antes de abrir a vaga."
+      }
+    },
+    "connectors": {
+      "eyebrow": "Conectores",
+      "title": "Funciona com as ferramentas que você já tem.",
+      "subtitle": "Conecte uma vez e mantenha vagas e candidatos sincronizados, sem mudar o jeito que a sua equipe trabalha.",
+      "jobs": "Vagas",
+      "candidates": "Candidatos",
+      "both": "Candidatos e vagas"
+    },
+    "api": {
+      "title": "API do Workatent",
+      "body": "Envie candidatos e vagas do seu próprio sistema com uma chave de API, criada e revogada nas configurações."
+    },
+    "ats": {
+      "title": "Seu ATS continua.",
+      "body": "O Workatent funciona ao lado do seu ATS, não no lugar dele. Ele cuida do split: matching, compartilhamento com autorização e a comissão registrada."
+    }
+  },
+  "calculator": {
+    "title": "Quanto vale um split.",
+    "subtitle": "Informe um salário e uma comissão para ver quanto cada lado ganha em uma colocação.",
+    "salary": "Salário anual",
+    "feePct": "Comissão da colocação (%)",
+    "currency": "Moeda",
+    "fee": "Comissão da colocação",
+    "note": "Uma ilustração com a divisão padrão 45/45/10. As regras de divisão podem ser definidas para cada colaboração."
+  },
+  "about": {
+    "eyebrow": "Sobre nós",
+    "title": "O split funciona. O jeito de fazer, não.",
+    "subtitle": "O Workatent existe para tornar o split de comissão seguro o bastante para virar o normal: privado por padrão, autorizado pelo candidato e registrado do primeiro match ao último pagamento.",
+    "problem": {
+      "title": "Todo recrutador tem os mesmos dois desperdícios.",
+      "a": "Bons candidatos que não servem para as suas vagas ficam parados no ATS. Vagas que você ganhou, mas não consegue fechar rápido, travam enquanto o cliente espera.",
+      "b": "Um split transforma os dois em receita: um recrutador tem o candidato, outro tem a vaga, e eles dividem a comissão. Recrutadores fazem isso há décadas, quase sempre no aperto de mão, numa ligação ou num e-mail de uma página.",
+      "c": "Esse jeito informal é gratuito e baseado em confiança, mas nada fica registrado quando algo dá errado. O Workatent mantém o que funciona e acrescenta o que falta: matching, a autorização do candidato, termos combinados antes e o registro de cada etapa."
+    },
+    "beliefs": {
+      "eyebrow": "No que acreditamos",
+      "title": "Quatro regras que guiam o que construímos.",
+      "consent": {
+        "title": "O candidato vem primeiro",
+        "body": "Ninguém é compartilhado sem a autorização registrada para aquela vaga específica."
+      },
+      "private": {
+        "title": "Privado por padrão",
+        "body": "Parceiros veem a quantidade de matches, não pessoas, até você decidir enviar."
+      },
+      "record": {
+        "title": "O split registrado",
+        "body": "Os termos são combinados antes de começar, e cada etapa da comissão fica registrada."
+      },
+      "decide": {
+        "title": "Quem decide é o recrutador, não o algoritmo",
+        "body": "Cada match vem com os seus motivos. O score é uma referência; a decisão é sua."
+      }
+    },
+    "start": {
+      "title": "Começando pelo Canadá.",
+      "body": "Estamos começando com uma rede fundadora de recrutadores independentes e boutiques no corredor Montréal–Toronto, em software e dados, finanças e contabilidade e vagas bilíngues francês–inglês. O produto funciona em português (Brasil), inglês e francês (Canadá)."
+    }
+  },
+  "careers": {
+    "eyebrow": "Carreiras",
+    "title": "Ajude a tornar o split seguro o bastante para ser normal.",
+    "subtitle": "Somos uma equipe pequena construindo infraestrutura de confiança para recrutadores. O trabalho é cuidadoso, os problemas são reais e quem usa nota cada detalhe.",
+    "values": {
+      "title": "Como trabalhamos",
+      "trust": {
+        "title": "Confiança é o produto",
+        "body": "Privacidade, segurança e honestidade não são funcionalidades. Se não é seguro, não vai para o ar."
+      },
+      "plain": {
+        "title": "Simples e direto",
+        "body": "Palavras claras, decisões claras, nenhum número inventado. No produto e entre nós."
+      },
+      "recruiters": {
+        "title": "Perto dos recrutadores",
+        "body": "Conversamos toda semana com quem usa o Workatent e construímos a partir do que eles fazem de verdade."
+      }
+    },
+    "open": {
+      "title": "Nenhuma vaga aberta no momento",
+      "body": "Vamos publicar as vagas aqui quando contratarmos. Se esse problema importa para você, escreva contando como ajudaria.",
+      "bodyNoEmail": "Vamos publicar as vagas aqui quando contratarmos.",
+      "cta": "Escreva para nós",
+      "subject": "Trabalhar no Workatent"
+    }
+  },
+  "contact": {
+    "eyebrow": "Contato",
+    "title": "Fale com a gente.",
+    "subtitle": "Dúvidas sobre a rede, sobre entrar como membro fundador ou sobre o produto: lemos todas as mensagens.",
+    "write": "Escreva para nós",
+    "reasons": {
+      "sales": {
+        "title": "Entrar ou ser parceiro",
+        "body": "Recrutador independente ou agência boutique pensando em entrar, ou um parceiro que quer trabalhar com a gente.",
+        "subject": "Entrar no Workatent"
+      },
+      "support": {
+        "title": "Ajuda com o produto",
+        "body": "Já é membro? Escreva do e-mail da sua conta, para encontrarmos a sua organização rapidinho.",
+        "subject": "Ajuda com o Workatent"
+      },
+      "privacy": {
+        "title": "Dúvidas sobre privacidade",
+        "body": "Perguntas sobre como o Workatent trata informações pessoais, ou um pedido sobre os seus próprios dados.",
+        "subject": "Dúvida sobre privacidade"
+      }
+    }
+  },
+  "accountDeleted": {
+    "title": "Sua conta foi excluída",
+    "body": "Seus dados pessoais foram removidos e você saiu da sessão.",
+    "dismiss": "Fechar"
   }
 }

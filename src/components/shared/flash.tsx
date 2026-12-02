@@ -1,10 +1,10 @@
 import { CircleCheck } from "lucide-react";
+import { Alert } from "@/components/ui/alert";
 
 export function Flash({ message }: { message: string }) {
   return (
-    <div role="status" className="flex items-center gap-2 rounded-2xl bg-success-soft px-4 py-3 text-sm text-success">
-      <CircleCheck className="size-4 shrink-0" aria-hidden />
+    <Alert tone="success" icon={CircleCheck} className="items-center px-4 [&>svg]:mt-0">
       {message}
-    </div>
+    </Alert>
   );
 }

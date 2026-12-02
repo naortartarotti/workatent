@@ -1,21 +1,21 @@
 import Link from "next/link";
-import { Plus, Search, Sparkles, Upload, Users } from "lucide-react";
+import { Plus, Sparkles, Upload, Users } from "lucide-react";
 import { canSeeAgency, getRequestContext } from "@/server/auth/context";
 import { listCandidates, CANDIDATE_PAGE_SIZE } from "@/features/candidates/queries";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { StatusPill } from "@/components/shared/status-pill";
 import { SkillChips } from "@/components/shared/skill-chips";
 import { EmptyState } from "@/components/shared/empty-state";
 import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { Panel } from "@/components/shared/card";
-import { NativeSelect } from "@/components/shared/native-select";
 import { CANDIDATE_STATUS } from "@/lib/labels";
 import { Pagination } from "@/components/shared/pagination";
 import { Flash } from "@/components/shared/flash";
 import { SegmentedNav } from "@/components/shared/segmented-nav";
 import { getFormatter, getGlobalT, getT } from "@/i18n/server";
+import { CandidateFilters } from "./candidate-filters";
 
 export async function generateMetadata() {
   return { title: (await getT("candidates"))("title") };
@@ -91,26 +91,22 @@ export default async function CandidatesPage({ params, searchParams }: PageProps
           ]}
         />
       ) : null}
-      <form className="flex flex-col gap-2 sm:flex-row" role="search" action={base}>
-        {owner === "me" ? <input type="hidden" name="owner" value="me" /> : null}
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
-          <Input name="q" defaultValue={q} placeholder={t("list.searchPlaceholder")} className="pl-10" aria-label={t("list.searchLabel")} />
-        </div>
-        <div className="sm:w-56">
-          <NativeSelect name="status" defaultValue={status} aria-label={t("list.statusFilter")}>
-            <option value="all">{t("list.allStatuses")}</option>
-            {statuses.map((k) => (
-              <option key={k} value={k}>
-                {tg(`labels.candidateStatus.${k}`)}
-              </option>
-            ))}
-          </NativeSelect>
-        </div>
-        <Button type="submit" variant="secondary">
-          {t("list.apply")}
-        </Button>
-      </form>
+      <CandidateFilters
+        action={base}
+        q={q}
+        status={status}
+        owner={owner}
+        searchPlaceholder={t("list.searchPlaceholder")}
+        searchLabel={t("list.searchLabel")}
+        statusLabel={t("list.statusFilter")}
+      >
+        <option value="all">{t("list.allStatuses")}</option>
+        {statuses.map((k) => (
+          <option key={k} value={k}>
+            {tg(`labels.candidateStatus.${k}`)}
+          </option>
+        ))}
+      </CandidateFilters>
 
       {rows.length === 0 ? (
         <EmptyState
@@ -129,50 +125,48 @@ export default async function CandidatesPage({ params, searchParams }: PageProps
         />
       ) : (
         <Panel className="overflow-hidden p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
-              <caption className="sr-only">{t("list.caption", { total })}</caption>
-              <thead>
-                <tr className="border-b border-border text-left text-muted-foreground">
-                  <th scope="col" className="px-5 py-3 font-medium">{t("list.columns.candidate")}</th>
-                  <th scope="col" className="px-5 py-3 font-medium">{t("list.columns.seniority")}</th>
-                  <th scope="col" className="px-5 py-3 font-medium">{t("list.columns.skills")}</th>
-                  {showOwner ? <th scope="col" className="px-5 py-3 font-medium">{t("list.columns.owner")}</th> : null}
-                  <th scope="col" className="px-5 py-3 font-medium">{t("list.columns.updated")}</th>
-                  <th scope="col" className="px-5 py-3 text-right font-medium">{t("list.columns.status")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((c) => (
-                  <tr key={c.id} className="border-b border-border/60 last:border-0 hover:bg-muted/40">
-                    <td className="px-5 py-4">
-                      <Link href={`${base}/${c.id}`} className="flex items-center gap-3 rounded-lg focus-visible:outline-2">
-                        <InitialsAvatar name={c.full_name} className="size-10 bg-[#f7da82] text-black" />
-                        <span className="min-w-0">
-                          <span className="flex items-center gap-2">
-                            <span className="truncate text-base font-semibold">{c.full_name}</span>
-                            {c.source === "integration" || c.source === "api" ? <span className="shrink-0 rounded-full bg-violet-soft px-2 py-0.5 text-xs font-medium text-violet">{tc("imported")}</span> : null}
-                          </span>
-                          <span className="block truncate text-sm text-muted-foreground">
-                            {[c.headline, [c.location_city, c.location_region].filter(Boolean).join(", ")].filter(Boolean).join(" · ") || "—"}
-                          </span>
+          <Table variant="panel" stackOnMobile className="sm:min-w-[720px]">
+            <TableCaption className="sr-only">{t("list.caption", { total })}</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("list.columns.candidate")}</TableHead>
+                <TableHead scope="col">{t("list.columns.seniority")}</TableHead>
+                <TableHead scope="col">{t("list.columns.skills")}</TableHead>
+                {showOwner ? <TableHead scope="col">{t("list.columns.owner")}</TableHead> : null}
+                <TableHead scope="col">{t("list.columns.updated")}</TableHead>
+                <TableHead scope="col" className="text-right">{t("list.columns.status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((c) => (
+                <TableRow key={c.id}>
+                  <TableCell className="whitespace-normal">
+                    <Link href={`${base}/${c.id}`} className="flex items-center gap-3 rounded-lg focus-visible:outline-2">
+                      <InitialsAvatar name={c.full_name} className="size-10 bg-tile-brand text-avatar-foreground" />
+                      <span className="min-w-0">
+                        <span className="flex items-center gap-2">
+                          <span className="truncate text-base font-semibold">{c.full_name}</span>
+                          {c.source === "integration" || c.source === "api" ? <span className="shrink-0 rounded-full bg-violet-soft px-2 py-0.5 text-xs font-medium text-violet">{tc("imported")}</span> : null}
                         </span>
-                      </Link>
-                    </td>
-                    <td className="px-5 py-4">{c.seniority ? tg(`labels.seniority.${c.seniority}`) : "—"}</td>
-                    <td className="px-5 py-4">
-                      <SkillChips skills={c.skills} max={3} />
-                    </td>
-                    {showOwner ? <td className="px-5 py-4 text-muted-foreground">{c.owner?.full_name || "—"}</td> : null}
-                    <td className="px-5 py-4 text-muted-foreground">{f.relative(c.updated_at)}</td>
-                    <td className="px-5 py-4 text-right">
-                      <StatusPill tone={CANDIDATE_STATUS[c.status].tone} label={tg(`labels.candidateStatus.${c.status}`)} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                        <span className="block truncate text-sm text-muted-foreground">
+                          {[c.headline, [c.location_city, c.location_region].filter(Boolean).join(", ")].filter(Boolean).join(" · ") || "—"}
+                        </span>
+                      </span>
+                    </Link>
+                  </TableCell>
+                  <TableCell data-label={t("list.columns.seniority")}>{c.seniority ? tg(`labels.seniority.${c.seniority}`) : "—"}</TableCell>
+                  <TableCell data-label={t("list.columns.skills")}>
+                    <SkillChips skills={c.skills} max={3} />
+                  </TableCell>
+                  {showOwner ? <TableCell data-label={t("list.columns.owner")} className="text-muted-foreground">{c.owner?.full_name || "—"}</TableCell> : null}
+                  <TableCell data-label={t("list.columns.updated")} className="text-muted-foreground">{f.relative(c.updated_at)}</TableCell>
+                  <TableCell data-label={t("list.columns.status")} className="sm:text-right">
+                    <StatusPill tone={CANDIDATE_STATUS[c.status].tone} label={tg(`labels.candidateStatus.${c.status}`)} />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
         </Panel>
       )}
       <Pagination base={base} params={{ q, status, ...(owner === "me" ? { owner } : {}) }} page={page} total={total} pageSize={CANDIDATE_PAGE_SIZE} />

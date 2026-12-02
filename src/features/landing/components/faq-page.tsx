@@ -1,6 +1,7 @@
 import { Plus } from "lucide-react";
 import { getT } from "@/i18n/server";
 import { Reveal, SectionHeader, type T } from "./shared";
+import { Related } from "./related";
 
 const ITEMS = ["a", "b", "c", "d", "e"] as const;
 
@@ -20,17 +21,20 @@ export async function FaqPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Faq t={t} />
+      <Related t={t} keys={["how", "commissions", "calculator"]} />
     </>
   );
 }
 
 /* ------------------------------------------------------------------------------------------ */
 
-function Faq({ t }: { t: T }) {
+const SECTION_ID = "faq";
+
+export function Faq({ t, embedded = false }: { t: T; embedded?: boolean }) {
   return (
-    <section className="px-4 pt-32 pb-24 sm:px-6 sm:pt-44 sm:pb-36">
+    <section id={embedded ? SECTION_ID : undefined} className={embedded ? "scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28" : "px-4 pt-32 pb-24 sm:px-6 sm:pt-44 sm:pb-36"}>
       <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-12">
-        <SectionHeader as="h1" className="lg:sticky lg:top-32 lg:col-span-5 lg:self-start" eyebrow={t("faq.eyebrow")} title={t("faq.title")} />
+        <SectionHeader as={embedded ? "h2" : "h1"} className="lg:sticky lg:top-32 lg:col-span-5 lg:self-start" eyebrow={t("faq.eyebrow")} title={t("faq.title")} />
         <div className="grid gap-3 lg:col-span-7">
           {ITEMS.map((k, i) => (
             <Reveal key={k} delay={i * 60}>

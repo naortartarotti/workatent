@@ -3,7 +3,7 @@
 import { useId, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CircleAlert, Loader2 } from "lucide-react";
+import { CircleAlert, Info, Link2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,18 +12,20 @@ import { Combobox } from "@/components/shared/combobox";
 import { NativeSelect } from "@/components/shared/native-select";
 import { useGlobalT, useT } from "@/i18n/client";
 import { referralIdFrom } from "@/features/admin/referral-lookup";
+import { lookupReferralSummary, type ReferralSummary } from "@/features/admin/actions";
 import { openConductCase } from "../admin-actions";
 import { CONDUCT_CATEGORIES, type ConductCategory } from "../domain";
 import { conductOpenSchema } from "../schemas";
 import { EvidenceUploadList, useEvidenceBlockReason, type EvidenceState } from "./evidence-upload-list";
 import { TextField, useLengthError } from "./admin-case-shared";
+import { Alert } from "@/components/ui/alert";
 
 type Source = "confirmation_invalid" | "objection_fabricated" | "other";
 
 /**
  * S18 admin-initiated case (BR-24): org (prefilled from ?org=), category (also the admin category),
- * source, optional referral (pasted link or id: there is no admin referral list per org yet), an
- * admin-internal description and optional files. Opens the case page in state `new`.
+ * source, optional referral (pasted link or id: there is no admin referral list per org yet; on blur it
+ * shows what the id points to), an admin-internal description and optional files. Opens the case page in state `new`.
  */
 export function AdminNewCaseForm({ orgs, defaultOrgId }: { orgs: { id: string; name: string }[]; defaultOrgId: string | null }) {
   const t = useT("admin");
@@ -36,6 +38,9 @@ export function AdminNewCaseForm({ orgs, defaultOrgId }: { orgs: { id: string; n
   const [category, setCategory] = useState<ConductCategory>("other");
   const [source, setSource] = useState<Source>("other");
   const [referral, setReferral] = useState("");
+  // What the pasted id resolved to; only shown while it still matches the field.
+  const [found, setFound] = useState<{ id: string; summary: ReferralSummary | null } | null>(null);
+  const [looking, startLookup] = useTransition();
   const [description, setDescription] = useState("");
   const [files, setFiles] = useState<EvidenceState | null>(null);
   const [errors, setErrors] = useState<Record<string, string | null>>({});
@@ -44,8 +49,17 @@ export function AdminNewCaseForm({ orgs, defaultOrgId }: { orgs: { id: string; n
   const filedRef = useRef(false);
   const blockReason = useEvidenceBlockReason(files);
 
+  const referralId = referral.trim() ? referralIdFrom(referral) : null;
+  const resolved = found && found.id === referralId ? found.summary : undefined;
+  const lookup = () => {
+    if (!referralId || found?.id === referralId) return;
+    startLookup(async () => {
+      const r = await lookupReferralSummary(referralId);
+      if (r.ok) setFound({ id: referralId, summary: r.data ?? null });
+    });
+  };
+
   const submit = () => {
-    const referralId = referral.trim() ? referralIdFrom(referral) : null;
     const input = { orgId, category, adminSource: source, referralId, description, fileIds: files?.readyIds ?? [] };
     const e = { org: orgId ? null : tg("errors.invalidFields"), referral: referral.trim() && !referralId ? tg("errors.invalidId") : null, description: len(description, 20, 4000) };
     setErrors(e);
@@ -62,7 +76,7 @@ export function AdminNewCaseForm({ orgs, defaultOrgId }: { orgs: { id: string; n
   return (
     <div className="grid gap-5">
       {alert ? (
-        <div role="alert" className="flex items-start gap-2 rounded-2xl bg-danger-soft px-3.5 py-3 text-sm text-danger"><CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> {alert}</div>
+        <Alert tone="danger" icon={CircleAlert}>{alert}</Alert>
       ) : null}
       <div className="grid gap-1.5">
         <Label htmlFor={`${uid}-org`} className="text-sm font-medium">{t("conduct.newCaseOrg")}</Label>
@@ -87,8 +101,27 @@ export function AdminNewCaseForm({ orgs, defaultOrgId }: { orgs: { id: string; n
       </fieldset>
       <div className="grid gap-1.5">
         <Label htmlFor={`${uid}-ref`} className="text-sm font-medium">{t("conduct.newCaseReferral")}</Label>
-        <Input id={`${uid}-ref`} value={referral} onChange={(e) => setReferral(e.target.value)} aria-invalid={errors.referral ? true : undefined} aria-describedby={errors.referral ? `${uid}-ref-error` : undefined} />
-        {errors.referral ? <p id={`${uid}-ref-error`} role="alert" className="text-xs font-medium text-danger">{errors.referral}</p> : null}
+        <Input id={`${uid}-ref`} value={referral} autoComplete="off" onChange={(e) => setReferral(e.target.value)} onBlur={lookup} aria-invalid={errors.referral ? true : undefined} aria-describedby={errors.referral ? `${uid}-ref-error` : `${uid}-ref-hint`} />
+        {errors.referral ? (
+          <p id={`${uid}-ref-error`} role="alert" className="text-xs font-medium text-danger">{errors.referral}</p>
+        ) : (
+          <div id={`${uid}-ref-hint`} aria-live="polite" className="grid gap-1 text-xs text-muted-foreground">
+            {looking ? (
+              <p className="flex items-center gap-1.5"><Loader2 className="size-3.5 animate-spin motion-reduce:animate-none" aria-hidden />{t("conduct.newCaseReferralChecking")}</p>
+            ) : resolved ? (
+              <>
+                <p className="flex items-start gap-1.5 text-foreground"><Link2 className="mt-px size-3.5 shrink-0" aria-hidden />{t("conduct.newCaseReferralFound", { job: resolved.jobTitle, source: resolved.sourcingOrg, target: resolved.hiringOrg })}</p>
+                {orgId && orgId !== resolved.sourcingOrgId && orgId !== resolved.hiringOrgId ? (
+                  <p className="flex items-start gap-1.5"><Info className="mt-px size-3.5 shrink-0" aria-hidden />{t("conduct.newCaseReferralOtherOrg")}</p>
+                ) : null}
+              </>
+            ) : resolved === null ? (
+              <p className="font-medium text-danger">{t("conduct.newCaseReferralNotFound")}</p>
+            ) : (
+              <p>{t("conduct.newCaseReferralHint")}</p>
+            )}
+          </div>
+        )}
       </div>
       <TextField label={t("conduct.newCaseDescription")} hint={t("conduct.newCaseDescriptionHint")} value={description} onChange={setDescription} max={4000} rows={6} error={errors.description} required />
       <EvidenceUploadList admin label={t("conduct.newCaseFiles")} hint={tg("network.report.filesHint")} onChange={setFiles} filedRef={filedRef} />

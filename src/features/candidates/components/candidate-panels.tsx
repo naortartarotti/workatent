@@ -3,6 +3,7 @@
 import { ActionForm } from "@/components/shared/action-form";
 
 import { useActionState, useTransition } from "react";
+import Link from "next/link";
 import { toast } from "sonner";
 import { CheckCircle2, ChevronDown, Circle, MoreHorizontal, Download, FileText, ShieldCheck, ShieldOff, Trash2, Upload } from "lucide-react";
 import { Panel } from "@/components/shared/card";
@@ -28,6 +29,7 @@ import {
   setCandidateStatus,
   uploadDocument,
 } from "../actions";
+import { Alert } from "@/components/ui/alert";
 
 type Status = "draft" | "active_for_matching" | "unavailable" | "archived" | "deleted";
 
@@ -98,7 +100,10 @@ export function MatchingSetup({
           {hasPermission ? null : (
             <>
               {t("setup.stepPermissionHint")}{" "}
-              <a href="#permission" className="font-medium text-foreground underline underline-offset-4">{t("setup.stepPermissionLink")}</a>
+              {/* The authorization form lives on the Documents tab. */}
+              <Link href={`/workspace/${orgSlug}/candidates/${candidateId}?tab=documents#permission`} className="font-medium text-foreground underline underline-offset-4">
+                {t("setup.stepPermissionLink")}
+              </Link>
             </>
           )}
         </Step>
@@ -177,9 +182,9 @@ export function ConsentPanel({ orgSlug, candidateId, consents, canWrite }: { org
   return (
     <div className="grid gap-4">
       {consents.length === 0 ? (
-        <p className="flex items-center gap-2 rounded-2xl bg-warning-soft px-4 py-3 text-sm font-medium text-warning">
-          <ShieldOff className="size-4 shrink-0" aria-hidden /> {t("consent.none")}
-        </p>
+        <Alert tone="warning" icon={ShieldOff} role={undefined} className="px-4 font-medium">
+          {t("consent.none")}
+        </Alert>
       ) : (
         <ul className="-my-1 divide-y divide-border/60">
           {consents.map((c) => (

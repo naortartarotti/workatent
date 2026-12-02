@@ -2,18 +2,22 @@ import "server-only";
 import type { RequestContext } from "@/server/auth/context";
 import { getDefaultRule } from "@/features/commissions/queries";
 import { getJobsTermsState, type JobTermsState } from "./queries";
-import { termsFromState, type SplitView } from "./terms-display";
+import { termsFromState, type SplitView, type TermsView } from "./terms-display";
 
 export { getDefaultRule };
 import type { TermsFormContext } from "./components/terms-fields";
 
-/** The terms card's server context for one job's owner row (null row = new job). */
-export function termsFormContext(row: JobTermsState | null, split: SplitView): TermsFormContext {
+/**
+ * The terms card's server context for one job's owner row (null row = new job). `prefill`: the org's
+ * latest published terms, used as a new job's defaults (never the attestation).
+ */
+export function termsFormContext(row: JobTermsState | null, split: SplitView, prefill: TermsView | null = null): TermsFormContext {
   const current = row ? termsFromState(row) : null;
   return {
     current: current && row ? { ...current, attestedByName: row.attested_by_name ?? null, attestedAt: row.attested_at ?? null } : null,
     referralCount: row?.referral_count ?? 0,
     split,
+    prefill: current ? null : prefill,
   };
 }
 

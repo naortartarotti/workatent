@@ -2,16 +2,15 @@
   "main": "Principal",
   "openNavigation": "Ouvrir la navigation",
   "navigation": "Navigation",
-  "opportunities": "Suggestions",
+  "opportunities": "Correspondances",
   "candidates": "Candidats",
   "jobs": "Postes",
   "referrals": "Recommandations",
   "commissions": "Commissions",
-  "activity": "Activité",
   "badgeNew": "à examiner",
   "badgePending": "en attente",
   "home": "Accueil",
   "agency": "Agence",
-  "team": "Équipe",
-  "settings": "Paramètres"
+  "settings": "Paramètres",
+  "dismissNotice": "Masquer cet avis"
 }

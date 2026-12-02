@@ -76,5 +76,11 @@
     "mine": "Meus"
   },
   "imported": "Importado",
-  "charCount": "{count} de {max} caracteres"
+  "charCount": "{count} de {max} caracteres",
+  "deletedUser": "Usuário excluído",
+  "search": {
+    "clear": "Limpar busca",
+    "noResultsTitle": "Nenhum resultado",
+    "noResultsBody": "Nada corresponde a “{q}”. Confira a ortografia ou tente um termo mais curto."
+  }
 }

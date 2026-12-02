@@ -216,7 +216,7 @@ export default async function CandidateRequestPage({ params }: PageProps<"/candi
         ) : null}
       </Panel>
 
-      <CandidateResponseForm token={token} profile={profile} org={recruiter.org} partner={partner} job={job.title} />
+      <CandidateResponseForm token={token} profile={profile} fields={fields} org={recruiter.org} partner={partner} job={job.title} />
     </Shell>
   );
 }

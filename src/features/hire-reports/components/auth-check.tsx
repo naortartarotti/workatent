@@ -16,6 +16,7 @@ import { requestAuthorizationCheck, submitAuthorizationEvidence } from "../actio
 import type { SourceAuthCheck } from "@/features/referrals/queries";
 import { AnswerDialog, AnswerFooter, Attestation, ServerAlert } from "./answer-dialogs";
 import { EMPTY_EVIDENCE, HireEvidenceList, useHireEvidenceBlockReason, type HireEvidenceState } from "./hire-evidence-list";
+import { Alert } from "@/components/ui/alert";
 
 const BTN = "h-auto min-h-11 w-full whitespace-normal sm:min-h-10 sm:w-auto";
 
@@ -103,7 +104,7 @@ export function AuthCheckPanel({ orgSlug, referralId, check }: { orgSlug: string
         <h2 id={`${uid}-title`} className="text-base font-semibold">{t("authCheck.title")}</h2>
         <p className="text-sm text-pretty">{t("authCheck.body")}</p>
         {check.evidence_at ? (
-          <p role="status" className="rounded-2xl bg-muted/50 px-4 py-3 text-sm text-pretty">{t("authCheck.sentLine", { date: f.etDate(check.evidence_at) })}</p>
+          <Alert tone="neutral" className="px-4 text-pretty">{t("authCheck.sentLine", { date: f.etDate(check.evidence_at) })}</Alert>
         ) : check.evidence_due_at ? (
           <BusinessDeadline at={check.evidence_due_at} left={check.evidence_business_days_left} />
         ) : null}

@@ -1,5 +1,5 @@
 {
-  "title": "Sugestões",
+  "title": "Matches",
   "description": "Vagas de parceiros que combinam com seus candidatos. Envie alguém e acompanhe em Indicações › Enviadas; você ganha parte da taxa quando a pessoa for contratada.",
   "filteredByCandidate": "Mostrando matches de um candidato.",
   "statusNav": "Status dos matches",
@@ -69,7 +69,7 @@
   },
   "empty": {
     "inactive": {
-      "title": "Ative o matching para ver oportunidades",
+      "title": "Ative o matching para ver matches",
       "description": "Nenhum dos seus candidatos está em matching ainda. Abra um candidato, registre a autorização de matching dele e ative o matching. As vagas de parceiros que combinarem aparecerão aqui.",
       "action": "Ir para candidatos"
     },
@@ -105,12 +105,6 @@
   "card": {
     "via": "{client} · via {org}",
     "noHeadline": "Sem título",
-    "gapsToCheck": {
-      "one": "{count} lacuna a verificar",
-      "other": "{count} lacunas a verificar"
-    },
-    "noGaps": "Nenhuma lacuna relevante",
-    "yourCandidate": "Seu candidato:",
     "dismissedReason": "Descartado: {reason}",
     "new": "Novo",
     "reviewSubmit": "Analisar e enviar",

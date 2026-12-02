@@ -25,5 +25,46 @@
   "validation": {
     "headlineTooLong": "Use até 160 caracteres"
   },
-  "menu": "Perfil"
+  "menu": "Perfil",
+  "deleteAccount": {
+    "title": "Excluir conta",
+    "description": "Exclua sua conta Workatent de forma definitiva. Você perderá o acesso a todas as suas organizações. Não é possível desfazer.",
+    "trigger": "Excluir conta",
+    "blocked": {
+      "title": "Você ainda não pode excluir sua conta",
+      "platformAdmin": "Admins da plataforma não podem excluir a própria conta. Peça antes a outro admin da plataforma para remover seu acesso.",
+      "lastAdmin": "Você é o único administrador da organização {org}. Torne outro membro administrador da organização primeiro.",
+      "openTeam": "Abrir equipe",
+      "openObligations": "Você é o único membro de {org}, e ainda há indicações, colocações ou disputas em andamento. Encerre-as primeiro ou convide um membro para assumir."
+    },
+    "dialog": {
+      "title": "Excluir sua conta?",
+      "description": "Sua conta será excluída definitivamente e você sairá da sessão. Se você for o único membro de uma organização, ela também será encerrada. Não é possível desfazer.",
+      "deletedTitle": "O que excluímos",
+      "deleted": {
+        "profile": "Seu nome, título, especialidades e regiões",
+        "login": "Seu e-mail de acesso, sua senha e os métodos de login conectados",
+        "access": "Seu acesso a todas as suas organizações",
+        "personal": "Suas notificações, conexões pessoais e as chaves de API que você criou",
+        "soleOrg": "Qualquer organização da qual você é o único membro. Nós a encerramos, como se um administrador a excluísse"
+      },
+      "keptTitle": "O que mantemos",
+      "kept": {
+        "history": "O histórico e as mensagens das indicações, exibidos como escritos por \"Usuário excluído\"",
+        "records": "Autorizações, termos de comissão, colocações e registros de auditoria, mantidos conforme exige a lei",
+        "ownership": "Candidatos e vagas sob sua responsabilidade passam para um administrador da organização"
+      },
+      "confirmLabel": "Para confirmar, digite seu e-mail: {email}",
+      "cancel": "Cancelar",
+      "confirm": "Excluir conta definitivamente",
+      "deleting": "Excluindo…"
+    },
+    "errors": {
+      "confirm_mismatch": "O e-mail não corresponde ao seu e-mail de acesso. Confira e tente de novo.",
+      "last_admin": "Você é o único administrador de uma organização com outros membros. Torne outro membro administrador da organização primeiro.",
+      "open_obligations": "Você é o único membro de uma organização que ainda tem indicações, colocações ou disputas em andamento.",
+      "platform_admin": "Admins da plataforma não podem excluir a própria conta.",
+      "unknown": "Não foi possível excluir sua conta. Tente de novo em instantes."
+    }
+  }
 }

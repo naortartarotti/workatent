@@ -49,8 +49,10 @@ export function NewJobFlow({
   ai = false,
   terms,
   network,
+  defaultCountry,
 }: {
   terms: TermsFormContext;
+  defaultCountry?: string;
   network?: JobNetworkState;
   ai?: boolean;
   title: string;
@@ -109,6 +111,7 @@ export function NewJobFlow({
             actionsTarget={actionsSlot}
             terms={terms}
             network={network}
+            defaultCountry={defaultCountry}
           />
         </div>
       </div>
@@ -179,7 +182,7 @@ function JobImport({
     const count = result.filled.filter((k) => k !== "description").length;
     return (
       <Panel className="flex flex-wrap items-center gap-4 border-success/30 bg-success-soft/50 p-5">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-success text-white dark:text-black">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-success text-on-solid">
           <CheckCircle2 className="size-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1" role="status">

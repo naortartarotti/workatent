@@ -2,134 +2,299 @@
 
 import { ActionForm } from "@/components/shared/action-form";
 
-import { Fragment, useActionState, useEffect, useRef, useTransition, type ReactNode } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Fragment, useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
-import { Download, FileText, Loader2, Mail } from "lucide-react";
+import { ArrowRight, BadgeCheck, Download, FileText, Flag, KanbanSquare, Loader2, Mail, MessageCircleQuestion, MoreHorizontal, Trophy, Unlock, X, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
 import { FormMessage } from "@/components/shared/form-message";
 import { SubmitButton } from "@/components/shared/submit-button";
 import type { REFERRAL_STATUS } from "@/lib/labels";
-import { useFormatter, useT } from "@/i18n/client";
-import { WithdrawDialog } from "./release-dialogs";
-import { getReferralDocumentUrl, resendCandidateRequest, sendReferralMessage, transitionReferral } from "../actions";
+import { useT } from "@/i18n/client";
+import { ReleaseDialog, WithdrawDialog } from "./release-dialogs";
+import { ClaimForm, type ClaimContext } from "./claim-dialog";
+import { ReportHireDialog, type HireDialogState } from "./report-hire-dialog";
+import type { ReferralTerms } from "./referral-terms";
+import { DeclineDialog, InfoDialog, chipReasonText } from "./review-queue";
+import { getReferralDocumentUrl, resendCandidateRequest, reviewReferral, sendReferralMessage, transitionReferral } from "../actions";
 
 /** Statuses with a button label in `referrals.actions.<status>`. */
 const ACTION_STATUSES = ["under_review", "accepted", "declined", "info_requested", "withdrawn", "interviewing", "offer", "rejected", "cancelled"] as const;
 type ActionStatus = (typeof ACTION_STATUSES)[number];
 const hasActionLabel = (s: string): s is ActionStatus => (ACTION_STATUSES as readonly string[]).includes(s);
 
+/** Moves that end the referral: always in the menu, after a separator, never the primary button. */
 const NEGATIVE = new Set(["declined", "withdrawn", "rejected", "cancelled"]);
-/** Intermediate steps that never get the primary style, so each bar has at most one main action. */
-const SECONDARY = new Set(["under_review", "info_requested"]);
-/** Left to right: negative, secondary, then the main action (same order as the review panel). */
-const rank = (to: string) => (NEGATIVE.has(to) ? 0 : SECONDARY.has(to) ? 1 : 2);
 
-export function TransitionButtons({
+/**
+ * What the one primary button does, decided on the server from the viewer's side and the status
+ * (`to:<status>` = that transition). `null` = nothing moves it forward for this viewer right now.
+ */
+export type PrimaryAction = "agreement" | "resend" | "recordHire" | "reportHire" | `to:${string}` | null;
+
+type Transition = { to_status: keyof typeof REFERRAL_STATUS; requires_reason: boolean; requires_active_agreement: boolean };
+type DialogState =
+  | { kind: "decline" }
+  | { kind: "close"; to: string; label: string }
+  | { kind: "info" }
+  | { kind: "note"; to: string; label: string }
+  | { kind: "withdraw" }
+  | { kind: "release" }
+  | { kind: "claim" }
+  | { kind: "recordHire" }
+  | null;
+
+/**
+ * The referral page's next-step actions (AC-1): exactly one primary button, everything else in "More actions"
+ * (destructive moves last). Which actions exist is decided on the server exactly as before; this only lays them out.
+ */
+export function ReferralActionBar({
   orgSlug,
   referralId,
   version,
-  transitions,
   side,
   status,
+  transitions,
+  primary,
+  agreement,
+  resend,
   withdraw,
-  afterNegative,
+  release,
+  claim,
+  recordHire,
+  reportHire,
+  pipelineHref,
 }: {
   orgSlug: string;
   referralId: string;
   version: number;
-  transitions: { to_status: keyof typeof REFERRAL_STATUS; requires_reason: boolean; requires_active_agreement: boolean }[];
   side: "source" | "target";
   status: string;
-  /**
-   * Sourcing side, N1 (BR-25): `canRelease` = the three release guards hold, so Withdraw opens the
-   * dialog with the release option; `counts` = the referral still holds first position.
-   */
+  /** Allowed transitions for this viewer (empty when the pipeline is locked to its owner). */
+  transitions: Transition[];
+  primary: PrimaryAction;
+  /** Confirm-split dialog (sourcing side, agreement pending): always the primary when present. */
+  agreement?: ReactNode;
+  /** Resend the candidate's confirmation email (awaiting candidate). */
+  resend?: boolean;
+  /** Sourcing side, N1 (BR-25): release option inside Withdraw when its guards hold; `counts` = still first. */
   withdraw?: { canRelease: boolean; counts: boolean; partner: string; ownershipUntil: string };
-  /** Extra negative action ranked right after the negative transitions (e.g. File objection). */
-  afterNegative?: ReactNode;
+  /** Release later, on a closed referral (`can_release`). */
+  release?: { partner: string; ownershipUntil: string } | null;
+  /** Hiring side: prior-presentation objection (also offered inside the Decline dialog). */
+  claim?: ClaimContext | null;
+  /** Hiring side: record the hire (E1). */
+  recordHire?: { hire: HireDialogState; terms: ReferralTerms | null; partner: string; defaultCurrency: string } | null;
+  /** Sourcing side: the Report a hire dialog (opened via `?reportHire=1` when it isn't the primary). */
+  reportHire?: { node: ReactNode; href: string } | null;
+  pipelineHref?: string | null;
 }) {
   const t = useT("referrals");
-  const f = useFormatter();
+  const tp = useT("pipeline");
+  const router = useRouter();
   const [pending, start] = useTransition();
-  const run = (to: string, reason = "") =>
-    transitionReferral(orgSlug, { referralId, to, reason, version }).then((r) => {
-      if (!r.ok) toast.error(r.error);
-      // "Keeps first position until {date}" only when it's true (spec §5.2 note); otherwise the usual toast.
-      if (r.ok && to === "withdrawn" && withdraw?.counts) return { ...r, message: t("success.withdrawn", { date: f.date(withdraw.ownershipUntil) }) };
-      return r;
-    });
-  const sorted = [...transitions].sort((a, b) => rank(a.to_status) - rank(b.to_status));
-  const lastNegative = sorted.findLastIndex((tr) => NEGATIVE.has(tr.to_status));
-  // Below `sm` each button is full width and the bar stacks negative → secondary → primary (S2-i).
-  const mobile = "min-h-11 w-full sm:min-h-0 sm:w-auto";
-  return (
-    <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-      {lastNegative < 0 ? afterNegative : null}
-      {sorted.map((tr, i) => {
-        const label =
-          side === "source" && tr.to_status === "under_review" && status === "info_requested"
-            ? t("actions.markInfoProvided")
-            : hasActionLabel(tr.to_status) ? t(`actions.${tr.to_status}`) : tr.to_status;
-        const slot = i === lastNegative ? afterNegative : null;
-        if (tr.to_status === "withdrawn" && side === "source" && withdraw?.canRelease) {
-          return (
-            <Fragment key={tr.to_status}>
-              <WithdrawDialog orgSlug={orgSlug} referralId={referralId} version={version} partner={withdraw.partner} ownershipUntil={withdraw.ownershipUntil} label={label} />
-              {slot}
-            </Fragment>
-          );
-        }
-        if (tr.requires_reason) {
-          return (
-            <Fragment key={tr.to_status}>
-            <ConfirmDialog
-              trigger={<Button variant={NEGATIVE.has(tr.to_status) ? "outline" : "secondary"} className={mobile}>{label}</Button>}
-              title={t("actions.confirmTitle", { label })}
-              description={tr.to_status === "declined" ? t("actions.declineHint") : t("actions.noteHint")}
-              confirmLabel={label}
-              destructive={NEGATIVE.has(tr.to_status)}
-              reasonLabel={tr.to_status === "info_requested" ? t("actions.infoQuestion") : t("actions.reason")}
-              reasonRequired
-              onConfirm={(reason) => run(tr.to_status, reason)}
-            />
-            {slot}
-            </Fragment>
-          );
-        }
-        return (
-          <Fragment key={tr.to_status}>
-          <Button className={mobile} variant={SECONDARY.has(tr.to_status) && !(side === "source" && status === "info_requested") ? "secondary" : "default"} disabled={pending} onClick={() => start(async () => { const r = await run(tr.to_status); if (r.ok) toast.success(r.message ?? t("actions.updated")); })}>
-            {label}
-          </Button>
-          {slot}
-          </Fragment>
-        );
-      })}
-    </div>
-  );
-}
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const close = (o: boolean) => !o && setDialog(null);
 
-/** Emails the candidate a fresh confirmation link (the previous one stops working). */
-export function ResendCandidateButton({ orgSlug, referralId, primary }: { orgSlug: string; referralId: string; primary?: boolean }) {
-  const t = useT("referrals");
-  const [pending, start] = useTransition();
-  return (
-    <Button
-      variant={primary ? "default" : "secondary"}
-      disabled={pending}
-      onClick={() =>
-        start(async () => {
-          const r = await resendCandidateRequest(orgSlug, referralId);
-          if (r.ok) toast.success(r.message);
-          else toast.error(r.error);
-        })
-      }
-    >
+  const labelFor = (to: string) =>
+    side === "source" && to === "under_review" && status === "info_requested"
+      ? t("actions.markInfoProvided")
+      : hasActionLabel(to) ? t(`actions.${to}`) : to;
+
+  const runTransition = (to: string) =>
+    start(async () => {
+      const r = await transitionReferral(orgSlug, { referralId, to, reason: "", version });
+      if (r.ok) toast.success(r.message ?? t("actions.updated"));
+      else toast.error(r.error);
+    });
+  const runResend = () =>
+    start(async () => {
+      const r = await resendCandidateRequest(orgSlug, referralId);
+      if (r.ok) toast.success(r.message);
+      else toast.error(r.error);
+    });
+
+  /** One entry point for the primary button and the menu items. */
+  const activate = (tr: Transition) => {
+    const to = tr.to_status;
+    if (to === "withdrawn" && side === "source" && withdraw) return setDialog({ kind: "withdraw" });
+    if (to === "declined") return setDialog({ kind: "decline" });
+    if (to === "rejected" || to === "cancelled") return setDialog({ kind: "close", to, label: labelFor(to) });
+    if (to === "info_requested") return setDialog({ kind: "info" });
+    if (tr.requires_reason) return setDialog({ kind: "note", to, label: labelFor(to) });
+    runTransition(to);
+  };
+
+  const primaryTo = primary?.startsWith("to:") ? primary.slice(3) : null;
+  const primaryTransition = primaryTo ? transitions.find((tr) => tr.to_status === primaryTo) ?? null : null;
+  const mobile = "min-h-11 w-full sm:min-h-10 sm:w-auto";
+
+  // ---- Primary button
+  let primaryNode: ReactNode = null;
+  if (primary === "agreement" && agreement) primaryNode = agreement;
+  else if (primary === "resend" && resend) primaryNode = (
+    <Button className={mobile} disabled={pending} onClick={runResend}>
       {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Mail className="size-4" aria-hidden />}
       {pending ? t("detail.resending") : t("detail.resend")}
     </Button>
+  );
+  else if (primary === "recordHire" && recordHire) primaryNode = (
+    <ReportHireDialog orgSlug={orgSlug} referralId={referralId} hire={recordHire.hire} terms={recordHire.terms} partner={recordHire.partner} defaultCurrency={recordHire.defaultCurrency} />
+  );
+  else if (primary === "reportHire" && reportHire) primaryNode = reportHire.node;
+  else if (primaryTransition) primaryNode = (
+    <Button className={mobile} disabled={pending} onClick={() => activate(primaryTransition)}>
+      {labelFor(primaryTransition.to_status)}
+    </Button>
+  );
+
+  // ---- "More actions": neutral items first, then destructive ones after a separator.
+  type Item = { key: string; label: string; icon?: LucideIcon; destructive?: boolean; onSelect?: () => void; href?: string };
+  const items: Item[] = [];
+  const rest = transitions.filter((tr) => tr !== primaryTransition);
+  for (const tr of rest.filter((x) => !NEGATIVE.has(x.to_status))) {
+    items.push({ key: tr.to_status, label: labelFor(tr.to_status), icon: tr.to_status === "info_requested" ? MessageCircleQuestion : ArrowRight, onSelect: () => activate(tr) });
+  }
+  if (resend && primary !== "resend") items.push({ key: "resend", label: t("detail.resend"), icon: Mail, onSelect: runResend });
+  if (recordHire && primary !== "recordHire") items.push({ key: "recordHire", label: t("hire.trigger"), icon: Trophy, onSelect: () => setDialog({ kind: "recordHire" }) });
+  if (reportHire && primary !== "reportHire") items.push({ key: "reportHire", label: t("hireReport.trigger"), icon: BadgeCheck, href: reportHire.href });
+  if (pipelineHref) items.push({ key: "pipeline", label: tp("viewInPipeline"), icon: KanbanSquare, href: pipelineHref });
+  if (claim) items.push({ key: "claim", label: t("claim.trigger"), icon: Flag, onSelect: () => setDialog({ kind: "claim" }) });
+  for (const tr of rest.filter((x) => NEGATIVE.has(x.to_status))) {
+    items.push({ key: tr.to_status, label: labelFor(tr.to_status), icon: X, destructive: true, onSelect: () => activate(tr) });
+  }
+  if (release) items.push({ key: "release", label: t("release.trigger"), icon: Unlock, destructive: true, onSelect: () => setDialog({ kind: "release" }) });
+  const firstDestructive = items.findIndex((i) => i.destructive);
+
+  return (
+    <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+      {primaryNode}
+      {items.length ? (
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className={mobile} disabled={pending}>
+              <MoreHorizontal className="size-4" aria-hidden />
+              {t("detail.moreActions")}
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="min-w-56">
+            {items.map((i, n) => (
+              <Fragment key={i.key}>
+                {n === firstDestructive && n > 0 ? <DropdownMenuSeparator /> : null}
+                {i.href ? (
+                  <DropdownMenuItem asChild>
+                    <Link href={i.href} scroll={false}>{i.icon ? <i.icon className="size-4" aria-hidden /> : null}{i.label}</Link>
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem variant={i.destructive ? "destructive" : "default"} onSelect={i.onSelect}>
+                    {i.icon ? <i.icon className="size-4" aria-hidden /> : null}
+                    {i.label}
+                  </DropdownMenuItem>
+                )}
+              </Fragment>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      ) : null}
+      {/* Not the primary: the dialog stays mounted (it opens itself from `?reportHire=1`), its trigger hidden. */}
+      {reportHire && primary !== "reportHire" ? <div hidden>{reportHire.node}</div> : null}
+
+      {/* Dialogs opened from the menu (or the primary button). */}
+      <DeclineDialog
+        open={dialog?.kind === "decline"}
+        onOpenChange={close}
+        count={1}
+        claim={claim ?? null}
+        orgSlug={orgSlug}
+        onClaimFiled={() => router.refresh()}
+        // Same action and reason chips as the review queue (reviewReferral validates the code).
+        onConfirm={async (reasonCode, note) => {
+          const r = await reviewReferral(orgSlug, { referralId, to: "declined", reasonCode, note, version });
+          if (!r.ok) return toast.error(r.error), false;
+          toast.success(r.message ?? t("actions.updated"));
+          return true;
+        }}
+      />
+      <DeclineDialog
+        open={dialog?.kind === "close"}
+        onOpenChange={close}
+        count={1}
+        copy={dialog?.kind === "close" ? { title: t("actions.confirmTitle", { label: dialog.label }), description: tp("closeDialog.description"), confirmLabel: dialog.label } : undefined}
+        // transition_referral takes free text here: the chosen chip label (plus the note) is the reason.
+        onConfirm={async (code, note) => {
+          if (dialog?.kind !== "close") return false;
+          const r = await transitionReferral(orgSlug, { referralId, to: dialog.to, reason: chipReasonText(code, t(`declineReasons.${code}`), note), version });
+          if (!r.ok) return toast.error(r.error), false;
+          toast.success(r.message ?? t("actions.updated"));
+          return true;
+        }}
+      />
+      <InfoDialog
+        open={dialog?.kind === "info"}
+        onOpenChange={close}
+        onConfirm={async (note) => {
+          const r = await reviewReferral(orgSlug, { referralId, to: "info_requested", note, version });
+          if (!r.ok) return toast.error(r.error), false;
+          toast.success(r.message ?? t("actions.updated"));
+          return true;
+        }}
+      />
+      {dialog?.kind === "note" ? (
+        <ConfirmDialog
+          open
+          onOpenChange={close}
+          title={t("actions.confirmTitle", { label: dialog.label })}
+          description={t("actions.noteHint")}
+          confirmLabel={dialog.label}
+          reasonLabel={t("actions.reason")}
+          reasonRequired
+          onConfirm={(reason) => transitionReferral(orgSlug, { referralId, to: dialog.to, reason, version })}
+        />
+      ) : null}
+      {withdraw ? (
+        <WithdrawDialog
+          orgSlug={orgSlug}
+          referralId={referralId}
+          version={version}
+          partner={withdraw.partner}
+          ownershipUntil={withdraw.ownershipUntil}
+          canRelease={withdraw.canRelease}
+          counts={withdraw.counts}
+          open={dialog?.kind === "withdraw"}
+          onOpenChange={close}
+        />
+      ) : null}
+      {release ? (
+        <ReleaseDialog orgSlug={orgSlug} referralId={referralId} partner={release.partner} ownershipUntil={release.ownershipUntil} open={dialog?.kind === "release"} onOpenChange={close} />
+      ) : null}
+      {claim ? (
+        <Dialog open={dialog?.kind === "claim"} onOpenChange={close}>
+          <DialogContent className="flex max-h-[90dvh] flex-col gap-0 overflow-hidden rounded-3xl p-0 sm:max-w-lg">
+            {dialog?.kind === "claim" ? (
+              <ClaimForm orgSlug={orgSlug} ctx={claim} onCancel={() => setDialog(null)} onFiled={() => { setDialog(null); router.refresh(); }} />
+            ) : null}
+          </DialogContent>
+        </Dialog>
+      ) : null}
+      {recordHire && primary !== "recordHire" ? (
+        <ReportHireDialog
+          orgSlug={orgSlug}
+          referralId={referralId}
+          hire={recordHire.hire}
+          terms={recordHire.terms}
+          partner={recordHire.partner}
+          defaultCurrency={recordHire.defaultCurrency}
+          open={dialog?.kind === "recordHire"}
+          onOpenChange={close}
+          trigger={null}
+        />
+      ) : null}
+    </div>
   );
 }
 

@@ -220,6 +220,7 @@
       "active": "Ouvertes au jumelage dès leur arrivée."
     },
     "interval": "Vérifier les changements",
+    "advanced": "Options avancées",
     "foundJobs": {
       "one": "{count} poste trouvé",
       "other": "{count} postes trouvés"
@@ -314,6 +315,8 @@
     "dropHint": "Jusqu'à 5 Mo et 2 000 lignes",
     "columnsHint": "Les noms de colonnes en français, anglais, portugais ou espagnol sont reconnus.",
     "template": "Télécharger le modèle",
+    "reviewFirst": "Vous voulez vérifier chaque ligne avant l'enregistrement?",
+    "reviewFirstLink": "Utilisez l'importation de candidats",
     "result": "{created} nouveaux · {updated} mis à jour · {unchanged} inchangés · {failed} en erreur",
     "rowError": "Ligne {line} · {field} : {message}",
     "importing": "Importation…",

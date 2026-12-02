@@ -1,4 +1,5 @@
 import "server-only";
+import { EMAIL } from "@/styles/tokens/email";
 
 /**
  * One branded layout for every Workatent email (auth, invitations, candidate requests).
@@ -27,11 +28,11 @@ const escapeHtml = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 const para = (s: string) => escapeHtml(s).replace(/\n/g, "<br>");
 
-const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
-const INK = "#111111";
-const MUTED = "#666666";
-const SOFT = "#f4f4f5";
-const BRAND = "#f6d365";
+const FONT = EMAIL.font;
+const INK = EMAIL.ink;
+const MUTED = EMAIL.muted;
+const SOFT = EMAIL.soft;
+const BRAND = EMAIL.brand;
 
 const logo = `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
 <td style="width:22px;height:20px;background:${BRAND};border-radius:10px"></td>
@@ -60,7 +61,7 @@ ${c.details
     : "";
   const cta = c.cta
     ? `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:4px 0 24px"><tr><td style="background:${INK};border-radius:999px">
-<a href="${escapeHtml(c.cta.url)}" style="display:inline-block;padding:13px 24px;font:600 15px ${FONT};color:#ffffff;text-decoration:none;border-radius:999px">${escapeHtml(c.cta.label)}</a>
+<a href="${escapeHtml(c.cta.url)}" style="display:inline-block;padding:13px 24px;font:600 15px ${FONT};color:${EMAIL.onInk};text-decoration:none;border-radius:999px">${escapeHtml(c.cta.label)}</a>
 </td></tr></table>`
     : "";
   const note = c.note ? `<p style="margin:0 0 16px;font:13px/1.5 ${FONT};color:${MUTED}">${para(c.note)}</p>` : "";
@@ -70,19 +71,19 @@ ${c.details
 
   const html = `<!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(c.heading)}</title></head>
-<body style="margin:0;padding:0;background:#f6f6f7">
+<body style="margin:0;padding:0;background:${EMAIL.canvas}">
 ${c.preheader ? `<div style="display:none;max-height:0;overflow:hidden;opacity:0">${escapeHtml(c.preheader)}</div>` : ""}
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f6f6f7"><tr><td align="center" style="padding:32px 16px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${EMAIL.canvas}"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
 <tr><td style="padding:0 4px 20px">${logo}</td></tr>
-<tr><td style="background:#ffffff;border:1px solid #ececee;border-radius:20px;overflow:hidden">
-<div style="height:6px;background:linear-gradient(90deg,#cfe0f3,#e6dcf5,${BRAND})"></div>
+<tr><td style="background:${EMAIL.surface};border:1px solid ${EMAIL.border};border-radius:20px;overflow:hidden">
+<div style="height:6px;background:linear-gradient(90deg,${EMAIL.ribbonStart},${EMAIL.ribbonMid},${BRAND})"></div>
 <div style="padding:32px 32px 28px">
 <h1 style="margin:0 0 16px;font:600 22px/1.3 ${FONT};color:${INK};letter-spacing:-0.3px">${escapeHtml(c.heading)}</h1>
-${c.paragraphs.map((p) => `<p style="margin:0 0 16px;font:15px/1.6 ${FONT};color:#333333">${para(p)}</p>`).join("\n")}
+${c.paragraphs.map((p) => `<p style="margin:0 0 16px;font:15px/1.6 ${FONT};color:${EMAIL.body}">${para(p)}</p>`).join("\n")}
 ${details}${code}${quote}${cta}${note}${fallback}
 </div></td></tr>
-<tr><td style="padding:20px 8px 0;font:12px/1.5 ${FONT};color:#8a8a8f;text-align:center">${escapeHtml(c.chrome.footer)}<br>Workatent</td></tr>
+<tr><td style="padding:20px 8px 0;font:12px/1.5 ${FONT};color:${EMAIL.subtle};text-align:center">${escapeHtml(c.chrome.footer)}<br>Workatent</td></tr>
 </table></td></tr></table></body></html>`;
 
   const text = [

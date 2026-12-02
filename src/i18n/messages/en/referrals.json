@@ -1,5 +1,9 @@
 {
   "title": "Referrals",
+  "search": {
+    "placeholder": "Search by candidate, job or partner",
+    "label": "Search referrals"
+  },
   "description": "Track every referral from submission to hire: candidates you sent to partner jobs, and candidates partners sent to yours.",
   "directionNav": "Referral direction",
   "tabs": {
@@ -11,8 +15,8 @@
   "empty": {
     "sent": {
       "title": "No referrals sent yet",
-      "description": "When a partner job fits one of your candidates, submit them from Suggestions. You'll follow their progress here.",
-      "action": "View suggestions"
+      "description": "When a partner job fits one of your candidates, submit them from Matches. You'll follow their progress here.",
+      "action": "View matches"
     },
     "received": {
       "title": "No referrals received yet",
@@ -41,7 +45,11 @@
     "revoked": "The candidate's sharing authorization was revoked on {date}.",
     "revokedTarget": "The shared profile and documents are no longer available to you.",
     "revokedSource": "The partner no longer has access to the shared profile or documents.",
-    "guidanceTarget": "Review the approved profile, then decide. Feedback must be job-related and non-discriminatory.",
+    "moreActions": "More actions",
+    "moreNotices": {
+      "one": "{count} more notice",
+      "other": "{count} more notices"
+    },
     "guidanceSource": "Keep the partner updated. Withdrawing stops their access to further documents.",
     "openCandidate": "Open candidate record",
     "approvedProfile": "Shared profile",
@@ -105,6 +113,13 @@
     },
     "next": {
       "yourMove": "Your move",
+      "do": {
+        "agreement": "Confirm the split so {partner} can move forward.",
+        "review": "Review the profile, then accept or decline.",
+        "interviewing": "Move to interviewing once interviews start.",
+        "offer": "Record the offer when the client makes one.",
+        "recordHire": "Record the hire once the candidate signs."
+      },
       "waiting": "Waiting on {partner}",
       "waitingBody": "You'll be notified as soon as they update this referral.",
       "infoRequested": "{partner} asked for more information",
@@ -176,9 +191,7 @@
     "cancelled": "Cancel referral",
     "markInfoProvided": "Mark information provided",
     "confirmTitle": "{label}?",
-    "declineHint": "Share job-related, non-discriminatory feedback. It will be visible to the partner recruiter.",
     "noteHint": "Your note is recorded in the referral timeline and visible to the partner.",
-    "infoQuestion": "What information do you need?",
     "reason": "Reason",
     "updated": "Updated"
   },
@@ -230,9 +243,9 @@
       "otherRoleTitle": "Enter the job title (120 characters or fewer)"
     },
     "anyStatusNote": "This referral's status is {status}. You can still record the hire: the referral's terms apply.",
-    "acceptedOn": "Offer accepted on",
-    "acceptanceUnknown": "I don't know the acceptance date",
-    "startUsedForTiming": "We'll use the start date to check the timing.",
+    "acceptedOn": "Offer accepted on (optional)",
+    "acceptedOnHint": "Leave it empty if you don't know. We'll use the start date.",
+    "startFromReport": "From {partner}'s report (around {month}). Adjust if needed.",
     "roleGroup": "Role hired into",
     "roleThisJob": "This job: {job}",
     "roleOther": "Another role at this client",
@@ -303,10 +316,10 @@
     "submit": "Submit candidate",
     "authMethod": "How the candidate authorizes",
     "methodEmail": "Ask the candidate to confirm by email",
-    "methodEmailHint": "We email a private link to {email}. The referral stays “Awaiting candidate approval” and is delivered to {partner} automatically once they confirm. Through the link, the candidate can also update their own profile.",
+    "methodEmailHint": "We email {email} a private link. Once they confirm, the referral goes to {partner} automatically.",
     "methodEmailMissing": "No email on the candidate's profile. Add one to ask for confirmation.",
     "methodRecorded": "I already have the candidate's authorization",
-    "methodRecordedHint": "Record how and when the candidate authorized it (e.g. by phone). Workatent uses the candidate's contact details to check for duplicate referrals.",
+    "methodRecordedHint": "Record how and when the candidate authorized it (e.g. by phone).",
     "duplicateCheckNote": "Workatent checks the candidate's contact details to make sure they weren't already presented to {partner} for this client.",
     "identifierRequired": {
       "title": "Add contact details to submit",
@@ -356,7 +369,7 @@
     "noteTooLong": "Keep the note to 500 characters or fewer"
   },
   "errors": {
-    "opportunityGone": "This opportunity is no longer available.",
+    "opportunityGone": "This match is no longer available.",
     "notFound": "Referral not found.",
     "candidateEmailFailed": "We couldn't email the candidate. Try again in a few minutes.",
     "emailNotConfigured": "Email delivery is not configured in this environment."
@@ -514,15 +527,15 @@
   "pages": {
     "received": {
       "title": "Referrals received",
-      "description": "Candidates partner recruiters submitted to your open jobs. Review each one and move them forward or decline."
+      "description": "Candidates partners sent to your open jobs. Accept or decline each one."
     },
     "sent": {
       "title": "Referrals sent",
-      "description": "Your candidates submitted to partner recruiters' jobs, from submission to hire."
+      "description": "Your candidates in partners' jobs, from submission to hire."
     },
     "pipeline": {
       "title": "Pipeline",
-      "description": "Move accepted candidates through your hiring process, from acceptance to hire."
+      "description": "Move accepted candidates toward the hire."
     }
   },
   "sent": {
@@ -559,7 +572,7 @@
     "contact": "Contact",
     "documents": "Documents",
     "sharingCount": "Sharing {count} of {total} fields",
-    "shareHint": "Use the eye on each section to share or hide it. Only what's shared is copied into the shared profile.",
+    "shareHint": "Only what you share is copied into the shared profile.",
     "noSummary": "No summary on file.",
     "noExperience": "No work history on file.",
     "noContact": "No contact details on file.",
@@ -581,7 +594,35 @@
     "availableFrom": "Available {date}",
     "restrictedHold": "You can't submit referrals while your organization is on a network hold.",
     "restrictedRules": "You can't submit referrals until an organization admin accepts the current Network Rules.",
-    "userMustAccept": "Accept Network Rules {label} to submit referrals."
+    "userMustAccept": "Accept Network Rules {label} to submit referrals.",
+    "shareGroups": {
+      "title": "What you share",
+      "profile": "Profile",
+      "preferences": "Preferences",
+      "identity": "Identity"
+    },
+    "lastSelection": "Using your last selection",
+    "resetDefault": "Reset to default",
+    "showFewer": "Show fewer",
+    "termsFee": "Fee: {fee}",
+    "termsShow": "Show full terms",
+    "termsHide": "Hide full terms",
+    "legalBasisValue": "Legal basis: {basis}",
+    "change": "Change",
+    "changeLegalBasis": "Change legal basis",
+    "moreDetails": "Details",
+    "bar": {
+      "fields": {
+        "one": "{count} field",
+        "other": "{count} fields"
+      },
+      "documents": {
+        "one": "{count} document",
+        "other": "{count} documents"
+      },
+      "byEmail": "candidate confirms by email",
+      "recorded": "authorization on file"
+    }
   },
   "duplicate": {
     "pendingTitle": "This candidate may already be in process with {partner}",
@@ -591,7 +632,7 @@
     "stopTitle": "Candidate already presented",
     "message": "This candidate has already been presented to {partner} for this client, so this referral can't be submitted. This rule only decides which referral counts for the commission. It doesn't stop {partner} from hiring the candidate.",
     "stopNext": "Nothing was sent to the candidate or to {partner}.",
-    "backToOpportunities": "Back to suggestions",
+    "backToOpportunities": "Back to matches",
     "supportBefore": "Think this is a mistake?",
     "supportLink": "Contact Workatent support",
     "supportAfter": "and give reference {reference}.",
@@ -599,23 +640,24 @@
   },
   "withdraw": {
     "title": "Withdraw this referral?",
-    "description": "{partner} is notified. Withdrawing doesn't give up your first position: until {date}, no other partner can submit this candidate to {partner} for this client through Workatent.",
+    "description": "{partner} is notified. You keep first position for this client until {date}.",
+    "descriptionPlain": "{partner} is notified.",
     "release": "Also release this candidate for this client",
-    "releaseHint": "Other partners can then submit this candidate to {partner} for this client. This referral gives up its first position.",
+    "releaseHint": "Other partners can then submit this candidate to {partner} for this client.",
     "confirm": "Withdraw",
     "continue": "Continue",
     "releaseConfirmTitle": "Release this candidate for this client?",
-    "releaseConfirmDescription": "Your referral will be withdrawn and give up its first position. Other partners can then submit this candidate to {partner} for this client. You can't undo this.",
+    "releaseConfirmDescription": "You give up first position for good, and other partners can submit this candidate to {partner}. You can't undo this.",
     "releaseConfirm": "Withdraw and release",
     "back": "Back"
   },
   "release": {
     "trigger": "Release candidate",
     "title": "Release this candidate for this client?",
-    "description": "This referral is closed but still holds first position for this client until {date}. If you release the candidate, other partners can submit them to {partner} for this client.",
+    "description": "You hold first position until {date}. Releasing lets other partners submit this candidate to {partner}.",
     "continue": "Continue",
     "confirmTitle": "Release permanently?",
-    "confirmDescription": "This referral gives up its first position for this client for good. {partner} isn't notified. You can't undo this.",
+    "confirmDescription": "You give up first position for good. {partner} isn't notified. You can't undo this.",
     "back": "Back",
     "confirm": "Release permanently"
   },
@@ -629,10 +671,9 @@
     "evidenceFileHint": "An ATS export, or an email saved as PDF or image, that shows the candidate in process with this client.",
     "evidenceReferral": "Use an earlier Workatent referral",
     "evidenceReferralHint": "A referral you received for this job or this client before this one.",
-    "evidenceReferralNone": "No earlier referral for this job or client can be used.",
     "files": "Files",
     "filesHint": "PDF, PNG or JPEG. Up to 5 files, 10 MB each.",
-    "uploadDeadline": "Objection deadline: {when} ET · {left}. Files must finish processing and the objection must be filed by then.",
+    "filesDeadlineRule": "Files must finish processing, and the objection must be filed, before the deadline.",
     "addFiles": "Add files",
     "addMoreFiles": "Add more files",
     "removeFileAria": "Remove {name}",
@@ -775,17 +816,19 @@
       "linkHint": "Starts with https://. Only Workatent admins see it.",
       "add": "Add another item",
       "remove": "Remove item {n}",
-      "legend": "Item {n}"
+      "legend": "Item {n}",
+      "attach": "Attach a file",
+      "more": "More details"
     },
     "employer": "Employer, as you know it",
-    "employerHint": "{partner} reads this.",
     "startMonth": "Approximate start",
     "role": "Role, if known",
     "learnedVia": "How you learned of it",
     "evidence": "Evidence",
     "evidenceHint": "Add at least one dated item.",
     "weightHint": "A screenshot with no link or date is accepted, but it counts for less.",
-    "files": "Files (optional)",
+    "evidenceHelp": "What counts as evidence?",
+    "evidenceCounts": "A message from the candidate, a company announcement, a profile change or a third party's word. Give each item the date it shows.",
     "filesHint": "PDF, PNG or JPEG. Up to 5 files, 10 MB each. Only Workatent admins see them. {partner} sees when each was uploaded and its SHA-256.",
     "statement": "Statement",
     "statementHint": "What you know and how you know it. {partner} reads this. 20–2000 characters.",
@@ -895,5 +938,6 @@
     "files": "Evidence",
     "attestation": "I confirm this evidence is genuine (Network Rules 4.8).",
     "submit": "Send evidence"
-  }
+  },
+  "closedOrg": "Closed"
 }

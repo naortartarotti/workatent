@@ -59,8 +59,7 @@ export function HireResultHost() {
         </DialogHeader>
         {result ? (
           <div className="px-6 pb-4">
-            <Alert role="status" className="rounded-2xl border-success/30 bg-success-soft text-success">
-              <CheckCircle2 aria-hidden />
+            <Alert role="status" tone="success" icon={CheckCircle2}>
               <AlertTitle ref={titleRef} tabIndex={-1} className="line-clamp-none whitespace-normal text-pretty outline-none">{t("hire.recordOnlyTitle")}</AlertTitle>
               <AlertDescription className="text-foreground">
                 {result.noSplitReason === "released" ? t("hire.recordOnlyResult") : t("hire.noAgreementResult", { partner: result.partner })}

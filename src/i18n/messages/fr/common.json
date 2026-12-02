@@ -76,5 +76,11 @@
     "mine": "Les miens"
   },
   "imported": "Importé",
-  "charCount": "{count} caractères sur {max}"
+  "charCount": "{count} caractères sur {max}",
+  "deletedUser": "Utilisateur supprimé",
+  "search": {
+    "clear": "Effacer la recherche",
+    "noResultsTitle": "Aucun résultat",
+    "noResultsBody": "Rien ne correspond à « {q} ». Vérifiez l'orthographe ou essayez un terme plus court."
+  }
 }

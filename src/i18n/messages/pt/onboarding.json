@@ -1,26 +1,10 @@
 {
   "metaTitle": "Configure sua organização",
   "footer": "Vai entrar em uma equipe existente? Abra o link de convite que o administrador da sua organização enviou.",
-  "steps": {
-    "workspace": "Organização",
-    "profile": "Seu perfil",
-    "review": "Revisão",
-    "rules": "Regras da rede"
-  },
-  "progress": "Progresso da configuração",
-  "stepCompleted": "{label} (concluída, voltar)",
-  "stepCurrent": "{label} (atual)",
-  "stepStatus": "Etapa {current} de {total}: {label}",
   "titles": {
-    "workspace": "Dê um nome à sua organização",
-    "workspaceDescription": "Candidatos e vagas pertencem a esta organização e nunca ficam visíveis para outras organizações.",
-    "profile": "Seu perfil de recrutador",
-    "profileDescription": "Os parceiros veem isto quando vocês colaboram em uma indicação. É opcional; você pode preencher depois.",
-    "review": "Tudo pronto?",
-    "reviewDescription": "Confira os detalhes abaixo e depois crie sua organização.",
     "company": "Configure sua organização",
     "companyNamed": "Boas-vindas, {name}! Configure sua organização",
-    "companyDescription": "Esta é a sua agência ou empresa de recrutamento no Workatent. Seus recrutadores entram por convite, e os candidatos e vagas dela nunca ficam visíveis para outras organizações.",
+    "companyDescription": "Dê um nome à sua agência e aceite as Regras da rede. Seus candidatos e vagas ficam privados.",
     "rules": "Aceite as Regras da rede",
     "rulesDescription": "Toda organização aceita estas regras para entrar na rede, assim como cada membro."
   },
@@ -32,8 +16,9 @@
     "currency": "Moeda padrão",
     "currencyHint": "Usada para honorários e comissões. Cada contratação ainda pode usar sua própria moeda.",
     "country": "País",
-    "countryHint": "Onde sua organização está sediada.",
-    "countryPlaceholder": "Escolha um país"
+    "countryPlaceholder": "Escolha um país",
+    "derived": "Endereço do workspace: {url} · Moeda: {currency}",
+    "yourOrganization": "sua organização"
   },
   "profile": {
     "headline": "Título",
@@ -41,8 +26,7 @@
     "headlinePlaceholder": "ex.: Recrutador de tecnologia para scale-ups canadenses",
     "specialties": "Especialidades",
     "regions": "Regiões em que você recruta",
-    "tagPlaceholder": "Digite e pressione Enter",
-    "skip": "Pular por enquanto"
+    "tagPlaceholder": "Digite e pressione Enter"
   },
   "suggestions": {
     "specialties": {
@@ -66,16 +50,6 @@
     }
   },
   "review": {
-    "workspace": "Organização",
-    "profile": "Perfil",
-    "editWorkspace": "Editar organização",
-    "editProfile": "Editar perfil",
-    "noTags": "Nenhuma especialidade ou região ainda",
-    "notFilled": "Ainda não preenchido",
-    "protectionTitle": "Como seus dados são protegidos",
-    "protectionPrivate": "Seus candidatos e vagas permanecem privados nesta organização.",
-    "protectionAnonymized": "Os parceiros nunca navegam pelo seu banco de candidatos. Eles veem apenas contagens anonimizadas de correspondências.",
-    "protectionConsent": "Você escolhe exatamente o que compartilhar, em cada indicação, com a autorização do candidato.",
     "creating": "Criando organização…",
     "create": "Criar organização",
     "rules": "Regras da rede",
@@ -119,5 +93,8 @@
     "subtitle": "Você está conectado como {email}. O convite precisa corresponder a este endereço de e-mail.",
     "joining": "Entrando…",
     "accept": "Aceitar convite"
+  },
+  "steps": {
+    "rules": "Regras da rede"
   }
 }

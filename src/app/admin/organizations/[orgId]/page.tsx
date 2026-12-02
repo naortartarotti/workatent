@@ -9,6 +9,7 @@ import { StatusPill } from "@/components/shared/status-pill";
 import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { Button } from "@/components/ui/button";
 import { getFormatter, getGlobalT, getT } from "@/i18n/server";
+import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getOrgConductFile } from "@/features/network-rules/admin-queries";
 import { OrgSanctionActions, OrgStandingLine, OrgStandingPanels, OrgStandingPills, type OrgConductFile } from "@/features/network-rules/components/admin-org-standing";
 
@@ -117,30 +118,30 @@ export default async function AdminOrganizationPage({ params }: PageProps<"/admi
 
       <Panel className="overflow-x-auto p-0">
         <div className="px-5 pt-5"><SectionTitle>{t("orgDetail.members", { count: String(members.data?.length ?? 0) })}</SectionTitle></div>
-        <table className="w-full min-w-[640px] text-sm">
-          <caption className="sr-only">{t("orgDetail.membersCaption")}</caption>
-          <thead>
-            <tr className="border-b border-border text-left text-muted-foreground">
-              <th scope="col" className="px-5 py-3 font-medium">{t("users.name")}</th>
-              <th scope="col" className="px-5 py-3 font-medium">{t("orgDetail.role")}</th>
-              <th scope="col" className="px-5 py-3 font-medium">{t("orgDetail.joined")}</th>
-              <th scope="col" className="px-5 py-3 font-medium">{t("orgs.status")}</th>
-            </tr>
-          </thead>
-          <tbody>
+        <Table variant="panel" stackOnMobile className="sm:min-w-[640px]">
+          <TableCaption className="sr-only">{t("orgDetail.membersCaption")}</TableCaption>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">{t("users.name")}</TableHead>
+              <TableHead scope="col">{t("orgDetail.role")}</TableHead>
+              <TableHead scope="col">{t("orgDetail.joined")}</TableHead>
+              <TableHead scope="col">{t("orgs.status")}</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {(members.data ?? []).map((m) => (
-              <tr key={m.id} className="border-b border-border/60 last:border-0">
-                <td className="px-5 py-3">
+              <TableRow key={m.id}>
+                <TableCell>
                   <span className="block font-medium">{m.user?.full_name || "—"}</span>
                   <span className="block text-xs text-muted-foreground">{m.user?.email}</span>
-                </td>
-                <td className="px-5 py-3 text-muted-foreground">{tg(`labels.role.${m.role}`)}</td>
-                <td className="px-5 py-3 text-muted-foreground">{f.date(m.created_at)}</td>
-                <td className="px-5 py-3">{m.status === "active" ? <StatusPill tone="success" label={t("orgs.active")} /> : <StatusPill tone="neutral" label={t("orgDetail.memberSuspended")} />}</td>
-              </tr>
+                </TableCell>
+                <TableCell data-label={t("orgDetail.role")} className="text-muted-foreground">{tg(`labels.role.${m.role}`)}</TableCell>
+                <TableCell data-label={t("orgDetail.joined")} className="text-muted-foreground">{f.date(m.created_at)}</TableCell>
+                <TableCell data-label={t("orgs.status")}>{m.status === "active" ? <StatusPill tone="success" label={t("orgs.active")} /> : <StatusPill tone="neutral" label={t("orgDetail.memberSuspended")} />}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </Panel>
 
       <Panel className="overflow-x-auto p-0">
@@ -148,32 +149,32 @@ export default async function AdminOrganizationPage({ params }: PageProps<"/admi
         {(placements.data ?? []).length === 0 ? (
           <p className="px-5 pb-5 text-sm text-muted-foreground">{t("orgDetail.noPlacements")}</p>
         ) : (
-          <table className="w-full min-w-[640px] text-sm">
-            <caption className="sr-only">{t("orgDetail.placements")}</caption>
-            <thead>
-              <tr className="border-b border-border text-left text-muted-foreground">
-                <th scope="col" className="px-5 py-3 font-medium">{t("orgDetail.side")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("orgDetail.partner")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("orgDetail.fee")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("orgDetail.start")}</th>
-                <th scope="col" className="px-5 py-3 font-medium">{t("orgs.status")}</th>
-              </tr>
-            </thead>
-            <tbody>
+          <Table variant="panel" stackOnMobile className="sm:min-w-[640px]">
+            <TableCaption className="sr-only">{t("orgDetail.placements")}</TableCaption>
+            <TableHeader>
+              <TableRow>
+                <TableHead scope="col">{t("orgDetail.side")}</TableHead>
+                <TableHead scope="col">{t("orgDetail.partner")}</TableHead>
+                <TableHead scope="col">{t("orgDetail.fee")}</TableHead>
+                <TableHead scope="col">{t("orgDetail.start")}</TableHead>
+                <TableHead scope="col">{t("orgs.status")}</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
               {placements.data!.map((p) => {
                 const sourcing = p.source_org_id === o.id;
                 return (
-                  <tr key={p.id} className="border-b border-border/60 last:border-0">
-                    <td className="px-5 py-3">{sourcing ? t("orgDetail.sourcing") : t("orgDetail.jobOwner")}</td>
-                    <td className="px-5 py-3 text-muted-foreground">{(sourcing ? p.target?.name : p.source?.name) ?? "—"}</td>
-                    <td className="px-5 py-3 tabular-nums">{f.money(p.contracted_fee_minor, p.currency ?? "")}</td>
-                    <td className="px-5 py-3 text-muted-foreground">{p.start_date ? f.date(p.start_date) : "—"}</td>
-                    <td className="px-5 py-3">{tg(`labels.placementStatus.${p.status}`)}</td>
-                  </tr>
+                  <TableRow key={p.id}>
+                    <TableCell>{sourcing ? t("orgDetail.sourcing") : t("orgDetail.jobOwner")}</TableCell>
+                    <TableCell data-label={t("orgDetail.partner")} className="text-muted-foreground">{(sourcing ? p.target?.name : p.source?.name) ?? "—"}</TableCell>
+                    <TableCell data-label={t("orgDetail.fee")} className="tabular-nums">{f.money(p.contracted_fee_minor, p.currency ?? "")}</TableCell>
+                    <TableCell data-label={t("orgDetail.start")} className="text-muted-foreground">{p.start_date ? f.date(p.start_date) : "—"}</TableCell>
+                    <TableCell data-label={t("orgs.status")}>{tg(`labels.placementStatus.${p.status}`)}</TableCell>
+                  </TableRow>
                 );
               })}
-            </tbody>
-          </table>
+            </TableBody>
+          </Table>
         )}
       </Panel>
     </div>

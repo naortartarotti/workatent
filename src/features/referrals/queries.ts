@@ -2,12 +2,13 @@ import "server-only";
 import type { RequestContext } from "@/server/auth/context";
 import { expectedShare } from "./terms";
 import { BUCKETS, BUCKET_KEYS, PAGE_SIZE, PENDING, type Bucket, type QueueSort } from "./review";
+import { searchTerm, isPastLastPage } from "@/lib/search";
 
 export async function listReferrals(ctx: RequestContext, side: "sent" | "received") {
   const col = side === "sent" ? "source_org_id" : "target_org_id";
   const { data, error } = await ctx.db
     .from("referrals")
-    .select("id, status, job_title_snapshot, candidate_label, submitted_at, updated_at, source_org:organizations!referrals_source_org_id_fkey(name), target_org:organizations!referrals_target_org_id_fkey(name)")
+    .select("id, status, job_title_snapshot, candidate_label, submitted_at, updated_at, source_org:organizations!referrals_source_org_id_fkey(name, deleted_at), target_org:organizations!referrals_target_org_id_fkey(name, deleted_at)")
     .eq(col, ctx.organizationId)
     .order("updated_at", { ascending: false })
     .limit(200);
@@ -20,15 +21,18 @@ export async function listReferrals(ctx: RequestContext, side: "sent" | "receive
  * via get_sent_referral_jobs, since jobs RLS hides partner jobs) and, per candidate, the latest
  * stage change the hiring recruiter recorded (with their note, if any).
  */
-export async function listSentByJob(ctx: RequestContext) {
-  const { data: rows, error } = await ctx.db
+export async function listSentByJob(ctx: RequestContext, opts: { q?: string } = {}) {
+  const search = await referralSearchFilter(ctx, opts.q, "source");
+  let sent = ctx.db
     .from("referrals")
     // The source org owns the candidate, so it sees the real person behind the anonymous label.
     // N2 (BR-36, PD-050 c): each referral's own frozen terms (basis, rate or flat amount, currency); no share.
-    .select("id, job_id, status, job_title_snapshot, candidate_label, submitted_at, updated_at, fit_score, target_org:organizations!referrals_target_org_id_fkey(name), link:referral_candidate_links(candidate:candidates(id, full_name)), terms:job_terms_versions!referrals_terms_version_id_fkey(version_no, fee_basis, rate_bps, flat_fee_minor, currency)")
+    .select("id, job_id, status, job_title_snapshot, candidate_label, submitted_at, updated_at, fit_score, target_org:organizations!referrals_target_org_id_fkey(name, deleted_at), link:referral_candidate_links(candidate:candidates(id, full_name)), terms:job_terms_versions!referrals_terms_version_id_fkey(version_no, fee_basis, rate_bps, flat_fee_minor, currency)")
     .eq("source_org_id", ctx.organizationId)
     .order("updated_at", { ascending: false })
     .limit(200);
+  if (search) sent = sent.or(search);
+  const { data: rows, error } = await sent;
   if (error) throw error;
   if (!rows?.length) return [];
   const ids = rows.map((r) => r.id);
@@ -59,7 +63,7 @@ export async function listSentByJob(ctx: RequestContext) {
 export async function getReferralDetail(ctx: RequestContext, id: string) {
   const { data: referral, error } = await ctx.db
     .from("referrals")
-    .select("*, source_org:organizations!referrals_source_org_id_fkey(name), target_org:organizations!referrals_target_org_id_fkey(name)")
+    .select("*, source_org:organizations!referrals_source_org_id_fkey(name, deleted_at), target_org:organizations!referrals_target_org_id_fkey(name, deleted_at)")
     .eq("id", id)
     .or(`source_org_id.eq.${ctx.organizationId},target_org_id.eq.${ctx.organizationId}`)
     .maybeSingle();
@@ -69,7 +73,7 @@ export async function getReferralDetail(ctx: RequestContext, id: string) {
   const [profile, events, messages, grants, agreement, transitions, link, placement] = await Promise.all([
     ctx.db.from("referral_shared_profiles").select("disclosed_fields, snapshot, created_at").eq("referral_id", id).maybeSingle(),
     ctx.db.from("referral_status_events").select("id, from_status, to_status, actor_side, actor_kind, reason, created_at").eq("referral_id", id).order("id"),
-    ctx.db.from("referral_messages").select("id, author_side, body, created_at, author:profiles!referral_messages_author_profile_fk(full_name)").eq("referral_id", id).order("created_at"),
+    ctx.db.from("referral_messages").select("id, author_side, body, created_at, author:profiles!referral_messages_author_profile_fk(full_name, email)").eq("referral_id", id).order("created_at"),
     ctx.db.from("referral_document_grants").select("id, file_name, status, revoked_at, size_bytes").eq("referral_id", id),
     ctx.db.from("collaboration_agreements").select("*").eq("referral_id", id).maybeSingle(),
     ctx.db.from("referral_transitions").select("to_status, requires_reason, requires_active_agreement").eq("from_status", referral.status).eq("actor_side", side),
@@ -95,35 +99,41 @@ export async function getReferralDetail(ctx: RequestContext, id: string) {
 // Job-owner review queue. Filtering, sorting and paging run in Postgres, so it scales past the
 // 200-row cap of `listReferrals` (index: referrals_target_review_idx).
 
-export type QueueParams = { bucket: Bucket; jobId?: string; sort: QueueSort; page: number };
+export type QueueParams = { bucket: Bucket; jobId?: string; sort: QueueSort; page: number; q?: string };
 
 export async function listReceivedQueue(ctx: RequestContext, p: QueueParams) {
+  const search = await referralSearchFilter(ctx, p.q, "target");
   let q = ctx.db
     .from("referrals")
     .select(
-      "id, status, version, job_id, job_title_snapshot, candidate_label, submitted_at, updated_at, fit_score, fit_evidence, decline_reason, sharing_revoked_at, claim_rejected_at, review_clock_started_at, source_org:organizations!referrals_source_org_id_fkey(name), profile:referral_shared_profiles(snapshot), grants:referral_document_grants(count)",
+      "id, status, version, job_id, job_title_snapshot, candidate_label, submitted_at, updated_at, fit_score, fit_evidence, decline_reason, sharing_revoked_at, claim_rejected_at, review_clock_started_at, source_org:organizations!referrals_source_org_id_fkey(name, deleted_at), profile:referral_shared_profiles(snapshot), grants:referral_document_grants(count)",
       { count: "exact" },
     )
     .eq("target_org_id", ctx.organizationId)
     .in("status", [...BUCKETS[p.bucket]]);
   if (p.jobId) q = q.eq("job_id", p.jobId);
+  if (search) q = q.or(search);
   q =
     p.sort === "fit"
       ? q.order("fit_score", { ascending: false, nullsFirst: false }).order("submitted_at", { ascending: true })
       : q.order("submitted_at", { ascending: p.sort === "oldest" });
   const from = (p.page - 1) * PAGE_SIZE;
-  const { data, error, count } = await q.range(from, from + PAGE_SIZE - 1);
+  let { data, error, count } = await q.range(from, from + PAGE_SIZE - 1);
+  // A stale ?page= past the last row: show the first page instead of an error.
+  if (isPastLastPage(error) && from > 0) ({ data, error, count } = await q.range(0, PAGE_SIZE - 1));
   if (error) throw error;
   return { rows: data ?? [], total: count ?? 0 };
 }
 export type QueueRow = Awaited<ReturnType<typeof listReceivedQueue>>["rows"][number];
 
 /** Tab counters (respecting the job filter). Three head-only counts, no rows transferred. */
-export async function receivedCounts(ctx: RequestContext, jobId?: string) {
+export async function receivedCounts(ctx: RequestContext, jobId?: string, term?: string) {
+  const search = await referralSearchFilter(ctx, term, "target");
   const entries = await Promise.all(
     BUCKET_KEYS.map(async (b) => {
       let q = ctx.db.from("referrals").select("id", { count: "exact", head: true }).eq("target_org_id", ctx.organizationId).in("status", [...BUCKETS[b]]);
       if (jobId) q = q.eq("job_id", jobId);
+      if (search) q = q.or(search);
       const { count } = await q;
       return [b, count ?? 0] as const;
     }),
@@ -378,4 +388,35 @@ export async function getReferralHireState(ctx: RequestContext, referralId: stri
     throw error;
   }
   return data as unknown as ReferralHireState;
+}
+
+/**
+ * Referrals-list search (`?q=`), as a PostgREST `or(...)` filter, or null without a term. Matches what
+ * the list shows this side: the candidate label, the job title (snapshot, and for the job owner the
+ * current title of its own jobs), the partner organization's name and, for the sourcing side, the real
+ * candidate name of its own candidates. Lookups only return ids the caller can already read (RLS:
+ * own-org jobs / candidates, partner orgs), and the caller always ANDs this with its own org scope,
+ * so it can only narrow the list. The term goes through `searchTerm`; the ids come from the database.
+ */
+async function referralSearchFilter(ctx: RequestContext, raw: string | undefined, side: "source" | "target"): Promise<string | null> {
+  const q = searchTerm(raw);
+  if (!q) return null;
+  const like = `%${q}%`;
+  const [orgs, jobs, candidates] = await Promise.all([
+    ctx.db.from("organizations").select("id").ilike("name", like).neq("id", ctx.organizationId).limit(15),
+    side === "target" ? ctx.db.from("jobs").select("id").eq("organization_id", ctx.organizationId).ilike("title", like).limit(30) : Promise.resolve({ data: [] as { id: string }[] }),
+    side === "source" ? ctx.db.from("candidates").select("id").eq("organization_id", ctx.organizationId).ilike("full_name", like).limit(30) : Promise.resolve({ data: [] as { id: string }[] }),
+  ]);
+  const candidateIds = (candidates.data ?? []).map((c) => c.id);
+  const links = candidateIds.length
+    ? await ctx.db.from("referral_candidate_links").select("referral_id").eq("organization_id", ctx.organizationId).in("candidate_id", candidateIds).limit(40)
+    : { data: [] as { referral_id: string }[] };
+  const parts = [`candidate_label.ilike.${like}`, `job_title_snapshot.ilike.${like}`];
+  const orgIds = (orgs.data ?? []).map((o) => o.id);
+  if (orgIds.length) parts.push(`${side === "target" ? "source_org_id" : "target_org_id"}.in.(${orgIds.join(",")})`);
+  const jobIds = (jobs.data ?? []).map((j) => j.id);
+  if (jobIds.length) parts.push(`job_id.in.(${jobIds.join(",")})`);
+  const referralIds = (links.data ?? []).map((l) => l.referral_id);
+  if (referralIds.length) parts.push(`id.in.(${referralIds.join(",")})`);
+  return parts.join(",");
 }

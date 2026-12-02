@@ -91,3 +91,9 @@ export async function countReferralsByCandidate(ctx: RequestContext, candidateId
   }
   return stats;
 }
+
+/** The organization's country (set at onboarding): the default country for a new candidate. */
+export async function getOrganizationCountry(ctx: RequestContext): Promise<string | null> {
+  const { data } = await ctx.db.from("organizations").select("country").eq("id", ctx.organizationId).maybeSingle();
+  return data?.country ?? null;
+}

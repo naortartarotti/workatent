@@ -4,9 +4,10 @@ import { AuthShell } from "@/features/auth/components/auth-shell";
 import { OnboardingForm, type OnboardingRules } from "@/features/organizations/components/onboarding-form";
 import { createClient } from "@/server/supabase/server";
 import { getRulesVersions } from "@/features/network-rules/queries";
-import { buildAcceptanceTexts, defaultLocaleFor } from "@/features/network-rules/page-data";
+import { defaultLocaleFor, getRulesVersionTexts } from "@/features/network-rules/page-data";
 import { listMemberships, requireUser } from "@/server/auth/context";
 import { getT } from "@/i18n/server";
+import recruiter from "@/features/landing/assets/recruiter.jpg";
 
 export async function generateMetadata() {
   return { title: (await getT("onboarding"))("metaTitle") };
@@ -31,13 +32,14 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/onboa
   const rules: OnboardingRules = current
     ? {
         version: { id: current.id, label: current.label, effectiveAt: current.effective_at, type: current.type, legalReason: current.legal_reason },
-        texts: await buildAcceptanceTexts(db, current.id),
+        // The text itself is read on /network-rules (new tab); the form only needs which locales exist.
+        texts: Object.fromEntries((await getRulesVersionTexts(db, current.id)).map((r) => [r.locale, { text: null, toc: null, changeSummary: r.change_summary }])),
         defaultLocale: await defaultLocaleFor(null),
         historyHref: `/network-rules?from=${encodeURIComponent("/onboarding?new=1")}`,
       }
     : null;
   return (
-    <AuthShell wide footer={t("footer")}>
+    <AuthShell image={recruiter} footer={t("footer")}>
       <OnboardingForm firstName={user.fullName ? user.fullName.split(" ")[0] : undefined} defaultCountry={/^[A-Z]{2}$/.test(country) ? country : ""} rules={rules} />
     </AuthShell>
   );

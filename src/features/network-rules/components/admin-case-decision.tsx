@@ -18,6 +18,7 @@ import { INTL_LOCALE } from "@/i18n/config";
 import { decideConductCase, decideSanctionReview, sendIncidentNotice } from "../admin-actions";
 import { RULES_LOCALES, reductionOptions, type RulesLocale, type SanctionLevel } from "../domain";
 import { TextField, todayEt, useLengthError, type NoticeTemplates } from "./admin-case-shared";
+import { Alert } from "@/components/ui/alert";
 
 type Outcome = "no_breach" | "insufficient_evidence" | "breach";
 /** Sanction choice in the form; after an immediate hold, "lift" = no level and "keep" = network_hold (BR-28). */
@@ -158,9 +159,9 @@ export function DecisionForm({
   return (
     <div className="grid gap-5">
       {alert ? (
-        <div role="alert" className="flex items-start gap-2 rounded-2xl bg-danger-soft px-3.5 py-3 text-sm text-danger">
-          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> <span>{alert}</span>
-        </div>
+        <Alert tone="danger" icon={CircleAlert}>
+          <span>{alert}</span>
+        </Alert>
       ) : null}
       <fieldset className="grid gap-2">
         <legend className="mb-1 text-sm font-medium">{t("conduct.decision.outcome")}</legend>
@@ -231,7 +232,7 @@ export function DecisionForm({
           ) : null}
           {escalation ? (
             <>
-              {immediateHoldActive ? <p className="rounded-2xl bg-warning-soft px-3 py-2 text-sm text-warning">{t("conduct.decision.sameNotice")}</p> : null}
+              {immediateHoldActive ? <Alert tone="warning" role={undefined} className="px-3 py-2">{t("conduct.decision.sameNotice")}</Alert> : null}
               <TextField label={t("conduct.decision.whyNotHold")} hint={t("conduct.orgWillRead", { org: orgName })} value={whyNot} onChange={setWhyNot} max={2000} error={errors.whyNot} required />
               {choice === "termination" ? <p className="text-sm text-muted-foreground">{t("conduct.decision.terminationNote")}</p> : null}
             </>
@@ -307,9 +308,9 @@ export function ReviewPanel({
   return (
     <div className="grid gap-4">
       {alert ? (
-        <div role="alert" className="flex items-start gap-2 rounded-2xl bg-danger-soft px-3.5 py-3 text-sm text-danger">
-          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden /> <span>{alert}</span>
-        </div>
+        <Alert tone="danger" icon={CircleAlert}>
+          <span>{alert}</span>
+        </Alert>
       ) : null}
       <fieldset className="grid gap-2">
         <legend className="mb-1 text-sm font-medium">{t("conduct.review.outcome")}</legend>
@@ -394,7 +395,7 @@ export function IncidentDialog({ caseId, options, templates, defaultLanguage }: 
           <div className="grid gap-5">
             <DialogTitle>{t("conduct.incident.title")}</DialogTitle>
             <DialogDescription>{t("conduct.incident.intro")}</DialogDescription>
-            {alert ? <p role="alert" className="rounded-2xl bg-danger-soft px-3.5 py-3 text-sm text-danger">{alert}</p> : null}
+            {alert ? <Alert tone="danger">{alert}</Alert> : null}
             <fieldset className="grid gap-2">
               <legend className="mb-1 text-sm font-medium">{t("conduct.incident.referrals")}</legend>
               <div className="max-h-56 overflow-y-auto rounded-2xl border border-border/60 p-2">

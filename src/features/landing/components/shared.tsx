@@ -1,18 +1,54 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { getT } from "@/i18n/server";
+import { BriefcaseBusiness, Building2, Calculator, CircleDollarSign, Compass, Handshake, Mail, Users, MessageCircleQuestion, Plug, ShieldCheck, Sparkles, UserRound, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export type T = Awaited<ReturnType<typeof getT<"landing">>>;
 
-/** Public marketing pages, in nav order. `privacy` lives in the footer only. */
-export const PAGES = [
-  { key: "how", href: "/how-it-works" },
-  { key: "privacy", href: "/privacy" },
-  { key: "commissions", href: "/commissions" },
-  { key: "faq", href: "/faq" },
-] as const;
-export type PageKey = (typeof PAGES)[number]["key"];
-export const NAV_PAGES = PAGES.filter((p) => p.key !== "privacy");
+/**
+ * Public marketing pages, grouped as in the nav mega menu (and the footer). Each item has its own
+ * page, title/description (`pages.<key>`) and menu copy (`menu.items.<key>`).
+ */
+export const MENU = [
+  {
+    key: "product",
+    items: [
+      { key: "how", href: "/how-it-works", icon: Handshake, tone: "bg-tile-yellow" },
+      { key: "matching", href: "/product/matching", icon: Sparkles, tone: "bg-tile-green" },
+      { key: "integrations", href: "/product/integrations", icon: Plug, tone: "bg-tile-lilac" },
+      { key: "commissions", href: "/product/commissions", icon: CircleDollarSign, tone: "bg-tile-blue" },
+      { key: "security", href: "/security", icon: ShieldCheck, tone: "bg-tile-yellow" },
+    ],
+  },
+  {
+    key: "audiences",
+    items: [
+      { key: "independent", href: "/for/independent-recruiters", icon: UserRound, tone: "bg-tile-yellow" },
+      { key: "agencies", href: "/for/agencies", icon: Building2, tone: "bg-tile-blue" },
+      { key: "hiring", href: "/for/hiring-recruiters", icon: BriefcaseBusiness, tone: "bg-tile-lilac" },
+    ],
+  },
+  {
+    key: "resources",
+    items: [
+      { key: "calculator", href: "/resources/split-calculator", icon: Calculator, tone: "bg-tile-green" },
+      { key: "faq", href: "/faq", icon: MessageCircleQuestion, tone: "bg-tile-blue" },
+    ],
+  },
+  {
+    key: "company",
+    items: [
+      { key: "about", href: "/about", icon: Compass, tone: "bg-tile-yellow" },
+      { key: "careers", href: "/careers", icon: Users, tone: "bg-tile-lilac" },
+      { key: "contact", href: "/contact", icon: Mail, tone: "bg-tile-green" },
+    ],
+  },
+] as const satisfies readonly { key: string; items: readonly { key: string; href: string; icon: LucideIcon; tone: string }[] }[];
+
+export type MenuGroup = (typeof MENU)[number];
+export type PageKey = MenuGroup["items"][number]["key"];
+export const PAGES = MENU.flatMap((g) => g.items as readonly MenuGroup["items"][number][]);
+export const pageHref = (key: PageKey) => PAGES.find((p) => p.key === key)!.href;
 
 export const display = "font-semibold tracking-[-0.045em] text-balance";
 

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, Check, ExternalLink, FileText, MessageSquare, Minus, RotateCcw, ShieldOff, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -15,12 +15,14 @@ import { Disclosure } from "@/components/shared/disclosure";
 import { StatusPill, type Tone } from "@/components/shared/status-pill";
 import { ScoreRing } from "@/features/matching/components/score-ring";
 import { useFormatter, useT } from "@/i18n/client";
+import { ClosedOrgPill } from "@/features/organizations/components/closed-org-pill";
 import { cn } from "@/lib/utils";
 import { declineReferrals, reviewReferral } from "../actions";
 import { DECLINE_REASONS, type DeclineReason } from "../review";
 import { GrantDownload } from "./referral-actions";
 import { DIRECTION_STYLE, DirectionBadge } from "./direction-badge";
 import { ClaimForm, PriorPresentationClaimDialog, type ClaimContext } from "./claim-dialog";
+import { Alert } from "@/components/ui/alert";
 
 // ---------------------------------------------------------------------------
 // View models (built on the server, already translated)
@@ -32,6 +34,8 @@ export type RowView = {
   label: string;
   score: number | null;
   partner: string;
+  /** The partner organization was closed (organization-deletion BR-7). */
+  partnerClosed: boolean;
   ago: string;
   wait: "ok" | "warn" | "late";
   status: { label: string; tone: Tone } | null;
@@ -57,6 +61,7 @@ export type PanelView = {
   headline: string | null;
   score: number | null;
   partner: string;
+  partnerClosed: boolean;
   ago: string;
   wait: "ok" | "warn" | "late";
   status: { label: string; tone: Tone };
@@ -85,8 +90,8 @@ const typing = (e: KeyboardEvent) => {
   return Boolean(el?.closest("input, textarea, select, [contenteditable=true], [role=dialog]")) || e.metaKey || e.ctrlKey || e.altKey;
 };
 
-const WAIT_DOT = { ok: "bg-muted-foreground/40", warn: "bg-amber-500", late: "bg-danger" } as const;
-const WAIT_TEXT = { ok: "text-muted-foreground", warn: "text-amber-700 dark:text-amber-400", late: "text-danger" } as const;
+const WAIT_DOT = { ok: "bg-muted-foreground/40", warn: "bg-attention", late: "bg-danger" } as const;
+const WAIT_TEXT = { ok: "text-muted-foreground", warn: "text-attention", late: "text-danger" } as const;
 
 // ---------------------------------------------------------------------------
 // Toolbar
@@ -233,12 +238,12 @@ function QueueRow({ row: r, picked, onPick }: { row: RowView; picked: boolean; o
         </Link>
         <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">
           {r.coverage ? (
-            <span className={cn("rounded-full px-2 py-0.5 font-medium", r.coverage.has === r.coverage.total ? "bg-success/10 text-success" : "bg-amber-500/10 text-amber-700 dark:text-amber-400")}>
+            <span className={cn("rounded-full px-2 py-0.5 font-medium", r.coverage.has === r.coverage.total ? "bg-success/10 text-success" : "bg-attention-soft text-attention")}>
               {t("queue.coverage", { has: r.coverage.has, total: r.coverage.total })}
             </span>
           ) : null}
           {r.salary ? (
-            <span className={cn("rounded-full px-2 py-0.5 font-medium", r.salary === "fits" ? "bg-success/10 text-success" : "bg-amber-500/10 text-amber-700 dark:text-amber-400")}>
+            <span className={cn("rounded-full px-2 py-0.5 font-medium", r.salary === "fits" ? "bg-success/10 text-success" : "bg-attention-soft text-attention")}>
               {r.salary === "fits" ? t("queue.salaryFits") : t("queue.salaryAbove")}
             </span>
           ) : null}
@@ -252,13 +257,14 @@ function QueueRow({ row: r, picked, onPick }: { row: RowView; picked: boolean; o
             <span className="inline-flex items-center gap-1 text-danger"><ShieldOff className="size-3" aria-hidden />{t("queue.revoked")}</span>
           ) : null}
           {r.claimRejected ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-info-soft px-2 py-0.5 font-medium text-info"><RotateCcw className="size-3" aria-hidden />{t("queue.claimRejectedChip")}</span>
+            <StatusPill size="sm" tone="info" icon={RotateCcw} label={t("queue.claimRejectedChip")} />
           ) : null}
         </div>
       </div>
       <div className="hidden shrink-0 flex-col items-end gap-1 text-right sm:flex">
         {r.status ? <StatusPill tone={r.status.tone} label={r.status.label} className="text-xs" /> : null}
         <span className="max-w-40 truncate text-xs text-muted-foreground">{r.partner}</span>
+        {r.partnerClosed ? <ClosedOrgPill label={t("closedOrg")} /> : null}
         {!r.status ? (
           <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium", WAIT_TEXT[r.wait])}>
             <span className={cn("size-1.5 rounded-full", WAIT_DOT[r.wait])} aria-hidden />
@@ -332,7 +338,8 @@ export function ReviewPanel({ view: v, orgSlug }: { view: PanelView; orgSlug: st
             <DirectionBadge direction="inbound" label={t("direction.inbound.badge")} className="mb-2" />
             <h2 className="text-lg leading-tight font-semibold tracking-tight">{v.label}</h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              {t("queue.fromPartner", { partner: v.partner })} ·{" "}
+              {t("queue.fromPartner", { partner: v.partner })}
+              {v.partnerClosed ? <ClosedOrgPill label={t("closedOrg")} className="mx-1.5 align-middle" /> : null} ·{" "}
               <span className={cn(v.decision !== "none" && WAIT_TEXT[v.wait])}>{v.ago}</span>
             </p>
           </div>
@@ -342,15 +349,15 @@ export function ReviewPanel({ view: v, orgSlug }: { view: PanelView; orgSlug: st
         </header>
 
         {v.claimRejectedOn ? (
-          <p className="mt-4 flex items-start gap-2 rounded-2xl bg-info-soft px-3 py-2.5 text-sm text-info">
-            <RotateCcw className="mt-0.5 size-4 shrink-0" aria-hidden /> <span className="text-foreground">{t("detail.claimRejected.target", { date: v.claimRejectedOn })}</span>
-          </p>
+          <Alert tone="info" icon={RotateCcw} role={undefined} className="mt-4 px-3 py-2.5">
+            <span className="text-foreground">{t("detail.claimRejected.target", { date: v.claimRejectedOn })}</span>
+          </Alert>
         ) : null}
 
         {v.revoked ? (
-          <p className="mt-4 flex items-start gap-2 rounded-2xl bg-danger-soft px-3 py-2.5 text-sm text-danger">
-            <ShieldOff className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("queue.revokedLong")}
-          </p>
+          <Alert tone="danger" icon={ShieldOff} role={undefined} className="mt-4 px-3 py-2.5">
+            {t("queue.revokedLong")}
+          </Alert>
         ) : null}
 
         {v.identity.length ? <p className="mt-4 text-sm">{v.identity.join(" · ")}</p> : null}
@@ -376,7 +383,7 @@ export function ReviewPanel({ view: v, orgSlug }: { view: PanelView; orgSlug: st
             ))}
           </ul>
           {v.gaps.length ? (
-            <ul className="grid gap-1 rounded-2xl bg-amber-500/10 px-3 py-2.5 text-sm text-amber-800 dark:text-amber-300">
+            <ul className="grid gap-1 rounded-2xl bg-attention-soft px-3 py-2.5 text-sm text-attention">
               {v.gaps.map((g) => (
                 <li key={g} className="flex gap-2"><AlertTriangle className="mt-0.5 size-3.5 shrink-0" aria-hidden />{g}</li>
               ))}
@@ -468,8 +475,8 @@ export function ReviewPanel({ view: v, orgSlug }: { view: PanelView; orgSlug: st
 
 function CheckIcon({ state }: { state: ReqCheck["state"] }) {
   const t = useT("referrals");
-  if (state === "ok") return <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-success text-white dark:text-black" role="img" aria-label={t("queue.checkOk")}><Check className="size-3" strokeWidth={3} /></span>;
-  if (state === "warn") return <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-amber-500 text-white dark:text-black" role="img" aria-label={t("queue.checkWarn")}><span className="text-[10px] font-bold">!</span></span>;
+  if (state === "ok") return <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-success text-on-solid" role="img" aria-label={t("queue.checkOk")}><Check className="size-3" strokeWidth={3} /></span>;
+  if (state === "warn") return <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-attention text-on-solid" role="img" aria-label={t("queue.checkWarn")}><span className="text-[10px] font-bold">!</span></span>;
   return <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-muted text-muted-foreground" role="img" aria-label={t("queue.checkUnknown")}><Minus className="size-3" strokeWidth={3} /></span>;
 }
 
@@ -484,11 +491,14 @@ export function DeclineDialog({
   claim,
   orgSlug,
   onClaimFiled,
+  copy,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   count: number;
   onConfirm: (code: DeclineReason, note: string) => Promise<boolean>;
+  /** Same chips for other closing moves (Not selected, Cancel): their own title, hint and button label. */
+  copy?: DeclineCopy;
   /** Single decline of an objection-eligible referral: shows the callout that swaps to the objection form (S4). */
   claim?: ClaimContext | null;
   orgSlug?: string;
@@ -501,6 +511,7 @@ export function DeclineDialog({
       {open ? (
         <DeclineContent
           count={count}
+          copy={copy}
           claim={count === 1 && orgSlug ? (claim ?? null) : null}
           orgSlug={orgSlug ?? ""}
           onClose={() => onOpenChange(false)}
@@ -512,7 +523,18 @@ export function DeclineDialog({
   );
 }
 
-function DeclineContent({ count, claim, orgSlug, onClose, onConfirm, onClaimFiled }: { count: number; claim: ClaimContext | null; orgSlug: string; onClose: () => void; onConfirm: (code: DeclineReason, note: string) => Promise<void>; onClaimFiled: () => void }) {
+/**
+ * Free-text reason for moves whose server action takes text, not a code (Not selected, Cancel):
+ * the chip label, plus the note when there is one ("Other" sends the note alone).
+ */
+export function chipReasonText(code: DeclineReason, label: string, note: string) {
+  if (code === "other") return note;
+  return note ? `${label}: ${note}` : label;
+}
+
+export type DeclineCopy = { title: string; description: ReactNode; confirmLabel: string };
+
+function DeclineContent({ count, copy, claim, orgSlug, onClose, onConfirm, onClaimFiled }: { count: number; copy?: DeclineCopy; claim: ClaimContext | null; orgSlug: string; onClose: () => void; onConfirm: (code: DeclineReason, note: string) => Promise<void>; onClaimFiled: () => void }) {
   const [mode, setMode] = useState<"decline" | "claim">("decline");
   // Mounted on first use and kept while going back to the reasons, so files keep processing.
   const [claimMounted, setClaimMounted] = useState(false);
@@ -533,6 +555,7 @@ function DeclineContent({ count, claim, orgSlug, onClose, onConfirm, onClaimFile
       {mode === "decline" ? (
         <DeclineForm
           count={count}
+          copy={copy}
           onCancel={onClose}
           onConfirm={onConfirm}
           claim={claim}
@@ -551,7 +574,7 @@ function DeclineContent({ count, claim, orgSlug, onClose, onConfirm, onClaimFile
   );
 }
 
-function DeclineForm({ count, onCancel, onConfirm, claim, onFileClaim }: { count: number; onCancel: () => void; onConfirm: (code: DeclineReason, note: string) => Promise<void>; claim: ClaimContext | null; onFileClaim: () => void }) {
+function DeclineForm({ count, copy, onCancel, onConfirm, claim, onFileClaim }: { count: number; copy?: DeclineCopy; onCancel: () => void; onConfirm: (code: DeclineReason, note: string) => Promise<void>; claim: ClaimContext | null; onFileClaim: () => void }) {
   const t = useT("referrals");
   const f = useFormatter();
   const [code, setCode] = useState<DeclineReason | null>(null);
@@ -562,8 +585,8 @@ function DeclineForm({ count, onCancel, onConfirm, claim, onFileClaim }: { count
   return (
     <>
       <DialogHeader>
-        <DialogTitle>{count > 1 ? t("queue.declineTitleMany", { count }) : t("queue.declineTitle")}</DialogTitle>
-        <DialogDescription>{t("queue.declineHint")}</DialogDescription>
+        <DialogTitle>{copy?.title ?? (count > 1 ? t("queue.declineTitleMany", { count }) : t("queue.declineTitle"))}</DialogTitle>
+        <DialogDescription>{copy?.description ?? t("queue.declineHint")}</DialogDescription>
         {count > 1 ? <p className="text-sm text-muted-foreground">{t("queue.bulkClaimHint")}</p> : null}
       </DialogHeader>
       {claim ? (
@@ -601,14 +624,14 @@ function DeclineForm({ count, onCancel, onConfirm, claim, onFileClaim }: { count
       <DialogFooter>
         <Button variant="ghost" onClick={onCancel}>{t("queue.cancel")}</Button>
         <Button variant="destructive" disabled={!ready || pending} onClick={() => start(() => onConfirm(code!, note.trim()))}>
-          {count > 1 ? t("queue.declineMany", { count }) : t("queue.decline")}
+          {copy?.confirmLabel ?? (count > 1 ? t("queue.declineMany", { count }) : t("queue.decline"))}
         </Button>
       </DialogFooter>
     </>
   );
 }
 
-function InfoDialog({ open, onOpenChange, onConfirm }: { open: boolean; onOpenChange: (open: boolean) => void; onConfirm: (note: string) => Promise<boolean> }) {
+export function InfoDialog({ open, onOpenChange, onConfirm }: { open: boolean; onOpenChange: (open: boolean) => void; onConfirm: (note: string) => Promise<boolean> }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-3xl sm:max-w-md">

@@ -15,6 +15,7 @@ import type { RulesLocale } from "../domain";
 import { RULES_LOCALE_KEY, rulesLocaleOrder } from "../locale";
 import { SupportSentence } from "./support-sentence";
 import { isFutureInstant } from "../ui-state";
+import { Alert } from "@/components/ui/alert";
 
 export type AcceptanceTexts = Partial<Record<RulesLocale, { text: ReactNode; toc: ReactNode; changeSummary: string | null }>>;
 
@@ -44,12 +45,16 @@ type Props =
       continueLabel: string;
       initial?: { locale: RulesLocale; accepted: boolean };
       alert?: string | null;
+      /** The caller is submitting (the button creates the organization directly). */
+      pending?: boolean;
     });
 
 /**
  * S1: the acceptance block, in its three variants (onboarding step, first-access gate, re-acceptance).
- * The text runs in the page flow (no nested scroll box at 375px); the statements, status line and
- * button sit in a normal block at the end, reachable through "Skip to acceptance" (spec §3 mobile).
+ * Gate and re-acceptance: the text runs in the page flow (no nested scroll box at 375px); the
+ * statements, status line and button sit in a normal block at the end, reachable through "Skip to
+ * acceptance" (spec §3 mobile). Onboarding: the card keeps only the statements and the create
+ * button; "Network Rules" in each statement links to the rules page, opened in a new tab.
  */
 export function AcceptanceBlock(props: Props) {
   const t = useT("network");
@@ -63,15 +68,18 @@ export function AcceptanceBlock(props: Props) {
   const [org, setOrg] = useState(initial?.accepted ?? false);
   const [languageChanged, setLanguageChanged] = useState(false);
   const [error, setError] = useState<{ text: string; changed?: boolean } | null>(props.variant === "onboarding" && props.alert ? { text: props.alert, changed: true } : null);
-  const [pending, start] = useTransition();
+  const [saving, start] = useTransition();
+  const pending = saving || (props.variant === "onboarding" && !!props.pending);
   const statementsRef = useRef<HTMLFieldSetElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
 
   const current = props.texts[locale];
   const [future] = useState(() => isFutureInstant(props.version.effectiveAt));
+  // Onboarding: one box carries both acceptances (personal and on behalf of the organization).
+  const combined = props.variant === "onboarding" && props.needOrg;
   const ready = member && (!props.needOrg || org);
   const statusId = `${uid}-status`;
-  const statusText = ready ? "" : languageChanged ? t("accept.languageChanged") : props.needOrg ? t("accept.needBoth") : t("accept.needOne");
+  const statusText = ready ? "" : languageChanged ? t("accept.languageChanged") : props.needOrg && !combined ? t("accept.needBoth") : t("accept.needOne");
 
   const switchLanguage = (l: RulesLocale) => {
     if (l === locale) return;
@@ -116,63 +124,100 @@ export function AcceptanceBlock(props: Props) {
 
   if (!current) {
     return (
-      <p role="status" className="flex items-start gap-2 rounded-2xl bg-muted px-4 py-3 text-sm">
-        <Info className="mt-0.5 size-4 shrink-0" aria-hidden /> {t("accept.noVersion")}
-      </p>
+      <Alert tone="neutral" icon={Info} className="px-4">
+        {t("accept.noVersion")}
+      </Alert>
     );
   }
 
   const summary = current.changeSummary;
-  // The onboarding card is narrow: contents stay a disclosure there; elsewhere a sticky side column from lg.
-  const sideToc = props.variant !== "onboarding";
-  return (
-    <div className="grid gap-6">
-      <div className="grid gap-3">
-        {props.variant !== "onboarding" ? (
-          <h2 className="text-xl font-semibold tracking-tight">{t("accept.title", { label: props.version.label })}</h2>
-        ) : (
-          <h2 className="text-lg font-semibold tracking-tight">{t("accept.title", { label: props.version.label })}</h2>
-        )}
-        <p className="text-sm text-muted-foreground">
-          {future ? t("accept.effectiveFuture", { date: f.etDate(props.version.effectiveAt) }) : t("accept.effective", { date: f.etDate(props.version.effectiveAt) })}
-        </p>
-        {props.variant === "gate" ? <p className="max-w-prose text-[15px] text-pretty">{t("accept.gateIntro")}</p> : null}
-        {props.variant === "reaccept" ? <p className="max-w-prose text-[15px] text-pretty">{t("accept.reacceptIntro", { label: props.version.label })}</p> : null}
-        <a href={`#${uid}-statements`} className="justify-self-start text-sm font-medium underline underline-offset-4 focus-visible:outline-2">
-          {t("accept.skip")}
-        </a>
-      </div>
-
-      {error ? (
-        <div ref={errorRef} tabIndex={-1} role="alert" className="flex items-start gap-2 rounded-2xl bg-danger-soft px-3.5 py-3 text-sm text-danger outline-none focus-visible:ring-2 focus-visible:ring-ring">
-          <CircleAlert className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>{error.text}</span>
+  const onboarding = props.variant === "onboarding";
+  const title = t("accept.title", { label: props.version.label });
+  const effective = future ? t("accept.effectiveFuture", { date: f.etDate(props.version.effectiveAt) }) : t("accept.effective", { date: f.etDate(props.version.effectiveAt) });
+  const languageSwitch = (
+    <div className="grid gap-2">
+      <p id={`${uid}-lang`} className="text-sm font-medium">{t("accept.language")}</p>
+      <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none]">
+        <div role="group" aria-labelledby={`${uid}-lang`} className="inline-flex min-w-max gap-1 rounded-full border border-border bg-card p-1">
+          {available.map((l) => (
+            <button
+              key={l}
+              type="button"
+              lang={l}
+              aria-pressed={l === locale}
+              onClick={() => switchLanguage(l)}
+              className={cn(
+                "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 sm:min-h-9",
+                l === locale ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground",
+              )}
+            >
+              {t(`accept.languageOption.${RULES_LOCALE_KEY[l]}`)}
+            </button>
+          ))}
         </div>
-      ) : null}
-
-      <div className="grid gap-2">
-        <p id={`${uid}-lang`} className="text-sm font-medium">{t("accept.language")}</p>
-        <div className="-mx-1 overflow-x-auto px-1 [scrollbar-width:none]">
-          <div role="group" aria-labelledby={`${uid}-lang`} className="inline-flex min-w-max gap-1 rounded-full border border-border bg-card p-1">
-            {available.map((l) => (
-              <button
-                key={l}
-                type="button"
-                lang={l}
-                aria-pressed={l === locale}
-                onClick={() => switchLanguage(l)}
-                className={cn(
-                  "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium whitespace-nowrap transition-colors focus-visible:outline-2 sm:min-h-9",
-                  l === locale ? "bg-foreground text-background" : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                )}
-              >
-                {t(`accept.languageOption.${RULES_LOCALE_KEY[l]}`)}
-              </button>
-            ))}
+      </div>
+      <p className="sr-only" aria-live="polite">{t("accept.languageShownSr", { language: t(`accept.languageInline.${RULES_LOCALE_KEY[locale]}`) })}</p>
+    </div>
+  );
+  const reader = (
+    <>
+      <details className={"group rounded-2xl border border-border/60 px-4 py-3 text-sm lg:hidden"}>
+        <summary className="min-h-9 cursor-pointer font-medium">{t("accept.contents")}</summary>
+        <div className="mt-2">{current.toc}</div>
+      </details>
+      <div className={"grid gap-6 lg:grid-cols-[220px_minmax(0,1fr)]"}>
+        <div className={"hidden lg:block"}>
+          <div className="sticky top-28 grid gap-2">
+            <p className="text-sm font-semibold">{t("accept.contents")}</p>
+            {current.toc}
           </div>
         </div>
-        <p className="sr-only" aria-live="polite">{t("accept.languageShownSr", { language: t(`accept.languageInline.${RULES_LOCALE_KEY[locale]}`) })}</p>
+        <div className="min-w-0 rounded-3xl border border-border/60 bg-card p-5 sm:p-6">{current.text}</div>
       </div>
+    </>
+  );
+  /** Onboarding: the rules' name inside a statement links to the rules page (new tab, so the form keeps its values). */
+  const statement = (text: string) => {
+    const name = t("accept.rulesName");
+    const i = onboarding ? text.indexOf(name) : -1;
+    if (i < 0) return text;
+    return (
+      <>
+        {text.slice(0, i)}
+        <a
+          href={`/network-rules?lang=${encodeURIComponent(locale)}`}
+          target="_blank"
+          rel="noopener"
+          className="rounded-sm font-medium underline underline-offset-4 hover:text-muted-foreground focus-visible:outline-2"
+        >
+          {name}
+          <span className="sr-only"> {t("accept.newTabSr")}</span>
+        </a>
+        {text.slice(i + name.length)}
+      </>
+    );
+  };
+  return (
+    <div className="grid gap-6">
+      {onboarding ? null : (
+        <div className="grid gap-3">
+          <h2 className="text-xl font-semibold tracking-tight">{title}</h2>
+          <p className="text-sm text-muted-foreground">{effective}</p>
+          {props.variant === "gate" ? <p className="max-w-prose text-[15px] text-pretty">{t("accept.gateIntro")}</p> : null}
+          {props.variant === "reaccept" ? <p className="max-w-prose text-[15px] text-pretty">{t("accept.reacceptIntro", { label: props.version.label })}</p> : null}
+          <a href={`#${uid}-statements`} className="justify-self-start text-sm font-medium underline underline-offset-4 focus-visible:outline-2">
+            {t("accept.skip")}
+          </a>
+        </div>
+      )}
+
+      {error ? (
+        <Alert ref={errorRef} tabIndex={-1} tone="danger" icon={CircleAlert} className="outline-none focus-visible:ring-2 focus-visible:ring-ring">
+          <span>{error.text}</span>
+        </Alert>
+      ) : null}
+
+      {onboarding ? null : languageSwitch}
 
       {props.variant === "reaccept" && (summary || props.version.legalReason) ? (
         <section aria-labelledby={`${uid}-changes`} className="grid gap-2 rounded-2xl border border-border/60 bg-muted/40 p-4">
@@ -188,21 +233,9 @@ export function AcceptanceBlock(props: Props) {
         </section>
       ) : null}
 
-      <details className={cn("group rounded-2xl border border-border/60 px-4 py-3 text-sm", sideToc && "lg:hidden")}>
-        <summary className="min-h-9 cursor-pointer font-medium">{t("accept.contents")}</summary>
-        <div className="mt-2">{current.toc}</div>
-      </details>
-      <div className={cn("grid gap-6", sideToc && "lg:grid-cols-[220px_minmax(0,1fr)]")}>
-        <div className={cn("hidden", sideToc && "lg:block")}>
-          <div className="sticky top-28 grid gap-2">
-            <p className="text-sm font-semibold">{t("accept.contents")}</p>
-            {current.toc}
-          </div>
-        </div>
-        <div className="min-w-0 rounded-3xl border border-border/60 bg-card p-5 sm:p-6">{current.text}</div>
-      </div>
+      {onboarding ? null : reader}
 
-      <fieldset ref={statementsRef} id={`${uid}-statements`} tabIndex={-1} className="grid scroll-mt-28 gap-3 outline-none">
+      <fieldset ref={statementsRef} id={`${uid}-statements`} tabIndex={-1} className="grid scroll-mt-28 gap-1.5 outline-none">
         <legend className="mb-2 text-base font-semibold">{t("accept.statementsLegend")}</legend>
         {props.orgAcceptedAt && !props.needOrg ? (
           <p className="flex items-start gap-2 text-sm text-muted-foreground">
@@ -210,31 +243,33 @@ export function AcceptanceBlock(props: Props) {
             {t("accept.orgAlready", { org: props.orgName, date: f.etDate(props.orgAcceptedAt) })}
           </p>
         ) : null}
-        <Label className="flex min-h-11 items-start gap-3 rounded-2xl border border-border/60 bg-card p-3.5 text-sm leading-5 font-normal has-[[data-state=checked]]:border-foreground">
-          <Checkbox checked={member} onCheckedChange={(v) => { setMember(v === true); setLanguageChanged(false); }} className="mt-0.5" />
-          <span>{t("accept.member")}</span>
+        <Label className="flex min-h-11 items-start gap-3 py-1.5 text-sm leading-5 font-normal sm:min-h-0">
+          <Checkbox checked={member} onCheckedChange={(v) => { setMember(v === true); if (combined) setOrg(v === true); setLanguageChanged(false); }} className="mt-0.5" />
+          <span>{statement(combined ? t("accept.both", { org: props.orgName }) : t("accept.member"))}</span>
         </Label>
-        {props.needOrg ? (
-          <Label className="flex min-h-11 items-start gap-3 rounded-2xl border border-border/60 bg-card p-3.5 text-sm leading-5 font-normal has-[[data-state=checked]]:border-foreground">
+        {props.needOrg && !combined ? (
+          <Label className="flex min-h-11 items-start gap-3 py-1.5 text-sm leading-5 font-normal sm:min-h-0">
             <Checkbox checked={org} onCheckedChange={(v) => { setOrg(v === true); setLanguageChanged(false); }} className="mt-0.5" />
-            <span>{t("accept.org", { org: props.orgName })}</span>
+            <span>{statement(t("accept.org", { org: props.orgName }))}</span>
           </Label>
         ) : null}
         <p id={statusId} aria-live="polite" className="min-h-5 text-sm text-muted-foreground">{statusText}</p>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
           <Button type="button" size="lg" className="min-h-11 w-full sm:w-auto" disabled={!ready || pending} aria-describedby={statusText ? statusId : undefined} onClick={submit}>
             {pending ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : null}
-            {pending
-              ? t("accept.submitting")
-              : props.variant === "onboarding"
-                ? props.continueLabel
+            {props.variant === "onboarding"
+              ? props.continueLabel
+              : pending
+                ? t("accept.submitting")
                 : props.variant === "reaccept"
                   ? t("accept.submitReaccept", { label: props.version.label })
                   : t("accept.submit")}
           </Button>
-          <Link href={props.historyHref} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 sm:min-h-0">
-            {t("accept.history")}
-          </Link>
+          {onboarding ? null : (
+            <Link href={props.historyHref} className="inline-flex min-h-11 items-center text-sm font-medium underline underline-offset-4 sm:min-h-0">
+              {t("accept.history")}
+            </Link>
+          )}
         </div>
         {props.variant !== "onboarding" ? (
           <p className="text-sm text-muted-foreground">

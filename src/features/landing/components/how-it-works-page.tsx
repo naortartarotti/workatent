@@ -3,6 +3,7 @@ import { Building2, Check, Handshake, Send, UserPlus, UserRoundSearch, type Luci
 import { cn } from "@/lib/utils";
 import { getT } from "@/i18n/server";
 import { display, Reveal, SectionHeader, type T } from "./shared";
+import { Related } from "./related";
 import recruiter from "../assets/recruiter.jpg";
 import laptop from "../assets/laptop.jpg";
 
@@ -12,13 +13,17 @@ export async function HowItWorksPage() {
     <>
       <HowItWorks t={t} />
       <Sides t={t} />
+      <Related t={t} keys={["matching", "commissions", "security"]} />
     </>
   );
 }
 
 /* ------------------------------------------------------------------------------------------ */
 
-function HowItWorks({ t }: { t: T }) {
+const SECTION_ID = "how";
+
+/** `embedded` renders it as a section of the home page (h2 + anchor) instead of the page heading. */
+export function HowItWorks({ t, embedded = false }: { t: T; embedded?: boolean }) {
   const steps: { key: "one" | "two" | "three" | "four"; icon: LucideIcon; tone: string }[] = [
     { key: "one", icon: UserPlus, tone: "bg-tile-yellow" },
     { key: "two", icon: UserRoundSearch, tone: "bg-tile-blue" },
@@ -26,15 +31,15 @@ function HowItWorks({ t }: { t: T }) {
     { key: "four", icon: Handshake, tone: "bg-tile-green" },
   ];
   return (
-    <section className="px-4 pt-32 pb-24 sm:px-6 sm:pt-44 sm:pb-36">
+    <section id={embedded ? SECTION_ID : undefined} className={embedded ? "scroll-mt-24 px-4 py-20 sm:px-6 sm:py-28" : "px-4 pt-32 pb-24 sm:px-6 sm:pt-44 sm:pb-36"}>
       <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-12">
-        <SectionHeader as="h1" className="lg:sticky lg:top-32 lg:col-span-5 lg:self-start" eyebrow={t("how.eyebrow")} title={t("how.title")} subtitle={t("how.subtitle")} />
+        <SectionHeader as={embedded ? "h2" : "h1"} className="lg:sticky lg:top-32 lg:col-span-5 lg:self-start" eyebrow={t("how.eyebrow")} title={t("how.title")} subtitle={t("how.subtitle")} />
         <ol className="grid gap-4 sm:grid-cols-2 lg:col-span-7">
           {steps.map((s, i) => (
             <Reveal as="li" key={s.key} delay={i * 90} className={cn("group flex min-h-80 flex-col rounded-[2rem] p-7 text-tile-foreground transition-transform duration-500 hover:-translate-y-1 sm:p-8", s.tone, i % 2 === 1 && "sm:translate-y-12 sm:hover:translate-y-11")}>
               <div className="flex items-start justify-between">
                 <span className="text-6xl font-semibold tracking-[-0.06em] tabular-nums opacity-90">{String(i + 1).padStart(2, "0")}</span>
-                <span className="grid size-12 place-items-center rounded-full bg-white/85 text-black transition-transform duration-500 group-hover:rotate-[-8deg] group-hover:scale-110 dark:bg-black/30 dark:text-white" aria-hidden>
+                <span className="grid size-12 place-items-center rounded-full bg-tile-icon text-tile-icon-foreground transition-transform duration-500 group-hover:rotate-[-8deg] group-hover:scale-110 " aria-hidden>
                   <s.icon className="size-5" />
                 </span>
               </div>
@@ -50,7 +55,7 @@ function HowItWorks({ t }: { t: T }) {
 
 /* ------------------------------------------------------------------------------------------ */
 
-function Sides({ t }: { t: T }) {
+export function Sides({ t }: { t: T }) {
   const sides = [
     { key: "owner" as const, image: recruiter, icon: UserRoundSearch, tone: "bg-tile-yellow", position: "object-[50%_30%]" },
     { key: "jobOwner" as const, image: laptop, icon: Building2, tone: "bg-tile-blue", position: "object-[60%_50%]" },
@@ -65,7 +70,7 @@ function Sides({ t }: { t: T }) {
               <div className="relative aspect-[16/11] overflow-hidden">
                 <Image src={s.image} alt={t(`sides.${s.key}.imageAlt`)} fill sizes="(min-width: 1024px) 40rem, 100vw" placeholder="blur" className={cn("object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105", s.position)} />
                 <span className={cn("absolute top-5 left-5 inline-flex items-center gap-2 rounded-full py-1.5 pr-4 pl-1.5 text-sm font-medium text-tile-foreground shadow-lg", s.tone)}>
-                  <span className="grid size-7 place-items-center rounded-full bg-white/85 text-black dark:bg-black/30 dark:text-white" aria-hidden>
+                  <span className="grid size-7 place-items-center rounded-full bg-tile-icon text-tile-icon-foreground " aria-hidden>
                     <s.icon className="size-3.5" />
                   </span>
                   {t(`sides.${s.key}.badge`)}

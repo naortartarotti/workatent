@@ -32,7 +32,7 @@
   },
   "new": {
     "title": "Ajouter un candidat",
-    "description": "Seules les données professionnelles servent au jumelage. Après l'enregistrement, vous consignerez l'autorisation du candidat et activerez le jumelage.",
+    "description": "Partez d'un CV et vérifiez ce que nous remplissons. Seul le nom est obligatoire.",
     "submit": "Enregistrer le candidat"
   },
   "edit": {
@@ -44,7 +44,7 @@
   "detail": {
     "metaTitle": "Candidat",
     "created": "Candidat enregistré. Prochaine étape : consigner son autorisation, puis activer le jumelage.",
-    "updated": "Modifications enregistrées. Les suggestions seront actualisées dans un instant.",
+    "updated": "Modifications enregistrées. Les correspondances seront actualisées dans un instant.",
     "noHeadline": "Aucun titre pour l'instant",
     "edit": "Modifier",
     "profile": "Profil",
@@ -64,8 +64,8 @@
     "salaryRange": "{min} – {max}",
     "availableFrom": "Disponible à partir du",
     "owner": "Responsable",
-    "opportunities": "Suggestions",
-    "allOpportunities": "Toutes les suggestions",
+    "opportunities": "Correspondances",
+    "allOpportunities": "Toutes les correspondances",
     "matchingOff": "Activez le jumelage pour voir les postes partenaires qui conviennent.",
     "noOpportunities": "Aucun poste partenaire ne convient pour l'instant. Nous revérifions automatiquement.",
     "referrals": "Recommandations",
@@ -97,7 +97,7 @@
     "tabs": {
       "label": "Sections du candidat",
       "profile": "Profil",
-      "opportunities": "Suggestions",
+      "opportunities": "Correspondances",
       "referrals": "Recommandations",
       "documents": "Documents",
       "privacy": "Confidentialité"
@@ -124,18 +124,18 @@
     "experience": "Expérience",
     "noExperience": "Aucune expérience consignée. L'import d'un CV la remplit.",
     "present": "aujourd'hui",
-    "workAuthorizationLine": "Autorisé à travailler : {list}"
+    "workAuthorizationLine": "Autorisé à travailler : {list}",
+    "createdMatching": "Candidat enregistré. Le jumelage est activé.",
+    "matchingFailed": "Candidat enregistré, mais le jumelage n'est pas encore activé. Consignez l'autorisation dans Documents.",
+    "resumeFailed": "Candidat enregistré, mais le CV n'a pas été joint. Téléversez-le dans Documents."
   },
   "form": {
-    "identityTitle": "Identité et coordonnées",
-    "identityBody": "Seule votre organisation voit ces renseignements. Ils ne servent jamais au jumelage et ne sont jamais partagés, sauf si vous le choisissez lors de la soumission du candidat.",
     "fullName": "Nom complet",
     "headline": "Titre",
     "headlineHint": "p. ex. Développeur back-end principal, technologie financière",
     "email": "Courriel",
     "phone": "Téléphone",
     "matchingTitle": "Profil de jumelage",
-    "matchingBody": "Ces données professionnelles déterminent quels postes partenaires conviennent. Plus vous en remplissez, meilleurs sont les jumelages. Nous ne demandons ni n'utilisons jamais de caractéristiques protégées.",
     "skills": "Compétences",
     "skillsHint": "Séparées par des virgules, p. ex. TypeScript, React, PostgreSQL",
     "languages": "Langues de travail",
@@ -155,22 +155,11 @@
     "currency": "Devise",
     "availableFrom": "Disponible à partir du",
     "summary": "Résumé professionnel",
-    "sourceTitle": "Source et confidentialité",
-    "source": "Source des données",
-    "sources": {
-      "manual": "Contact direct / saisie manuelle",
-      "resume_upload": "CV reçu",
-      "csv_import": "Import CSV",
-      "referral": "Recommandation",
-      "other": "Autre"
-    },
     "sourceDetail": "Détail de la source",
     "sourceDetailHint": "p. ex. message LinkedIn, nom de l'événement",
-    "legalBasis": "Fondement juridique du traitement",
-    "legalBasisHint": "La plupart des recruteurs utilisent le consentement. Validez-le avec votre conseiller en protection de la vie privée.",
     "privacyNotice": "Le candidat a reçu notre avis de confidentialité",
     "notes": "Notes privées",
-    "notesHint": "Seule votre organisation les voit. Jamais partagées avec les partenaires.",
+    "notesHint": "Seule votre organisation les voit.",
     "cancel": "Annuler",
     "skillsPlaceholder": "Saisissez une compétence puis Entrée",
     "languagesPlaceholder": "Saisissez une langue puis Entrée",
@@ -182,25 +171,35 @@
     "salaryRange": "Prétentions salariales",
     "salaryFrom": "Min",
     "salaryTo": "Max",
-    "moreSource": "Détail de la source, base légale et notes",
     "linkedin": "LinkedIn",
     "postalCode": "Code postal",
-    "postalCodeHint": "Seulement pour afficher une adresse abrégée. Jamais partagé.",
+    "postalCodeHint": "Sert seulement à une adresse abrégée. Jamais partagé.",
     "mobilityTitle": "Mobilité et postes à l'international",
-    "mobilityBody": "Pour savoir qui peut accepter un poste avec déplacements, déménagement ou travail à l'étranger. Visible par votre organisation seulement; non utilisé pour les correspondances.",
+    "mobilityBody": "Déplacements, déménagement, passeport, permis de travail. Non utilisés pour le jumelage.",
     "travel": "Disponible pour voyager",
     "relocation": "Prêt à déménager",
     "destinations": "Destinations souhaitées",
-    "destinationsHint": "Pays où il déménagerait. Laissez vide si tout lui convient.",
+    "destinationsHint": "Laissez vide si tout lui convient.",
     "passport": "Passeport",
     "passportCountries": "Passeport délivré par",
-    "passportCountriesHint": "Utile pour les visas. Laissez vide si vous ne savez pas.",
+    "passportCountriesHint": "Laissez vide si vous ne savez pas.",
     "workAuthorization": "Autorisé à travailler au/en",
-    "workAuthorizationHint": "Pays où il peut travailler sans parrainage."
+    "workAuthorizationHint": "Où la personne peut travailler sans parrainage.",
+    "manual": "Remplir manuellement",
+    "manualHint": "Ajoutez des détails maintenant ou plus tard.",
+    "contactTitle": "Titre et coordonnées",
+    "contactSummary": "Titre, courriel, téléphone, LinkedIn, code postal",
+    "matchingSummary": "Compétences, séniorité, langues, modes de travail, lieu",
+    "notesTitle": "Notes et source",
+    "notesSummary": "Notes privées, provenance, avis de confidentialité",
+    "authTitle": "Autorisation obtenue",
+    "authSummary": "Facultatif. Consignez-la maintenant pour activer le jumelage tout de suite.",
+    "authHint": "Utilisez « Enregistrer et activer le jumelage » pour enregistrer cette autorisation avec le candidat.",
+    "saveAndMatch": "Enregistrer et activer le jumelage"
   },
   "setup": {
     "toast": {
-      "active_for_matching": "Le jumelage est activé. Les nouvelles suggestions apparaissent généralement en moins d'une minute.",
+      "active_for_matching": "Le jumelage est activé. Les nouvelles correspondances apparaissent généralement en moins d'une minute.",
       "unavailable": "Marqué comme non disponible. Le jumelage est en pause jusqu'à ce que vous le réactiviez.",
       "archived": "Candidat archivé. Le jumelage est désactivé."
     },
@@ -281,14 +280,11 @@
     "description": "Téléversez un CSV, vérifiez chaque ligne, puis confirmez. La détection des doublons se fait uniquement au sein de votre organisation.",
     "reviewDrafts": "Revoir les brouillons",
     "another": "Importer un autre fichier",
-    "stepsLabel": "Étapes de l'importation",
-    "steps": {
-      "upload": "Téléverser",
-      "review": "Vérifier les lignes",
-      "confirm": "Confirmer"
-    },
     "fileLabel": "Fichier CSV (500 lignes max., 2 Mo)",
-    "columnsHint": "Colonnes : {columns}. Utilisez des points-virgules dans une cellule pour les listes (p. ex. {example}). Seule la colonne {required} est obligatoire. travel : none/occasional/frequent · relocation : none/region/country/international · pays en codes ISO (CA;PT) · has_passport : yes/no.",
+    "columnsHint": "Seule la colonne {required} est obligatoire.",
+    "columnsMore": "Colonnes et valeurs acceptées",
+    "columnsDetail": "Colonnes : {columns}. Séparez les éléments d'une liste par des points-virgules (p. ex. {example}). travel : none/occasional/frequent · relocation : none/region/country/international · pays en codes ISO (CA;PT) · has_passport : yes/no.",
+    "template": "Télécharger le modèle",
     "validating": "Validation…",
     "preview": "Prévisualiser l'importation",
     "ready": {
@@ -322,6 +318,7 @@
     "row": "ligne"
   },
   "validation": {
+    "expiresAt": "Entrez une date valide",
     "nameRequired": "Entrez le nom du candidat",
     "emailInvalid": "Entrez une adresse courriel valide",
     "countryCode": "Utilisez un code de pays à 2 lettres (p. ex. CA)",
@@ -360,7 +357,7 @@
     "photoSize": "La photo doit faire 2 Mo ou moins."
   },
   "success": {
-    "activated": "Le jumelage est activé. Les nouvelles suggestions apparaissent généralement en moins d'une minute.",
+    "activated": "Le jumelage est activé. Les nouvelles correspondances apparaissent généralement en moins d'une minute.",
     "statusUpdated": "Statut mis à jour.",
     "consentRecorded": "Autorisation consignée.",
     "consentRevoked": "Autorisation révoquée. Tout accès partenaire fondé sur celle-ci a été retiré.",
@@ -375,8 +372,8 @@
   },
   "resume": {
     "title": "Partir d'un CV",
-    "subtitle": "Importez un CV ou collez son texte. Nous récupérons les coordonnées et les compétences mentionnées — vous vérifiez tout avant d'enregistrer.",
-    "subtitleAi": "Importez un CV ou collez son texte (PDF numérisés compris). L'IA remplit le profil — vous vérifiez tout avant d'enregistrer.",
+    "subtitle": "Nous repérons les coordonnées et les compétences. Vous vérifiez avant d'enregistrer.",
+    "subtitleAi": "L'IA remplit le profil. Vous vérifiez avant d'enregistrer.",
     "tabs": {
       "file": "Fichier du CV",
       "url": "Lien",
@@ -390,13 +387,13 @@
     "fileChosen": "{name} · {size}",
     "submit": "Remplir le profil",
     "working": "Lecture…",
-    "skip": "ou remplissez le formulaire vous-même",
+    "skip": "ou tapez le nom ci-dessous",
     "done": {
       "one": "{count} champ rempli. Vérifiez-le ci-dessous avant d'enregistrer.",
       "other": "{count} champs remplis. Vérifiez-les ci-dessous avant d'enregistrer."
     },
     "doneAi": "Lu par l'IA. Les champs vides ne figuraient pas dans le CV.",
-    "doneBasic": "Lecture de base : coordonnées et compétences mentionnées. Complétez le reste ci-dessous.",
+    "doneBasic": "Lecture de base : coordonnées et compétences. Remplissez le reste ci-dessous.",
     "again": "Utiliser un autre CV",
     "errors": {
       "fileType": "Utilisez un fichier PDF, DOCX ou TXT.",
@@ -412,7 +409,8 @@
     },
     "urlLabel": "Lien vers le CV ou le profil",
     "urlPlaceholder": "https://janedoe.dev ou un lien vers un PDF",
-    "urlHint": "Portfolio, site personnel, GitHub, un PDF en ligne ou un fichier Google Drive partagé. LinkedIn bloque la lecture automatique — utilisez « Enregistrer au format PDF » sur le profil et importez le fichier."
+    "urlHint": "Portfolio, GitHub, PDF en ligne ou fichier Google Drive partagé. Pas LinkedIn : enregistrez le profil en PDF et téléversez-le.",
+    "keepsFile": "Le fichier est ajouté aux documents du candidat à l'enregistrement."
   },
   "mobility": {
     "travel": {
