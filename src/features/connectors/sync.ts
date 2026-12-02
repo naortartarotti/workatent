@@ -31,11 +31,14 @@ async function loadConnection(db: AdminClient, id: string) {
   return data as ConnectionRow | null;
 }
 
-function scopeFor(c: ConnectionRow): IngestScope {
+function scopeFor(c: ConnectionRow, ownRecordsOnly = false): IngestScope {
   return {
     organizationId: c.organization_id,
     ownerId: c.owner_id,
-    source: `connection:${c.id}`,
+    // A plain recruiter's uploads get their own external-id namespace, so their ids never collide
+    // with (and so never update) records a colleague brought in through the same connection.
+    source: ownRecordsOnly ? `connection:${c.id}:user:${c.owner_id}` : `connection:${c.id}`,
+    ownRecordsOnly,
     connectionId: c.id,
     origin: c.provider === "csv_upload" || c.provider === "google_sheets" ? "csv_import" : "integration",
     sourceDetail: sourceLabel(c.provider, c.config),
@@ -45,8 +48,8 @@ function scopeFor(c: ConnectionRow): IngestScope {
 }
 
 /** Writes fetched records and returns the run's counters. */
-async function ingest(db: AdminClient, c: ConnectionRow, fetched: FetchResult, startedAt: string) {
-  const scope = scopeFor(c);
+async function ingest(db: AdminClient, c: ConnectionRow, fetched: FetchResult, startedAt: string, ownRecordsOnly = false) {
+  const scope = scopeFor(c, ownRecordsOnly);
   const results: IngestResult[] = [
     ...(fetched.candidates?.length ? await upsertCandidates(db, scope, fetched.candidates) : []),
     ...(fetched.jobs?.length ? await upsertJobs(db, scope, fetched.jobs) : []),
@@ -102,7 +105,7 @@ export async function runConnectionSync(db: AdminClient, connectionId: string, t
 }
 
 /** One-off upload (CSV file): records are already read; runs synchronously and is logged as a run. */
-export async function runUpload(db: AdminClient, connectionId: string, fetched: FetchResult) {
+export async function runUpload(db: AdminClient, connectionId: string, fetched: FetchResult, opts: { ownRecordsOnly: boolean }) {
   const c = await loadConnection(db, connectionId);
   if (!c) throw new ConnectorError("invalidConfig");
   const { data: run, error } = await db
@@ -112,7 +115,7 @@ export async function runUpload(db: AdminClient, connectionId: string, fetched: 
     .single();
   if (error) throw error;
   try {
-    const counts = await ingest(db, c, fetched, run.started_at);
+    const counts = await ingest(db, c, fetched, run.started_at, opts.ownRecordsOnly);
     await finishRun(db, c, run.id, { ok: true, counts });
     return counts;
   } catch (e) {

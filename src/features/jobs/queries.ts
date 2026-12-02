@@ -1,4 +1,4 @@
-import { isPastLastPage } from "@/lib/search";
+import { isPastLastPage, searchTerm } from "@/lib/search";
 import "server-only";
 import { assertCan, type RequestContext } from "@/server/auth/context";
 import type { Database } from "@/server/db/database.types";
@@ -21,7 +21,7 @@ export async function listJobs(ctx: RequestContext, opts: { status?: string; q?:
   if (opts.status && opts.status !== "all") query = query.eq("status", opts.status as never);
   if (opts.mine) query = query.eq("owner_id", ctx.userId);
   if (opts.q) {
-    const q = opts.q.replace(/[%,()]/g, " ").trim().slice(0, 80);
+    const q = searchTerm(opts.q);
     if (q) query = query.or(`title.ilike.%${q}%,client_name.ilike.%${q}%`);
   }
   return query;

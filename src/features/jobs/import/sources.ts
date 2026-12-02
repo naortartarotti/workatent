@@ -1,6 +1,6 @@
 import "server-only";
 import { lookup } from "node:dns/promises";
-import { isIP } from "node:net";
+import { BlockList, isIP } from "node:net";
 
 export class ImportError extends Error {
   constructor(public readonly code: "invalidUrl" | "blockedSite" | "fetchFailed" | "notHtml" | "fileType" | "fileSize" | "noText" | "tooShort") {
@@ -18,24 +18,36 @@ const MAX_REDIRECTS = 4;
 // Sites that refuse automated reads (login walls / bot protection). Fail fast with a clear message.
 const BLOCKED = /(^|\.)(linkedin\.com|indeed\.[a-z.]+|glassdoor\.[a-z.]+|ziprecruiter\.com)$/i;
 
-function isPrivateV4(ip: string): boolean {
-  const [a, b] = ip.split(".").map(Number);
-  return (
-    a === 0 || a === 10 || a === 127 || a >= 224 ||
-    (a === 100 && b >= 64 && b <= 127) ||
-    (a === 169 && b === 254) ||
-    (a === 172 && b >= 16 && b <= 31) ||
-    (a === 192 && (b === 168 || b === 0)) ||
-    (a === 198 && (b === 18 || b === 19))
-  );
-}
+// Every address range that is not the public internet. node:net's BlockList also matches the
+// IPv4-mapped / IPv4-compatible IPv6 spellings (`[::ffff:7f00:1]` → 127.0.0.1) against the IPv4 rules,
+// which a hand-written regex missed.
+const NON_PUBLIC = (() => {
+  const b = new BlockList();
+  const v4: [string, number][] = [
+    ["0.0.0.0", 8], ["10.0.0.0", 8], ["100.64.0.0", 10], ["127.0.0.0", 8], ["169.254.0.0", 16], ["172.16.0.0", 12],
+    ["192.0.0.0", 24], ["192.0.2.0", 24], ["192.88.99.0", 24], ["192.168.0.0", 16], ["198.18.0.0", 15],
+    ["198.51.100.0", 24], ["203.0.113.0", 24], ["224.0.0.0", 3],
+  ];
+  const v6: [string, number][] = [
+    ["::", 96], // unspecified, loopback and IPv4-compatible
+    // No "::ffff:0:0/96" rule: BlockList matches IPv4 addresses against it too, which would block
+    // every IPv4 site. Mapped addresses are already checked against the IPv4 rules above.
+    ["64:ff9b::", 96], ["64:ff9b:1::", 48], // NAT64
+    ["100::", 64], // discard
+    ["2001::", 32], // Teredo
+    ["2001:db8::", 32], // documentation
+    ["2002::", 16], // 6to4 (embeds an IPv4 address)
+    ["fc00::", 7], ["fe80::", 10], ["fec0::", 10], ["ff00::", 8],
+  ];
+  for (const [net, prefix] of v4) b.addSubnet(net, prefix, "ipv4");
+  for (const [net, prefix] of v6) b.addSubnet(net, prefix, "ipv6");
+  return b;
+})();
 
 function isPrivate(ip: string): boolean {
-  if (isIP(ip) === 4) return isPrivateV4(ip);
-  const v6 = ip.toLowerCase();
-  const mapped = v6.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-  if (mapped) return isPrivateV4(mapped[1]);
-  return v6 === "::" || v6 === "::1" || /^f[cd]/.test(v6) || /^fe[89ab]/.test(v6) || v6.startsWith("64:ff9b") || v6.startsWith("2001:db8");
+  const family = isIP(ip);
+  if (family === 0) return true; // not an address we understand: refuse
+  return NON_PUBLIC.check(ip, family === 4 ? "ipv4" : "ipv6");
 }
 
 async function assertPublic(url: URL) {
@@ -69,7 +81,8 @@ export type FetchedDocument = { kind: "html"; html: string; url: URL } | { kind:
 export async function fetchDocument(raw: string, opts: { allowPdf?: boolean; maxPdfBytes?: number } = {}): Promise<FetchedDocument> {
   let url = normalizeUrl(raw);
   // Note: fetch re-resolves DNS, so a rebinding host could still slip between check and connect.
-  // Acceptable here: responses are only parsed as text, never returned raw, and private hosts fail the check.
+  // Residual risk is low: https on 443 only with TLS verification, so an internal target would also
+  // need a certificate valid for the attacker's hostname. Extracted text IS shown to the caller.
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
     await assertPublic(url);
     let res: Response;

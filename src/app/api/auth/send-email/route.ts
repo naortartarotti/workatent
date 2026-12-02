@@ -56,8 +56,9 @@ function landing(redirectTo: string, fallback: string): { origin: string; next: 
   try {
     const url = new URL(redirectTo);
     const next = url.searchParams.get("next") ?? (url.pathname.startsWith("/auth/") || url.pathname === "/" ? null : url.pathname + url.search);
-    // redirect_to was already checked by Supabase against the project's allowed redirect URLs.
-    return { origin: url.origin, next: safeNext(next, fallback) };
+    // Only `next` is taken from redirect_to. The origin is always our own app: a wildcard entry in
+    // Supabase's redirect allowlist must never let a token_hash be mailed to someone else's host.
+    return { origin: env.NEXT_PUBLIC_APP_URL, next: safeNext(next, fallback) };
   } catch {
     return { origin: env.NEXT_PUBLIC_APP_URL, next: fallback };
   }
@@ -130,7 +131,7 @@ export async function POST(request: NextRequest) {
 
   if (!integrations.email) {
     // Local development without Resend: print the message so links can still be followed.
-    if (env.APP_ENV === "development") {
+    if (env.APP_ENV === "development" && process.env.NODE_ENV === "development") {
       for (const m of messages) console.info(`[email:dev] to=${m.to} subject="${m.email.subject}"\n${m.email.text}`);
       return NextResponse.json({});
     }

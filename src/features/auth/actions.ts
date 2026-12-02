@@ -1,9 +1,9 @@
 "use server";
 
-import { guard } from "@/server/actions/guard";
+import { guard, rateLimit } from "@/server/actions/guard";
+import { clientIp, throttleAuth } from "@/server/auth/throttle";
 
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { createClient } from "@/server/supabase/server";
 import { env } from "@/server/env";
 import { fromZodError, type ActionResult } from "@/lib/actions/result";
@@ -17,6 +17,11 @@ export async function signIn(_: ActionResult | null, formData: FormData): Promis
   return guard(async () => {
     const parsed = signInSchema.safeParse(Object.fromEntries(formData));
     if (!parsed.success) return fromZodError(parsed.error);
+    const ip = await clientIp();
+    await throttleAuth("auth.sign_in", [
+      { kind: "ip", value: ip, limit: 30, windowSeconds: 900 },
+      { kind: "email", value: parsed.data.email, limit: 10, windowSeconds: 900 },
+    ]);
     const supabase = await createClient();
     const { error } = await supabase.auth.signInWithPassword({ email: parsed.data.email, password: parsed.data.password });
     if (error) return { ok: false, error: error.code === "email_not_confirmed" ? msg("auth.errors.emailNotConfirmed") : GENERIC_AUTH_ERROR };
@@ -28,8 +33,13 @@ export async function signUp(_: ActionResult | null, formData: FormData): Promis
   return guard(async () => {
     const parsed = signUpSchema.safeParse(Object.fromEntries(formData));
     if (!parsed.success) return fromZodError(parsed.error);
+    await throttleAuth("auth.sign_up", [
+      { kind: "ip", value: await clientIp(), limit: 10, windowSeconds: 3600 },
+      { kind: "email", value: parsed.data.email, limit: 3, windowSeconds: 3600 },
+    ]);
     const supabase = await createClient();
-    const origin = (await headers()).get("origin") ?? env.NEXT_PUBLIC_APP_URL;
+    // Links in auth emails always point at our own app, never at a client-supplied Origin.
+    const origin = env.NEXT_PUBLIC_APP_URL;
     const { data, error } = await supabase.auth.signUp({
       email: parsed.data.email,
       password: parsed.data.password,
@@ -55,8 +65,12 @@ export async function requestPasswordReset(_: ActionResult | null, formData: For
   return guard(async () => {
     const parsed = forgotSchema.safeParse(Object.fromEntries(formData));
     if (!parsed.success) return fromZodError(parsed.error);
+    await throttleAuth("auth.forgot", [
+      { kind: "ip", value: await clientIp(), limit: 10, windowSeconds: 3600 },
+      { kind: "email", value: parsed.data.email, limit: 3, windowSeconds: 3600 },
+    ]);
     const supabase = await createClient();
-    const origin = (await headers()).get("origin") ?? env.NEXT_PUBLIC_APP_URL;
+    const origin = env.NEXT_PUBLIC_APP_URL;
     await supabase.auth.resetPasswordForEmail(parsed.data.email, { redirectTo: `${origin}/auth/callback?next=/reset-password` });
     // Same response whether or not the account exists.
     return {
@@ -71,6 +85,11 @@ export async function resetPassword(_: ActionResult | null, formData: FormData):
     const parsed = resetSchema.safeParse(Object.fromEntries(formData));
     if (!parsed.success) return fromZodError(parsed.error);
     const supabase = await createClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) return { ok: false, error: msg("auth.errors.resetExpired") };
+    await rateLimit(supabase, "auth.reset", 10, 3600);
     const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
     if (error) return { ok: false, error: msg("auth.errors.resetExpired") };
     redirect("/");

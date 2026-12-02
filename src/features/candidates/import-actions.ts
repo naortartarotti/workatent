@@ -61,6 +61,7 @@ export async function commitImport(orgSlug: string, _: ActionResult<{ inserted: 
     await rateLimit(ctx.db, "candidate.import", 10, 3600);
     const file = formData.get("file");
     if (!(file instanceof File) || file.size === 0) return { ok: false, error: msg("candidates.errors.csvChooseAgain") };
+    if (file.size > 2 * 1024 * 1024) return { ok: false, error: msg("candidates.errors.csvSize") };
     const text = await file.text();
     if (createHash("sha256").update(text).digest("hex") !== formData.get("checksum")) {
       return { ok: false, error: msg("candidates.errors.csvChanged") };

@@ -30,6 +30,12 @@ export type IngestScope = {
   defaultCurrency: string;
   /** Status for jobs that don't say: imported jobs stay private drafts unless the connection says otherwise. */
   defaultJobStatus?: "draft" | "active";
+  /**
+   * RD-036: the caller is a plain recruiter, who may only touch records they own. Matching (external
+   * ref, email, LinkedIn) is limited to their own records and `ownerEmail` is ignored, so an upload
+   * can never overwrite, link to or probe a colleague's candidates/jobs through the service client.
+   */
+  ownRecordsOnly?: boolean;
 };
 
 export type IngestAction = "created" | "updated" | "linked" | "unchanged" | "failed";
@@ -81,6 +87,11 @@ async function touchRef(db: AdminClient, refId: string) {
   await db.from("external_refs").update({ seen_at: new Date().toISOString() }).eq("id", refId);
 }
 
+/** RD-036: narrows a lookup to the caller's own records when the scope says so. */
+function ownedOnly<Q extends { eq(column: "owner_id", value: string): Q }>(query: Q, scope: IngestScope): Q {
+  return scope.ownRecordsOnly ? query.eq("owner_id", scope.ownerId) : query;
+}
+
 /** Drops keys whose value is null or an empty array, so an update never blanks a field. */
 type Present<T> = { [K in keyof T]?: NonNullable<T[K]> };
 function present<T extends Record<string, unknown>>(row: T): Present<T> {
@@ -120,13 +131,13 @@ export async function upsertCandidates(db: AdminClient, scope: IngestScope, item
   for (const c of items) {
     const externalId = c.externalId ?? null;
     try {
-      const owner = (c.ownerEmail && members.get(c.ownerEmail)) || scope.ownerId;
+      const owner = (!scope.ownRecordsOnly && c.ownerEmail && members.get(c.ownerEmail)) || scope.ownerId;
       const row = candidateRow(c, scope);
       const contentHash = hash(row);
 
       const ref = externalId ? await findRef(db, scope, "candidate", externalId) : null;
       if (ref) {
-        const { data: live } = await db.from("candidates").select("id, status").eq("id", ref.entity_id).eq("organization_id", scope.organizationId).maybeSingle();
+        const { data: live } = await ownedOnly(db.from("candidates").select("id, status").eq("id", ref.entity_id).eq("organization_id", scope.organizationId), scope).maybeSingle();
         if (live && live.status !== "deleted") {
           if (ref.content_hash === contentHash) {
             await touchRef(db, ref.id);
@@ -144,11 +155,11 @@ export async function upsertCandidates(db: AdminClient, scope: IngestScope, item
       // Same person already in the team's pool (entered by hand, CSV, another source)?
       let match: { id: string } | null = null;
       if (c.email) {
-        const { data } = await db.from("candidates").select("id").eq("organization_id", scope.organizationId).eq("email", c.email).neq("status", "deleted").limit(1).maybeSingle();
+        const { data } = await ownedOnly(db.from("candidates").select("id").eq("organization_id", scope.organizationId).eq("email", c.email).neq("status", "deleted"), scope).limit(1).maybeSingle();
         match = data;
       }
       if (!match && c.linkedinUrl) {
-        const { data } = await db.from("candidates").select("id").eq("organization_id", scope.organizationId).eq("linkedin_url", c.linkedinUrl).neq("status", "deleted").limit(1).maybeSingle();
+        const { data } = await ownedOnly(db.from("candidates").select("id").eq("organization_id", scope.organizationId).eq("linkedin_url", c.linkedinUrl).neq("status", "deleted"), scope).limit(1).maybeSingle();
         match = data;
       }
       if (match) {
@@ -224,13 +235,13 @@ export async function upsertJobs(db: AdminClient, scope: IngestScope, items: Job
   for (const j of items) {
     const externalId = j.externalId ?? null;
     try {
-      const owner = (j.ownerEmail && members.get(j.ownerEmail)) || scope.ownerId;
+      const owner = (!scope.ownRecordsOnly && j.ownerEmail && members.get(j.ownerEmail)) || scope.ownerId;
       const row = jobRow(j, scope);
       const contentHash = hash({ row, status: j.status ?? null });
 
       const ref = externalId ? await findRef(db, scope, "job", externalId) : null;
       if (ref) {
-        const { data: live } = await db.from("jobs").select("id, status").eq("id", ref.entity_id).eq("organization_id", scope.organizationId).maybeSingle();
+        const { data: live } = await ownedOnly(db.from("jobs").select("id, status").eq("id", ref.entity_id).eq("organization_id", scope.organizationId), scope).maybeSingle();
         if (live) {
           // A job the source had closed and now lists again comes back as it was configured.
           const reopen = live.status === "paused" && !j.status;

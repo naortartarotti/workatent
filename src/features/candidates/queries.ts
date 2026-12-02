@@ -1,4 +1,5 @@
 import "server-only";
+import { searchTerm } from "@/lib/search";
 import type { RequestContext } from "@/server/auth/context";
 import { assertCan } from "@/server/auth/context";
 
@@ -18,7 +19,7 @@ export async function listCandidates(ctx: RequestContext, opts: { q?: string; st
   if (opts.status && opts.status !== "all") query = query.eq("status", opts.status as never);
   if (opts.mine) query = query.eq("owner_id", ctx.userId);
   if (opts.q) {
-    const q = opts.q.replace(/[%,()]/g, " ").trim().slice(0, 80);
+    const q = searchTerm(opts.q);
     if (q) query = query.or(`full_name.ilike.%${q}%,headline.ilike.%${q}%,skills.cs.{${q.toLowerCase()}}`);
   }
   const { data, count, error } = await query;
