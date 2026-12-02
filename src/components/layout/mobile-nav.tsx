@@ -23,7 +23,7 @@ export function MobileNav({ children }: { children: ReactNode }) {
           <Menu className="size-5" />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="dark w-[300px] bg-sidebar p-5 text-foreground">
+      <SheetContent side="left" className="w-[300px] bg-sidebar p-5">
         <SheetTitle className="sr-only">{t("navigation")}</SheetTitle>
         {children}
       </SheetContent>

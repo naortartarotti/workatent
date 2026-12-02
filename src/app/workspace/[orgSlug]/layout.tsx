@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ScrollText } from "lucide-react";
 import { canSeeAgency, getRequestContext, listMemberships } from "@/server/auth/context";
 import { countOpportunitiesToReview } from "@/features/matching/queries";
 import { countPendingReceivedReferrals } from "@/features/referrals/queries";
@@ -73,13 +72,8 @@ export default async function WorkspaceLayout({ children, params }: LayoutProps<
             <p className="mt-0.5 text-xs opacity-80">{t("common.demo.body")}</p>
           </div>
         ) : null}
-        {/* N10 §2.5: the versions page, for every role and org state. */}
-        <Link href={rulesHref} className="mb-2 flex min-h-11 items-center gap-3 rounded-2xl px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-sidebar-accent hover:text-foreground">
-          <ScrollText className="size-4" aria-hidden />
-          {t("network.versions.footerLink")}
-        </Link>
         <div className="border-t border-sidebar-border pt-3">
-          <AccountMenu orgSlug={orgSlug} user={ctx.user} reportsHref={reports.length ? `/workspace/${orgSlug}/reports` : null} />
+          <AccountMenu orgSlug={orgSlug} user={ctx.user} reportsHref={reports.length ? `/workspace/${orgSlug}/reports` : null} rulesHref={rulesHref} />
         </div>
       </div>
     </div>
@@ -91,7 +85,7 @@ export default async function WorkspaceLayout({ children, params }: LayoutProps<
         {t("common.skipToContent")}
       </a>
       <div className="flex min-h-dvh">
-        <aside className="dark sticky top-0 text-foreground hidden h-dvh w-[260px] shrink-0 overflow-y-auto border-r border-sidebar-border bg-sidebar px-5 py-8 lg:block">{sidebar}</aside>
+        <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 overflow-y-auto border-r border-sidebar-border bg-sidebar px-5 py-8 lg:block">{sidebar}</aside>
         <div className="flex min-w-0 flex-1 flex-col">
           {/* Mobile only: menu, logo and the bell; the sidebar is hidden here. */}
           <header className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-8 lg:hidden">
