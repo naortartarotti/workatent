@@ -3448,6 +3448,15 @@ export type Database = {
         Args: { p_connection: string; p_secret: string }
         Returns: undefined
       }
+      consume_anon_rate_limit: {
+        Args: {
+          p_bucket: string
+          p_key_hash: string
+          p_limit: number
+          p_window_seconds: number
+        }
+        Returns: boolean
+      }
       consume_rate_limit: {
         Args: { p_bucket: string; p_limit: number; p_window_seconds: number }
         Returns: boolean

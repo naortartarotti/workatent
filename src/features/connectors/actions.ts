@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { guard, id, parse, rateLimit } from "@/server/actions/guard";
-import { assertCan, getRequestContext } from "@/server/auth/context";
+import { assertCan, canSeeAgency, getRequestContext } from "@/server/auth/context";
 import { createAdminClient } from "@/server/supabase/admin";
 import { toActionError, type ActionResult } from "@/lib/actions/result";
 import { msg } from "@/i18n/translate";
@@ -217,7 +217,7 @@ export async function uploadSheet(orgSlug: string, _: ActionResult<UploadResult>
     // only writes into this organization (see src/server/ingest/upsert.ts).
     const db = createAdminClient();
     await db.from("connections").update({ owner_id: ctx.userId, config: { entity } }).eq("id", conn.id);
-    const counts = await runUpload(db, conn.id, fetched);
+    const counts = await runUpload(db, conn.id, fetched, { ownRecordsOnly: !canSeeAgency(ctx) });
     revalidatePath(`/workspace/${orgSlug}/${entity}`);
     revalidatePath(base(orgSlug), "layout");
     return {

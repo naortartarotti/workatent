@@ -88,6 +88,6 @@ export function validateItems<S extends z.ZodType>(schema: S, items: unknown[]):
 export function pageParams(req: Request) {
   const url = new URL(req.url);
   const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit")) || 25));
-  const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
+  const page = Math.min(1000, Math.max(1, Math.floor(Number(url.searchParams.get("page"))) || 1));
   return { limit, page, from: (page - 1) * limit, to: page * limit - 1, updatedSince: url.searchParams.get("updated_since") };
 }

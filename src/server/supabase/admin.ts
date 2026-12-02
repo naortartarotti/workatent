@@ -15,6 +15,7 @@ import type { Database } from "@/server/db/database.types";
  *   - src/features/referrals/candidate-request.ts: issue_candidate_request_token, only after the user's
  *     own submit_referral_for_candidate / rotate_candidate_request_token succeeded, actor = session user
  *     (N9, docs/architecture.md)
+ *   - src/server/auth/throttle.ts: consume_anon_rate_limit only (hashed keys, signed-out auth actions)
  * Never import this from UI components, route params handlers without checks, or client code.
  */
 export function createAdminClient() {

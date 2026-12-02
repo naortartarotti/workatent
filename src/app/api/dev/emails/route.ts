@@ -30,7 +30,7 @@ async function sample(t: Template, locale: ReturnType<typeof toLocale>): Promise
 }
 
 export async function GET(request: NextRequest) {
-  if (env.APP_ENV !== "development") return new NextResponse("Not found", { status: 404 });
+  if (env.APP_ENV !== "development" || process.env.NODE_ENV !== "development") return new NextResponse("Not found", { status: 404 });
   const sp = request.nextUrl.searchParams;
   const t = sp.get("t") as Template | null;
   const locale = toLocale(sp.get("locale") ?? "pt");

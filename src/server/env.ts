@@ -45,7 +45,8 @@ function load(): Env {
     NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
     SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY || undefined,
     NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL || vercelUrl(),
-    APP_ENV: process.env.APP_ENV || undefined,
+    // A production server never falls back to "development" (dev-only routes, auth links in logs).
+    APP_ENV: process.env.APP_ENV || (process.env.NODE_ENV === "production" ? "production" : undefined),
     OPENAI_API_KEY: process.env.OPENAI_API_KEY || undefined,
     OPENAI_MODEL: process.env.OPENAI_MODEL || undefined,
     OPENAI_REASONING_EFFORT: process.env.OPENAI_REASONING_EFFORT || undefined,

@@ -1,6 +1,7 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
+import { z } from "zod";
 import { revalidatePath } from "next/cache";
 import { assertCan, getRequestContext, type RequestContext } from "@/server/auth/context";
 import { AuthorizationError } from "@/server/auth/errors";
@@ -107,7 +108,7 @@ export async function uploadConductEvidence(orgSlug: string, _: ActionResult<Con
 export async function getConductDraftFiles(orgSlug: string, fileIds?: string[]): Promise<ActionResult<ConductFile[]>> {
   return guard(async () => {
     const ctx = await getRequestContext(orgSlug, SETTLE);
-    const ids = fileIds ? fileIds.map((f) => parse(id, f)) : null;
+    const ids = fileIds == null ? null : parse(z.array(id).max(50), fileIds);
     const { data, error } = await ctx.db.rpc("list_conduct_draft_files", { p_ids: orNull(ids) });
     if (error) return toActionError(error);
     return { ok: true, data: (data ?? []) as unknown as ConductFile[] };
