@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { DropdownMenu as DropdownMenuPrimitive } from "radix-ui";
-import { Check, EllipsisVertical, Flag, Languages, LogOut, Monitor, Moon, ShieldCheck, Sun, UserRound, type LucideIcon } from "lucide-react";
+import { Check, EllipsisVertical, Flag, Languages, LogOut, Monitor, Moon, ScrollText, ShieldCheck, Sun, UserRound, type LucideIcon } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -32,7 +32,7 @@ const THEME_ICONS: Record<Theme, LucideIcon> = { light: Sun, dark: Moon, system:
  * N10: `hideProfile` behind the first-access gate (sign out stays); `reportsHref` adds "Your reports"
  * when the member (or, for an org admin, anyone in the org) has sent a conduct report.
  */
-export function AccountMenu({ orgSlug, user, hideProfile = false, reportsHref = null }: { orgSlug?: string; user: { fullName: string; email: string; isPlatformAdmin: boolean }; hideProfile?: boolean; reportsHref?: string | null }) {
+export function AccountMenu({ orgSlug, user, hideProfile = false, reportsHref = null, rulesHref = null }: { orgSlug?: string; user: { fullName: string; email: string; isPlatformAdmin: boolean }; hideProfile?: boolean; reportsHref?: string | null; rulesHref?: string | null }) {
   const t = useT("common");
   const tn = useT("network");
   const ts = useT("settings");
@@ -86,6 +86,14 @@ export function AccountMenu({ orgSlug, user, hideProfile = false, reportsHref = 
           <DropdownMenuItem asChild className="rounded-xl">
             <Link href={reportsHref}>
               <Flag className="size-4" aria-hidden /> {tn("reports.menu")}
+            </Link>
+          </DropdownMenuItem>
+        ) : null}
+        {/* N10 §2.5: the rules versions page, reachable for every role and org state. */}
+        {rulesHref ? (
+          <DropdownMenuItem asChild className="rounded-xl">
+            <Link href={rulesHref}>
+              <ScrollText className="size-4" aria-hidden /> {tn("versions.footerLink")}
             </Link>
           </DropdownMenuItem>
         ) : null}
