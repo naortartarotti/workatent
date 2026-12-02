@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { getT } from "@/i18n/server";
 import { display, Eyebrow, MENU, Reveal, SectionHeader, type T } from "./shared";
 import { HeroMatches } from "./hero-matches";
+import { HomeJsonLd } from "../structured-data";
 
 /**
  * The home page is the overview: what it is, where it starts, the problem, then one door into each
@@ -15,6 +16,7 @@ export async function HomePage() {
   const t = await getT("landing");
   return (
     <>
+      <HomeJsonLd t={t} />
       <Hero t={t} />
       <Focus t={t} />
       <Statement t={t} />
