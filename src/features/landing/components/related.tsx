@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { MarketingLink as Link } from "./marketing-link";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { PAGES, Reveal, type PageKey, type T } from "./shared";

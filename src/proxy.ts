@@ -8,6 +8,8 @@ import {
   isComingSoon,
   matchesBypassToken,
 } from "@/lib/coming-soon";
+import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, matchAcceptLanguage } from "@/i18n/config";
+import { LOCALE_HEADER, isMarketingPath, localizePath, splitLocale } from "@/i18n/routing";
 
 // Refreshes the Supabase session cookie and performs an optimistic redirect for signed-out users.
 // This is NOT the authorization boundary: every page, action and service re-validates on the server.
@@ -36,6 +38,8 @@ export async function proxy(request: NextRequest) {
   // Next.js reads the nonce from the request's CSP header and applies it to its own scripts.
   request.headers.set("x-nonce", nonce);
   request.headers.set("Content-Security-Policy", csp);
+  // Only the proxy may say which language a URL is in (see the language step below).
+  request.headers.delete(LOCALE_HEADER);
   const withCsp = (res: NextResponse) => {
     res.headers.set("Content-Security-Policy", csp);
     return res;
@@ -73,7 +77,35 @@ export async function proxy(request: NextRequest) {
     }
   }
 
-  let response = NextResponse.next({ request });
+  // Marketing pages have one URL per language: /faq (English), /fr/faq, /pt/faq. The prefixed ones are
+  // rewritten to the real route with the language in a request header that getLocale() reads.
+  let rewriteTo: URL | undefined;
+  let pageLocale: string | undefined;
+  const { locale: urlLocale, path: unprefixed } = splitLocale(path);
+  if (urlLocale && isMarketingPath(unprefixed)) {
+    const url = request.nextUrl.clone();
+    url.pathname = unprefixed;
+    // /en/faq is a duplicate of /faq.
+    if (urlLocale === DEFAULT_LOCALE) return withCsp(NextResponse.redirect(url, 308));
+    request.headers.set(LOCALE_HEADER, urlLocale);
+    pageLocale = urlLocale;
+    rewriteTo = url;
+  } else if (isMarketingPath(path)) {
+    // Unprefixed = English. Visitors who chose (cookie) or whose browser prefers another language go to
+    // that language's URL. Crawlers send neither, so they always get the English page here.
+    const chosen = request.cookies.get(LOCALE_COOKIE)?.value;
+    const preferred = isLocale(chosen) ? chosen : matchAcceptLanguage(request.headers.get("accept-language"));
+    if (preferred && preferred !== DEFAULT_LOCALE) {
+      const url = request.nextUrl.clone();
+      url.pathname = localizePath(path, preferred);
+      return withCsp(NextResponse.redirect(url, 307));
+    }
+    request.headers.set(LOCALE_HEADER, DEFAULT_LOCALE);
+    pageLocale = DEFAULT_LOCALE;
+  }
+  const pass = () => (rewriteTo ? NextResponse.rewrite(rewriteTo, { request }) : NextResponse.next({ request }));
+
+  let response = pass();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
@@ -84,7 +116,7 @@ export async function proxy(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          response = pass();
           cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         },
       },
@@ -101,6 +133,11 @@ export async function proxy(request: NextRequest) {
     url.pathname = "/sign-in";
     url.searchParams.set("next", path);
     return withCsp(NextResponse.redirect(url));
+  }
+  // The language of the marketing page being viewed becomes the remembered choice, so the app pages
+  // reached from it (sign-up, sign-in) render in the same language as the layout already on screen.
+  if (pageLocale && request.cookies.get(LOCALE_COOKIE)?.value !== pageLocale) {
+    response.cookies.set(LOCALE_COOKIE, pageLocale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", httpOnly: false });
   }
   return withCsp(response);
 }

@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { getT } from "@/i18n/server";
 import { BriefcaseBusiness, Building2, Calculator, CircleDollarSign, Compass, Handshake, Mail, Users, MessageCircleQuestion, Plug, ShieldCheck, Sparkles, UserRound, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import type { MARKETING_PATHS } from "@/i18n/routing";
 
 export type T = Awaited<ReturnType<typeof getT<"landing">>>;
 
@@ -43,7 +44,7 @@ export const MENU = [
       { key: "contact", href: "/contact", icon: Mail, tone: "bg-tile-green" },
     ],
   },
-] as const satisfies readonly { key: string; items: readonly { key: string; href: string; icon: LucideIcon; tone: string }[] }[];
+] as const satisfies readonly { key: string; items: readonly { key: string; href: (typeof MARKETING_PATHS)[number]; icon: LucideIcon; tone: string }[] }[];
 
 export type MenuGroup = (typeof MENU)[number];
 export type PageKey = MenuGroup["items"][number]["key"];

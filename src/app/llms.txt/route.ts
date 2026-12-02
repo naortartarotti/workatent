@@ -18,7 +18,7 @@ export function GET() {
     "",
     `> ${landing.meta.description}`,
     "",
-    "The site is available in English, French (Canada) and Portuguese (Brazil).",
+    `The site is available in English, French (Canada) at ${base}/fr and Portuguese (Brazil) at ${base}/pt.`,
     "",
     ...MENU.flatMap((g) => [
       `## ${groups[g.key] ?? g.key}`,

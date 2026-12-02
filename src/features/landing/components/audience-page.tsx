@@ -1,5 +1,5 @@
 import { Check, CircleAlert } from "lucide-react";
-import Link from "next/link";
+import { MarketingLink as Link } from "./marketing-link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
