@@ -1,4 +1,6 @@
+import Image from "next/image";
 import { Check, CircleAlert } from "lucide-react";
+import { AUDIENCE_PHOTOS } from "../audience-photos";
 import { MarketingLink as Link } from "./marketing-link";
 import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -21,21 +23,27 @@ const ITEMS = ["a", "b", "c"] as const;
 export async function AudiencePage({ audience }: { audience: AudienceKey }) {
   const t = await getT("landing");
   const item = MENU[1].items.find((i) => i.key === audience)!;
+  const photo = AUDIENCE_PHOTOS[audience];
   return (
     <>
       <section className="relative px-4 pt-32 pb-16 sm:px-6 sm:pt-44 sm:pb-24">
         <div aria-hidden className="pointer-events-none absolute inset-0 -z-0 overflow-hidden">
           <div className={cn("lp-blob absolute -top-40 right-[-8rem] size-[30rem] rounded-full opacity-60 blur-3xl", item.tone)} />
         </div>
-        <div className="relative mx-auto max-w-7xl">
-          <SectionHeader as="h1" eyebrow={t(`menu.items.${audience}.title`)} title={t(`audience.${audience}.title`)} subtitle={t(`audience.${audience}.subtitle`)} className="max-w-4xl" />
-          <Reveal delay={240}>
-            <Button asChild size="lg" className="group mt-10 h-14 px-8 text-base">
-              <Link href="/sign-up">
-                {t("hero.primary")}
-                <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden />
-              </Link>
-            </Button>
+        <div className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-7">
+            <SectionHeader as="h1" eyebrow={t(`menu.items.${audience}.title`)} title={t(`audience.${audience}.title`)} subtitle={t(`audience.${audience}.subtitle`)} className="max-w-4xl" />
+            <Reveal delay={240}>
+              <Button asChild size="lg" className="group mt-10 h-14 px-8 text-base">
+                <Link href="/sign-up">
+                  {t("hero.primary")}
+                  <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden />
+                </Link>
+              </Button>
+            </Reveal>
+          </div>
+          <Reveal delay={160} className="relative aspect-[4/3] overflow-hidden rounded-[2.5rem] shadow-raised lg:col-span-5 lg:aspect-[4/5]">
+            <Image src={photo.src} alt={t(`audienceShared.imageAlt.${audience}`)} fill priority sizes="(min-width: 1024px) 32rem, 100vw" placeholder="blur" className={cn("object-cover", photo.position)} />
           </Reveal>
         </div>
       </section>

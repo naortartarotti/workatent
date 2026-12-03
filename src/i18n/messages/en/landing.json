@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Workatent · Split placements for recruiters",
-    "description": "Split placements without the risk. Match your candidates to partner agencies' jobs, share nothing until authorized, and split the fee 45/45/10."
+    "description": "Agencies sit on qualified candidates who don't fit their open roles. Workatent matches them to partner agencies' jobs, keeps identities hidden until authorized, and records the 45/45/10 split."
   },
   "nav": {
     "label": "Main",
@@ -12,10 +12,10 @@
     "closeMenu": "Close menu"
   },
   "hero": {
-    "eyebrow": "For independent and boutique recruiters",
-    "line1": "Split placements,",
-    "line2": "without the risk.",
-    "subtitle": "Match the candidates you can't place with other agencies' open jobs, and the other way around. Nothing is shared without the candidate's authorization.",
+    "eyebrow": "For recruitment agencies and independent recruiters",
+    "line1": "Your idle candidates,",
+    "line2": "placed by partners.",
+    "subtitle": "Every agency has vetted candidates who don't fit its open roles, and roles it can't fill in time. Workatent matches the two across partner agencies, with identities hidden until the candidate authorizes and the fee split on record.",
     "primary": "Join the network",
     "secondary": "See how it works",
     "card": {
@@ -61,7 +61,49 @@
     }
   },
   "statement": {
-    "text": "Every recruiter has great candidates that don't fit any of their own open roles. Every recruiter has roles they can't fill fast enough. Workatent connects the two, without anyone giving away their network."
+    "text": "The candidate you can't place is exactly who another agency is looking for. Workatent connects the two, without either side giving away its network.",
+    "imageAlt": "Two colleagues sharing a high five over a closed deal"
+  },
+  "problem": {
+    "eyebrow": "The problem",
+    "title": "Agencies leave placement fees on the table every month.",
+    "subtitle": "Not for lack of candidates or roles, but because the right candidate and the right role sit in two different agencies.",
+    "items": {
+      "a": {
+        "title": "Vetted candidates go cold",
+        "body": "You sourced and screened them, but they don't fit your current roles. They sit in the ATS and the work you put in is lost."
+      },
+      "b": {
+        "title": "Hard roles stay open",
+        "body": "A client's role drags on for weeks. The longer it stays open, the closer you are to losing the mandate."
+      },
+      "c": {
+        "title": "Splits run on trust alone",
+        "body": "Sharing a candidate means exposing your network. Deals made on a call leave no record of who referred whom, or proof the fee is owed."
+      }
+    }
+  },
+  "solution": {
+    "eyebrow": "The solution",
+    "title": "A private split network that turns your database into placements.",
+    "subtitle": "One answer to each problem, built into the workflow.",
+    "items": {
+      "a": {
+        "answers": "Answers 01",
+        "title": "Your candidates, matched to partner jobs",
+        "body": "Workatent scores your candidates against partner roles and explains every match: Strong, Partial or Not eligible, with the reasons why."
+      },
+      "b": {
+        "answers": "Answers 02",
+        "title": "Partner candidates for your hard roles",
+        "body": "Open a role to the network and see how many partner candidates already fit, before anyone shares a name."
+      },
+      "c": {
+        "answers": "Answers 03",
+        "title": "Protected by design, paid on record",
+        "body": "Identities stay hidden until the candidate authorizes that specific job. Terms are agreed up front and every step of the 45/45/10 fee is recorded."
+      }
+    }
   },
   "how": {
     "eyebrow": "How it works",
@@ -235,7 +277,7 @@
       "description": "Put the candidates you can't place to work: match them to partner jobs and split the fee, without giving away your network."
     },
     "agencies": {
-      "title": "For boutique agencies",
+      "title": "For recruitment agencies",
       "description": "Turn your team's idle database into split revenue, with roles, access control and imports from the tools you already use."
     },
     "hiring": {
@@ -292,7 +334,7 @@
         "desc": "Put the candidates you can't place to work."
       },
       "agencies": {
-        "title": "Boutique agencies",
+        "title": "Recruitment agencies",
         "desc": "Your whole team's database, working across the network."
       },
       "hiring": {
@@ -322,8 +364,8 @@
     }
   },
   "tour": {
-    "eyebrow": "The product",
-    "title": "Everything a split needs, one page at a time.",
+    "eyebrow": "How we deliver it",
+    "title": "Each part of the solution, in detail.",
     "items": {
       "how": "From a candidate in your pipeline to a hire, in four steps that each need your approval and leave a record.",
       "matching": "A two-stage engine: hard limits first, then a weighted score with a plain explanation of why.",
@@ -340,7 +382,12 @@
   "related": "Keep exploring",
   "audienceShared": {
     "today": "Today",
-    "withWorkatent": "With Workatent"
+    "withWorkatent": "With Workatent",
+    "imageAlt": {
+      "independent": "A recruiter smiling as she works on her laptop at home",
+      "agencies": "An agency team gathered around a laptop, laughing together",
+      "hiring": "A recruiter interviewing a candidate in a bright office"
+    }
   },
   "audience": {
     "independent": {
@@ -586,7 +633,7 @@
     },
     "start": {
       "title": "Starting in Canada.",
-      "body": "We're starting with a founding network of independent and boutique recruiters in the Montréal–Toronto corridor, in software and data, finance and accounting, and bilingual French–English roles. The product works in English, French (Canada) and Portuguese (Brazil)."
+      "body": "We're starting with a founding network of recruitment agencies and independent recruiters in the Montréal–Toronto corridor, in software and data, finance and accounting, and bilingual French–English roles. The product works in English, French (Canada) and Portuguese (Brazil)."
     }
   },
   "careers": {
@@ -624,7 +671,7 @@
     "reasons": {
       "sales": {
         "title": "Join or partner",
-        "body": "Independent recruiter or boutique agency thinking about joining, or a partner who wants to work with us.",
+        "body": "Recruitment agency or independent recruiter thinking about joining, or a partner who wants to work with us.",
         "subject": "Joining Workatent"
       },
       "support": {

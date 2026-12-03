@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Workatent · Le partage de placements pour recruteurs",
-    "description": "Partagez vos placements sans risque. Associez vos candidats aux postes d'agences partenaires, rien n'est partagé sans autorisation, honoraires 45/45/10."
+    "description": "Les agences ont des candidats qualifiés qui ne correspondent à aucun de leurs postes. Workatent les associe aux postes d'agences partenaires, garde les identités cachées jusqu'à autorisation et consigne le partage 45/45/10."
   },
   "nav": {
     "label": "Principal",
@@ -12,10 +12,10 @@
     "closeMenu": "Fermer le menu"
   },
   "hero": {
-    "eyebrow": "Pour les recruteurs indépendants et les boutiques",
-    "line1": "Des placements partagés,",
-    "line2": "sans risque.",
-    "subtitle": "Associez les candidats que vous ne pouvez pas placer aux postes ouverts d'autres agences, et l'inverse. Rien n'est partagé sans l'autorisation du candidat.",
+    "eyebrow": "Pour les agences de recrutement et les recruteurs indépendants",
+    "line1": "Vos candidats dormants,",
+    "line2": "placés par vos partenaires.",
+    "subtitle": "Chaque agence a des candidats qualifiés qui ne correspondent pas à ses postes ouverts, et des postes qu'elle ne pourvoit pas à temps. Workatent associe les deux entre agences partenaires, avec des identités cachées jusqu'à l'autorisation du candidat et un partage des honoraires consigné.",
     "primary": "Rejoindre le réseau",
     "secondary": "Voir le fonctionnement",
     "card": {
@@ -61,7 +61,49 @@
     }
   },
   "statement": {
-    "text": "Chaque recruteur a d'excellents candidats qui ne conviennent à aucun de ses postes. Chaque recruteur a des postes qu'il n'arrive pas à pourvoir assez vite. Workatent relie les deux, sans que personne ne cède son réseau."
+    "text": "Le candidat que vous ne pouvez pas placer est exactement celui qu'une autre agence cherche. Workatent relie les deux, sans que personne ne cède son réseau.",
+    "imageAlt": "Deux collègues qui se tapent dans la main après une entente conclue"
+  },
+  "problem": {
+    "eyebrow": "Le problème",
+    "title": "Chaque mois, les agences laissent des honoraires sur la table.",
+    "subtitle": "Pas par manque de candidats ou de postes, mais parce que le bon candidat et le bon poste sont dans deux agences différentes.",
+    "items": {
+      "a": {
+        "title": "Des candidats qualifiés qui refroidissent",
+        "body": "Vous les avez trouvés et évalués, mais ils ne correspondent pas à vos postes actuels. Ils restent dans l'ATS et votre travail est perdu."
+      },
+      "b": {
+        "title": "Des postes difficiles qui restent ouverts",
+        "body": "Le poste d'un client traîne pendant des semaines. Plus il reste ouvert, plus vous risquez de perdre le mandat."
+      },
+      "c": {
+        "title": "Des partages fondés sur la seule confiance",
+        "body": "Partager un candidat, c'est exposer votre réseau. Une entente conclue au téléphone ne laisse aucune trace de qui a référé qui, ni preuve que les honoraires sont dus."
+      }
+    }
+  },
+  "solution": {
+    "eyebrow": "La solution",
+    "title": "Un réseau privé de partage qui transforme votre base en placements.",
+    "subtitle": "Une réponse à chaque problème, intégrée à votre façon de travailler.",
+    "items": {
+      "a": {
+        "answers": "Répond au 01",
+        "title": "Vos candidats, associés aux postes partenaires",
+        "body": "Workatent évalue vos candidats par rapport aux postes partenaires et explique chaque correspondance : forte, partielle ou non admissible, avec les raisons."
+      },
+      "b": {
+        "answers": "Répond au 02",
+        "title": "Des candidats partenaires pour vos postes difficiles",
+        "body": "Ouvrez un poste au réseau et voyez combien de candidats partenaires correspondent déjà, avant que quiconque partage un nom."
+      },
+      "c": {
+        "answers": "Répond au 03",
+        "title": "Protégé par conception, payé selon le registre",
+        "body": "Les identités restent cachées jusqu'à ce que le candidat autorise ce poste précis. Les conditions sont convenues d'avance et chaque étape des honoraires 45/45/10 est consignée."
+      }
+    }
   },
   "how": {
     "eyebrow": "Fonctionnement",
@@ -235,7 +277,7 @@
       "description": "Faites travailler les candidats que vous ne pouvez pas placer : associez-les aux postes partenaires et partagez les honoraires."
     },
     "agencies": {
-      "title": "Pour les agences boutiques",
+      "title": "Pour les agences de recrutement",
       "description": "Transformez la base inactive de votre équipe en revenus partagés, avec des rôles, des accès contrôlés et des imports depuis vos outils."
     },
     "hiring": {
@@ -292,7 +334,7 @@
         "desc": "Faites travailler les candidats que vous ne pouvez pas placer."
       },
       "agencies": {
-        "title": "Agences boutiques",
+        "title": "Agences de recrutement",
         "desc": "La base de toute votre équipe, au service du réseau."
       },
       "hiring": {
@@ -322,8 +364,8 @@
     }
   },
   "tour": {
-    "eyebrow": "Le produit",
-    "title": "Tout ce qu'il faut pour un placement partagé, une page à la fois.",
+    "eyebrow": "Comment nous le livrons",
+    "title": "Chaque partie de la solution, en détail.",
     "items": {
       "how": "D'un candidat de votre bassin à une embauche, en quatre étapes qui demandent chacune votre accord et laissent une trace.",
       "matching": "Un moteur en deux étapes : d'abord les critères éliminatoires, puis un score pondéré expliqué clairement.",
@@ -340,7 +382,12 @@
   "related": "Continuer l'exploration",
   "audienceShared": {
     "today": "Aujourd'hui",
-    "withWorkatent": "Avec Workatent"
+    "withWorkatent": "Avec Workatent",
+    "imageAlt": {
+      "independent": "Une recruteuse souriante qui travaille sur son portable à la maison",
+      "agencies": "Une équipe d'agence réunie autour d'un portable, en train de rire",
+      "hiring": "Une recruteuse en entrevue avec une candidate dans un bureau lumineux"
+    }
   },
   "audience": {
     "independent": {
@@ -586,7 +633,7 @@
     },
     "start": {
       "title": "On commence au Canada.",
-      "body": "Nous commençons avec un réseau fondateur de recruteurs indépendants et de boutiques dans le corridor Montréal–Toronto, en logiciel et données, en finance et comptabilité et pour les postes bilingues français–anglais. Le produit fonctionne en français (Canada), en anglais et en portugais (Brésil)."
+      "body": "Nous commençons avec un réseau fondateur d'agences de recrutement et de recruteurs indépendants dans le corridor Montréal–Toronto, en logiciel et données, en finance et comptabilité et pour les postes bilingues français–anglais. Le produit fonctionne en français (Canada), en anglais et en portugais (Brésil)."
     }
   },
   "careers": {
@@ -624,7 +671,7 @@
     "reasons": {
       "sales": {
         "title": "Adhérer ou collaborer",
-        "body": "Recruteur indépendant ou agence boutique qui pense adhérer, ou partenaire qui veut travailler avec nous.",
+        "body": "Agence de recrutement ou recruteur indépendant qui pense adhérer, ou partenaire qui veut travailler avec nous.",
         "subject": "Adhérer à Workatent"
       },
       "support": {
