@@ -136,7 +136,13 @@ export async function proxy(request: NextRequest) {
   }
   // The language of the marketing page being viewed becomes the remembered choice, so the app pages
   // reached from it (sign-up, sign-in) render in the same language as the layout already on screen.
-  if (pageLocale && request.cookies.get(LOCALE_COOKIE)?.value !== pageLocale) {
+  // Only when the page is actually opened (a document load). Next prefetches every visible marketing link
+  // (Sec-Fetch-Dest: empty), which isn't the user viewing it, and would overwrite a language they picked in
+  // the app. Next strips its own prefetch headers before the proxy, so the browser's header is the signal.
+  // The language switcher sets the cookie itself (setLocale) and does a full load. No header = old client.
+  const fetchDest = request.headers.get("sec-fetch-dest");
+  const isDocument = !fetchDest || fetchDest === "document";
+  if (pageLocale && isDocument && request.cookies.get(LOCALE_COOKIE)?.value !== pageLocale) {
     response.cookies.set(LOCALE_COOKIE, pageLocale, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax", httpOnly: false });
   }
   return withCsp(response);
