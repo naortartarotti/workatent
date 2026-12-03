@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { expect, type Page } from "@playwright/test";
 import type { Database } from "../../src/server/db/database.types";
 
@@ -122,7 +123,18 @@ export async function waitForMatch(candidateId: string, jobId: string) {
     .toBeTruthy();
 }
 
+/**
+ * The suite signs in far more than the per-IP sign-in budget (30 / 15 min, src/features/auth/actions.ts)
+ * allows from one machine. Reset the anonymous auth counters on the local stack before each sign-in, so the
+ * production limit stays as it is and the tests don't depend on run order.
+ */
+function resetAuthThrottle() {
+  const url = process.env.SUPABASE_DB_URL ?? "postgresql://postgres:postgres@127.0.0.1:55322/postgres";
+  execFileSync("psql", [url, "-v", "ON_ERROR_STOP=1", "-Atq", "-c", "delete from app.anon_rate_limits where bucket like 'auth.%'"]);
+}
+
 export async function signIn(page: Page, acct: Account, landing: RegExp = /\/workspace\/[^/]+\/overview/) {
+  resetAuthThrottle();
   await page.goto("/sign-in");
   await page.getByLabel("Work email").fill(acct.email);
   await page.getByLabel("Password").fill(acct.password);
