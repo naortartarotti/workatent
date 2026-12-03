@@ -334,7 +334,38 @@
     "joined": "Signed up",
     "platformAdmin": "Platform admin",
     "onboarded": "Done",
-    "pending": "Pending"
+    "pending": "Pending",
+    "actions": "Actions",
+    "delete": {
+      "trigger": "Delete",
+      "title": "Delete this user's account?",
+      "description": "This permanently deletes {email}'s account and their personal data. It can't be undone.",
+      "deletedTitle": "What gets deleted",
+      "deleted": {
+        "profile": "Name, email, headline and profile details",
+        "login": "Sign-in, sessions and connected login methods",
+        "access": "Access to every organization, notifications and personal integrations",
+        "soleOrg": "Organizations where they are the only member are closed and their data removed"
+      },
+      "keptTitle": "What stays (anonymized)",
+      "kept": {
+        "history": "Audit history and referral, placement and payment records, shown as \"Deleted user\"",
+        "ownership": "Candidates and jobs they owned move to another member of the same organization; if they were the last org admin, another member is promoted"
+      },
+      "confirmLabel": "Type {email} to confirm",
+      "cancel": "Cancel",
+      "confirm": "Delete account",
+      "deleting": "Deleting…",
+      "success": "Account deleted.",
+      "errors": {
+        "confirm_mismatch": "The email doesn't match this user's email.",
+        "open_obligations": "This user is the only member of an organization with referrals, placements or disputes in progress. Resolve them first.",
+        "platform_admin": "Platform admin accounts can't be deleted here. Remove the admin flag first.",
+        "self_delete": "You can't delete your own account from here. Use your profile page.",
+        "not_found": "This account no longer exists or was already deleted.",
+        "unknown": "Couldn't delete the account. Try again."
+      }
+    }
   },
   "audit": {
     "title": "Audit log",

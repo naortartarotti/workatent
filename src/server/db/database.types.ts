@@ -3511,6 +3511,10 @@ export type Database = {
         Args: { p_draft: string }
         Returns: undefined
       }
+      admin_delete_user: {
+        Args: { p_confirm_email: string; p_user: string }
+        Returns: undefined
+      }
       delete_organization: {
         Args: { p_confirm_slug: string; p_org: string }
         Returns: undefined
