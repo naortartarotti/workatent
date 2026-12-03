@@ -24,8 +24,8 @@ export const MENU = [
   {
     key: "audiences",
     items: [
-      { key: "independent", href: "/for/independent-recruiters", icon: UserRound, tone: "bg-tile-yellow" },
       { key: "agencies", href: "/for/agencies", icon: Building2, tone: "bg-tile-blue" },
+      { key: "independent", href: "/for/independent-recruiters", icon: UserRound, tone: "bg-tile-yellow" },
       { key: "hiring", href: "/for/hiring-recruiters", icon: BriefcaseBusiness, tone: "bg-tile-lilac" },
     ],
   },

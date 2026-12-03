@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Workatent · Split de comissão entre recrutadores",
-    "description": "Split de comissão sem risco. Conecte seus candidatos às vagas de agências parceiras, nada é compartilhado sem autorização e a divisão é 45/45/10."
+    "description": "Agências têm candidatos qualificados que não se encaixam nas próprias vagas. A Workatent os conecta às vagas de agências parceiras, mantém a identidade oculta até a autorização e registra o split 45/45/10."
   },
   "nav": {
     "label": "Principal",
@@ -12,10 +12,10 @@
     "closeMenu": "Fechar menu"
   },
   "hero": {
-    "eyebrow": "Para recrutadores independentes e boutiques",
-    "line1": "Split de comissão,",
-    "line2": "sem risco.",
-    "subtitle": "Conecte os candidatos que você não consegue colocar às vagas abertas de outras agências, e o contrário também. Nada é compartilhado sem a autorização do candidato.",
+    "eyebrow": "Para agências de recrutamento e recrutadores independentes",
+    "line1": "Seus candidatos parados,",
+    "line2": "colocados por parceiros.",
+    "subtitle": "Toda agência tem candidatos avaliados que não se encaixam nas suas vagas abertas, e vagas que não consegue preencher a tempo. A Workatent conecta os dois entre agências parceiras, com a identidade oculta até o candidato autorizar e o split da comissão registrado.",
     "primary": "Entrar na rede",
     "secondary": "Ver como funciona",
     "card": {
@@ -61,7 +61,49 @@
     }
   },
   "statement": {
-    "text": "Todo recrutador tem ótimos candidatos que não servem para nenhuma das próprias vagas. Todo recrutador tem vagas que não consegue fechar rápido o bastante. O Workatent conecta os dois, sem que ninguém precise entregar sua rede."
+    "text": "O candidato que você não consegue colocar é exatamente quem outra agência está procurando. A Workatent conecta os dois, sem que ninguém entregue sua rede.",
+    "imageAlt": "Dois colegas comemorando com um high five um negócio fechado"
+  },
+  "problem": {
+    "eyebrow": "O problema",
+    "title": "Todo mês, agências deixam comissões na mesa.",
+    "subtitle": "Não por falta de candidatos ou de vagas, mas porque o candidato certo e a vaga certa estão em agências diferentes.",
+    "items": {
+      "a": {
+        "title": "Candidatos avaliados esfriam",
+        "body": "Você encontrou e entrevistou, mas eles não se encaixam nas vagas atuais. Ficam parados no ATS e o trabalho investido se perde."
+      },
+      "b": {
+        "title": "Vagas difíceis continuam abertas",
+        "body": "A vaga de um cliente se arrasta por semanas. Quanto mais tempo aberta, mais perto você está de perder o contrato."
+      },
+      "c": {
+        "title": "Splits dependem só de confiança",
+        "body": "Compartilhar um candidato é expor sua rede. Um acordo fechado por telefone não deixa registro de quem indicou quem, nem prova de que a comissão é devida."
+      }
+    }
+  },
+  "solution": {
+    "eyebrow": "A solução",
+    "title": "Uma rede privada de splits que transforma sua base em colocações.",
+    "subtitle": "Uma resposta para cada problema, dentro do seu fluxo de trabalho.",
+    "items": {
+      "a": {
+        "answers": "Resolve o 01",
+        "title": "Seus candidatos, conectados a vagas de parceiros",
+        "body": "A Workatent avalia seus candidatos contra as vagas dos parceiros e explica cada match: forte, parcial ou não elegível, com os motivos."
+      },
+      "b": {
+        "answers": "Resolve o 02",
+        "title": "Candidatos de parceiros para suas vagas difíceis",
+        "body": "Abra uma vaga para a rede e veja quantos candidatos de parceiros já se encaixam, antes de qualquer nome ser compartilhado."
+      },
+      "c": {
+        "answers": "Resolve o 03",
+        "title": "Protegido por padrão, pago com registro",
+        "body": "A identidade fica oculta até o candidato autorizar aquela vaga específica. As condições são combinadas antes e cada etapa da comissão 45/45/10 fica registrada."
+      }
+    }
   },
   "how": {
     "eyebrow": "Como funciona",
@@ -235,7 +277,7 @@
       "description": "Coloque para trabalhar os candidatos que você não consegue colocar: conecte-os às vagas de parceiros e divida a comissão."
     },
     "agencies": {
-      "title": "Para agências boutique",
+      "title": "Para agências de recrutamento",
       "description": "Transforme a base parada da sua equipe em receita de split, com papéis, controle de acesso e importação das ferramentas que você usa."
     },
     "hiring": {
@@ -292,7 +334,7 @@
         "desc": "Coloque para trabalhar os candidatos que você não consegue colocar."
       },
       "agencies": {
-        "title": "Agências boutique",
+        "title": "Agências de recrutamento",
         "desc": "A base da sua equipe inteira trabalhando na rede."
       },
       "hiring": {
@@ -322,8 +364,8 @@
     }
   },
   "tour": {
-    "eyebrow": "O produto",
-    "title": "Tudo o que um split precisa, uma página de cada vez.",
+    "eyebrow": "Como entregamos",
+    "title": "Cada parte da solução, em detalhe.",
     "items": {
       "how": "De um candidato no seu pipeline até a contratação, em quatro etapas que precisam da sua aprovação e ficam registradas.",
       "matching": "Um motor em duas etapas: primeiro os limites obrigatórios, depois um score ponderado com uma explicação clara.",
@@ -340,7 +382,12 @@
   "related": "Continue explorando",
   "audienceShared": {
     "today": "Hoje",
-    "withWorkatent": "Com o Workatent"
+    "withWorkatent": "Com o Workatent",
+    "imageAlt": {
+      "independent": "Uma recrutadora sorrindo enquanto trabalha no notebook em casa",
+      "agencies": "Uma equipe de agência reunida em volta de um notebook, rindo juntos",
+      "hiring": "Uma recrutadora entrevistando uma candidata num escritório iluminado"
+    }
   },
   "audience": {
     "independent": {
@@ -586,7 +633,7 @@
     },
     "start": {
       "title": "Começando pelo Canadá.",
-      "body": "Estamos começando com uma rede fundadora de recrutadores independentes e boutiques no corredor Montréal–Toronto, em software e dados, finanças e contabilidade e vagas bilíngues francês–inglês. O produto funciona em português (Brasil), inglês e francês (Canadá)."
+      "body": "Estamos começando com uma rede fundadora de agências de recrutamento e recrutadores independentes no corredor Montréal–Toronto, em software e dados, finanças e contabilidade e vagas bilíngues francês–inglês. O produto funciona em português (Brasil), inglês e francês (Canadá)."
     }
   },
   "careers": {
@@ -624,7 +671,7 @@
     "reasons": {
       "sales": {
         "title": "Entrar ou ser parceiro",
-        "body": "Recrutador independente ou agência boutique pensando em entrar, ou um parceiro que quer trabalhar com a gente.",
+        "body": "Agência de recrutamento ou recrutador independente pensando em entrar, ou um parceiro que quer trabalhar com a gente.",
         "subject": "Entrar no Workatent"
       },
       "support": {

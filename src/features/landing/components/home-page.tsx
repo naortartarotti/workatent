@@ -1,17 +1,23 @@
 import type { CSSProperties } from "react";
+import Image from "next/image";
 import { MarketingLink as Link } from "./marketing-link";
-import { ArrowRight, ArrowUpRight, CircleDollarSign } from "lucide-react";
+import { Archive, ArrowRight, ArrowUpRight, BriefcaseBusiness, CircleDollarSign, Hourglass, ShieldAlert, ShieldCheck, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { getT } from "@/i18n/server";
 import { display, Eyebrow, MENU, Reveal, SectionHeader, type T } from "./shared";
 import { HeroMatches } from "./hero-matches";
 import { HomeJsonLd } from "../structured-data";
+import { AUDIENCE_PHOTOS } from "../audience-photos";
+import meeting from "../assets/meeting.jpg";
 
 /**
- * The home page is the overview: what it is, where it starts, the problem, then one door into each
- * product page and each audience page. The details live on those pages.
+ * The home page tells one story: the outcome (hero), the problem agencies live with, the turn, the
+ * solution Workatent delivers (one answer per problem), then one door into each product page and
+ * each audience page. The details live on those pages.
  */
+
+const POINTS = ["a", "b", "c"] as const;
 export async function HomePage() {
   const t = await getT("landing");
   return (
@@ -19,7 +25,10 @@ export async function HomePage() {
       <HomeJsonLd t={t} />
       <Hero t={t} />
       <Focus t={t} />
+      <Problem t={t} />
       <Statement t={t} />
+      <Solution t={t} />
+      <PhotoBand t={t} />
       <ProductTour t={t} />
       <Audiences t={t} />
     </>
@@ -118,6 +127,84 @@ function Focus({ t }: { t: T }) {
 
 /* ------------------------------------------------------------------------------------------ */
 
+/** The problem: three pains every agency recognises, numbered so the solution can answer each one. */
+function Problem({ t }: { t: T }) {
+  const icons = [Archive, Hourglass, ShieldAlert];
+  return (
+    <section className="px-4 pt-24 sm:px-6 sm:pt-32">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeader eyebrow={t("problem.eyebrow")} title={t("problem.title")} subtitle={t("problem.subtitle")} className="max-w-4xl" />
+        <ul className="mt-14 grid gap-4 lg:grid-cols-3">
+          {POINTS.map((k, i) => {
+            const Icon = icons[i];
+            return (
+              <Reveal as="li" key={k} delay={i * 90} className="flex h-full flex-col rounded-[2rem] border border-card-border bg-card p-7 shadow-card sm:p-8">
+                <div className="flex items-center justify-between">
+                  <span className="grid size-12 place-items-center rounded-full bg-attention-soft text-attention" aria-hidden>
+                    <Icon className="size-5" />
+                  </span>
+                  <span className="text-sm font-semibold tabular-nums text-muted-foreground" aria-hidden>0{i + 1}</span>
+                </div>
+                <h3 className="mt-8 text-2xl font-semibold tracking-tight">{t(`problem.items.${k}.title`)}</h3>
+                <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">{t(`problem.items.${k}.body`)}</p>
+              </Reveal>
+            );
+          })}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------ */
+
+/** The solution: one answer per problem, same numbering, in the product's tile colours. */
+function Solution({ t }: { t: T }) {
+  const icons = [Sparkles, BriefcaseBusiness, ShieldCheck];
+  const tones = ["bg-tile-green", "bg-tile-blue", "bg-tile-lilac"];
+  return (
+    <section className="px-4 pb-24 sm:px-6 sm:pb-32">
+      <div className="mx-auto max-w-7xl">
+        <SectionHeader eyebrow={t("solution.eyebrow")} title={t("solution.title")} subtitle={t("solution.subtitle")} className="max-w-4xl" />
+        <ul className="mt-14 grid gap-4 lg:grid-cols-3">
+          {POINTS.map((k, i) => {
+            const Icon = icons[i];
+            return (
+              <Reveal as="li" key={k} delay={i * 90} className={cn("flex h-full flex-col rounded-[2rem] p-7 text-tile-foreground sm:p-8", tones[i])}>
+                <div className="flex items-center justify-between">
+                  <span className="grid size-12 place-items-center rounded-full bg-tile-icon text-tile-icon-foreground" aria-hidden>
+                    <Icon className="size-5" />
+                  </span>
+                  <span className="text-sm font-semibold opacity-75">{t(`solution.items.${k}.answers`)}</span>
+                </div>
+                <h3 className="mt-8 text-2xl font-semibold tracking-tight">{t(`solution.items.${k}.title`)}</h3>
+                <p className="mt-3 text-[15px] leading-relaxed opacity-80">{t(`solution.items.${k}.body`)}</p>
+              </Reveal>
+            );
+          })}
+        </ul>
+        <Reveal delay={200} className="mt-10 flex flex-wrap items-center gap-3">
+          <Button asChild size="lg" className="group h-14 px-8 text-base">
+            <Link href="/sign-up">
+              {t("hero.primary")}
+              <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" aria-hidden />
+            </Link>
+          </Button>
+          <Button asChild size="lg" variant="ghost" className="group h-14 px-6 text-base">
+            <Link href="/how-it-works">
+              {t("hero.secondary")}
+              <ArrowUpRight className="size-4 opacity-60 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100" aria-hidden />
+            </Link>
+          </Button>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------ */
+
+/** The turn between problem and solution, revealed word by word on scroll. */
 function Statement({ t }: { t: T }) {
   const words = t("statement.text").split(" ");
   return (
@@ -129,6 +216,19 @@ function Statement({ t }: { t: T }) {
           </span>
         ))}
       </p>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------------------------------ */
+
+/** A wide photo after the solution: the people behind the deals. */
+function PhotoBand({ t }: { t: T }) {
+  return (
+    <section className="px-4 pb-24 sm:px-6 sm:pb-32">
+      <Reveal className="relative mx-auto aspect-[4/3] max-w-7xl overflow-hidden rounded-[2.5rem] sm:aspect-[21/9]">
+        <Image src={meeting} alt={t("statement.imageAlt")} fill sizes="(min-width: 1280px) 80rem, 100vw" placeholder="blur" className="lp-kenburns object-cover object-[50%_35%]" />
+      </Reveal>
     </section>
   );
 }
@@ -177,16 +277,28 @@ function Audiences({ t }: { t: T }) {
         <ul className="mt-14 grid gap-4 lg:grid-cols-3">
           {audiences.items.map((item, i) => (
             <Reveal as="li" key={item.key} delay={i * 90}>
-              <Link href={item.href} className="group flex h-full flex-col rounded-[2rem] border border-card-border bg-card p-7 shadow-card transition-all duration-500 hover:-translate-y-1 hover:shadow-raised sm:p-8">
-                <span className={cn("grid size-12 place-items-center rounded-2xl text-tile-foreground", item.tone)} aria-hidden>
-                  <item.icon className="size-5" />
-                </span>
-                <p className="mt-8 text-sm font-medium text-muted-foreground">{t(`menu.items.${item.key}.title`)}</p>
-                <h3 className="mt-2 text-2xl font-semibold tracking-tight">{t(`audience.${item.key}.title`)}</h3>
-                <span className="mt-auto inline-flex items-center gap-1.5 pt-8 text-sm font-semibold">
-                  {t("learnMore")}
-                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
-                </span>
+              <Link href={item.href} className="group flex h-full flex-col overflow-hidden rounded-[2rem] border border-card-border bg-card shadow-card transition-all duration-500 hover:-translate-y-1 hover:shadow-raised">
+                <div className="relative aspect-[16/10] overflow-hidden">
+                  <Image
+                    src={AUDIENCE_PHOTOS[item.key as keyof typeof AUDIENCE_PHOTOS].src}
+                    alt={t(`audienceShared.imageAlt.${item.key}`)}
+                    fill
+                    sizes="(min-width: 1024px) 26rem, 100vw"
+                    placeholder="blur"
+                    className={cn("object-cover transition-transform duration-[1.2s] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105", AUDIENCE_PHOTOS[item.key as keyof typeof AUDIENCE_PHOTOS].position)}
+                  />
+                  <span className={cn("absolute top-5 left-5 grid size-12 place-items-center rounded-2xl text-tile-foreground shadow-lg", item.tone)} aria-hidden>
+                    <item.icon className="size-5" />
+                  </span>
+                </div>
+                <div className="flex flex-1 flex-col p-7 sm:p-8">
+                  <p className="text-sm font-medium text-muted-foreground">{t(`menu.items.${item.key}.title`)}</p>
+                  <h3 className="mt-2 text-2xl font-semibold tracking-tight">{t(`audience.${item.key}.title`)}</h3>
+                  <span className="mt-auto inline-flex items-center gap-1.5 pt-8 text-sm font-semibold">
+                    {t("learnMore")}
+                    <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" aria-hidden />
+                  </span>
+                </div>
               </Link>
             </Reveal>
           ))}
