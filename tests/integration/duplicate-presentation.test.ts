@@ -216,7 +216,8 @@ describe("submission check (BR-3, BR-6, BR-9, BR-23)", () => {
       { email: `jane.doe.${tag}@example.com` },
       { email: `jane.doe.${tag}+agency@example.com` },
       { email: null, phone: e164, location_country: null },
-      { email: null, linkedin_url: `linkedin.com/in/jane-doe-${tag}` },
+      // http, no www, lowercase slug, no query or slash (the DB only accepts http(s) URLs: candidates_linkedin_url_http).
+      { email: null, linkedin_url: `http://LinkedIn.com/in/jane-doe-${tag}` },
     ];
     for (const v of variants) expect((await submit(a, orgA.id, await cand(a, orgA.id, v), j1)).outcome, JSON.stringify(v)).toBe("stopped");
   });
@@ -344,7 +345,7 @@ describe("pending warning, delivery re-check and race (BR-5, BR-7, BR-8, EC-3)",
 describe("identifiers and sticky stops (BR-10, BR-24)", () => {
   it("refuses a submission without a usable identifier on both paths (AC-12, AC-13, scenario 6)", async () => {
     const j1 = await bJob(`Ident ${uniq()}`);
-    const none = await cand(a, orgA.id, { email: null, phone: "123", linkedin_url: "not a url" });
+    const none = await cand(a, orgA.id, { email: null, phone: "123", linkedin_url: "https://example.com/not-a-profile" });
     expect((await submit(a, orgA.id, none, j1, { newConsent: true })).outcome).toBe("identifier_required");
     expect((await a.client.from("candidate_consents").select("id").eq("candidate_id", none).eq("kind", "job_sharing")).data).toHaveLength(0);
     // Candidate path: no email is refused before the check (existing precondition).

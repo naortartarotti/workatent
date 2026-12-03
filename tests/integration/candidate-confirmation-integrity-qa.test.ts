@@ -119,7 +119,12 @@ describe("forging a token: issuance is unreachable from every user-session path 
   it("the only token-shaped arguments left on the API are the candidate's own p_token (get/respond) and invitations; nothing writes token_hash except rotate (null) and issue", () => {
     expect(sql(`select string_agg(p.proname, ',' order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                  where n.nspname in ('public', 'app') and (pg_get_function_identity_arguments(p.oid) ~* 'token|hash')`))
-      .toEqual(["accept_invitation,api_key_authenticate,get_candidate_request,respond_candidate_request"]);
+      .toEqual(["accept_invitation,api_key_authenticate,consume_anon_rate_limit,get_candidate_request,respond_candidate_request"]);
+    // consume_anon_rate_limit's p_key_hash is a SHA-256 of a client IP / email for auth throttling, not a
+    // credential; it stays service_role only (20261201000100).
+    expect(sql(`select coalesce(string_agg(r.rolname, ',' order by r.rolname), 'none') from pg_roles r
+                 where has_function_privilege(r.oid, 'public.consume_anon_rate_limit(text, text, integer, integer)', 'execute')
+                   and r.rolname in ('anon', 'authenticated', 'authenticator', 'public')`)).toEqual(["none"]);
     expect(sql(`select string_agg(p.proname, ',' order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                  where n.nspname in ('public', 'app') and p.prosrc ~* 'referral_candidate_requests' and p.prosrc ~* 'token_hash'`))
       .toEqual(["get_candidate_request,issue_candidate_request_token,respond_candidate_request,rotate_candidate_request_token,submit_referral_for_candidate"]);

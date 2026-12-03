@@ -118,6 +118,9 @@ describe("gate coverage over the catalog (AC-143)", () => {
     "public.network_rules_versions", "public.network_rules_version_texts",
     "public.network_rules_org_acceptances", "public.network_rules_member_acceptances",
     "app.rate_limits",
+    // Pre-auth throttling of sign-in / sign-up / password reset (20261201000100): written only by
+    // public.consume_anon_rate_limit, which is service_role only. There is no signed-in user to gate.
+    "app.anon_rate_limits",
     // app tables written only as side effects of gated public writes, or by service-role / admin paths.
     "app.candidate_email_changes", "app.country_calling_codes", "app.job_client_keys", "app.network_holidays",
     "app.presentation_config", "app.presentation_hits", "app.referral_commit_keys", "app.referral_fingerprints",
@@ -152,9 +155,17 @@ describe("gate coverage over the catalog (AC-143)", () => {
        where n.nspname in ('public', 'app') and p.prosrc like '%app.rules_gate_exempt%' and p.proname <> 'rules_gate_ok'
        order by 1`);
     expect(setters).toEqual([
+      // Right to deletion doesn't depend on accepting the Network Rules (20261117001300/001400).
+      // app.close_organization is not executable by clients: reached only through
+      // public.delete_organization (org_admin + slug check) and public.delete_own_account.
+      "app.close_organization",
       "public.accept_invitation", "public.accept_network_rules", "public.create_organization",
+      "public.delete_own_account",
       "public.get_candidate_request", "public.respond_candidate_request",
     ]);
+    expect(sql(`select coalesce(string_agg(r.rolname, ',' order by r.rolname), 'none') from pg_roles r
+                 where has_function_privilege(r.oid, 'app.close_organization(uuid, uuid)', 'execute')
+                   and r.rolname in ('anon', 'authenticated', 'authenticator', 'public')`)).toEqual(["none"]);
   });
 
   it("set_organization_suspension no longer exists (BR-29, N10-D15)", () => {
