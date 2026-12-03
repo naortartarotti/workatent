@@ -243,10 +243,32 @@ otp_expiry = 3600
 # admin_email = "admin@email.com"
 # sender_name = "Admin"
 
-# Uncomment to customize email template
-# [auth.email.template.invite]
-# subject = "You have been invited"
-# content_path = "./supabase/templates/invite.html"
+# Auth email templates, used only while the Send Email Hook below is OFF (it renders its own emails).
+# Generated from the app's layout and en/fr/pt copy: run `npm run email:templates`, never edit by hand.
+# Hosted: paste each file and its subject (supabase/templates/subjects.json) in Authentication → Emails.
+[auth.email.template.confirmation]
+subject = "{{ if and .Data.locale (eq .Data.locale \"fr\") }}Confirmez votre courriel pour Workatent{{ else if and .Data.locale (eq .Data.locale \"pt\") }}Confirme seu e-mail no Workatent{{ else }}Confirm your email for Workatent{{ end }}"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.invite]
+subject = "{{ if and .Data.locale (eq .Data.locale \"fr\") }}Vous êtes invité sur Workatent{{ else if and .Data.locale (eq .Data.locale \"pt\") }}Você foi convidado para o Workatent{{ else }}You've been invited to Workatent{{ end }}"
+content_path = "./supabase/templates/invite.html"
+
+[auth.email.template.magic_link]
+subject = "{{ if and .Data.locale (eq .Data.locale \"fr\") }}Votre lien de connexion Workatent{{ else if and .Data.locale (eq .Data.locale \"pt\") }}Seu link de acesso ao Workatent{{ else }}Your Workatent sign-in link{{ end }}"
+content_path = "./supabase/templates/magic_link.html"
+
+[auth.email.template.email_change]
+subject = "{{ if and .Data.locale (eq .Data.locale \"fr\") }}Confirmez le changement de courriel de votre compte{{ else if and .Data.locale (eq .Data.locale \"pt\") }}Confirme a troca de e-mail da sua conta{{ else }}Confirm the email change on your account{{ end }}"
+content_path = "./supabase/templates/email_change.html"
+
+[auth.email.template.recovery]
+subject = "{{ if and .Data.locale (eq .Data.locale \"fr\") }}Réinitialisez votre mot de passe Workatent{{ else if and .Data.locale (eq .Data.locale \"pt\") }}Redefina sua senha do Workatent{{ else }}Reset your Workatent password{{ end }}"
+content_path = "./supabase/templates/recovery.html"
+
+[auth.email.template.reauthentication]
+subject = "{{ if and .Data.locale (eq .Data.locale \"fr\") }}{{ .Token }} est votre code de vérification{{ else if and .Data.locale (eq .Data.locale \"pt\") }}{{ .Token }} é seu código de verificação{{ else }}{{ .Token }} is your verification code{{ end }}"
+content_path = "./supabase/templates/reauthentication.html"
 
 # Uncomment to customize notification email template
 # [auth.email.notification.password_changed]
