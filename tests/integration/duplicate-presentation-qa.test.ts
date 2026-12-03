@@ -696,7 +696,7 @@ describe("admin (PD-024, AC-43, AC-44, AC-46, AC-58, EC-8)", () => {
     const client = `Sp ${uniq()}`;
     const p1 = `+1416555${String(1000 + Math.floor(Math.random() * 8999))}`;
     const p2 = `+1647555${String(1000 + Math.floor(Math.random() * 8999))}`;
-    const early = (await submit(a, orgA.id, await cand(a, orgA.id, { email: shared, phone: p1, linkedin_url: `linkedin.com/in/qa-${uniq()}` }), await bJob(client))).referral_id!;
+    const early = (await submit(a, orgA.id, await cand(a, orgA.id, { email: shared, phone: p1, linkedin_url: `https://linkedin.com/in/qa-${uniq()}` }), await bJob(client))).referral_id!;
     // The later one shares the email: it is stopped at submission, so seed it as a different
     // person first and give it the shared email in the fingerprint table afterwards would be cheating;
     // instead the later referral is delivered first to another job and the early one is cited.
