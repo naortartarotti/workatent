@@ -51,14 +51,29 @@ function verify(body: string, headers: Headers, secret: string): boolean {
 
 const fail = (status: number, message: string) => NextResponse.json({ error: { http_code: status, message } }, { status });
 
+/** Origins auth links may point at: the app itself plus explicitly listed origins of our own (staging). */
+function ownOrigins(): Set<string> {
+  const list = [env.NEXT_PUBLIC_APP_URL, ...(env.AUTH_EMAIL_EXTRA_ORIGINS ?? "").split(",")];
+  const out = new Set<string>();
+  for (const raw of list) {
+    try {
+      if (raw.trim()) out.add(new URL(raw.trim()).origin);
+    } catch {
+      // ignore malformed entries
+    }
+  }
+  return out;
+}
+
 /** Where to land after the link is verified: the `next` the app asked for, or a sensible default. */
 function landing(redirectTo: string, fallback: string): { origin: string; next: string } {
   try {
     const url = new URL(redirectTo);
     const next = url.searchParams.get("next") ?? (url.pathname.startsWith("/auth/") || url.pathname === "/" ? null : url.pathname + url.search);
-    // Only `next` is taken from redirect_to. The origin is always our own app: a wildcard entry in
-    // Supabase's redirect allowlist must never let a token_hash be mailed to someone else's host.
-    return { origin: env.NEXT_PUBLIC_APP_URL, next: safeNext(next, fallback) };
+    // The origin is always one of our own (the app, or an origin listed in AUTH_EMAIL_EXTRA_ORIGINS): a
+    // wildcard entry in Supabase's redirect allowlist must never let a token_hash be mailed to someone else's host.
+    const origin = ownOrigins().has(url.origin) ? url.origin : env.NEXT_PUBLIC_APP_URL;
+    return { origin, next: safeNext(next, fallback) };
   } catch {
     return { origin: env.NEXT_PUBLIC_APP_URL, next: fallback };
   }
