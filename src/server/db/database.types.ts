@@ -3211,6 +3211,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_delete_user: {
+        Args: { p_confirm_email: string; p_user: string }
+        Returns: undefined
+      }
       admin_get_authorization_checks: {
         Args: { p_referral: string }
         Returns: Json

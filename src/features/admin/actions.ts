@@ -328,3 +328,31 @@ export async function getAdminHireEvidenceUrl(fileId: string): Promise<ActionRes
     return { ok: true, data: { url: data.signedUrl } };
   });
 }
+
+const ADMIN_DELETE_USER_ERRORS = ["confirm_mismatch", "open_obligations", "platform_admin", "self_delete", "not_found", "unknown"] as const;
+type AdminDeleteUserError = (typeof ADMIN_DELETE_USER_ERRORS)[number];
+
+const adminDeleteUserSchema = z.object({ userId: id, confirmEmail: z.string().trim().min(3).max(320) });
+
+/**
+ * Deletes another user's account and personal data (tombstone + anonymization, same wipe as self-deletion).
+ * The RPC re-checks platform admin, refuses self / other platform admins, and requires the target's email.
+ */
+export async function adminDeleteUser(input: { userId: string; confirmEmail: string }): Promise<{ ok: true } | { ok: false; error: AdminDeleteUserError }> {
+  const result = await guard(async (): Promise<ActionResult> => {
+    const db = await adminDb();
+    const v = parse(adminDeleteUserSchema, input);
+    await rateLimit(db, "admin.delete_user", 30, 3600);
+    const { error } = await db.rpc("admin_delete_user", { p_user: v.userId, p_confirm_email: v.confirmEmail });
+    if (error) {
+      const code = (ADMIN_DELETE_USER_ERRORS as readonly string[]).includes(error.message) ? (error.message as AdminDeleteUserError) : "unknown";
+      if (code === "unknown") console.error(JSON.stringify({ evt: "admin.delete_user.error", code: error.code }));
+      return { ok: false, error: code, code };
+    }
+    revalidatePath("/admin", "layout");
+    return { ok: true };
+  });
+  if (result.ok) return { ok: true };
+  const code = result.code as AdminDeleteUserError | undefined;
+  return { ok: false, error: code && (ADMIN_DELETE_USER_ERRORS as readonly string[]).includes(code) ? code : "unknown" };
+}

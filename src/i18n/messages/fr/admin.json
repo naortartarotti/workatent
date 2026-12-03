@@ -334,7 +334,38 @@
     "joined": "Inscription",
     "platformAdmin": "Admin de la plateforme",
     "onboarded": "Terminée",
-    "pending": "En attente"
+    "pending": "En attente",
+    "actions": "Actions",
+    "delete": {
+      "trigger": "Supprimer",
+      "title": "Supprimer le compte de cet utilisateur?",
+      "description": "Le compte de {email} et ses données personnelles seront supprimés définitivement. Cette action est irréversible.",
+      "deletedTitle": "Ce qui est supprimé",
+      "deleted": {
+        "profile": "Nom, courriel, titre et détails du profil",
+        "login": "Connexion, sessions et méthodes de connexion liées",
+        "access": "Accès à toutes les organisations, notifications et intégrations personnelles",
+        "soleOrg": "Les organisations dont il est le seul membre sont fermées et leurs données supprimées"
+      },
+      "keptTitle": "Ce qui reste (anonymisé)",
+      "kept": {
+        "history": "L'historique d'audit et les dossiers de recommandations, placements et paiements, affichés comme « Utilisateur supprimé »",
+        "ownership": "Ses candidats et postes passent à un autre membre de la même organisation; s'il était le dernier admin, un autre membre est promu"
+      },
+      "confirmLabel": "Saisissez {email} pour confirmer",
+      "cancel": "Annuler",
+      "confirm": "Supprimer le compte",
+      "deleting": "Suppression…",
+      "success": "Compte supprimé.",
+      "errors": {
+        "confirm_mismatch": "Le courriel ne correspond pas à celui de cet utilisateur.",
+        "open_obligations": "Cet utilisateur est le seul membre d'une organisation avec des recommandations, placements ou litiges en cours. Réglez-les d'abord.",
+        "platform_admin": "Les comptes admin de la plateforme ne peuvent pas être supprimés ici. Retirez d'abord le statut d'admin.",
+        "self_delete": "Vous ne pouvez pas supprimer votre propre compte ici. Utilisez votre page de profil.",
+        "not_found": "Ce compte n'existe plus ou a déjà été supprimé.",
+        "unknown": "Impossible de supprimer le compte. Réessayez."
+      }
+    }
   },
   "audit": {
     "title": "Journal d'audit",

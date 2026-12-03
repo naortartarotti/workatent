@@ -154,10 +154,10 @@ describe("gate coverage over the catalog (AC-143)", () => {
        where n.nspname in ('public', 'app') and p.prosrc like '%app.rules_gate_exempt%' and p.proname <> 'rules_gate_ok'
        order by 1`);
     expect(setters).toEqual([
-      // Account / organization deletion (20261117001300, 20261117001400): must not depend on accepting the rules.
-      "app.close_organization",
+      // Account / organization deletion (20261117001400, 20261203000100): must not depend on accepting the rules.
+      // Both account-deletion RPCs (self and admin) set it through app.erase_account.
+      "app.close_organization", "app.erase_account",
       "public.accept_invitation", "public.accept_network_rules", "public.create_organization",
-      "public.delete_own_account",
       "public.get_candidate_request", "public.respond_candidate_request",
     ]);
   });
