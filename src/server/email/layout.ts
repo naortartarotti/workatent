@@ -34,11 +34,8 @@ const MUTED = EMAIL.muted;
 const SOFT = EMAIL.soft;
 const BRAND = EMAIL.brand;
 
-const logo = `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
-<td style="width:22px;height:20px;background:${BRAND};border-radius:10px"></td>
-<td style="width:22px;height:20px;background:${INK};border-radius:10px;position:relative;left:-6px"></td>
-<td style="padding-left:6px;font:600 17px ${FONT};color:${INK};letter-spacing:-0.2px">Workatent</td>
-</tr></table>`;
+/** Wordmark only, like the app's <Logo />. */
+const logo = `<span style="font:600 18px ${FONT};color:${INK};letter-spacing:-0.3px">Workatent</span>`;
 
 export function renderEmail(c: EmailContent): { html: string; text: string } {
   const details = c.details?.length
