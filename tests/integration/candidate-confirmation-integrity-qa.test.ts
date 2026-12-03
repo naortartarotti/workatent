@@ -119,7 +119,8 @@ describe("forging a token: issuance is unreachable from every user-session path 
   it("the only token-shaped arguments left on the API are the candidate's own p_token (get/respond) and invitations; nothing writes token_hash except rotate (null) and issue", () => {
     expect(sql(`select string_agg(p.proname, ',' order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                  where n.nspname in ('public', 'app') and (pg_get_function_identity_arguments(p.oid) ~* 'token|hash')`))
-      .toEqual(["accept_invitation,api_key_authenticate,get_candidate_request,respond_candidate_request"]);
+      // consume_anon_rate_limit (20261201000100): p_key_hash is a hashed IP, service_role only.
+      .toEqual(["accept_invitation,api_key_authenticate,consume_anon_rate_limit,get_candidate_request,respond_candidate_request"]);
     expect(sql(`select string_agg(p.proname, ',' order by p.proname) from pg_proc p join pg_namespace n on n.oid = p.pronamespace
                  where n.nspname in ('public', 'app') and p.prosrc ~* 'referral_candidate_requests' and p.prosrc ~* 'token_hash'`))
       .toEqual(["get_candidate_request,issue_candidate_request_token,respond_candidate_request,rotate_candidate_request_token,submit_referral_for_candidate"]);

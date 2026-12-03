@@ -118,6 +118,8 @@ describe("gate coverage over the catalog (AC-143)", () => {
     "public.network_rules_versions", "public.network_rules_version_texts",
     "public.network_rules_org_acceptances", "public.network_rules_member_acceptances",
     "app.rate_limits",
+    // Anonymous (pre-auth) rate limits, service_role only (20261201000100).
+    "app.anon_rate_limits",
     // app tables written only as side effects of gated public writes, or by service-role / admin paths.
     "app.candidate_email_changes", "app.country_calling_codes", "app.job_client_keys", "app.network_holidays",
     "app.presentation_config", "app.presentation_hits", "app.referral_commit_keys", "app.referral_fingerprints",
@@ -152,7 +154,10 @@ describe("gate coverage over the catalog (AC-143)", () => {
        where n.nspname in ('public', 'app') and p.prosrc like '%app.rules_gate_exempt%' and p.proname <> 'rules_gate_ok'
        order by 1`);
     expect(setters).toEqual([
+      // Account / organization deletion (20261117001300, 20261117001400): must not depend on accepting the rules.
+      "app.close_organization",
       "public.accept_invitation", "public.accept_network_rules", "public.create_organization",
+      "public.delete_own_account",
       "public.get_candidate_request", "public.respond_candidate_request",
     ]);
   });
