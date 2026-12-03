@@ -334,7 +334,38 @@
     "joined": "Cadastro",
     "platformAdmin": "Admin da plataforma",
     "onboarded": "Concluído",
-    "pending": "Pendente"
+    "pending": "Pendente",
+    "actions": "Ações",
+    "delete": {
+      "trigger": "Excluir",
+      "title": "Excluir a conta deste usuário?",
+      "description": "A conta de {email} e seus dados pessoais serão excluídos permanentemente. Não é possível desfazer.",
+      "deletedTitle": "O que é excluído",
+      "deleted": {
+        "profile": "Nome, e-mail, título e detalhes do perfil",
+        "login": "Login, sessões e métodos de login vinculados",
+        "access": "Acesso a todas as organizações, notificações e integrações pessoais",
+        "soleOrg": "Organizações em que é o único membro são encerradas e seus dados removidos"
+      },
+      "keptTitle": "O que permanece (anonimizado)",
+      "kept": {
+        "history": "Histórico de auditoria e registros de indicações, colocações e pagamentos, exibidos como \"Usuário excluído\"",
+        "ownership": "Candidatos e vagas dele passam para outro membro da mesma organização; se era o último admin, outro membro é promovido"
+      },
+      "confirmLabel": "Digite {email} para confirmar",
+      "cancel": "Cancelar",
+      "confirm": "Excluir conta",
+      "deleting": "Excluindo…",
+      "success": "Conta excluída.",
+      "errors": {
+        "confirm_mismatch": "O e-mail não corresponde ao deste usuário.",
+        "open_obligations": "Este usuário é o único membro de uma organização com indicações, colocações ou disputas em andamento. Resolva-as primeiro.",
+        "platform_admin": "Contas de admin da plataforma não podem ser excluídas aqui. Remova o status de admin primeiro.",
+        "self_delete": "Você não pode excluir sua própria conta aqui. Use a página do seu perfil.",
+        "not_found": "Esta conta não existe mais ou já foi excluída.",
+        "unknown": "Não foi possível excluir a conta. Tente novamente."
+      }
+    }
   },
   "audit": {
     "title": "Auditoria",

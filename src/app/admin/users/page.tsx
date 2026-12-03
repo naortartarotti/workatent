@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { ADMIN_PAGE_SIZE, searchTerm } from "@/features/admin/queries";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { getFormatter, getGlobalT, getT } from "@/i18n/server";
+import { getSessionUser } from "@/server/auth/context";
+import { DeleteUserDialog } from "@/features/admin/components/delete-user-dialog";
 
 export async function generateMetadata() {
   return { title: (await getT("admin"))("users.title") };
@@ -25,11 +27,12 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
   const q = searchTerm(sp.q);
   const filter = FILTERS.find((s) => s === sp.filter) ?? "all";
   const page = Math.max(1, Number(sp.page ?? 1) || 1);
-  const [db, t, tg, f] = await Promise.all([createClient(), getT("admin"), getGlobalT(), getFormatter()]);
+  const [db, t, tg, f, me] = await Promise.all([createClient(), getT("admin"), getGlobalT(), getFormatter(), getSessionUser()]);
 
   let query = db
     .from("profiles")
     .select("id, full_name, email, is_platform_admin, onboarded_at, created_at, organization_memberships(role, status, organization:organizations(id, name))", { count: "exact" })
+    .is("deleted_at", null)
     .order("created_at", { ascending: false })
     .range((page - 1) * ADMIN_PAGE_SIZE, page * ADMIN_PAGE_SIZE - 1);
   if (q) query = query.or(`full_name.ilike.%${q}%,email.ilike.%${q}%`);
@@ -70,6 +73,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
                 <TableHead scope="col">{t("users.organizations")}</TableHead>
                 <TableHead scope="col">{t("users.onboarding")}</TableHead>
                 <TableHead scope="col">{t("users.joined")}</TableHead>
+                <TableHead scope="col"><span className="sr-only">{t("users.actions")}</span></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -111,6 +115,9 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
                   </TableCell>
                   <TableCell data-label={t("users.onboarding")} className="align-top">{u.onboarded_at ? <StatusPill tone="success" label={t("users.onboarded")} /> : <StatusPill tone="warning" label={t("users.pending")} />}</TableCell>
                   <TableCell data-label={t("users.joined")} className="align-top text-muted-foreground">{f.date(u.created_at)}</TableCell>
+                  <TableCell data-label={t("users.actions")} className="align-top text-right">
+                    {u.is_platform_admin || u.id === me?.id ? null : <DeleteUserDialog userId={u.id} email={u.email} />}
+                  </TableCell>
                 </TableRow>
               ))}
             </TableBody>
