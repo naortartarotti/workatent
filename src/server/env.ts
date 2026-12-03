@@ -16,6 +16,9 @@ const schema = z.object({
   EMAIL_FROM: z.string().min(3).default("Workatent <onboarding@resend.dev>"),
   // Supabase Auth "Send Email Hook" secret ("v1,whsec_…"). Set => auth emails go through /api/auth/send-email + Resend.
   SEND_EMAIL_HOOK_SECRET: z.string().startsWith("v1,whsec_").optional(),
+  // Extra origins of our own (comma-separated, e.g. "https://staging.workatent.com") that auth email links
+  // may point at when the request came from there. Lets one hook serve prod and staging on one Supabase project.
+  AUTH_EMAIL_EXTRA_ORIGINS: z.string().optional(),
   // Support address shown with a stopped referral (N1, PD-025). Unset => the UI hides the support line.
   SUPPORT_EMAIL: z.email().optional(),
   // Bearer secret for /api/cron/worker (hosted queue drain, called by Supabase pg_cron). Unset => route is off.
@@ -53,6 +56,7 @@ function load(): Env {
     RESEND_API_KEY: process.env.RESEND_API_KEY || undefined,
     EMAIL_FROM: process.env.EMAIL_FROM || undefined,
     SEND_EMAIL_HOOK_SECRET: process.env.SEND_EMAIL_HOOK_SECRET || undefined,
+    AUTH_EMAIL_EXTRA_ORIGINS: process.env.AUTH_EMAIL_EXTRA_ORIGINS || undefined,
     SUPPORT_EMAIL: process.env.SUPPORT_EMAIL || undefined,
     CRON_SECRET: process.env.CRON_SECRET || undefined,
   });
