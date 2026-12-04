@@ -12,6 +12,8 @@ export default async function InvitePage({ params }: PageProps<"/invite/[token]"
   const { token } = await params;
   const user = await getSessionUser();
   if (!user) redirect(`/sign-up?next=${encodeURIComponent(`/invite/${token}`)}`);
+  // Platform admins don't join organizations: their whole access is /admin.
+  if (user.isPlatformAdmin) redirect("/admin");
   const t = await getT("onboarding");
   return (
     <AuthShell title={t("invite.title")} subtitle={t("invite.subtitle", { email: user.email })}>

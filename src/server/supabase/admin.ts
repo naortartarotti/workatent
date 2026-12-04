@@ -16,6 +16,8 @@ import type { Database } from "@/server/db/database.types";
  *     own submit_referral_for_candidate / rotate_candidate_request_token succeeded, actor = session user
  *     (N9, docs/architecture.md)
  *   - src/server/auth/throttle.ts: consume_anon_rate_limit only (hashed keys, signed-out auth actions)
+ *   - src/features/admin/actions.ts: auth.admin.inviteUserByEmail only (invitePlatformAdmin), AFTER the
+ *     platform-admin check; the promotion itself runs as the session user (admin_set_platform_admin)
  * Never import this from UI components, route params handlers without checks, or client code.
  */
 export function createAdminClient() {

@@ -332,7 +332,31 @@
     "organizations": "Organizations",
     "onboarding": "Onboarding",
     "joined": "Signed up",
-    "platformAdmin": "Platform admin",
+    "platformAdmin": {
+      "invite": "Invite admin",
+      "make": "Make admin",
+      "remove": "Remove admin",
+      "makeTitle": "Make {name} a platform admin?",
+      "makeDescription": "They'll get full access to /admin: every organization, user, case and payment record. You can remove it later.",
+      "removeTitle": "Remove {name}'s admin access?",
+      "removeDescription": "They keep their account and organizations, but lose access to /admin.",
+      "inviteTitle": "Invite a platform admin",
+      "inviteDescription": "If this email already has an account, it becomes a platform admin right away. If not, we send an invitation to create one.",
+      "emailLabel": "Email",
+      "inviteSubmit": "Send invitation",
+      "inviting": "Sending…",
+      "cancel": "Cancel",
+      "granted": "They're now a platform admin.",
+      "revoked": "Admin access removed.",
+      "invited": "Invitation sent. They'll be a platform admin as soon as they set a password.",
+      "errors": {
+        "self": "You can't change your own admin access.",
+        "notFound": "This account no longer exists or was deleted.",
+        "email": "Enter a valid email.",
+        "alreadyAdmin": "This person is already a platform admin.",
+        "invite": "Couldn't send the invitation. Try again."
+      }
+    },
     "onboarded": "Done",
     "pending": "Pending",
     "actions": "Actions",
@@ -365,7 +389,8 @@
         "not_found": "This account no longer exists or was already deleted.",
         "unknown": "Couldn't delete the account. Try again."
       }
-    }
+    },
+    "platformAdminBadge": "Platform admin"
   },
   "audit": {
     "title": "Audit log",

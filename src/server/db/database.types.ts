@@ -3371,6 +3371,10 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_set_platform_admin: {
+        Args: { p_is_admin: boolean; p_user: string }
+        Returns: undefined
+      }
       anonymize_candidate: {
         Args: { p_candidate: string; p_reason: string }
         Returns: undefined
