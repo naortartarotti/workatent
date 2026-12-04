@@ -1,13 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import {
-  COMING_SOON_PATH,
-  PREVIEW_COOKIE,
-  PREVIEW_PARAM,
-  isAlwaysAllowed,
-  isComingSoon,
-  matchesBypassToken,
-} from "@/lib/coming-soon";
 import { DEFAULT_LOCALE, LOCALE_COOKIE, isLocale, matchAcceptLanguage } from "@/i18n/config";
 import { LOCALE_HEADER, isMarketingPath, localizePath, splitLocale } from "@/i18n/routing";
 
@@ -46,36 +38,6 @@ export async function proxy(request: NextRequest) {
   };
 
   const path = request.nextUrl.pathname;
-
-  // Pre-launch gate (COMING_SOON=true). Runs before anything else so no app route is reachable.
-  if (isComingSoon() && !isAlwaysAllowed(path)) {
-    const preview = request.nextUrl.searchParams.get(PREVIEW_PARAM);
-    if (matchesBypassToken(preview)) {
-      // Remember the bypass, then drop the token from the address bar.
-      const url = request.nextUrl.clone();
-      url.searchParams.delete(PREVIEW_PARAM);
-      const res = NextResponse.redirect(url);
-      res.cookies.set(PREVIEW_COOKIE, preview!, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV !== "development",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 60 * 60 * 24 * 30,
-      });
-      return withCsp(res);
-    }
-    if (!matchesBypassToken(request.cookies.get(PREVIEW_COOKIE)?.value)) {
-      if (path.startsWith("/api/")) {
-        return NextResponse.json({ error: "coming_soon" }, { status: 503, headers: { "Retry-After": "86400" } });
-      }
-      const url = request.nextUrl.clone();
-      url.pathname = COMING_SOON_PATH;
-      url.search = "";
-      const res = NextResponse.rewrite(url, { request });
-      res.headers.set("X-Robots-Tag", "noindex, nofollow");
-      return withCsp(res);
-    }
-  }
 
   // Marketing pages have one URL per language: /faq (English), /fr/faq, /pt/faq. The prefixed ones are
   // rewritten to the real route with the language in a request header that getLocale() reads.
@@ -150,6 +112,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // No `missing: next-router-prefetch` exclusion: any client can send that header, and skipping the
-  // proxy for it would bypass the coming-soon gate and the signed-out redirect.
+  // proxy for it would bypass the signed-out redirect.
   matcher: ["/((?!_next/static|_next/image|favicon.ico|geo/|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"],
 };
