@@ -4,8 +4,7 @@ import { MENU } from "@/features/landing/components/shared";
 
 /**
  * /llms.txt (llmstxt.org): a plain-markdown map of the public site for AI assistants and answer
- * engines. Built from the English landing copy so it never drifts from the pages. The coming-soon
- * gate in proxy.ts keeps it hidden before launch.
+ * engines. Built from the English landing copy so it never drifts from the pages.
  */
 export function GET() {
   const base = env.NEXT_PUBLIC_APP_URL.replace(/\/$/, "");
