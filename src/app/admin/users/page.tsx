@@ -15,6 +15,7 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { getFormatter, getGlobalT, getT } from "@/i18n/server";
 import { getSessionUser } from "@/server/auth/context";
 import { DeleteUserDialog } from "@/features/admin/components/delete-user-dialog";
+import { InvitePlatformAdminDialog, PlatformAdminToggle } from "@/features/admin/components/platform-admin-controls";
 
 export async function generateMetadata() {
   return { title: (await getT("admin"))("users.title") };
@@ -44,7 +45,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
 
   return (
     <div className="grid gap-6">
-      <PageHeader title={t("users.title")} description={t("users.description")} />
+      <PageHeader title={t("users.title")} description={t("users.description")} actions={<InvitePlatformAdminDialog />} />
 
       <form className="flex flex-col gap-2 sm:flex-row" role="search" action="/admin/users">
         <div className="relative flex-1">
@@ -85,7 +86,7 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
                       <span className="min-w-0">
                         <span className="flex items-center gap-1.5 font-medium">
                           <span className="truncate">{u.full_name || "—"}</span>
-                          {u.is_platform_admin ? <ShieldCheck className="size-4 text-info" aria-label={t("users.platformAdmin")} /> : null}
+                          {u.is_platform_admin ? <ShieldCheck className="size-4 text-info" aria-label={t("users.platformAdminBadge")} /> : null}
                         </span>
                         <span className="block truncate text-xs text-muted-foreground">{u.email}</span>
                       </span>
@@ -116,7 +117,12 @@ export default async function AdminUsersPage({ searchParams }: PageProps<"/admin
                   <TableCell data-label={t("users.onboarding")} className="align-top">{u.onboarded_at ? <StatusPill tone="success" label={t("users.onboarded")} /> : <StatusPill tone="warning" label={t("users.pending")} />}</TableCell>
                   <TableCell data-label={t("users.joined")} className="align-top text-muted-foreground">{f.date(u.created_at)}</TableCell>
                   <TableCell data-label={t("users.actions")} className="align-top text-right">
-                    {u.is_platform_admin || u.id === me?.id ? null : <DeleteUserDialog userId={u.id} email={u.email} />}
+                    {u.id === me?.id ? null : (
+                      <div className="flex flex-wrap justify-end gap-2">
+                        <PlatformAdminToggle userId={u.id} name={u.full_name || u.email} isAdmin={u.is_platform_admin} />
+                        {u.is_platform_admin ? null : <DeleteUserDialog userId={u.id} email={u.email} />}
+                      </div>
+                    )}
                   </TableCell>
                 </TableRow>
               ))}

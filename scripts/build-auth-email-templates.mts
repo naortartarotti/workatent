@@ -39,7 +39,7 @@ type Template = {
 
 const TEMPLATES: Template[] = [
   { key: "confirmation", kind: "signup", vars: { email: "{{ .Email }}" }, url: confirm("email", "/onboarding") },
-  { key: "invite", kind: "invite", vars: { email: "{{ .Email }}" }, url: confirm("invite", "/onboarding") },
+  { key: "invite", kind: "invite", vars: { email: "{{ .Email }}" }, url: confirm("invite", "/reset-password") },  // platform admin invitation: choose a password first
   { key: "magic_link", kind: "magiclink", vars: { email: "{{ .Email }}" }, url: confirm("email", "/") },
   // Supabase sends this one template to both the current and the new address, so it uses the copy that
   // names both ("change from A to B, confirm to continue").

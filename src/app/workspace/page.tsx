@@ -6,8 +6,9 @@ import { listMemberships, requireUser } from "@/server/auth/context";
  * create/join flow when they have none (e.g. right after closing their organization).
  */
 export default async function WorkspaceIndex() {
-  await requireUser();
+  const user = await requireUser();
   const memberships = await listMemberships();
-  if (memberships.length === 0) redirect("/onboarding");
+  // A platform admin with no organization (e.g. invited as admin) works from /admin.
+  if (memberships.length === 0) redirect(user.isPlatformAdmin ? "/admin" : "/onboarding");
   redirect(`/workspace/${memberships[0].slug}/overview`);
 }

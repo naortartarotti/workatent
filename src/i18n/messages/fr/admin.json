@@ -332,7 +332,31 @@
     "organizations": "Organisations",
     "onboarding": "Intégration",
     "joined": "Inscription",
-    "platformAdmin": "Admin de la plateforme",
+    "platformAdmin": {
+      "invite": "Inviter un admin",
+      "make": "Rendre admin",
+      "remove": "Retirer l'admin",
+      "makeTitle": "Rendre {name} admin de la plateforme?",
+      "makeDescription": "Cette personne aura un accès complet à /admin : toutes les organisations, utilisateurs, dossiers et paiements. Vous pourrez le retirer plus tard.",
+      "removeTitle": "Retirer l'accès admin de {name}?",
+      "removeDescription": "Cette personne garde son compte et ses organisations, mais perd l'accès à /admin.",
+      "inviteTitle": "Inviter un admin de la plateforme",
+      "inviteDescription": "Si ce courriel a déjà un compte, il devient admin de la plateforme tout de suite. Sinon, nous envoyons une invitation pour en créer un.",
+      "emailLabel": "Courriel",
+      "inviteSubmit": "Envoyer l'invitation",
+      "inviting": "Envoi…",
+      "cancel": "Annuler",
+      "granted": "Cette personne est maintenant admin de la plateforme.",
+      "revoked": "Accès admin retiré.",
+      "invited": "Invitation envoyée. Cette personne sera admin de la plateforme dès qu'elle aura choisi un mot de passe.",
+      "errors": {
+        "self": "Vous ne pouvez pas modifier votre propre accès admin.",
+        "notFound": "Ce compte n'existe plus ou a été supprimé.",
+        "email": "Saisissez un courriel valide.",
+        "alreadyAdmin": "Cette personne est déjà admin de la plateforme.",
+        "invite": "Impossible d'envoyer l'invitation. Réessayez."
+      }
+    },
     "onboarded": "Terminée",
     "pending": "En attente",
     "actions": "Actions",
@@ -365,7 +389,8 @@
         "not_found": "Ce compte n'existe plus ou a déjà été supprimé.",
         "unknown": "Impossible de supprimer le compte. Réessayez."
       }
-    }
+    },
+    "platformAdminBadge": "Admin de la plateforme"
   },
   "audit": {
     "title": "Journal d'audit",

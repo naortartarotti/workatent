@@ -108,6 +108,8 @@ const AUTHENTICATED_RPCS = new Set([
   "organization_deletion_blockers",
   // Admin user deletion (20261203000100): platform admin only (re-checked inside).
   "admin_delete_user",
+  // Platform admin management (20261203000300): platform admin only (re-checked inside), never on yourself.
+  "admin_set_platform_admin",
 ]);
 
 // The only RPCs anon may execute: the candidate's confirmation page, where the token is the

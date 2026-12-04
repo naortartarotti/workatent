@@ -81,7 +81,7 @@ function landing(redirectTo: string, fallback: string): { origin: string; next: 
 
 /** verifyOtp types accepted by /auth/confirm for each action. */
 const OTP_TYPE: Record<string, string> = { signup: "email", magiclink: "email", email: "email", recovery: "recovery", invite: "invite", email_change: "email_change" };
-const DEFAULT_NEXT: Record<string, string> = { signup: "/onboarding", recovery: "/reset-password", invite: "/onboarding" };
+const DEFAULT_NEXT: Record<string, string> = { signup: "/onboarding", recovery: "/reset-password", invite: "/reset-password" };  // invite = platform admin invitation: choose a password first
 
 function confirmUrl(e: HookPayload["email_data"], tokenHash: string) {
   const { origin, next } = landing(e.redirect_to, DEFAULT_NEXT[e.email_action_type] ?? "/");

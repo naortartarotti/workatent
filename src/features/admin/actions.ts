@@ -7,6 +7,8 @@ import { getSessionUser } from "@/server/auth/context";
 import { AuthorizationError } from "@/server/auth/errors";
 import { guard, id, parse, rateLimit, text } from "@/server/actions/guard";
 import { createAdminClient } from "@/server/supabase/admin";
+import { env } from "@/server/env";
+import { getLocale } from "@/i18n/server";
 import { toActionError, type ActionResult } from "@/lib/actions/result";
 import { msg } from "@/i18n/translate";
 import { DEFAULT_COMMISSION_RULE_NAME } from "@/lib/labels";
@@ -355,4 +357,79 @@ export async function adminDeleteUser(input: { userId: string; confirmEmail: str
   if (result.ok) return { ok: true };
   const code = result.code as AdminDeleteUserError | undefined;
   return { ok: false, error: code && (ADMIN_DELETE_USER_ERRORS as readonly string[]).includes(code) ? code : "unknown" };
+}
+
+const PLATFORM_ADMIN_ERRORS: Record<string, string> = {
+  admin_self: "admin.users.platformAdmin.errors.self",
+  not_found: "admin.users.platformAdmin.errors.notFound",
+};
+
+/** Maps the RPC's own codes; anything else is a generic error. */
+function platformAdminError(error: { message?: string; code?: string }): ActionResult<never> {
+  const key = PLATFORM_ADMIN_ERRORS[error.message ?? ""];
+  if (key) return { ok: false, error: msg(key as Parameters<typeof msg>[0]), code: error.message };
+  console.error(JSON.stringify({ evt: "admin.platform_admin.error", code: error.code }));
+  return toActionError(error);
+}
+
+const setPlatformAdminSchema = z.object({ userId: id, isAdmin: z.boolean() });
+
+/** Grants or removes the platform admin role. The RPC re-checks platform admin and refuses self / deleted accounts. */
+export async function setPlatformAdmin(input: { userId: string; isAdmin: boolean }): Promise<ActionResult> {
+  return guard(async () => {
+    const db = await adminDb();
+    const v = parse(setPlatformAdminSchema, input);
+    await rateLimit(db, "admin.platform_admin", 30, 3600);
+    const { error } = await db.rpc("admin_set_platform_admin", { p_user: v.userId, p_is_admin: v.isAdmin });
+    if (error) return platformAdminError(error);
+    revalidatePath("/admin", "layout");
+    return { ok: true, message: msg(v.isAdmin ? "admin.users.platformAdmin.granted" : "admin.users.platformAdmin.revoked") };
+  });
+}
+
+const inviteAdminSchema = z.object({ email: z.email(msg("admin.users.platformAdmin.errors.email")).trim().toLowerCase().max(320) });
+
+/**
+ * Makes the person with this email a platform admin. An existing account is promoted right away; otherwise
+ * Supabase sends an invitation (auth email hook, "invite": the link lands on /reset-password to choose a
+ * password) and the new account is promoted. Service role is used only for inviteUserByEmail, after the
+ * platform-admin check; the promotion itself goes through admin_set_platform_admin as the session user.
+ */
+export async function invitePlatformAdmin(input: { email: string }): Promise<ActionResult<{ invited: boolean }>> {
+  return guard(async () => {
+    const db = await adminDb();
+    const { email } = parse(inviteAdminSchema, input);
+    await rateLimit(db, "admin.invite_platform_admin", 20, 3600);
+
+    const { data: existing, error: lookupError } = await db
+      .from("profiles").select("id, is_platform_admin, deleted_at").eq("email", email).maybeSingle();
+    if (lookupError) return toActionError(lookupError);
+
+    let userId = existing?.deleted_at ? null : existing?.id ?? null;
+    let invited = false;
+    if (existing?.is_platform_admin && !existing.deleted_at) {
+      return { ok: false, error: msg("admin.users.platformAdmin.errors.alreadyAdmin"), code: "already_admin" };
+    }
+    if (!userId) {
+      const { data, error } = await createAdminClient().auth.admin.inviteUserByEmail(email, {
+        redirectTo: `${env.NEXT_PUBLIC_APP_URL}/auth/callback?next=/reset-password`,
+        data: { locale: await getLocale() },
+      });
+      if (error || !data.user) {
+        console.error(JSON.stringify({ evt: "admin.invite_platform_admin.error", code: error?.code ?? "no_user" }));
+        return { ok: false, error: msg("admin.users.platformAdmin.errors.invite"), code: "invite_failed" };
+      }
+      userId = data.user.id;
+      invited = true;
+    }
+
+    const { error } = await db.rpc("admin_set_platform_admin", { p_user: userId, p_is_admin: true });
+    if (error) return platformAdminError(error);
+    revalidatePath("/admin", "layout");
+    return {
+      ok: true,
+      data: { invited },
+      message: msg(invited ? "admin.users.platformAdmin.invited" : "admin.users.platformAdmin.granted"),
+    };
+  });
 }

@@ -18,6 +18,7 @@ export default async function Home({ searchParams }: PageProps<"/">) {
     );
   }
   const memberships = await listMemberships();
-  if (memberships.length === 0) redirect("/onboarding");
+  // A platform admin with no organization (e.g. invited as admin) works from /admin.
+  if (memberships.length === 0) redirect(user.isPlatformAdmin ? "/admin" : "/onboarding");
   redirect(`/workspace/${memberships[0].slug}/overview`);
 }

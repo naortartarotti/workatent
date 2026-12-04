@@ -332,7 +332,31 @@
     "organizations": "Organizações",
     "onboarding": "Onboarding",
     "joined": "Cadastro",
-    "platformAdmin": "Admin da plataforma",
+    "platformAdmin": {
+      "invite": "Convidar admin",
+      "make": "Tornar admin",
+      "remove": "Remover admin",
+      "makeTitle": "Tornar {name} admin da plataforma?",
+      "makeDescription": "A pessoa terá acesso total ao /admin: todas as organizações, usuários, casos e registros de pagamento. Você pode remover depois.",
+      "removeTitle": "Remover o acesso de admin de {name}?",
+      "removeDescription": "A pessoa mantém a conta e as organizações, mas perde o acesso ao /admin.",
+      "inviteTitle": "Convidar um admin da plataforma",
+      "inviteDescription": "Se este e-mail já tem conta, vira admin da plataforma na hora. Se não, enviamos um convite para criar uma.",
+      "emailLabel": "E-mail",
+      "inviteSubmit": "Enviar convite",
+      "inviting": "Enviando…",
+      "cancel": "Cancelar",
+      "granted": "A pessoa agora é admin da plataforma.",
+      "revoked": "Acesso de admin removido.",
+      "invited": "Convite enviado. A pessoa vira admin da plataforma assim que definir uma senha.",
+      "errors": {
+        "self": "Você não pode alterar o seu próprio acesso de admin.",
+        "notFound": "Esta conta não existe mais ou foi excluída.",
+        "email": "Digite um e-mail válido.",
+        "alreadyAdmin": "Esta pessoa já é admin da plataforma.",
+        "invite": "Não foi possível enviar o convite. Tente novamente."
+      }
+    },
     "onboarded": "Concluído",
     "pending": "Pendente",
     "actions": "Ações",
@@ -365,7 +389,8 @@
         "not_found": "Esta conta não existe mais ou já foi excluída.",
         "unknown": "Não foi possível excluir a conta. Tente novamente."
       }
-    }
+    },
+    "platformAdminBadge": "Admin da plataforma"
   },
   "audit": {
     "title": "Auditoria",
