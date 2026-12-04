@@ -17,8 +17,9 @@ export default async function Home({ searchParams }: PageProps<"/">) {
       </>
     );
   }
+  // Platform admins are admins only: they work from /admin, never in an organization workspace.
+  if (user.isPlatformAdmin) redirect("/admin");
   const memberships = await listMemberships();
-  // A platform admin with no organization (e.g. invited as admin) works from /admin.
-  if (memberships.length === 0) redirect(user.isPlatformAdmin ? "/admin" : "/onboarding");
+  if (memberships.length === 0) redirect("/onboarding");
   redirect(`/workspace/${memberships[0].slug}/overview`);
 }

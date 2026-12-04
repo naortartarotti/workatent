@@ -15,6 +15,8 @@ export async function generateMetadata() {
 
 export default async function OnboardingPage({ searchParams }: PageProps<"/onboarding">) {
   const user = await requireUser();
+  // Platform admins don't create or join organizations: their whole access is /admin.
+  if (user.isPlatformAdmin) redirect("/admin");
   const sp = await searchParams;
   const memberships = await listMemberships();
   if (memberships.length > 0 && sp.new !== "1") redirect(`/workspace/${memberships[0].slug}/overview`);
