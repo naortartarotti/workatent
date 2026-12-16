@@ -1,5 +1,6 @@
 import { Panel } from "@/components/shared/card";
-import { HeaderSkeleton, SkeletonPage } from "@/components/shared/skeletons";
+import { SkeletonPage, LoadingHeader } from "@/components/shared/skeletons";
+import { getT } from "@/i18n/server";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SectionTitleSkeleton } from "@/features/admin/components/admin-skeletons";
 
@@ -8,10 +9,11 @@ import { SectionTitleSkeleton } from "@/features/admin/components/admin-skeleton
  * (attention queues, marketplace, new orgs, recent activity, flags, duplicate metrics, terms, revenue).
  * Every other admin route has its own loading.tsx.
  */
-export default function Loading() {
+export default async function Loading() {
+  const t = await getT("admin");
   return (
     <SkeletonPage className="gap-8">
-      <HeaderSkeleton />
+      <LoadingHeader title={t("overview.title")} description={t("overview.description")} />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-40 rounded-3xl" />)}

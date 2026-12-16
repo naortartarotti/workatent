@@ -1,11 +1,13 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { HeaderSkeleton, SkeletonPage } from "@/components/shared/skeletons";
+import { SkeletonPage, LoadingHeader } from "@/components/shared/skeletons";
+import { getT } from "@/i18n/server";
 
 /** Mirrors Notifications: header with "mark all read", then one panel of rows (unread dot, title + body, time). */
-export default function Loading() {
+export default async function Loading() {
+  const t = await getT("activity");
   return (
     <SkeletonPage>
-      <HeaderSkeleton actions={1} />
+      <LoadingHeader title={t("title")} description={t("description")} />
       <div className="divide-y divide-border/60 rounded-3xl border border-card-border bg-card">
         {["w-64", "w-52", "w-72", "w-48", "w-60", "w-56", "w-44", "w-64"].map((w, i) => (
           <div key={i} className="flex items-start gap-3 px-5 py-4">
