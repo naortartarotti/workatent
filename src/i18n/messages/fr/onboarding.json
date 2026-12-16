@@ -14,7 +14,7 @@
     "url": "URL de l'espace de travail",
     "urlHint": "Lettres minuscules, chiffres et tirets. Vous ne pourrez pas la modifier plus tard.",
     "currency": "Devise par défaut",
-    "currencyHint": "Utilisée pour les honoraires et les commissions. Chaque placement peut quand même utiliser sa propre devise.",
+    "currencyHint": "Votre devise par défaut pour les salaires et les honoraires de recommandation. Chaque poste peut quand même utiliser sa propre devise.",
     "country": "Pays",
     "countryPlaceholder": "Choisissez un pays",
     "derived": "URL de l'espace de travail : {url} · Devise : {currency}",

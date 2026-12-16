@@ -11,7 +11,13 @@ import { htmlToText, pageTitle } from "@/features/jobs/import/html";
 import { MAX_DOC_BYTES } from "./schemas";
 import { extractResumeRuleBased, extractResumeWithAi, type ResumeDraft } from "./resume-ai";
 
-export type ResumeImportResult = { draft: ResumeDraft; filled: (keyof ResumeDraft)[]; ai: boolean };
+export type ResumeImportResult = {
+  draft: ResumeDraft;
+  filled: (keyof ResumeDraft)[];
+  ai: boolean;
+  /** AI is configured but the call failed, so this is only the basic reading. */
+  aiFailed: boolean;
+};
 
 const IMPORT_ERRORS = new Set(["fileType", "fileSize", "noText", "tooShort", "invalidUrl", "blockedSite", "fetchFailed", "notHtml"]);
 
@@ -73,7 +79,7 @@ export async function importResume(orgSlug: string, formData: FormData): Promise
       if (!ai && !text) throw new ImportError("noText");
       const draft: ResumeDraft = ai ?? extractResumeRuleBased(text!);
       const filled = (Object.keys(draft) as (keyof ResumeDraft)[]).filter((k) => k !== "source" && draft[k]);
-      return { ok: true, data: { draft, filled, ai: !!ai } };
+      return { ok: true, data: { draft, filled, ai: !!ai, aiFailed: !ai && aiEnabled() } };
     } catch (e) {
       if (e instanceof ImportError && IMPORT_ERRORS.has(e.code)) return { ok: false, error: msg(`candidates.resume.errors.${e.code as "fileType"}`) };
       if (e instanceof ImportError) return { ok: false, error: msg("candidates.resume.errors.noText") };

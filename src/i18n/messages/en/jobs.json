@@ -32,10 +32,6 @@
     "clientConfidential": "{client} · confidential to partners",
     "clientNotSet": "Client not set",
     "edit": "Edit",
-    "kpiStrong": "Strong matches",
-    "kpiPartial": "Partial matches",
-    "kpiPartnerHint": "Partner candidates · anonymous",
-    "submittedTitle": "Candidates submitted to you",
     "privacyNotPublished": "This job isn't published, so it isn't being matched. Publish it to see how many partner candidates fit.",
     "privacyNotOpen": "This job isn't open to partners. Edit it and turn on partner referrals to be matched with their candidates.",
     "required": "Required",
@@ -51,29 +47,18 @@
       "location": "Location",
       "compensation": "Salary band and fee estimate",
       "clientName": "Client name",
-      "terms": "Terms for partners"
+      "terms": "Terms for partners",
+      "fee": "Referral fee and conditions"
     },
-    "statSubmitted": "Submitted",
     "privacyShort": "Partner candidates stay anonymous until they're submitted.",
     "privacyShortRefreshed": "Partner candidates stay anonymous until they're submitted · updated {when}",
     "submittedEmptyShort": "No one yet. You'll be notified when a partner submits someone.",
-    "role": "Role",
     "visibleShort": "Visible to partners",
     "description": "Job description",
     "matchingLive": "Matching is live",
     "matchingPaused": "Not being matched",
     "matchingClosed": "Closed to partners",
     "editCta": "Edit job",
-    "pipelineReview": "In review",
-    "pipelineAccepted": "Accepted",
-    "pipelineInterviewing": "Interviewing",
-    "pipelineOffer": "Offer",
-    "pipelineHired": "Hired",
-    "pipelineClosed": {
-      "one": "{count} closed",
-      "other": "{count} closed"
-    },
-    "submittedEmptyTitle": "No candidates yet",
     "submittedEmptyMatches": {
       "one": "{count} partner candidate already fits this role.",
       "other": "{count} partner candidates already fit this role."
@@ -86,14 +71,37 @@
     "showMore": "Show more",
     "showLess": "Show less",
     "details": "Details",
-    "submittedEmptyBody": "You'll be notified as soon as a partner submits someone.",
     "mobility": "Travel & mobility",
     "visaSponsorship": "Sponsors visas",
     "relocationSupport": "Relocation support",
     "feeTerms": "Fee terms",
     "termsTitle": "Terms for partners",
     "termsEmpty": "No terms yet. Partners can't see this job until you add them.",
-    "editTerms": "Edit terms"
+    "editTerms": "Edit terms",
+    "internalHint": "Your own candidates who fit this job. Only your organization sees them.",
+    "internalSeeAll": "See in Matches",
+    "internalEmptyBody": "We re-check automatically when you add or update candidates.",
+    "internalEmptyInactive": "Publish the job to match it against your candidates.",
+    "internalNoHeadline": "No headline",
+    "summaryLabel": "Job summary",
+    "summaryStrong": {
+      "one": "strong partner match",
+      "other": "strong partner matches"
+    },
+    "summaryPartial": {
+      "one": "partial",
+      "other": "partial"
+    },
+    "summaryReferrals": {
+      "one": "referral",
+      "other": "referrals"
+    },
+    "candidatesTitle": "Candidates",
+    "referredTitle": "Referred by partners",
+    "baseTitle": "From your base",
+    "summaryTitle": "Summary",
+    "noFee": "No referral fee",
+    "requirements": "Requirements"
   },
   "status": {
     "publish": "Publish",
@@ -129,9 +137,6 @@
     "salaryMin": "Salary min",
     "salaryMax": "Salary max",
     "currency": "Currency",
-    "splitJobOwner": "You (hiring recruiter) · {percent}",
-    "splitSourcing": "Sourcing recruiter · {percent}",
-    "splitPlatform": "Platform · {percent}",
     "partnerReferrals": "Partner referrals",
     "openToPartners": "Open this job to partner recruiters",
     "openToPartnersHint": "Partner recruiters with matching candidates can see this job and submit them.",
@@ -148,81 +153,6 @@
     "relocationSupport": "Offers relocation support",
     "clientInternalHint": "Optional, never shown to partners. Add it to catch duplicate referrals across this client's jobs.",
     "clientDuplicateHint": "Also used to catch duplicate referrals across this client's jobs.",
-    "terms": {
-      "title": "Terms for partners",
-      "description": "Partners see these before they submit. Each referral keeps the terms in force when sent.",
-      "notPublished": "Not published yet",
-      "versionPill": "Version {version} · {date}",
-      "feeLegend": "Placement fee",
-      "basisHint": {
-        "pct_base": "Computed at hire from the first-year base salary.",
-        "pct_total_cash": "Computed at hire from base salary plus target bonus. Equity, signing bonus, benefits and relocation aren't included.",
-        "pct_total_cash_br": "Check whether your client contract counts the 13th salary and the 1/3 vacation bonus in total cash.",
-        "flat": "A fixed amount, whatever the salary."
-      },
-      "rate": "Fee rate",
-      "ratePlaceholder": "e.g. 20",
-      "minimum": "Minimum fee (optional)",
-      "minimumHint": "Applies when the computed fee is lower.",
-      "flatAmount": "Flat fee",
-      "currency": "Currency",
-      "currencyFollowsSalary": "Fee currency: {currency}, the same as the salary.",
-      "previewTitle": "Estimate",
-      "previewFee": "Estimated fee ~{fee}",
-      "previewBonus": "plus {rate} of the target bonus",
-      "previewFlat": "If hired",
-      "previewHint": "From the salary band midpoint. The fee is computed at hire from the actual salary.",
-      "previewNoBand": "Add a salary band under More requirements to see an estimate.",
-      "searchLegend": "Search type",
-      "guaranteeLegend": "Guarantee",
-      "guaranteeLength": "Length",
-      "guaranteeNone": "No guarantee",
-      "guaranteeDays": {
-        "one": "{count} day",
-        "other": "{count} days"
-      },
-      "remedy": "If the hire leaves during the guarantee",
-      "noGuaranteeNote": "Partners will see that there's no guarantee.",
-      "paymentTerms": "Client payment terms",
-      "paymentDays": "days",
-      "paymentHint": "Days the client has to pay the invoice, issued at the start date.",
-      "window": "Ownership window",
-      "windowMonths": {
-        "one": "{count} month",
-        "other": "{count} months"
-      },
-      "windowHint": "How long a delivered referral keeps first position with this client. It can't be shorter than the introduction period in your client contract.",
-      "shareSalary": "Show partners the salary band and fee estimate",
-      "shareSalaryHint": "With a % fee, the estimate reveals the salary, so the band and the estimate are shown or hidden together. Partners always see the rate.",
-      "splitTitle": "Commission split",
-      "splitNote": "Set by Workatent. Each referral keeps the split in force when it's submitted.",
-      "attestation": "We hold the fee agreement directly with the end client.",
-      "attestationHint": "Jobs you hold for another agency can't be open to partner referrals.",
-      "attestationRequired": "Required to publish",
-      "lastAttested": "Last confirmed by {name} on {date}",
-      "willPublish": "Saving publishes terms version {version}.",
-      "existingReferrals": {
-        "one": "{count} referral was sent under earlier terms and keeps them. Partners with referrals in progress are told the terms changed.",
-        "other": "{count} referrals were sent under earlier terms and keep them. Partners with referrals in progress are told the terms changed."
-      },
-      "permanentOnly": "Only permanent jobs can be open to partner referrals. Change the contract type or turn off partner referrals.",
-      "summary": {
-        "fromLastJob": "From your last published job. Check them before you publish.",
-        "feeWithMinimum": "{fee} (min. {minimum})",
-        "guarantee": "{count}-day guarantee, {remedy}",
-        "payment": {
-          "one": "net {count} day",
-          "other": "net {count} days"
-        },
-        "paymentZero": "due on invoice",
-        "ownership": "{count}-month ownership",
-        "salaryShown": "Salary band shown to partners",
-        "salaryHidden": "Salary band hidden from partners",
-        "incomplete": "Some terms are missing. Complete them below.",
-        "edit": "Edit terms",
-        "hide": "Hide details"
-      }
-    },
     "clientRequiredForPartners": "Required to open this job to partners. Hide it and partners never see it.",
     "restrictedHold": "Saved, but hidden from partners while your organization is on a network hold.",
     "restrictedRules": "Saved, but hidden from partners until an organization admin accepts the current Network Rules.",
@@ -232,7 +162,9 @@
     },
     "tagPlaceholder": "Type and press Enter",
     "moreRequirements": "More requirements",
-    "moreRequirementsHint": "Nice-to-have skills, languages, experience, travel, salary"
+    "moreRequirementsHint": "Nice-to-have skills, languages, experience, travel, salary",
+    "permanentOnly": "Only permanent jobs can be open to partner referrals. Change the contract type or turn off partner referrals.",
+    "shareSalaryBand": "Salary band"
   },
   "messages": {
     "activated": "Job published. Match counts appear within a minute.",
@@ -244,7 +176,8 @@
   },
   "errors": {
     "notFound": "Job not found.",
-    "termsIncomplete": "Complete the terms for partners to open this job to partner referrals."
+    "termsIncomplete": "Complete the terms for partners to open this job to partner referrals.",
+    "referralFeeIncomplete": "Complete the referral fee to open this job to partners."
   },
   "validation": {
     "positiveAmount": "Enter a positive amount",
@@ -261,7 +194,10 @@
     "paymentDaysRange": "Enter 0 to 90 days",
     "attestationRequired": "Confirm you hold the fee agreement with the end client",
     "permanentForReferrals": "Choose Permanent, or turn off partner referrals",
-    "clientRequiredForPartners": "Enter the client's real name to open this job to partners"
+    "clientRequiredForPartners": "Enter the client's real name to open this job to partners",
+    "referralFeeRequired": "Enter a referral fee above zero",
+    "referralFeeCurrency": "Choose CAD, USD, EUR, GBP or BRL",
+    "referralFeeTermsTooLong": "Keep the conditions to 500 characters or fewer"
   },
   "import": {
     "title": "Fill this job in seconds",
@@ -305,26 +241,6 @@
     "fileHintAi": "Up to 5 MB. Scanned PDFs are read by AI."
   },
   "terms": {
-    "partnerTitle": "Terms for this job",
-    "versionLine": "Terms version {version} · {date}",
-    "amendedLine": "Amended on {date} at both organizations' request",
-    "originalTerms": "Original terms",
-    "updatedChip": "Terms updated on {date}",
-    "changedBadge": "Changed",
-    "rows": {
-      "fee": "Placement fee",
-      "minimum": "Minimum fee",
-      "currency": "Fee currency",
-      "searchType": "Search type",
-      "guarantee": "Guarantee",
-      "paymentTerms": "Client payment terms",
-      "window": "Ownership window",
-      "split": "Commission split",
-      "client": "Client",
-      "directClient": "Direct client",
-      "expectedShare": "Your expected share",
-      "expectedShareTarget": "Sourcing recruiter's expected share"
-    },
     "fee": {
       "pctBase": "{rate} of first-year base salary",
       "pctTotalCash": "{rate} of first-year total cash (base + target bonus)",
@@ -335,67 +251,20 @@
       "pctTotalCash": "{rate} of total cash",
       "flat": "{amount} flat"
     },
-    "currencyPct": "{currency}, the salary currency",
-    "searchTypeHint": {
-      "contingent_exclusive": "The client gives this job only to the hiring recruiter. The fee is due only on a hire.",
-      "contingent_shared": "The client may also use other agencies or its own team. The fee is due only on a hire.",
-      "retained": "Part of the fee is paid upfront (retainer). The split applies to the total fee, retainer included."
-    },
-    "guarantee": {
-      "one": "{count} day from the start date · {remedy}",
-      "other": "{count} days from the start date · {remedy}"
-    },
-    "noGuarantee": "No guarantee",
-    "noGuaranteeHint": "The client gets no replacement or refund if the hire leaves early.",
-    "paymentTerms": {
-      "one": "Net {count} day from the invoice (issued at the start date)",
-      "other": "Net {count} days from the invoice (issued at the start date)"
-    },
-    "paymentTermsZero": "Due on the invoice date (issued at the start date)",
-    "window": {
-      "one": "{count} month from delivery",
-      "other": "{count} months from delivery"
-    },
-    "split": "Sourcing {sourcing} · Hiring {hiring} · Platform {platform}",
-    "splitRule": "{rule} v{version}",
-    "directClient": "The hiring recruiter states it holds the fee agreement directly with the end client.",
     "clientConfidential": "Confidential",
-    "estimate": "Estimated fee ~{fee} · Your estimated share ~{share} ({percent})",
-    "estimateHint": "From the salary band midpoint. At hire, the fee is computed from the actual salary. Shares are before sales tax.",
-    "estimateHidden": "{partner} keeps the salary band private, so no estimate is shown.",
-    "flatShare": "Your share if hired: {share} ({percent})",
-    "flatShareHint": "Before sales tax. Payable once the client's payment is verified.",
     "shareAtHire": {
       "pctBase": "{percent} of the fee (fee: {rate} of the base salary at hire)",
       "pctTotalCash": "{percent} of the fee (fee: {rate} of total cash at hire)"
-    },
-    "notRecorded": "Terms not recorded (sent before the terms card)",
-    "network": {
-      "title": "Network rules for every job",
-      "ownership": "Ownership: a delivered referral keeps first position with this client and its affiliates, for any role, for the job's ownership window from delivery.",
-      "priorPresentation": "Prior presentation: the hiring recruiter has 5 business days after delivery to file an objection, with evidence.",
-      "response": "Response: the hiring recruiter acts on a delivered referral within 5 business days. If there's no action after 10 business days, the sourcing recruiter may submit the candidate to other jobs, and the referral keeps its first position with this client.",
-      "payout": "Payout: the hiring recruiter pays the sourcing recruiter's share directly, within 5 business days of receiving the client's payment. The share isn't held back for the guarantee.",
-      "tax": "Sales tax: shares are before sales tax. Each organization adds the tax that applies when it invoices.",
-      "draftMarker": "Draft network rules, pending legal review.",
-      "summary": "Network rules"
-    },
-    "internalShare": "No sourcing recruiter share (internal referral)"
+    }
   },
   "nudge": {
-    "chipTerms": "Hidden from partners: add terms",
     "chipPermanent": "Hidden from partners: not permanent",
-    "chipCurrency": "Hidden from partners: check fee currency",
     "listBanner": {
       "one": "{count} active job is hidden from partners. Open it to see what's missing.",
       "other": "{count} active jobs are hidden from partners. Open each one to see what's missing."
     },
     "title": "Hidden from partners",
-    "bodyTerms": "Partners can't see this job or submit to it until you add its terms for partners. Referrals you already received aren't affected.",
     "bodyPermanent": "Only permanent jobs can be open to partner referrals. Change the contract type, or turn off partner referrals. Referrals you already received aren't affected.",
-    "bodyCurrency": "The fee currency in this job's terms ({termsCurrency}) no longer matches its salary currency ({salaryCurrency}). Partners can't see this job until you review and save its terms, which publishes new terms in {salaryCurrency}. Referrals you already received keep their terms.",
-    "ctaTerms": "Add terms",
-    "ctaReview": "Review terms",
     "ctaEdit": "Edit job",
     "chipClientName": "Hidden from partners: add the client's name",
     "bodyClientName": "Partners can't see this job until it has the client's real name. If you hide the client's name, it stays internal. Referrals already received aren't affected.",
@@ -403,6 +272,27 @@
     "bodyHold": "Your organization is on a network hold, so partners can't see this job. Its settings are saved, and it's visible again when the hold ends. Referrals you already received aren't affected.",
     "bodyRules": "Your organization hasn't accepted the current Network Rules, so partners can't see this job. It's visible again as soon as an organization admin accepts them. Referrals you already received aren't affected.",
     "chipHold": "Hidden from partners: network hold",
-    "chipRules": "Hidden from partners: rules not accepted"
+    "chipRules": "Hidden from partners: rules not accepted",
+    "chipFee": "Hidden from partners: add a referral fee",
+    "bodyFee": "Partners can't see this job or submit to it until you set a referral fee. Referrals you already received aren't affected.",
+    "ctaFee": "Add referral fee"
+  },
+  "fee": {
+    "title": "Referral fee",
+    "hint": "What you'll pay the partner whose candidate you hire. You pay them directly; Workatent takes no cut.",
+    "amount": "Amount",
+    "currency": "Currency",
+    "terms": "Conditions (optional)",
+    "termsHint": "When and how you pay, any guarantee period.",
+    "termsPlaceholder": "For example: paid 30 days after the start date, if the candidate stays 90 days.",
+    "existingReferrals": {
+      "one": "{count} referral was already sent on this job and keeps the fee it was sent under. Partners with referrals in progress are told if you change it.",
+      "other": "{count} referrals were already sent on this job and keep the fee they were sent under. Partners with referrals in progress are told if you change it."
+    },
+    "noTerms": "No extra conditions.",
+    "updatedLine": "Updated {date}. Referrals already sent keep their fee.",
+    "directLine": "Paid directly to the partner. Workatent takes no cut.",
+    "edit": "Edit fee",
+    "empty": "No referral fee yet. Partners can't see this job until you add one."
   }
 }

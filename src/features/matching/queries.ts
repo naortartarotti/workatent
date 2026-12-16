@@ -4,35 +4,59 @@ import { getT } from "@/i18n/server";
 import { assertCan, can, type RequestContext } from "@/server/auth/context";
 import type { Database } from "@/server/db/database.types";
 
-export type Opportunity = Database["public"]["Functions"]["get_opportunities"]["Returns"][number];
+import { scoreBand, type ScoreBand } from "./domain/engine";
+import { isSubmitted } from "./triage";
+
+type OpportunityRow = Database["public"]["Functions"]["get_opportunities"]["Returns"][number];
+/** A get_opportunities row plus what the UI shows as-is (decided here, not in the browser). */
+export type Opportunity = OpportunityRow & {
+  /** A referral for this match is still open (submitted and not closed). */
+  submitted: boolean;
+  score_band: ScoreBand;
+};
 export type { StoredEvidence as Evidence } from "./evidence";
 import type { StoredEvidence } from "./evidence";
 
-// One RPC per request for the unfiltered list (layout badge + page share it).
-const fetchAll = cache(async (ctx: RequestContext) => {
-  const { data, error } = await ctx.db.rpc("get_opportunities", { p_org: ctx.organizationId });
+/** internal-matching BR-6: `mine` = own jobs (internal matches), `partners` = other orgs' jobs. */
+export const MATCH_SCOPES = ["all", "partners", "mine"] as const;
+export type MatchScope = (typeof MATCH_SCOPES)[number];
+export const parseMatchScope = (v: unknown): MatchScope =>
+  typeof v === "string" && (MATCH_SCOPES as readonly string[]).includes(v) ? (v as MatchScope) : "all";
+
+// One RPC per request per scope for the unfiltered list (layout badge + page share the "all" one).
+const fetchAll = cache(async (ctx: RequestContext, scope: MatchScope = "all") => {
+  const { data, error } = await ctx.db.rpc("get_opportunities", { p_org: ctx.organizationId, p_scope: scope });
   if (error) throw error;
-  return localizeRows(data ?? []);
+  return presentRows(data ?? []);
 });
 
 // get_opportunities() masks hidden client names with this English placeholder; show it in the viewer's language.
 const CONFIDENTIAL_CLIENT = "Confidential client";
-async function localizeRows<T extends { client_label: string }>(rows: T[]): Promise<T[]> {
-  if (!rows.some((r) => r.client_label === CONFIDENTIAL_CLIENT)) return rows;
-  const label = (await getT("opportunities"))("card.confidentialClient");
-  return rows.map((r) => (r.client_label === CONFIDENTIAL_CLIENT ? { ...r, client_label: label } : r));
+async function presentRows(rows: OpportunityRow[]): Promise<Opportunity[]> {
+  const label = rows.some((r) => r.client_label === CONFIDENTIAL_CLIENT) ? (await getT("opportunities"))("card.confidentialClient") : null;
+  return rows.map((r) => ({
+    ...r,
+    client_label: label && r.client_label === CONFIDENTIAL_CLIENT ? label : r.client_label,
+    submitted: isSubmitted(r),
+    score_band: scoreBand(r.score),
+  }));
 }
 
-export async function listOpportunities(ctx: RequestContext, opts: { candidateId?: string; matchId?: string } = {}) {
+export async function listOpportunities(
+  ctx: RequestContext,
+  opts: { candidateId?: string; matchId?: string; scope?: MatchScope } = {},
+) {
   assertCan(ctx, "referrals:submit");
-  if (!opts.candidateId && !opts.matchId) return fetchAll(ctx);
+  const scope = opts.scope ?? "all";
+  if (!opts.candidateId && !opts.matchId) return fetchAll(ctx, scope);
   const { data, error } = await ctx.db.rpc("get_opportunities", {
     p_org: ctx.organizationId,
     p_candidate: opts.candidateId,
     p_match: opts.matchId,
+    p_scope: scope,
   });
   if (error) throw error;
-  return localizeRows(data ?? []);
+  return presentRows(data ?? []);
 }
 
 /** A match needs a decision when it's a real fit, not yet submitted, and not dismissed. */
@@ -44,6 +68,19 @@ export async function getJobMatchSummary(ctx: RequestContext, jobId: string) {
   const { data, error } = await ctx.db.rpc("get_job_match_summary", { p_job: jobId });
   if (error) throw error;
   return data?.[0] ?? { strong_count: 0, potential_count: 0, last_refreshed_at: null };
+}
+
+/**
+ * internal-matching BR-7: the org's own candidates matching one of its own jobs (strong/potential, best first,
+ * max 100). Candidates follow the recruiter record scope. Empty when the job isn't active.
+ */
+export type InternalJobMatch = Database["public"]["Functions"]["get_job_internal_matches"]["Returns"][number];
+export async function listJobInternalMatches(ctx: RequestContext, jobId: string): Promise<InternalJobMatch[]> {
+  assertCan(ctx, "jobs:read");
+  if (!can(ctx, "candidates:read")) return [];
+  const { data, error } = await ctx.db.rpc("get_job_internal_matches", { p_job: jobId });
+  if (error) throw error;
+  return data ?? [];
 }
 
 export const asEvidence = (v: unknown): StoredEvidence[] => (Array.isArray(v) ? (v as StoredEvidence[]) : []);
@@ -69,26 +106,43 @@ export async function countOpportunitiesToReview(ctx: RequestContext) {
 }
 
 /**
- * N2: the partner card of an opportunity (BR-8, BR-9, T10): the job's current terms version, the current
- * default split and the estimate (null on % bases when the hiring side keeps the band private).
+ * referral-fee-pivot BR-3/BR-7: the fee block of a partner opportunity: what the hiring side pays for a hire from a
+ * partner referral, its optional conditions, and the version the submit screen must post back (`feeVersion`).
+ * All null on own-job (internal) rows. `updatedAt` is set only once the fee changed after it was first published.
  */
-export type PartnerTerms = Pick<
-  Opportunity,
-  | "terms_version_id" | "terms_version_no" | "terms_published_at" | "terms_updated_at"
-  | "fee_basis" | "rate_bps" | "flat_fee_minor" | "min_fee_minor" | "fee_currency" | "search_type"
-  | "guarantee_days" | "guarantee_remedy" | "payment_terms_days" | "ownership_months"
-  | "rule_name" | "rule_version" | "sourcing_bps" | "job_owner_bps" | "platform_bps"
-  | "estimated_fee_minor" | "estimated_share_minor" | "client_label" | "internal"
->;
+export type PartnerFee = {
+  feeMinor: number | null;
+  currency: string | null;
+  terms: string | null;
+  version: number | null;
+  updatedAt: string | null;
+  clientLabel: string;
+  internal: boolean;
+};
 
-export function partnerTerms(o: Opportunity): PartnerTerms {
+export function partnerFee(o: Opportunity): PartnerFee {
   return {
-    terms_version_id: o.terms_version_id, terms_version_no: o.terms_version_no, terms_published_at: o.terms_published_at,
-    terms_updated_at: o.terms_updated_at, fee_basis: o.fee_basis, rate_bps: o.rate_bps, flat_fee_minor: o.flat_fee_minor,
-    min_fee_minor: o.min_fee_minor, fee_currency: o.fee_currency, search_type: o.search_type, guarantee_days: o.guarantee_days,
-    guarantee_remedy: o.guarantee_remedy, payment_terms_days: o.payment_terms_days, ownership_months: o.ownership_months,
-    rule_name: o.rule_name, rule_version: o.rule_version, sourcing_bps: o.sourcing_bps, job_owner_bps: o.job_owner_bps,
-    platform_bps: o.platform_bps, estimated_fee_minor: o.estimated_fee_minor, estimated_share_minor: o.estimated_share_minor,
-    client_label: o.client_label, internal: o.internal,
+    feeMinor: o.referral_fee_minor,
+    currency: o.referral_fee_currency,
+    terms: o.referral_fee_terms,
+    version: o.referral_fee_version,
+    updatedAt: o.referral_fee_updated_at,
+    clientLabel: o.client_label,
+    internal: o.internal,
   };
+}
+
+/**
+ * BR-7 "Referral fee" sort (replaces "earnings"): highest amount first, then currency (A→Z); rows without a fee
+ * (own-job matches) last. Amounts in different currencies are not converted.
+ */
+type FeeSortable = { referral_fee_minor: number | null; referral_fee_currency: string | null };
+export function compareReferralFee(a: FeeSortable, b: FeeSortable): number {
+  const fa = a.referral_fee_minor;
+  const fb = b.referral_fee_minor;
+  if (fa === null && fb === null) return 0;
+  if (fa === null) return 1;
+  if (fb === null) return -1;
+  if (fa !== fb) return fb - fa;
+  return (a.referral_fee_currency ?? "").localeCompare(b.referral_fee_currency ?? "");
 }

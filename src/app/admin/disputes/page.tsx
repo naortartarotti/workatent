@@ -10,8 +10,6 @@ import { Badge } from "@/components/ui/badge";
 import { DisputeResolution } from "@/features/admin/components/admin-controls";
 import { AdminEvidenceDownload, ClaimDisputeResolution, SamePersonBlock } from "@/features/admin/components/referral-dispute-controls";
 import { getReferralDispute, listAdminHireReports, type AdminReferralCard, type ReferralDispute } from "@/features/admin/queries";
-import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { listConductCases } from "@/features/network-rules/admin-queries";
 import { AdminConductCard, type AdminConductListItem } from "@/features/network-rules/components/admin-conduct-card";
 import { SegmentedNav } from "@/components/shared/segmented-nav";
@@ -113,11 +111,6 @@ export default async function AdminDisputesPage({ searchParams }: PageProps<"/ad
                     ) : (
                       <p className="font-medium">{t("disputes.openedBy", { org: d.org?.name ?? "", date: f.date(d.created_at) })}</p>
                     )}
-                    {d.hire_report_id ? (
-                      <Button variant="outline" className="h-auto min-h-11 w-full justify-self-start whitespace-normal sm:min-h-10 sm:w-auto" asChild>
-                        <Link href={`/admin/hire-reports/${d.hire_report_id}`}>{t("hireReports.detail.openReport")}</Link>
-                      </Button>
-                    ) : null}
                   </Panel>
                 </li>
               );

@@ -298,7 +298,7 @@
     "does": "O que faz",
     "never": "Nunca altera nem apaga nada na origem.",
     "steps": "Como conectar",
-    "privacyCandidates": "Candidatos importados chegam como rascunhos privados. Eles não entram no matching nem são compartilhados com parceiros até um recrutador confirmar o aviso de privacidade e registrar a autorização do candidato.",
+    "privacyCandidates": "Candidatos importados chegam como rascunhos privados. Eles não entram no matching nem são compartilhados com parceiros até um recrutador confirmar que tem a autorização do candidato.",
     "privacyJobs": "Vagas importadas pertencem à sua organização e nunca são mostradas a parceiros até você ativá-las e abri-las para parceiros.",
     "soonTitle": "Em breve",
     "soonBody": "O conector do {name} está em desenvolvimento. Até lá, você pode enviar registros do {name} pela API do Workatent (ou Zapier/Make), ou exportá-los para uma planilha.",

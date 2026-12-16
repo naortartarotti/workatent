@@ -16,7 +16,7 @@ import { NativeSelect } from "@/components/shared/native-select";
 import { useFormatter, useGlobalT, useLocale, useT } from "@/i18n/client";
 import { INTL_LOCALE } from "@/i18n/config";
 import { decideConductCase, decideSanctionReview, sendIncidentNotice } from "../admin-actions";
-import { RULES_LOCALES, reductionOptions, type RulesLocale, type SanctionLevel } from "../domain";
+import { RULES_LOCALES, type RulesLocale, type SanctionLevel } from "../domain";
 import { TextField, todayEt, useLengthError, type NoticeTemplates } from "./admin-case-shared";
 import { Alert } from "@/components/ui/alert";
 
@@ -265,14 +265,15 @@ export function DecisionForm({
 export function ReviewPanel({
   reviewId,
   orgName,
-  level,
+  reductionOptions,
   viewerCanReview,
   viewerIsHoldApplier,
   hasEligibleReviewer,
 }: {
   reviewId: string;
   orgName: string;
-  level: SanctionLevel | null;
+  /** Levels the sanction can be reduced to (server: `reductionOptions`), lightest first. */
+  reductionOptions: (SanctionLevel | "none")[];
   viewerCanReview: boolean;
   viewerIsHoldApplier: boolean;
   hasEligibleReviewer: boolean;
@@ -283,7 +284,7 @@ export function ReviewPanel({
   const len = useLengthError();
   const router = useRouter();
   const [outcome, setOutcome] = useState<"confirm" | "reduce" | "overturn" | "">("");
-  const options = reductionOptions(level);
+  const options = reductionOptions;
   const [newLevel, setNewLevel] = useState<string>(options[options.length - 1] ?? "none");
   const [reason, setReason] = useState("");
   const [err, setErr] = useState<string | null>(null);

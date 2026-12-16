@@ -36,7 +36,7 @@ export default function Loading() {
               <div className="divide-y divide-border/50">
                 {Array.from({ length: rows }).map((_, i) => (
                   <div key={i} className="flex items-center gap-3 px-4 py-3">
-                    <Skeleton className="size-11 shrink-0 rounded-full" />
+                    <Skeleton className="size-11 shrink-0 rounded-xl" />
                     <div className="grid min-w-0 flex-1 gap-1.5">
                       <Skeleton className="h-4 w-44 max-w-full rounded-md" />
                       <div className="flex flex-wrap gap-1.5">

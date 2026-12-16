@@ -1,13 +1,12 @@
 import { notFound } from "next/navigation";
 import { assertCan, getRequestContext } from "@/server/auth/context";
-import { getJob } from "@/features/jobs/queries";
+import { getJob, getJobsReferralFeeState } from "@/features/jobs/queries";
 import { updateJob } from "@/features/jobs/actions";
 import { JobForm } from "@/features/jobs/components/job-form";
 import { jobNetworkState } from "@/features/network-rules/job-network";
 import { PageHeader } from "@/components/shared/page-header";
 import { minorToMajorString } from "@/lib/money/format";
 import { getT } from "@/i18n/server";
-import { getJobTermsContext } from "@/features/jobs/terms-context";
 
 export async function generateMetadata() {
   return { title: (await getT("jobs"))("edit.metaTitle") };
@@ -19,7 +18,7 @@ export default async function EditJobPage({ params }: PageProps<"/workspace/[org
   assertCan(ctx, "jobs:write");
   const j = await getJob(ctx, jobId);
   if (!j) notFound();
-  const [t, terms] = await Promise.all([getT("jobs"), getJobTermsContext(ctx, jobId)]);
+  const [t, [fee]] = await Promise.all([getT("jobs"), getJobsReferralFeeState(ctx, jobId)]);
   const m = (v: number | null, c: string) => (v === null ? "" : minorToMajorString(v, c));
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -30,7 +29,14 @@ export default async function EditJobPage({ params }: PageProps<"/workspace/[org
         action={updateJob.bind(null, orgSlug, jobId)}
         cancelHref={`/workspace/${orgSlug}/jobs/${jobId}`}
         isNew={false}
-        terms={terms.form}
+        terms={{
+          defaults:
+            fee?.referral_fee_minor && fee.referral_fee_currency
+              ? { amount: minorToMajorString(fee.referral_fee_minor, fee.referral_fee_currency), currency: fee.referral_fee_currency, terms: fee.referral_fee_terms ?? "" }
+              : null,
+          referralCount: fee?.referral_count ?? 0,
+          updatedAt: fee?.referral_fee_updated_at ?? null,
+        }}
         network={jobNetworkState(ctx, `/workspace/${orgSlug}/jobs/${jobId}/edit`)}
         defaults={{
           title: j.title,

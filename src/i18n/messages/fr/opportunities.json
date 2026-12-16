@@ -1,6 +1,6 @@
 {
   "title": "Correspondances",
-  "description": "Postes partenaires qui conviennent à vos candidats. Soumettez quelqu'un et suivez-le dans Recommandations › Envoyées; vous touchez une part des honoraires à l'embauche.",
+  "description": "Vos candidats rapprochés des postes partenaires et de vos propres postes. Proposez quelqu'un sur un poste partenaire et suivez-le dans Recommandations › Envoyées.",
   "filteredByCandidate": "Correspondances affichées pour un seul candidat.",
   "statusNav": "Statut des correspondances",
   "newCount": {
@@ -31,17 +31,13 @@
   },
   "sorts": {
     "fit": "Meilleure adéquation",
-    "earnings": "Gains les plus élevés"
+    "fee": "Honoraires les plus élevés"
   },
   "jobGroup": {
     "candidates": {
       "one": "{count} candidat",
       "other": "{count} candidats"
-    },
-    "share": "votre part estimée",
-    "shareIfHired": "Votre part en cas d'embauche",
-    "shareEstimated": "Votre part estimée",
-    "feeOnly": "Honoraires"
+    }
   },
   "groupBy": {
     "job": "Par poste",
@@ -52,7 +48,6 @@
       "one": "{count} poste",
       "other": "{count} postes"
     },
-    "bestShare": "meilleure part estimée",
     "referrals": {
       "one": "{count} recommandation envoyée",
       "other": "{count} recommandations envoyées"
@@ -65,12 +60,13 @@
       "one": "{count} embauche",
       "other": "{count} embauches"
     },
-    "noReferrals": "Pas encore recommandé"
+    "noReferrals": "Pas encore recommandé",
+    "bestFee": "honoraires les plus élevés"
   },
   "empty": {
     "inactive": {
       "title": "Activez le jumelage pour voir des correspondances",
-      "description": "Aucun de vos candidats n'est encore en jumelage. Ouvrez un candidat, consignez son autorisation de jumelage et activez le jumelage. Les postes partenaires qui conviennent s'afficheront ici.",
+      "description": "Aucun de vos candidats n'est encore en jumelage. Ouvrez un candidat et activez le jumelage. Les postes partenaires qui conviennent s'afficheront ici.",
       "action": "Aller aux candidats"
     },
     "caughtUp": {
@@ -100,6 +96,16 @@
     "openSaved": {
       "one": "Ouvrir votre correspondance gardée",
       "other": "Ouvrir vos {count} correspondances gardées"
+    },
+    "scope": {
+      "partners": {
+        "title": "Aucune correspondance partenaire pour l'instant",
+        "description": "Nous vérifions automatiquement chaque fois qu'un partenaire publie un poste ou que vous modifiez un candidat. Les nouvelles correspondances s'afficheront ici."
+      },
+      "mine": {
+        "title": "Aucune correspondance sur vos postes pour l'instant",
+        "description": "Nous comparons automatiquement vos postes actifs à vos candidats actifs. Les nouvelles correspondances s'afficheront ici."
+      }
     }
   },
   "card": {
@@ -109,10 +115,6 @@
     "new": "Nouveau",
     "reviewSubmit": "Examiner et soumettre",
     "confidentialClient": "Client confidentiel"
-  },
-  "share": {
-    "title": "Votre part estimée des honoraires de placement si ce candidat est embauché",
-    "chip": "~{amount} pour vous"
   },
   "score": {
     "label": "Compatibilité indicative de {score} sur 100"
@@ -157,7 +159,7 @@
   },
   "evidence": {
     "matchingOff": "Le jumelage est désactivé pour ce candidat",
-    "permissionMissing": "L'autorisation de jumelage du candidat n'a pas été enregistrée",
+    "permissionMissing": "L'autorisation du candidat n'a pas été confirmée",
     "jobClosed": "Le poste n'est pas ouvert aux recommandations de partenaires",
     "arrangementMismatch": "Le poste est {jobArrangement}; le candidat préfère {candidateArrangements}",
     "relocationRequired": "Le poste exige une présence en {country}; le candidat n'est pas ouvert à la relocalisation",
@@ -196,8 +198,6 @@
   },
   "panel": {
     "close": "Fermer les détails",
-    "share": "Votre part",
-    "fee": "Honoraires",
     "posted": "Publié",
     "skills": "Compétences requises",
     "niceToHave": "Atouts",
@@ -208,7 +208,8 @@
     "workSetup": "Mode de travail",
     "description": "Description du poste",
     "private": "Masqué au recruteur du poste jusqu'à votre soumission.",
-    "scoreInfo": "Score d'adéquation basé sur les compétences, le niveau, le lieu et la rémunération. Pas une prédiction d'embauche. Mis à jour {time}."
+    "scoreInfo": "Score d'adéquation basé sur les compétences, le niveau, le lieu et la rémunération. Pas une prédiction d'embauche. Mis à jour {time}.",
+    "match": "Correspondance"
   },
   "row": {
     "submit": "Soumettre",
@@ -219,14 +220,40 @@
       "other": "{count} écarts"
     }
   },
-  "filteredByJob": "Un seul poste partenaire affiché.",
+  "filteredByJob": "Affichage d'un seul poste.",
   "internal": {
     "badge": "Votre autre organisation",
-    "hint": "Vous êtes aussi membre de {org}. Les recommandations ici sont internes : aucune commission de partenaire, seulement les frais de plateforme."
+    "hint": "Vous êtes aussi membre de {org}. Les recommandations ici sont internes : aucuns honoraires de recommandation ne s'appliquent."
   },
   "restricted": {
     "title": "Les occasions des partenaires sont en pause",
     "hold": "Votre organisation fait l'objet d'une restriction réseau : vous ne voyez pas les postes des partenaires et ne pouvez pas soumettre de recommandations. Les recommandations en cours se poursuivent.",
     "rules": "Votre organisation n'a pas accepté la version {label} des Règles du réseau : vous ne voyez pas les postes des partenaires et ne pouvez pas soumettre de recommandations. Les recommandations en cours se poursuivent."
+  },
+  "scope": {
+    "label": "Postes",
+    "all": "Tous les postes",
+    "partners": "Postes partenaires",
+    "mine": "Mes postes"
+  },
+  "ownJob": {
+    "badge": "Interne · votre poste",
+    "hint": "Un de vos propres postes. Pas de recommandation ni d'honoraires : ajoutez le candidat à votre présélection et gérez-le en interne.",
+    "shortlist": "Ajouter à la présélection",
+    "shortlisted": "Dans la présélection",
+    "shortlistAria": "Ajouter {name} à la présélection pour {job}",
+    "shortlistedToast": "Enregistré. Retrouvez {name} dans Enregistrées.",
+    "openJob": "Ouvrir le poste",
+    "noDescription": "Ce poste n'a pas encore de description.",
+    "private": "Seule votre organisation voit cette correspondance."
+  },
+  "fee": {
+    "title": "Honoraires de recommandation",
+    "chip": "{amount} d'honoraires",
+    "conditions": "Conditions :",
+    "noConditions": "aucune précisée.",
+    "updated": "Honoraires mis à jour le {date}.",
+    "updatedChip": "Honoraires mis à jour le {date}",
+    "direct": "{partner} vous paie directement s'il embauche votre candidat. Workatent ne prend aucune part."
   }
 }

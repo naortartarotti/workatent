@@ -8,7 +8,7 @@ import { safeNext } from "@/features/auth/schemas";
 import { getFormatter, getGlobalT, getT } from "@/i18n/server";
 import { AcceptanceBlock } from "@/features/network-rules/components/acceptance-block";
 import { getRulesVersions } from "@/features/network-rules/queries";
-import { buildAcceptanceTexts, defaultLocaleFor, getMyAcceptances, getRulesVersionById, supportEmail } from "@/features/network-rules/page-data";
+import { acceptanceLocales, acceptanceVersion, buildAcceptanceTexts, defaultLocaleFor, getMyAcceptances, getRulesVersionById, supportEmail } from "@/features/network-rules/page-data";
 import { acceptanceNeeds } from "@/features/network-rules/ui-state";
 
 export async function generateMetadata() {
@@ -84,9 +84,10 @@ export default async function AcceptRulesPage({ params, searchParams }: PageProp
         variant="reaccept"
         orgSlug={orgSlug}
         orgName={ctx.organizationName}
-        version={{ id: version.id, label: version.label, effectiveAt: version.effective_at, type: version.type, legalReason: full?.legal_reason }}
+        version={acceptanceVersion({ id: version.id, label: version.label, effectiveAt: version.effective_at, type: version.type, legalReason: full?.legal_reason })}
         texts={texts}
         defaultLocale={defaultLocale}
+        locales={acceptanceLocales(defaultLocale, texts)}
         needOrg={needs.org}
         orgAcceptedAt={isOrgAdmin && !ctx.settlementMode ? (orgAcceptance?.at ?? null) : null}
         supportEmail={supportEmail()}

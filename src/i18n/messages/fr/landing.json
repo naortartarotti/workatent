@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Workatent · Le partage de placements pour recruteurs",
-    "description": "Les agences ont des candidats qualifiés qui ne correspondent à aucun de leurs postes. Workatent les associe aux postes d'agences partenaires, garde les identités cachées jusqu'à autorisation et consigne le partage 45/45/10."
+    "title": "Workatent · Réseau de recommandation pour recruteurs",
+    "description": "Jumelez vos candidats à vos propres postes et à ceux de vos partenaires. Travaillez avec des partenaires notés et fiables qui fixent des honoraires de recommandation et vous paient directement. Un seul forfait simple, sans prélèvement sur vos honoraires."
   },
   "nav": {
     "label": "Principal",
@@ -15,13 +15,13 @@
     "eyebrow": "Pour les agences de recrutement et les recruteurs indépendants",
     "line1": "Vos candidats dormants,",
     "line2": "placés par vos partenaires.",
-    "subtitle": "Chaque agence a des candidats qualifiés qui ne correspondent pas à ses postes ouverts, et des postes qu'elle ne pourvoit pas à temps. Workatent associe les deux entre agences partenaires, avec des identités cachées jusqu'à l'autorisation du candidat et un partage des honoraires consigné.",
+    "subtitle": "Chaque agence a des candidats qualifiés qui ne conviennent pas à ses postes ouverts, et des postes qu'elle ne pourvoit pas à temps. Workatent jumelle vos candidats à vos propres postes et à ceux de vos partenaires, garde les identités cachées jusqu'à l'autorisation du candidat et laisse le partenaire fixer les honoraires de recommandation qu'il vous verse directement.",
     "primary": "Rejoindre le réseau",
     "secondary": "Voir le fonctionnement",
     "card": {
       "matchLabel": "Correspondance forte",
-      "splitTitle": "Partage de commission",
-      "splitBody": "45 · 45 · 10"
+      "feeTitle": "Honoraires de recommandation",
+      "feeBody": "Versés directement par le partenaire"
     },
     "loop": {
       "label": "Nouvelles correspondances",
@@ -66,7 +66,7 @@
   },
   "problem": {
     "eyebrow": "Le problème",
-    "title": "Chaque mois, les agences laissent des honoraires sur la table.",
+    "title": "Chaque mois, les agences laissent dormir de bons candidats.",
     "subtitle": "Pas par manque de candidats ou de postes, mais parce que le bon candidat et le bon poste sont dans deux agences différentes.",
     "items": {
       "a": {
@@ -78,20 +78,20 @@
         "body": "Le poste d'un client traîne pendant des semaines. Plus il reste ouvert, plus vous risquez de perdre le mandat."
       },
       "c": {
-        "title": "Des partages fondés sur la seule confiance",
-        "body": "Partager un candidat, c'est exposer votre réseau. Une entente conclue au téléphone ne laisse aucune trace de qui a référé qui, ni preuve que les honoraires sont dus."
+        "title": "Les recommandations reposent sur la seule confiance",
+        "body": "Partager un candidat, c'est exposer votre réseau. Une entente conclue au téléphone ne laisse aucune trace de qui a recommandé qui, ni des honoraires convenus."
       }
     }
   },
   "solution": {
     "eyebrow": "La solution",
-    "title": "Un réseau privé de partage qui transforme votre base en placements.",
+    "title": "Un réseau de recommandation privé qui transforme votre base de données en embauches.",
     "subtitle": "Une réponse à chaque problème, intégrée à votre façon de travailler.",
     "items": {
       "a": {
         "answers": "Répond au 01",
-        "title": "Vos candidats, associés aux postes partenaires",
-        "body": "Workatent évalue vos candidats par rapport aux postes partenaires et explique chaque correspondance : forte, partielle ou non admissible, avec les raisons."
+        "title": "Vos candidats, jumelés à vos postes et à ceux des partenaires",
+        "body": "Workatent évalue vos candidats par rapport à vos propres postes et à ceux des partenaires, et explique chaque jumelage : Fort, Partiel ou Non admissible, avec les raisons."
       },
       "b": {
         "answers": "Répond au 02",
@@ -100,8 +100,8 @@
       },
       "c": {
         "answers": "Répond au 03",
-        "title": "Protégé par conception, payé selon le registre",
-        "body": "Les identités restent cachées jusqu'à ce que le candidat autorise ce poste précis. Les conditions sont convenues d'avance et chaque étape des honoraires 45/45/10 est consignée."
+        "title": "Des partenaires fiables, des honoraires visibles",
+        "body": "Les identités restent cachées jusqu'à ce que le candidat autorise ce poste précis. Chaque partenaire fixe ses honoraires de recommandation à l'avance et vous paie directement, et les notes vous montrent avec qui vous travaillez."
       }
     }
   },
@@ -112,19 +112,19 @@
     "steps": {
       "one": {
         "title": "Ajoutez vos candidats en privé",
-        "body": "Importez un CSV ou saisissez des profils à la main. Consignez l'autorisation de jumelage du candidat, puis activez le jumelage. Seule votre organisation le voit."
+        "body": "Importez un CSV ou saisissez des profils à la main. Confirmez que vous avez l'autorisation du candidat, puis activez le jumelage. Seule votre organisation le voit."
       },
       "two": {
-        "title": "Recevez des correspondances",
-        "body": "Le moteur compare vos candidats aux postes partenaires et les classe en correspondance forte, partielle ou non admissible, avec une explication claire."
+        "title": "Obtenez des jumelages avec vos postes et ceux des partenaires",
+        "body": "Le moteur évalue vos candidats par rapport à vos propres postes et à ceux des partenaires, et les classe en Fort, Partiel et Non admissible, avec une explication claire."
       },
       "three": {
         "title": "Soumettez avec autorisation",
-        "body": "Choisissez précisément les champs et documents à partager, consignez l'autorisation propre au poste, confirmez l'intérêt du candidat et soumettez."
+        "body": "Vérifiez les honoraires de recommandation et les conditions du partenaire, choisissez exactement les champs et documents à partager, confirmez l'autorisation du candidat et soumettez."
       },
       "four": {
-        "title": "Embauchez et partagez les honoraires",
-        "body": "Suivez entrevues, offres et embauche. Chaque étape des honoraires est consignée : prévue, payable, payée."
+        "title": "Embauchez, soyez payé, notez votre partenaire",
+        "body": "Suivez les entrevues, les offres et l'embauche. Le partenaire verse les honoraires de recommandation directement, et vous notez tous les deux la collaboration."
       }
     }
   },
@@ -172,39 +172,18 @@
         "body": "Les données de chaque agence restent dans son propre espace. Les autres agences ne peuvent pas les consulter."
       },
       "consent": {
-        "title": "Autorisations consignées",
-        "body": "Les autorisations de traitement et par poste sont consignées avant tout partage."
+        "title": "Autorisation confirmée",
+        "body": "Les recruteurs confirment l'autorisation du candidat avant tout partage."
       },
       "audit": {
         "title": "Piste d'audit complète",
-        "body": "Chaque recommandation, décision et écriture du registre est journalisée et vérifiable."
+        "body": "Chaque recommandation et décision est consignée et vérifiable."
       },
       "requests": {
         "title": "Demandes de confidentialité",
         "body": "Les demandes d'accès et de suppression sont suivies avec échéances, depuis vos paramètres."
       }
     }
-  },
-  "commissions": {
-    "eyebrow": "Commissions",
-    "title": "Un partage que tout le monde voit venir.",
-    "subtitle": "Convenez des modalités avant de commencer. Le registre indique exactement qui doit recevoir quoi, à chaque étape.",
-    "split": {
-      "source": "Recruteur d'origine",
-      "job": "Recruteur du poste",
-      "platform": "Workatent"
-    },
-    "ledger": {
-      "title": "Registre du placement",
-      "projected": "Prévue",
-      "payable": "Payable",
-      "paid": "Payée",
-      "projectedBody": "Embauche déclarée avec honoraires et date d'entrée",
-      "payableBody": "Paiement du client vérifié par la plateforme",
-      "paidBody": "Réception du versement confirmée par le recruteur"
-    },
-    "note": "Aucun fonds ne transite par Workatent. Les paiements se font entre vous et vos partenaires, et la plateforme conserve les pièces justificatives.",
-    "configurable": "Les règles de partage sont configurables et versionnées."
   },
   "faq": {
     "eyebrow": "FAQ",
@@ -215,12 +194,12 @@
         "a": "Non. Vos candidats ne sont visibles que par votre organisation. Les recruteurs des postes voient un nombre de correspondances anonymisé. Un candidat n'est révélé que lorsque vous le soumettez à un poste précis, avec uniquement les champs et documents choisis."
       },
       "b": {
-        "q": "Comment la commission est-elle partagée?",
-        "a": "Par défaut, 45 % au recruteur d'origine, 45 % au recruteur du poste et 10 % à Workatent. Les règles sont configurables et versionnées, et les deux parties confirment une entente de collaboration avant de poursuivre."
+        "q": "Qui fixe les honoraires de recommandation?",
+        "a": "Le recruteur qui publie le poste. Il fixe un montant et d'éventuelles conditions, et vous voyez les deux avant de soumettre. Chaque recommandation garde les honoraires sous lesquels elle a été envoyée, même si ceux du poste changent ensuite."
       },
       "c": {
-        "q": "Workatent gère-t-il les paiements?",
-        "a": "Aucun fonds ne transite par la plateforme. Vous facturez votre client comme d'habitude et consignez les pièces justificatives. Les paiements des clients sont vérifiés par la plateforme, et les versements sont confirmés par le recruteur qui les reçoit."
+        "q": "Workatent prend-elle une part?",
+        "a": "Non. Workatent ne prélève rien sur les honoraires de recommandation et aucun argent ne transite par la plateforme. Le recruteur qui embauche vous verse les honoraires directement. Workatent est payée au moyen d'un seul forfait simple."
       },
       "d": {
         "q": "Comment fonctionne la correspondance?",
@@ -252,13 +231,9 @@
       "title": "Comment ça marche",
       "description": "Comment Workatent mène un candidat de votre bassin privé à un poste partenaire en quatre étapes, pour le recruteur du candidat et celui du poste."
     },
-    "commissions": {
-      "title": "Commissions",
-      "description": "Fonctionnement du partage par défaut 45/45/10, passage d'un placement de prévu à payable puis payé, et pourquoi aucun fonds ne transite par Workatent."
-    },
     "faq": {
       "title": "Questions fréquentes",
-      "description": "Les réponses aux premières questions des recruteurs : confidentialité des candidats, partage des commissions, paiements et équipe."
+      "description": "Réponses aux premières questions des recruteurs sur Workatent : confidentialité des candidats, honoraires de recommandation, jumelage et accès de l'équipe."
     },
     "matching": {
       "title": "Correspondances",
@@ -274,23 +249,19 @@
     },
     "independent": {
       "title": "Pour les recruteurs indépendants",
-      "description": "Faites travailler les candidats que vous ne pouvez pas placer : associez-les aux postes partenaires et partagez les honoraires."
+      "description": "Mettez à profit les candidats que vous ne pouvez pas placer : jumelez-les à vos postes et à ceux des partenaires, et touchez les honoraires de recommandation qu'ils vous versent directement."
     },
     "agencies": {
       "title": "Pour les agences de recrutement",
-      "description": "Transformez la base inactive de votre équipe en revenus partagés, avec des rôles, des accès contrôlés et des imports depuis vos outils."
+      "description": "Transformez la base de données dormante de votre équipe en embauches, avec des rôles, un contrôle d'accès et des importations depuis vos outils actuels."
     },
     "hiring": {
       "title": "Pour les recruteurs avec le poste",
       "description": "Ouvrez un poste aux recommandations partenaires et voyez combien de candidats conviennent avant que quiconque partage un nom."
     },
-    "calculator": {
-      "title": "Calculateur de partage",
-      "description": "Calculez des honoraires de placement et voyez ce que gagnent le recruteur du candidat, celui du poste et Workatent avec un partage 45/45/10."
-    },
     "about": {
       "title": "À propos",
-      "description": "Pourquoi Workatent existe : rendre le partage de placements sûr et normal, privé par défaut, autorisé par le candidat et consigné."
+      "description": "Pourquoi Workatent existe : rendre les recommandations entre recruteurs assez sûres pour être la norme, privées par défaut, autorisées par le candidat et avec des partenaires fiables."
     },
     "careers": {
       "title": "Carrières",
@@ -321,10 +292,6 @@
         "title": "Import et intégrations",
         "desc": "CSV, CV lus par l'IA, connecteurs ATS et API."
       },
-      "commissions": {
-        "title": "Commissions",
-        "desc": "Un partage 45/45/10 convenu d'avance, chaque étape consignée."
-      },
       "security": {
         "title": "Confidentialité et sécurité",
         "desc": "Anonyme jusqu'à l'autorisation, avec une piste d'audit complète."
@@ -341,10 +308,6 @@
         "title": "Recruteurs avec le poste",
         "desc": "Des candidats associés avant que quiconque partage un nom."
       },
-      "calculator": {
-        "title": "Calculateur de partage",
-        "desc": "Voyez ce que chaque partie gagne sur un placement."
-      },
       "faq": {
         "title": "FAQ",
         "desc": "Des réponses claires aux premières questions des recruteurs."
@@ -355,7 +318,7 @@
       },
       "careers": {
         "title": "Carrières",
-        "desc": "Aidez-nous à rendre le partage de placements sûr et normal."
+        "desc": "Aidez à rendre les recommandations entre recruteurs assez sûres pour être la norme."
       },
       "contact": {
         "title": "Contact",
@@ -370,13 +333,12 @@
       "how": "D'un candidat de votre bassin à une embauche, en quatre étapes qui demandent chacune votre accord et laissent une trace.",
       "matching": "Un moteur en deux étapes : d'abord les critères éliminatoires, puis un score pondéré expliqué clairement.",
       "integrations": "Importez candidats et postes depuis un CSV, une feuille de calcul, des CV, Greenhouse, Lever, Ashby, Workable ou l'API.",
-      "commissions": "Des modalités convenues avant de commencer et chaque étape des honoraires consignée : prévue, payable, payée.",
       "security": "Les partenaires voient le nombre de correspondances, jamais les identités, jusqu'à votre soumission autorisée par le candidat."
     }
   },
   "whoFor": {
     "eyebrow": "Pour qui",
-    "title": "Conçu pour les deux côtés d'un partage."
+    "title": "Conçu pour les deux côtés d'une recommandation."
   },
   "learnMore": "En savoir plus",
   "related": "Continuer l'exploration",
@@ -392,7 +354,7 @@
   "audience": {
     "independent": {
       "title": "Votre base contient des candidats que vous ne placerez jamais. Faites-les travailler pour vous.",
-      "subtitle": "Partagez un placement sur les candidats qui ne conviennent à aucun de vos postes, sans céder votre réseau.",
+      "subtitle": "Recommandez les candidats qui ne conviennent pas à vos propres postes et touchez les honoraires du partenaire, sans dévoiler votre réseau.",
       "pains": {
         "a": {
           "title": "De bons candidats, les mauvais postes",
@@ -403,7 +365,7 @@
           "body": "Trouver de nouveaux clients prend les heures que vous préféreriez passer à recruter."
         },
         "c": {
-          "title": "Les partages informels sont risqués",
+          "title": "Les recommandations informelles sont risquées",
           "body": "Une entente conclue au téléphone ou par message ne laisse aucune trace quand les choses tournent mal."
         }
       },
@@ -417,13 +379,13 @@
           "body": "Rien ne sort de vos mains avant votre soumission, champ par champ, avec l'autorisation du candidat."
         },
         "c": {
-          "title": "Le partage consigné",
-          "body": "Les modalités sont convenues d'avance et chaque étape des honoraires est consignée."
+          "title": "Des honoraires convenus à l'avance",
+          "body": "Vous voyez les honoraires et les conditions du partenaire avant de soumettre, ainsi que sa note attribuée par d'autres recruteurs."
         }
       }
     },
     "agencies": {
-      "title": "Transformez la base inactive de votre équipe en revenus partagés.",
+      "title": "Transformez la base de données dormante de votre équipe en embauches.",
       "subtitle": "Faites travailler les candidats et les postes de chaque recruteur dans le réseau, avec des rôles et des accès que vous contrôlez.",
       "pains": {
         "a": {
@@ -431,7 +393,7 @@
           "body": "Les anciens candidats ont rarement une deuxième chance de placement."
         },
         "b": {
-          "title": "Des partages dans les boîtes courriel",
+          "title": "Les recommandations dorment dans les boîtes courriel",
           "body": "Chaque recruteur gère ses partenaires à sa façon, et personne n'a la vue d'ensemble."
         },
         "c": {
@@ -450,7 +412,7 @@
         },
         "c": {
           "title": "Tous les placements au même endroit",
-          "body": "Suivez recommandations, embauches et honoraires à chaque étape, pour toute l'équipe."
+          "body": "Suivez les recommandations et les embauches de toute l'équipe, et voyez aussi vos propres postes jumelés à vos propres candidats."
         }
       }
     },
@@ -589,26 +551,17 @@
     },
     "ats": {
       "title": "Votre ATS reste en place.",
-      "body": "Workatent fonctionne à côté de votre ATS, pas à sa place. Il gère le partage : correspondances, partage autorisé et honoraires consignés."
+      "body": "Workatent fonctionne à côté de votre ATS, pas à sa place. Elle gère la recommandation : jumelage, partage avec autorisation et honoraires convenus à l'avance."
     }
-  },
-  "calculator": {
-    "title": "Ce que vaut un partage.",
-    "subtitle": "Entrez un salaire et des honoraires pour voir ce que chaque partie gagne sur un placement.",
-    "salary": "Salaire annuel",
-    "feePct": "Honoraires de placement (%)",
-    "currency": "Devise",
-    "fee": "Honoraires de placement",
-    "note": "Une illustration avec le partage par défaut 45/45/10. Les règles de partage peuvent être définies pour chaque collaboration."
   },
   "about": {
     "eyebrow": "À propos",
-    "title": "Le partage de placements fonctionne. La façon de le faire, non.",
-    "subtitle": "Workatent existe pour rendre le partage de placements assez sûr pour devenir la norme : privé par défaut, autorisé par le candidat et consigné de la première correspondance au dernier paiement.",
+    "title": "Les recommandations fonctionnent. Notre façon de les faire, non.",
+    "subtitle": "Workatent existe pour rendre les recommandations entre recruteurs assez sûres pour être la norme : privées par défaut, autorisées par le candidat et avec des partenaires fiables.",
     "problem": {
       "title": "Chaque recruteur vit les deux mêmes gaspillages.",
       "a": "De bons candidats qui ne conviennent à aucun de vos postes dorment dans l'ATS. Des postes obtenus mais difficiles à pourvoir stagnent pendant que le client attend.",
-      "b": "Un partage transforme les deux en revenus : un recruteur a le candidat, un autre a le poste, et ils partagent les honoraires. Les recruteurs le font depuis des décennies, surtout sur une poignée de main, un appel ou un courriel d'une page.",
+      "b": "Une recommandation transforme les deux en revenus : un recruteur a le candidat, un autre a le poste, et celui qui embauche verse des honoraires de recommandation. Les recruteurs le font depuis des décennies, surtout sur une poignée de main, un appel ou un courriel d'une page.",
       "c": "Cette façon informelle est gratuite et repose sur la confiance, mais rien n'est consigné quand ça tourne mal. Workatent garde ce qui fonctionne et ajoute ce qui manque : les correspondances, l'autorisation du candidat, des modalités convenues d'avance et une trace de chaque étape."
     },
     "beliefs": {
@@ -623,8 +576,8 @@
         "body": "Les partenaires voient un nombre de correspondances, pas des personnes, jusqu'à votre soumission."
       },
       "record": {
-        "title": "Le partage consigné",
-        "body": "Les modalités sont convenues avant de commencer et chaque étape des honoraires est consignée."
+        "title": "Des partenaires fiables",
+        "body": "Les honoraires de recommandation sont fixés avant que quiconque partage un nom, et les notes montrent comment travaille chaque partenaire."
       },
       "decide": {
         "title": "Les recruteurs décident, pas les algorithmes",
@@ -638,7 +591,7 @@
   },
   "careers": {
     "eyebrow": "Carrières",
-    "title": "Aidez-nous à rendre le partage de placements sûr et normal.",
+    "title": "Aidez à rendre les recommandations entre recruteurs assez sûres pour être la norme.",
     "subtitle": "Nous sommes une petite équipe qui bâtit une infrastructure de confiance pour les recruteurs. Le travail est minutieux, les problèmes sont réels, et nos utilisateurs remarquent chaque détail.",
     "values": {
       "title": "Notre façon de travailler",

@@ -1,11 +1,54 @@
 import "server-only";
-import { assertCan, type RequestContext } from "@/server/auth/context";
+import { assertCan, can, type RequestContext } from "@/server/auth/context";
 import type { Database } from "@/server/db/database.types";
-import { getReferralTerms } from "@/features/referrals/queries";
-import { PIPELINE_CLOSED, PIPELINE_STAGES, type PipelineCard, type PipelineTransition } from "./stages";
+import { HIRE_FROM, PIPELINE_ACTIVE, PIPELINE_CLOSED, PIPELINE_STAGES, type PipelineCard, type PipelineCardState, type PipelineColumn, type PipelineMove, type PipelineTarget, type PipelineTransition } from "./stages";
 
 type ReferralStatus = Database["public"]["Enums"]["referral_status"];
 type Snapshot = { full_name?: string } | null;
+const FINAL = new Set<string>(["hired", ...PIPELINE_CLOSED]);
+const CLOSED = new Set<string>(PIPELINE_CLOSED);
+const TARGETS: readonly PipelineTarget[] = [...PIPELINE_ACTIVE, "closed", "hired"];
+
+/** Hired and the closed statuses share the last column (partner-ratings BR-1). */
+export const columnOf = (status: string): PipelineColumn => (status === "hired" || CLOSED.has(status) ? "closed" : (status as PipelineColumn));
+
+/**
+ * Board rules for one card: where it may go, its next step and its status line. The board renders these
+ * as they are; `transition_referral()` / `mark_referral_hired()` re-check every move.
+ */
+function boardFields(
+  card: Pick<PipelineCard, "status" | "canMove" | "hireReportedAt">,
+  byFrom: Map<string, PipelineTransition[]>,
+  viewerCanMove: boolean,
+): Pick<PipelineCard, "column" | "moves" | "next" | "draggable" | "state"> {
+  const column = columnOf(card.status);
+  const moveTo = (target: PipelineTarget): PipelineMove | null => {
+    // BR-5: marking hired is open to the job owner / managers as well as the pipeline owner.
+    if (target === "hired") return viewerCanMove && HIRE_FROM.includes(card.status) ? { kind: "hire" } : null;
+    if (!viewerCanMove || !card.canMove) return null;
+    // Dropping on Closed ends it without a hire; hiring goes through "Mark as hired".
+    const options = (byFrom.get(card.status) ?? []).filter((tr) => tr.to_status !== "hired" && columnOf(tr.to_status) === target);
+    // Closing: "not selected" when the stage allows it, otherwise "cancelled".
+    const tr = options.find((o) => o.to_status === "rejected") ?? options[0];
+    return tr ? { kind: "transition", to: tr.to_status, requiresReason: tr.requires_reason } : null;
+  };
+  const moves: PipelineCard["moves"] = {};
+  for (const target of TARGETS) {
+    const m = moveTo(target);
+    if (m) moves[target] = m;
+  }
+  const i = PIPELINE_ACTIVE.indexOf(card.status as (typeof PIPELINE_ACTIVE)[number]);
+  const nextTarget: PipelineTarget | null = i < 0 ? null : i < PIPELINE_ACTIVE.length - 1 ? PIPELINE_ACTIVE[i + 1] : "hired";
+  const state: PipelineCardState =
+    card.status === "hired" ? "hired" : CLOSED.has(card.status) ? "closed" : !card.canMove ? "viewOnly" : card.hireReportedAt ? "hireReported" : "ready";
+  return {
+    column,
+    moves,
+    next: nextTarget && moves[nextTarget] ? nextTarget : null,
+    draggable: viewerCanMove && card.canMove && column !== "closed",
+    state,
+  };
+}
 
 /**
  * Referrals this organization received and accepted, with what the board needs per card.
@@ -16,7 +59,7 @@ export async function listPipeline(ctx: RequestContext, jobId?: string) {
   let q = ctx.db
     .from("referrals")
     .select(
-      "id, status, version, job_id, job_title_snapshot, candidate_label, fit_score, updated_at, decided_at, source_org:organizations!referrals_source_org_id_fkey(name, deleted_at), profile:referral_shared_profiles(snapshot), agreement:collaboration_agreements(status), placement:placements(id), terms:job_terms_versions!referrals_terms_version_id_fkey(fee_basis, rate_bps, flat_fee_minor, currency)",
+      "id, status, version, internal, job_id, job_title_snapshot, candidate_label, fit_score, updated_at, decided_at, source_org:organizations!referrals_source_org_id_fkey(name, deleted_at), referral_fee_minor, referral_fee_currency, hired_start_date, hire_reported_at, profile:referral_shared_profiles(snapshot)",
     )
     .eq("target_org_id", ctx.organizationId)
     .in("status", [...PIPELINE_STAGES, ...PIPELINE_CLOSED] as ReferralStatus[])
@@ -41,22 +84,23 @@ export async function listPipeline(ctx: RequestContext, jobId?: string) {
   // Per referral: when it entered its current status, and who accepted it.
   const since = new Map<string, string>();
   const acceptedBy = new Map<string, string>();
+  const accepted = new Set<string>();
   for (const e of events ?? []) {
     since.set(e.referral_id, e.created_at);
+    if (e.to_status === "accepted") accepted.add(e.referral_id);
     if (e.to_status === "accepted" && e.actor_id) acceptedBy.set(e.referral_id, e.actor_id);
   }
-  // N2 (BR-21): the hire dialog is driven by each referral's effective terms (snapshot or amendment),
-  // never the live job. Only cards that can be hired (status offer) need them.
-  const [ownership, hireTerms] = await Promise.all([
-    resolveOwnership(ctx, acceptedBy),
-    Promise.all((rows ?? []).filter((r) => r.status === "offer").map(async (r) => [r.id, await getReferralTerms(ctx, r.id)] as const)).then((e) => new Map(e)),
-  ]);
+  const ownership = await resolveOwnership(ctx, acceptedBy);
+
+  const viewerCanMove = can(ctx, "referrals:review");
+  const byFrom = new Map<string, PipelineTransition[]>();
+  for (const tr of (transitions ?? []) as PipelineTransition[]) byFrom.set(tr.from_status, [...(byFrom.get(tr.from_status) ?? []), tr]);
 
   const one = <T,>(v: T | T[] | null): T | null => (Array.isArray(v) ? (v[0] ?? null) : v);
   const cards: PipelineCard[] = (rows ?? []).map((r) => {
     const snapshot = one(r.profile)?.snapshot as Snapshot;
     const own = ownership.get(r.id);
-    return {
+    const base = {
       id: r.id,
       status: r.status,
       version: r.version,
@@ -69,18 +113,22 @@ export async function listPipeline(ctx: RequestContext, jobId?: string) {
       stageSince: since.get(r.id) ?? r.decided_at ?? r.updated_at,
       owner: own?.name ?? null,
       canMove: own?.canMove ?? true,
-      agreementActive: one(r.agreement)?.status === "active",
-      placementId: one(r.placement)?.id ?? null,
-      feeTerms: (() => {
-        const h = hireTerms.get(r.id);
-        const t = h?.recorded ? h.effective : one(r.terms);
-        return t ? { feeBasis: t.fee_basis, rateBps: t.rate_bps, flatFeeMinor: t.flat_fee_minor, currency: t.currency } : null;
-      })(),
-      hireTerms: hireTerms.get(r.id) ?? null,
+      // BR-7: the fee frozen on the referral when it was sent (null for referrals sent before the pivot without one).
+      referralFee: r.referral_fee_minor !== null && r.referral_fee_currency ? { feeMinor: r.referral_fee_minor, currency: r.referral_fee_currency } : null,
+      hiredStartDate: r.hired_start_date,
+      hireReportedAt: r.hire_reported_at,
+      // From the events already loaded: no extra query. The referral page's RPC has the final say.
+      rateable: !r.internal && FINAL.has(r.status) && accepted.has(r.id),
     };
+    return { ...base, ...boardFields(base, byFrom, viewerCanMove) };
   });
 
-  return { cards, transitions: (transitions ?? []) as PipelineTransition[] };
+  // Closed column: hired cards first, then the ones that ended without a hire.
+  // (Stable sort: only closed-without-hire cards move back; every other column keeps its order.)
+  const late = (c: PipelineCard) => Number(c.column === "closed" && c.status !== "hired");
+  cards.sort((a, b) => late(a) - late(b));
+
+  return { cards, canMove: viewerCanMove };
 }
 
 /**

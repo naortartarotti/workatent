@@ -1,15 +1,15 @@
-import { ArrowLeftRight, BriefcaseBusiness, HandCoins, Home, Settings, Sparkles, Users, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, BriefcaseBusiness, Home, Settings, Sparkles, Users, type LucideIcon } from "lucide-react";
 
 export type BadgeKey = "opportunities" | "referrals";
 
-type NavKey = "home" | "opportunities" | "referrals" | "candidates" | "jobs" | "commissions" | "settings";
+type NavKey = "home" | "opportunities" | "referrals" | "candidates" | "jobs" | "settings";
 
 export type NavLink = { key: NavKey; href: string; icon: LucideIcon; badgeKey?: BadgeKey };
 
 /**
  * One flat list, ordered by daily use: what to do now (Home), where to place my candidates
  * (Matches), referrals in both directions with the hiring pipeline (Referrals), then the
- * records themselves and the money. Each record lives on one page; detail pages link back to it.
+ * records themselves. Each record lives on one page; detail pages link back to it.
  * Personal preferences live in the account menu.
  */
 export const NAV_ITEMS: NavLink[] = [
@@ -19,7 +19,6 @@ export const NAV_ITEMS: NavLink[] = [
   { key: "referrals", href: "referrals", icon: ArrowLeftRight, badgeKey: "referrals" },
   { key: "candidates", href: "candidates", icon: Users },
   { key: "jobs", href: "jobs", icon: BriefcaseBusiness },
-  { key: "commissions", href: "commissions", icon: HandCoins },
 ];
 
 /**

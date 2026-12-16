@@ -151,30 +151,3 @@ export function termsFromPartner(p: {
 export function splitFromPartner(p: { rule_name: string; rule_version: number; sourcing_bps: number; job_owner_bps: number; platform_bps: number }): SplitView {
   return { ruleName: p.rule_name, ruleVersion: p.rule_version, sourcingBps: p.sourcing_bps, jobOwnerBps: p.job_owner_bps, platformBps: p.platform_bps };
 }
-
-/**
- * S4 share figure on opportunity cards (BR-9): flat → the exact share ("Your share if hired"); % with
- * an estimate → "~share" ("Your estimated share"); % without one (band kept private, or an internal
- * job) → the basis text ("20% of base", "Fee"), never an amount.
- */
-export function shareFigure(
-  o: { fee_basis: FeeBasis; rate_bps: number | null; flat_fee_minor: number | null; fee_currency: string | null; estimated_share_minor: number | null },
-  tg: GlobalTranslator,
-  f: Formatter,
-): { amount: string | null; text: string; label: string } {
-  const currency = o.fee_currency ?? "CAD";
-  if (o.estimated_share_minor !== null && o.estimated_share_minor !== undefined) {
-    const flat = o.fee_basis === "flat";
-    const amount = f.money(o.estimated_share_minor, currency, { code: true, whole: true, approx: !flat });
-    return { amount, text: amount, label: tg(flat ? "opportunities.jobGroup.shareIfHired" : "opportunities.jobGroup.shareEstimated") };
-  }
-  return { amount: null, text: feeShort({ feeBasis: o.fee_basis, rateBps: o.rate_bps, flatFeeMinor: o.flat_fee_minor, currency }, tg, f), label: tg("opportunities.jobGroup.feeOnly") };
-}
-
-/** "Highest earnings" (S4, AC-22): jobs with an amount first (by amount), then by rate, then fit. */
-export function compareEarnings(
-  a: { estimated_share_minor: number | null; rate_bps: number | null; score: number },
-  b: { estimated_share_minor: number | null; rate_bps: number | null; score: number },
-): number {
-  return (b.estimated_share_minor ?? -1) - (a.estimated_share_minor ?? -1) || (b.rate_bps ?? 0) - (a.rate_bps ?? 0) || b.score - a.score;
-}

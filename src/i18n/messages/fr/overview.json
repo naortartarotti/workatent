@@ -5,7 +5,7 @@
   "subtitle": "Voici ce qui demande votre attention aujourd'hui.",
   "gettingStarted": {
     "title": "Premiers pas",
-    "intro": "Vos candidats restent privés. Workatent les jumelle avec des postes de recruteurs partenaires, vous décidez qui soumettre, et la commission est suivie lorsqu'une personne est embauchée.",
+    "intro": "Vos candidats restent privés. Workatent les jumelle avec vos propres postes et ceux de recruteurs partenaires, vous décidez qui soumettre, et les partenaires vous versent directement les honoraires de recommandation à l'embauche.",
     "progress": "{done} sur {total} terminées",
     "stepSr": "Étape {n}",
     "doneSr": "terminée",
@@ -16,7 +16,7 @@
     },
     "matching": {
       "title": "Activez le jumelage pour un candidat",
-      "description": "Enregistrez son autorisation de jumelage, puis activez le jumelage pour que Workatent cherche des postes partenaires qui lui conviennent.",
+      "description": "Activez le jumelage pour que Workatent cherche des postes partenaires qui lui conviennent.",
       "cta": "Voir les candidats"
     },
     "job": {
@@ -31,10 +31,6 @@
     },
     "open": "Ouvrir le guide de démarrage",
     "minimize": "Réduire le guide"
-  },
-  "stats": {
-    "earned": "Commission gagnée",
-    "earnedProjected": "~{amount} prévus"
   },
   "attention": {
     "title": "Demande votre attention",
@@ -77,18 +73,14 @@
       },
       "action": "Ouvrir"
     },
-    "agreement": {
-      "title": "Confirmer le partage de commission",
-      "action": "Confirmer"
-    },
-    "payout": {
-      "title": "Enregistrer le versement au partenaire",
-      "action": "Ouvrir"
-    },
     "empty": {
       "title": "Tout est à jour",
       "addCandidate": "Ajouter un candidat",
       "newJob": "Nouveau poste"
+    },
+    "hireReport": {
+      "title": "Un partenaire a signalé une embauche",
+      "action": "Examiner"
     }
   },
   "best": {
@@ -98,12 +90,12 @@
       "one": "+{count} autre",
       "other": "+{count} autres"
     },
-    "share": "~{amount} pour vous",
     "action": "Examiner",
     "empty": "Aucune correspondance ouverte pour le moment.",
     "noneInactive": "Aucune correspondance pour l'instant.",
     "noneInactiveLink": "Activez le jumelage pour un candidat",
-    "noneInactiveTail": "et les postes partenaires qui lui conviennent apparaîtront ici."
+    "noneInactiveTail": "et les postes partenaires qui lui conviennent apparaîtront ici.",
+    "fee": "{amount} d'honoraires de recommandation"
   },
   "pipeline": {
     "title": "Pipeline",

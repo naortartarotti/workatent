@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Workatent · Split placements for recruiters",
-    "description": "Agencies sit on qualified candidates who don't fit their open roles. Workatent matches them to partner agencies' jobs, keeps identities hidden until authorized, and records the 45/45/10 split."
+    "title": "Workatent · Referral network for recruiters",
+    "description": "Match your candidates with your own jobs and your partners' jobs. Work with trusted, rated partners who set a referral fee and pay you directly. One simple plan, and no cut of your fees."
   },
   "nav": {
     "label": "Main",
@@ -15,13 +15,13 @@
     "eyebrow": "For recruitment agencies and independent recruiters",
     "line1": "Your idle candidates,",
     "line2": "placed by partners.",
-    "subtitle": "Every agency has vetted candidates who don't fit its open roles, and roles it can't fill in time. Workatent matches the two across partner agencies, with identities hidden until the candidate authorizes and the fee split on record.",
+    "subtitle": "Every agency has vetted candidates who don't fit its open roles, and roles it can't fill in time. Workatent matches your candidates with your own jobs and your partners' jobs, keeps identities hidden until the candidate authorizes, and lets the partner set the referral fee they pay you directly.",
     "primary": "Join the network",
     "secondary": "See how it works",
     "card": {
       "matchLabel": "Strong match",
-      "splitTitle": "Commission split",
-      "splitBody": "45 · 45 · 10"
+      "feeTitle": "Referral fee",
+      "feeBody": "Paid to you directly"
     },
     "loop": {
       "label": "New matches",
@@ -66,7 +66,7 @@
   },
   "problem": {
     "eyebrow": "The problem",
-    "title": "Agencies leave placement fees on the table every month.",
+    "title": "Agencies leave good candidates idle every month.",
     "subtitle": "Not for lack of candidates or roles, but because the right candidate and the right role sit in two different agencies.",
     "items": {
       "a": {
@@ -78,20 +78,20 @@
         "body": "A client's role drags on for weeks. The longer it stays open, the closer you are to losing the mandate."
       },
       "c": {
-        "title": "Splits run on trust alone",
-        "body": "Sharing a candidate means exposing your network. Deals made on a call leave no record of who referred whom, or proof the fee is owed."
+        "title": "Referrals run on trust alone",
+        "body": "Sharing a candidate means exposing your network. Deals made on a call leave no record of who referred whom, or of the fee you agreed."
       }
     }
   },
   "solution": {
     "eyebrow": "The solution",
-    "title": "A private split network that turns your database into placements.",
+    "title": "A private referral network that turns your database into hires.",
     "subtitle": "One answer to each problem, built into the workflow.",
     "items": {
       "a": {
         "answers": "Answers 01",
-        "title": "Your candidates, matched to partner jobs",
-        "body": "Workatent scores your candidates against partner roles and explains every match: Strong, Partial or Not eligible, with the reasons why."
+        "title": "Your candidates, matched to your jobs and partner jobs",
+        "body": "Workatent scores your candidates against your own roles and partner roles, and explains every match: Strong, Partial or Not eligible, with the reasons why."
       },
       "b": {
         "answers": "Answers 02",
@@ -100,8 +100,8 @@
       },
       "c": {
         "answers": "Answers 03",
-        "title": "Protected by design, paid on record",
-        "body": "Identities stay hidden until the candidate authorizes that specific job. Terms are agreed up front and every step of the 45/45/10 fee is recorded."
+        "title": "Trusted partners, a fee you can see",
+        "body": "Identities stay hidden until the candidate authorizes that specific job. Each partner sets its referral fee up front and pays you directly, and ratings show who you're working with."
       }
     }
   },
@@ -112,19 +112,19 @@
     "steps": {
       "one": {
         "title": "Add candidates privately",
-        "body": "Import a CSV or add profiles by hand. Record the candidate's matching authorization, then turn on matching. They stay visible to your organization only."
+        "body": "Import a CSV or add profiles by hand. Confirm you have the candidate's authorization, then turn on matching. They stay visible to your organization only."
       },
       "two": {
-        "title": "Get matched to partner jobs",
-        "body": "The engine scores your candidates against partner roles and sorts them into Strong, Partial and Not eligible, with a plain explanation of why."
+        "title": "Get matched to your jobs and partner jobs",
+        "body": "The engine scores your candidates against your own roles and partner roles and sorts them into Strong, Partial and Not eligible, with a plain explanation of why."
       },
       "three": {
         "title": "Submit with authorization",
-        "body": "Choose exactly which fields and documents to share, record the job-specific authorization, confirm the candidate's interest, and submit."
+        "body": "Check the partner's referral fee and conditions, choose exactly which fields and documents to share, confirm the candidate's authorization and submit."
       },
       "four": {
-        "title": "Hire and split the fee",
-        "body": "Track interviews, offers and the hire. Each step of the fee is recorded: projected, payable, paid."
+        "title": "Hire, get paid, rate your partner",
+        "body": "Track interviews, offers and the hire. The partner pays the referral fee directly, and both of you rate the collaboration."
       }
     }
   },
@@ -172,39 +172,18 @@
         "body": "Each agency's data stays in its own space. Other agencies can't browse it."
       },
       "consent": {
-        "title": "Documented authorization",
-        "body": "Processing and job-specific authorizations are recorded before anything is shared."
+        "title": "Confirmed authorization",
+        "body": "Recruiters confirm the candidate’s authorization before anything is shared."
       },
       "audit": {
         "title": "Full audit trail",
-        "body": "Every referral, decision and ledger entry is logged and reviewable."
+        "body": "Every referral and decision is logged and reviewable."
       },
       "requests": {
         "title": "Privacy requests",
         "body": "Access and deletion requests are tracked with due dates, from your settings."
       }
     }
-  },
-  "commissions": {
-    "eyebrow": "Commissions",
-    "title": "A split everyone can see coming.",
-    "subtitle": "Agree on the terms before work starts. The ledger shows exactly who is owed what, at every step.",
-    "split": {
-      "source": "Sourcing recruiter",
-      "job": "Hiring recruiter",
-      "platform": "Workatent"
-    },
-    "ledger": {
-      "title": "Placement ledger",
-      "projected": "Projected",
-      "payable": "Payable",
-      "paid": "Paid",
-      "projectedBody": "Hire reported with fee and start date",
-      "payableBody": "Client payment verified by the platform",
-      "paidBody": "Payout receipt confirmed by the recruiter"
-    },
-    "note": "No funds move through Workatent. Payments happen between you and your partners, and the platform keeps the evidence.",
-    "configurable": "Split rules are configurable and versioned."
   },
   "faq": {
     "eyebrow": "FAQ",
@@ -215,12 +194,12 @@
         "a": "No. Your candidates are visible only to your organization. Hiring recruiters see anonymized match counts. A candidate is revealed only when you submit them to a specific job, sharing only the fields and documents you choose."
       },
       "b": {
-        "q": "How is the commission split?",
-        "a": "By default, 45% to the sourcing recruiter, 45% to the hiring recruiter and 10% to Workatent. Rules are configurable and versioned, and both sides confirm a collaboration agreement before the process continues."
+        "q": "Who sets the referral fee?",
+        "a": "The recruiter who posts the job. They set a fixed amount and any conditions, and you see both before you submit. Each referral keeps the fee it was sent under, even if the job's fee changes later."
       },
       "c": {
-        "q": "Does Workatent handle payments?",
-        "a": "No funds move through the platform. You invoice your client as usual and record the evidence. Client payments are verified by the platform, and payouts are confirmed by the recruiter receiving them."
+        "q": "Does Workatent take a cut?",
+        "a": "No. Workatent takes no cut of referral fees and no money moves through the platform. The hiring recruiter pays the referral fee to you directly. Workatent is paid through one simple plan."
       },
       "d": {
         "q": "How does matching work?",
@@ -252,13 +231,9 @@
       "title": "How it works",
       "description": "See how Workatent takes a candidate from your private pipeline to a partner's open role in four steps, for both the candidate's and the job's recruiter."
     },
-    "commissions": {
-      "title": "Commissions",
-      "description": "How the default 45/45/10 split works, how placements move from projected to payable to paid, and why no funds pass through Workatent."
-    },
     "faq": {
       "title": "Frequently asked questions",
-      "description": "Answers to what recruiters ask first about Workatent: candidate privacy, commission splits, payments, matching and team access."
+      "description": "Answers to what recruiters ask first about Workatent: candidate privacy, referral fees, matching and team access."
     },
     "matching": {
       "title": "Matching",
@@ -274,23 +249,19 @@
     },
     "independent": {
       "title": "For independent recruiters",
-      "description": "Put the candidates you can't place to work: match them to partner jobs and split the fee, without giving away your network."
+      "description": "Put the candidates you can't place to work: match them to your jobs and partner jobs, and earn the referral fee partners pay you directly."
     },
     "agencies": {
       "title": "For recruitment agencies",
-      "description": "Turn your team's idle database into split revenue, with roles, access control and imports from the tools you already use."
+      "description": "Turn your team's idle database into hires, with roles, access control and imports from the tools you already use."
     },
     "hiring": {
       "title": "For recruiters with the job",
       "description": "Open a role to partner referrals and see how many candidates fit before anyone shares a name. Review it all in one place."
     },
-    "calculator": {
-      "title": "Split calculator",
-      "description": "Calculate a placement fee and see what the sourcing recruiter, the hiring recruiter and Workatent each earn with a 45/45/10 split."
-    },
     "about": {
       "title": "About us",
-      "description": "Why Workatent exists: to make split placements safe enough to be normal, private by default, authorized by the candidate and on record."
+      "description": "Why Workatent exists: to make referrals between recruiters safe enough to be normal, private by default, authorized by the candidate and with partners you can trust."
     },
     "careers": {
       "title": "Careers",
@@ -321,10 +292,6 @@
         "title": "Import & integrations",
         "desc": "CSV, resumes with AI, ATS connectors and an API."
       },
-      "commissions": {
-        "title": "Commissions",
-        "desc": "A 45/45/10 split agreed up front, every step on record."
-      },
       "security": {
         "title": "Privacy & security",
         "desc": "Anonymous until authorized, with a full audit trail."
@@ -341,10 +308,6 @@
         "title": "Recruiters with the job",
         "desc": "Matched candidates before anyone shares a name."
       },
-      "calculator": {
-        "title": "Split calculator",
-        "desc": "See what each side earns on a placement."
-      },
       "faq": {
         "title": "FAQ",
         "desc": "Straight answers to what recruiters ask first."
@@ -355,7 +318,7 @@
       },
       "careers": {
         "title": "Careers",
-        "desc": "Help make split placements safe enough to be normal."
+        "desc": "Help make referrals between recruiters safe enough to be normal."
       },
       "contact": {
         "title": "Contact",
@@ -370,13 +333,12 @@
       "how": "From a candidate in your pipeline to a hire, in four steps that each need your approval and leave a record.",
       "matching": "A two-stage engine: hard limits first, then a weighted score with a plain explanation of why.",
       "integrations": "Bring candidates and jobs from CSV, spreadsheets, resumes, Greenhouse, Lever, Ashby, Workable or the API.",
-      "commissions": "Terms agreed before work starts and each step of the fee recorded: projected, payable, paid.",
       "security": "Partners see match counts, never identities, until you submit with the candidate's authorization."
     }
   },
   "whoFor": {
     "eyebrow": "Who it's for",
-    "title": "Built for both ends of a split."
+    "title": "Built for both ends of a referral."
   },
   "learnMore": "Learn more",
   "related": "Keep exploring",
@@ -392,7 +354,7 @@
   "audience": {
     "independent": {
       "title": "Your database has candidates you'll never place. Let them work for you.",
-      "subtitle": "Share a split on the candidates who don't fit your own roles, without giving away your network.",
+      "subtitle": "Refer the candidates who don't fit your own roles and earn the partner's referral fee, without giving away your network.",
       "pains": {
         "a": {
           "title": "Great candidates, wrong roles",
@@ -403,7 +365,7 @@
           "body": "Finding new clients takes the hours you'd rather spend recruiting."
         },
         "c": {
-          "title": "Informal splits are risky",
+          "title": "Informal referrals are risky",
           "body": "A deal made on a call or in a message leaves nothing on record when something goes wrong."
         }
       },
@@ -417,13 +379,13 @@
           "body": "Nothing leaves your hands until you submit, field by field, with the candidate's authorization."
         },
         "c": {
-          "title": "The split on record",
-          "body": "Terms are agreed up front and every step of the fee is recorded."
+          "title": "The fee, agreed up front",
+          "body": "You see the partner's referral fee and conditions before you submit, and their rating from other recruiters."
         }
       }
     },
     "agencies": {
-      "title": "Turn your team's idle database into split revenue.",
+      "title": "Turn your team's idle database into hires.",
       "subtitle": "Put every recruiter's candidates and roles to work across the network, with roles and access you control.",
       "pains": {
         "a": {
@@ -431,7 +393,7 @@
           "body": "Past candidates rarely get a second chance at a placement."
         },
         "b": {
-          "title": "Splits live in inboxes",
+          "title": "Referrals live in inboxes",
           "body": "Each recruiter handles partners their own way, and nobody sees the whole picture."
         },
         "c": {
@@ -450,7 +412,7 @@
         },
         "c": {
           "title": "Every placement in one place",
-          "body": "Follow referrals, hires and the fee at each step, across the team."
+          "body": "Follow referrals and hires across the team, with your own jobs matched to your own candidates too."
         }
       }
     },
@@ -589,26 +551,17 @@
     },
     "ats": {
       "title": "Your ATS stays.",
-      "body": "Workatent works next to your ATS, not instead of it. It handles the split: matching, sharing with authorization, and the fee on record."
+      "body": "Workatent works next to your ATS, not instead of it. It handles the referral: matching, sharing with authorization, and the referral fee agreed up front."
     }
-  },
-  "calculator": {
-    "title": "What a split is worth.",
-    "subtitle": "Enter a salary and a fee to see what each side earns on a placement.",
-    "salary": "Annual salary",
-    "feePct": "Placement fee (%)",
-    "currency": "Currency",
-    "fee": "Placement fee",
-    "note": "An illustration with the default 45/45/10 split. Split rules can be set for each collaboration."
   },
   "about": {
     "eyebrow": "About us",
-    "title": "Splits work. The way we do them doesn't.",
-    "subtitle": "Workatent exists to make split placements safe enough to be normal: private by default, authorized by the candidate, and on record from the first match to the last payment.",
+    "title": "Referrals work. The way we do them doesn't.",
+    "subtitle": "Workatent exists to make referrals between recruiters safe enough to be normal: private by default, authorized by the candidate, and with partners you can trust.",
     "problem": {
       "title": "Every recruiter has the same two kinds of waste.",
       "a": "Good candidates who don't fit any of your own roles go stale in the ATS. Roles you won but can't fill fast enough stall while the client waits.",
-      "b": "A split turns both into revenue: one recruiter has the candidate, another has the job, and they share the fee. Recruiters have done this for decades, mostly on a handshake, a phone call or a one-page email.",
+      "b": "A referral turns both into revenue: one recruiter has the candidate, another has the job, and the hiring side pays a referral fee. Recruiters have done this for decades, mostly on a handshake, a phone call or a one-page email.",
       "c": "That informal way is free and built on trust, but nothing is on record when something goes wrong. Workatent keeps what works about it and adds what's missing: matching, the candidate's authorization, terms agreed up front, and a record of every step."
     },
     "beliefs": {
@@ -623,8 +576,8 @@
         "body": "Partners see match counts, not people, until you decide to submit."
       },
       "record": {
-        "title": "The split on record",
-        "body": "Terms are agreed before work starts, and every step of the fee is recorded."
+        "title": "Partners you can trust",
+        "body": "The referral fee is set before anyone shares a name, and ratings show how each partner works."
       },
       "decide": {
         "title": "Recruiters decide, not algorithms",
@@ -638,7 +591,7 @@
   },
   "careers": {
     "eyebrow": "Careers",
-    "title": "Help make split placements safe enough to be normal.",
+    "title": "Help make referrals between recruiters safe enough to be normal.",
     "subtitle": "We're a small team building trust infrastructure for recruiters. The work is careful, the problems are real, and the people we build for notice every detail.",
     "values": {
       "title": "How we work",

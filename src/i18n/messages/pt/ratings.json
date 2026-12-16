@@ -1,0 +1,127 @@
+{
+  "stars": {
+    "value": "{value} de 5 estrelas",
+    "input": "Sua avaliação, de 1 a 5 estrelas",
+    "option": {
+      "one": "{count} estrela",
+      "other": "{count} estrelas"
+    },
+    "required": "Escolha de 1 a 5 estrelas."
+  },
+  "tags": {
+    "responsive": "Responde rápido",
+    "clear_feedback": "Feedback claro",
+    "paid_as_agreed": "Pagou como combinado",
+    "paid_late": "Pagou com atraso",
+    "not_paid": "Não pagou",
+    "qualified_candidate": "Candidato qualificado",
+    "candidate_well_briefed": "Candidato bem preparado",
+    "good_communication": "Boa comunicação",
+    "candidate_dropped": "Candidato desistiu"
+  },
+  "direction": {
+    "to_hiring": "Como lado da vaga",
+    "to_sourcing": "Como lado da indicação"
+  },
+  "panel": {
+    "title": "Avaliar este parceiro",
+    "titleNamed": "Avaliar {partner}",
+    "description": "Seu parceiro vê sua avaliação quando também avaliar você, ou 14 dias após a primeira avaliação. Seu nome nunca aparece.",
+    "starsLabel": "Estrelas",
+    "tagsLabel": "O que se destacou (opcional)",
+    "paymentHint": "Escolha no máximo uma tag de pagamento.",
+    "commentLabel": "Comentário (opcional)",
+    "commentHint": "Aparece na reputação dele como \"Um parceiro\". Fale sobre o trabalho.",
+    "submit": "Enviar avaliação",
+    "save": "Salvar alterações",
+    "submitting": "Salvando…",
+    "cancel": "Cancelar",
+    "edit": "Editar",
+    "finalNote": "Avaliações desta indicação são definitivas depois de enviadas."
+  },
+  "own": {
+    "title": "Sua avaliação",
+    "editableUntil": "Você pode editá-la até {date} para refletir o pagamento.",
+    "final": "Esta avaliação é definitiva."
+  },
+  "counterpart": {
+    "title": "A avaliação dele sobre você",
+    "none": "Ele ainda não avaliou você.",
+    "hidden": "Avaliado, oculto até você avaliar ou até {date}",
+    "commentHidden": "Comentário ocultado pela moderação."
+  },
+  "badge": {
+    "new": "Novo na rede",
+    "label": "Nota {avg} de 5 em {count} avaliações",
+    "count": "({count})"
+  },
+  "reputation": {
+    "open": "Ver reputação",
+    "openNamed": "Ver a reputação de {org}",
+    "title": "Reputação de {org}",
+    "description": "Baseada nas avaliações de parceiros que trabalharam com essa organização. As avaliações aparecem quando os dois lados avaliam, ou após 14 dias.",
+    "ratingsCount": {
+      "zero": "Nenhuma avaliação ainda",
+      "one": "{count} avaliação",
+      "other": "{count} avaliações"
+    },
+    "averageFromThree": "A média aparece a partir de 3 avaliações.",
+    "tagsTitle": "O que os parceiros mencionam",
+    "noTags": "Nenhuma tag ainda.",
+    "signalsTitle": "Atividade",
+    "paidAsAgreed": "Pagou como combinado",
+    "paidAsAgreedValue": "{rate} de {count} avaliações de pagamento",
+    "firstResponse": "Tempo mediano da primeira resposta",
+    "businessDays": {
+      "zero": "No mesmo dia útil",
+      "one": "{count} dia útil",
+      "other": "{count} dias úteis"
+    },
+    "answered": "Indicações respondidas",
+    "answeredValue": "{rate} de {count} recebidas",
+    "signalsWindow": "Os dados de resposta cobrem os últimos 12 meses.",
+    "hires": "Contratações",
+    "hiresValue": "{hiring} como lado da vaga · {sourcing} como lado da indicação",
+    "noData": "Ainda sem dados suficientes",
+    "reviewsTitle": "Comentários",
+    "reviewsEmpty": "Nenhum comentário ainda.",
+    "partner": "Um parceiro",
+    "loadMore": "Mostrar mais",
+    "loading": "Carregando reputação…",
+    "error": "Não foi possível carregar esta reputação. Tente de novo.",
+    "retry": "Tentar de novo"
+  },
+  "admin": {
+    "title": "Comentários das avaliações",
+    "description": "Comentários que os parceiros deixaram uns sobre os outros. Oculte um comentário que viola as regras. As estrelas continuam valendo.",
+    "filterLabel": "Mostrar",
+    "filter": {
+      "visible": "Comentários visíveis",
+      "all": "Todos os comentários"
+    },
+    "empty": "Nenhum comentário para revisar.",
+    "emptyHint": "Os comentários aparecem aqui quando os parceiros se avaliam.",
+    "fromTo": "{rater} avaliou {ratee}",
+    "hiddenOn": "Ocultado em {date}",
+    "hiddenReason": "Motivo: {reason}",
+    "openReferral": "Abrir indicação",
+    "hide": "Ocultar comentário",
+    "hideTitle": "Ocultar este comentário?",
+    "hideDescription": "O comentário some da reputação de {org} e da visão do parceiro avaliado. As estrelas continuam valendo. A ação fica registrada.",
+    "reason": "Motivo",
+    "reasonHint": "Aparece no registro de auditoria. De 3 a 500 caracteres.",
+    "reasonRequired": "Informe um motivo com pelo menos 3 caracteres.",
+    "hiding": "Ocultando…"
+  },
+  "errors": {
+    "not_rateable": "Esta indicação não pode ser avaliada. Só indicações aceitas e depois encerradas podem ser avaliadas.",
+    "rating_final": "Esta avaliação é definitiva e não pode ser alterada.",
+    "invalid_rating": "Escolha de 1 a 5 estrelas e mantenha o comentário com menos de 500 caracteres.",
+    "invalid_rating_tags": "Uma dessas tags não serve para esta avaliação. Escolha no máximo uma tag de pagamento."
+  },
+  "messages": {
+    "saved": "Avaliação salva",
+    "updated": "Avaliação atualizada",
+    "commentHidden": "Comentário ocultado"
+  }
+}

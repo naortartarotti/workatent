@@ -51,7 +51,7 @@
       "keptTitle": "Ce que nous conservons",
       "kept": {
         "history": "L'historique et les messages des recommandations, affichés au nom de « Utilisateur supprimé »",
-        "records": "Les autorisations, les conditions de commission, les placements et le journal d'audit, conservés comme l'exige la loi",
+        "records": "Les autorisations, les dossiers de recommandation et le journal d'audit, conservés comme l'exige la loi",
         "ownership": "Les candidats et les postes dont vous êtes responsable passent à un administrateur de l'organisation"
       },
       "confirmLabel": "Pour confirmer, saisissez votre courriel : {email}",

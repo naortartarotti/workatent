@@ -19,7 +19,7 @@ import { fileClaim, getClaimEvidenceFiles, removeClaimEvidence, uploadClaimEvide
 import { CLAIM_EVIDENCE_MAX_BYTES, CLAIM_EVIDENCE_MAX_FILES, CLAIM_EVIDENCE_TYPES, fileClaimSchema } from "../schemas";
 import type { EvidenceReferralOption } from "../queries";
 import { BusinessDeadline } from "./business-deadline";
-import { EvidenceUploader, useEvidenceUploads } from "@/features/hire-reports/components/evidence-uploads";
+import { EvidenceUploader, useEvidenceUploads } from "./evidence-uploads";
 import { Alert } from "@/components/ui/alert";
 
 /** Everything the objection form needs, prepared on the server for one claim-eligible referral (AC-27). */

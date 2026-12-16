@@ -11,25 +11,22 @@ export const submitReferralSchema = z
     fields: z.array(z.enum(DISCLOSURE_KEYS)).min(1, msg("referrals.validation.selectField")),
     documentIds: z.array(z.uuid()).max(5).default([]),
     // "candidate_email": the candidate confirms through a private link (referral waits for them).
-    // "recorded": the recruiter records the authorization they already have.
+    // "recorded": the recruiter confirms (one checkbox) the authorization they already have.
     authMethod: z.enum(["candidate_email", "recorded"]).default("recorded"),
-    consentId: z.string().optional(),
-    newConsentEvidence: z.string().trim().max(2000).optional(),
-    newConsentBasis: z.enum(["consent", "contract", "legitimate_interest", "other_documented"]).default("consent"),
     confirmInterest: z.literal("on").optional(),
     note: z.string().trim().max(4000).optional(),
     idempotencyKey: z.uuid(),
-    // N2 (BR-12): the terms version the submit screen rendered. A stale or foreign id → outcome terms_changed.
-    termsVersionId: z.uuid(),
+    // referral-fee-pivot BR-3: the job's referral fee version the submit screen rendered (Opportunity.referral_fee_version).
+    // A changed fee → outcome fee_changed (nothing created).
+    feeVersion: z.coerce.number().int().min(1),
+    // BR-3: "I accept the referral fee and conditions above", required on both authorization methods.
+    feeAccepted: z.enum(["on", "true"], { error: msg("referrals.validation.acceptFee") }),
     // Second step of the pending-warning submit (BR-7): the user ticked "submit anyway".
     acknowledgePendingWarning: z.enum(["true", "on"]).optional().transform((v) => v !== undefined),
   })
   .superRefine((v, ctx) => {
     if (v.authMethod === "candidate_email") return;
     if (v.confirmInterest !== "on") ctx.addIssue({ code: "custom", path: ["confirmInterest"], message: msg("referrals.validation.confirmInterest") });
-    if (!((v.consentId && v.consentId !== "new") || (v.newConsentEvidence && v.newConsentEvidence.length >= 5))) {
-      ctx.addIssue({ code: "custom", path: ["newConsentEvidence"], message: msg("referrals.validation.describeAuthorization") });
-    }
   });
 
 export const transitionSchema = z.object({
@@ -42,6 +39,30 @@ export const transitionSchema = z.object({
 export const messageSchema = z.object({ referralId: z.uuid(), body: z.string().trim().min(1, msg("referrals.validation.writeMessage")).max(4000) });
 
 /**
+ * referral-fee-pivot BR-5: the hiring side marks a referral hired (start date, optional note). From offer or any
+ * in-progress status; no placement, no fee computation. `version` is the referral version the screen rendered.
+ */
+export const markHiredSchema = z.object({
+  referralId: z.uuid(),
+  version: z.coerce.number().int().positive(),
+  startDate: z.iso.date(msg("referrals.validation.enterStartDate")),
+  note: z.string().trim().max(2000).optional().transform((v) => v || null),
+});
+export type MarkHiredInput = z.input<typeof markHiredSchema>;
+
+/**
+ * referral-fee-pivot BR-5: the sourcing side reports a hire on a referral the hiring side hasn't marked hired
+ * (a note + optional date). Once per referral; notifies the hiring side.
+ */
+export const reportReferralHireSchema = z.object({
+  referralId: z.uuid(),
+  note: z.string().trim().min(1, msg("referrals.validation.addNote")).max(2000),
+  hireDate: z.union([z.iso.date(), z.literal("")]).optional().transform((v) => v || null),
+});
+export type ReportReferralHireInput = z.input<typeof reportReferralHireSchema>;
+
+/**
+ * @deprecated referral-fee-pivot: the N2/N3 hire report (report_hire is revoked). Kept until the old dialogs are removed.
  * Hire report (N2, BR-21 to BR-26). The server decides the variant from the referral's terms:
  * - snapshot referral: `baseSalary` (% bases), `targetBonus` (total cash), optional `invoicedDifferent` ("on")
  *   with `invoicedFee`, `differenceReason` and `differenceNote`. Amounts in major units of the terms currency.

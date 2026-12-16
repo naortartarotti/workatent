@@ -1,0 +1,32 @@
+# Referral fee pivot: backend notes (BUILD)
+
+Migration: `supabase/migrations/20261215002000_referral_fee_pivot.sql` (applied locally; not pushed).
+
+## Data
+- `jobs`: `referral_fee_minor bigint` (1 … 10^12), `referral_fee_currency char(3)` (CAD, USD, EUR, GBP or BRL), `referral_fee_terms text` (≤ 500), `referral_fee_version int` (+1 on each change), `referral_fee_updated_at`. Only `save_job_referral_fee` can write them (trigger `referral_fee_rpc_only`).
+- `referrals`: the frozen `referral_fee_minor / _currency / _terms`, set at submit and immutable. Hire columns: `hired_at, hired_by, hired_start_date, hired_note` and `hire_reported_at, hire_reported_by, hire_reported_date, hire_reported_note`. `getReferralDetail` already returns them (`select *`).
+- Backfill (test data): open jobs get a fee from their current terms when the terms give an amount. Open jobs with no fee are closed.
+- Partner visibility (`app.job_partner_open`): the job is active, open, permanent and has a fee. The owner-only `hidden_reason` value `no_terms` is now `no_fee`.
+- BR-6: ownership is delivery + 6 months, and the prior-presentation look-back is 6 months.
+- BR-4: `transition_referral` neither requires nor creates an agreement. `referral_transitions.requires_active_agreement` is always false.
+- Revoked from anon/authenticated (tables kept): `confirm_agreement`, `open_dispute`, `resolve_dispute`, `publish_commission_rule`, `record_invoice`, `record_payment_evidence`, `review_payment_evidence`, `report_hire`, `save_job_terms`, `get_jobs_terms_state`, `admin_amend_referral_terms`, `admin_get_referral_terms`, `get_referral_terms_context`, `complete_fee_details`, `get_referral_hire_state`, `get_placement_fee_state`, the fee-notice / hire-record admin RPCs, and all N3 hire-report, hire-evidence and authorization-check RPCs. New hire-evidence uploads are refused. The worker no longer calls `run_hire_maintenance`.
+
+## RPCs (signature → result)
+- `save_job_referral_fee(p_job, p_open, p_fee_minor?, p_currency?, p_terms?)` → `{ fee_version, changed, notified_orgs }`. Caller must be the job owner or a manager. With no fee arguments it can only close the job. Errors: `referral_fee_required`, `referral_fee_invalid`, `referrals_require_permanent`, `client_name_required_for_referrals`, `rules_acceptance_required`, `not_found`. When the fee changes, source orgs with live referrals get the notification `job.referral_fee_changed`.
+- `get_jobs_referral_fee_state(p_org, p_job?)` → rows `{ job_id, partner_visible, hidden_reason, referral_fee_minor, referral_fee_currency, referral_fee_terms, referral_fee_version, referral_fee_updated_at, referral_count }`.
+- `submit_referral(..., p_idempotency_key, p_fee_version int, p_fee_accepted bool, p_note?, p_acknowledge_pending?, p_new_consent?)` and `submit_referral_for_candidate(..., p_idempotency_key, p_fee_version, p_fee_accepted, p_note?, p_ttl_days?, p_acknowledge_pending?)`. If the fee is not accepted it raises `fee_acceptance_required`. If the version is stale it returns outcome `fee_changed` (replaces `terms_changed`).
+- `mark_referral_hired(p_referral, p_expected_version, p_start_date, p_note?, p_acting_org?)` → new version. Hiring side only, from any in-progress status. Caller must be the job owner/manager or the pipeline owner. Errors: `not_found`, `stale_version`, `hire_not_eligible`, `not_pipeline_owner`, `hire_dates_invalid`. Sends notification `referral.hired` to the source org.
+- `report_referral_hire(p_referral, p_note, p_hire_date?, p_acting_org?)` → void. Sourcing side only, once per referral, not allowed when the referral is already hired. Errors: `not_found`, `hire_report_not_allowed`, `hire_already_reported`, `note_required`, `hire_dates_invalid`. Sends notification `referral.hire_reported` to the job owner org.
+- `get_opportunities(p_org, p_candidate?, p_match?, p_scope)`: the terms, rule, split and estimate columns are replaced by `referral_fee_minor, referral_fee_currency, referral_fee_terms, referral_fee_version, referral_fee_updated_at`. The last one is set only after a change. These columns are null on own-job rows. `p_scope` and `is_internal` are unchanged.
+
+## Server code for the frontend
+- Jobs form (`jobFormSchema`): the FormData fields `referralFee` (major units), `referralFeeCurrency` and `referralFeeTerms` replace the card fields. Output: `referralFee: { feeMinor, currency, terms } | null`. `createJob` / `updateJob` call `save_job_referral_fee`.
+- `getJobsReferralFeeState(ctx, jobId?)` and `getLatestReferralFee(ctx)` (prefill) in `features/jobs/queries`. `getJobsTermsState` and `getLatestJobTerms` are deprecated and return `[]` / `null`.
+- `features/matching/queries`: `partnerFee(o) → PartnerFee { feeMinor, currency, terms, version, updatedAt, clientLabel, internal }` and `compareReferralFee(a, b)` for the "Referral fee" sort. `partnerTerms` / `PartnerTerms` are removed.
+- `submitReferral`: posts `feeVersion` (= `referral_fee_version`) and `feeAccepted=on`. The outcome `{ outcome: "fee_changed"; fee: PartnerFee }` replaces `terms_changed`.
+- `markReferralHired(orgSlug, { referralId, version, startDate, note? })` → `{ version }` (permission `referrals:review`).
+- `reportReferralHire(orgSlug, { referralId, note, hireDate? })` (permission `referrals:submit`).
+- Deprecated stubs: `confirmAgreement`, `reportHire` (both refuse), `getReferralHireState` (null), `getHireReports` ([]), `getPlacementFeeState` (null).
+- Overview (`loadOverview`): `canMoney` is false and `stats` is zero. `attention.agreements` and `attention.payouts` are empty. New: `attention.hireReports` and `hireReportsTotal`. Best opportunities break ties by referral fee.
+- Pipeline card: adds `referralFee`, `hiredStartDate` and `hireReportedAt`. `agreementActive` is true, and `placementId`, `feeTerms` and `hireTerms` are null (all deprecated).
+- New i18n keys the server already emits: `jobs.errors.referralFeeIncomplete`, `jobs.validation.referralFeeRequired`, `jobs.validation.referralFeeCurrency`, `jobs.validation.referralFeeTermsTooLong`, `referrals.validation.acceptFee`, `referrals.success.markedHired`, `referrals.success.hireReported`, `errors.fee_acceptance_required`, `errors.referral_fee_required`, `errors.referral_fee_invalid`, `errors.hire_report_not_allowed`, `errors.hire_already_reported`, `errors.note_required`. The `newKey()` casts in jobs/referrals actions and schemas can go once these keys exist.

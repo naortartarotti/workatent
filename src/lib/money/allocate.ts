@@ -1,3 +1,4 @@
+/** @deprecated referral-fee-pivot BR-1: the platform takes no commission; no split. Removed with the commissions UI. */
 /**
  * Deterministic largest-remainder allocation in integer minor units.
  * MUST stay identical to SQL `app.allocate_minor` (parity-tested in tests/integration).

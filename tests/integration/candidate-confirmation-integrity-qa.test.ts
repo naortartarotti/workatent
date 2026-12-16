@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { admin, anon, createCandidate, createJob, createOrg, createUser, issueCandidateToken, sql, termsOf, type TestUser } from "./helpers";
+import { admin, anon, createCandidate, createJob, createOrg, createUser, issueCandidateToken, sql, feeVersionOf, type TestUser } from "./helpers";
 
 /**
  * QA (step 2) for N9 candidate-confirmation integrity (docs/specs/candidate-confirmation-integrity).
@@ -30,7 +30,7 @@ async function submitForCandidate(u: TestUser = a, candidateId?: string, jobId?:
   const theJob = jobId ?? (await job());
   const { data, error } = await u.client
     .rpc("submit_referral_for_candidate", {
-      p_candidate: candidateId ?? (await cand(u, orgId)), p_job: theJob, p_terms_version: await termsOf(theJob), p_fields: ["headline", "skills"],
+      p_candidate: candidateId ?? (await cand(u, orgId)), p_job: theJob, p_fee_version: await feeVersionOf(theJob), p_fee_accepted: true, p_fields: ["headline", "skills"],
       p_document_ids: [], p_idempotency_key: randomUUID(),
     })
     .single();

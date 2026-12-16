@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { admin, createAccount, createCandidate, createJob, createOrg, signIn, termsOf, type Account } from "./support";
+import { admin, createAccount, createCandidate, createJob, createOrg, signIn, feeVersionOf, type Account } from "./support";
 
 /**
  * N10 (docs/specs/network-rules-enforcement) main journeys through the UI: the first-access gate
@@ -37,7 +37,7 @@ test.beforeAll(async () => {
   if (cErr) throw cErr;
   const { data, error: sErr } = await owner.client
     .rpc("submit_referral", {
-      p_candidate: candidateId, p_job: jobId, p_terms_version: await termsOf(jobId), p_fields: ["headline", "skills"],
+      p_candidate: candidateId, p_job: jobId, p_fee_version: await feeVersionOf(jobId), p_fee_accepted: true, p_fields: ["headline", "skills"],
       p_document_ids: [], p_consent: consent.id, p_idempotency_key: randomUUID(), p_acknowledge_pending: false,
     } as never)
     .single();

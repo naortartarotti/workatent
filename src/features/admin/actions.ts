@@ -14,6 +14,7 @@ import { msg } from "@/i18n/translate";
 import { DEFAULT_COMMISSION_RULE_NAME } from "@/lib/labels";
 import { parseMajorToMinor } from "@/lib/money/format";
 import { getAdminReferralTerms } from "./queries";
+import { referralIdFrom } from "./referral-lookup";
 import { FEE_BASES, FLAT_FEE_CURRENCIES, GUARANTEE_DAYS, GUARANTEE_REMEDIES, MAX_FEE_MINOR, SEARCH_TYPES, parseRateToBps } from "@/lib/money/terms";
 
 /** Platform-admin gate. The RPCs re-check app.is_platform_admin() in the database. */
@@ -59,14 +60,22 @@ export type ReferralSummary = { jobTitle: string; sourcingOrgId: string; sourcin
  * S18 helper: what a pasted referral id points to, so the admin sees it before opening a case. Read-only;
  * reuses the admin terms RPC (re-checks platform admin). `null` when nothing matches.
  */
-export async function lookupReferralSummary(referralId: string): Promise<ActionResult<ReferralSummary | null>> {
+/**
+ * S10 lookup from whatever the admin pasted (a referral link or a bare id). `referralId: null` = not a
+ * referral id; `summary: null` = no such referral.
+ */
+export async function lookupReferralSummary(input: string): Promise<ActionResult<{ referralId: string | null; summary: ReferralSummary | null }>> {
   return guard(async () => {
     const db = await adminDb();
-    parse(id, referralId);
+    const referralId = typeof input === "string" ? referralIdFrom(input) : null;
+    if (!referralId) return { ok: true, data: { referralId: null, summary: null } };
     const r = await getAdminReferralTerms(db, referralId);
     return {
       ok: true,
-      data: r ? { jobTitle: r.job_title, sourcingOrgId: r.sourcing_org_id, sourcingOrg: r.sourcing_org_name, hiringOrgId: r.hiring_org_id, hiringOrg: r.hiring_org_name } : null,
+      data: {
+        referralId,
+        summary: r ? { jobTitle: r.job_title, sourcingOrgId: r.sourcing_org_id, sourcingOrg: r.sourcing_org_name, hiringOrgId: r.hiring_org_id, hiringOrg: r.hiring_org_name } : null,
+      },
     };
   });
 }

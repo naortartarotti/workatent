@@ -1,6 +1,6 @@
 "use client";
 
-import { Link2 } from "lucide-react";
+import { Briefcase, Link2 } from "lucide-react";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,20 @@ export function InternalBadge({ org, className }: { org: string; className?: str
     >
       <Link2 className="size-3" aria-hidden />
       {t("internal.badge")}
+    </span>
+  );
+}
+
+/** internal-matching BR-6: the match is on one of the viewer's own jobs, so there's no referral, fee or share. */
+export function OwnJobBadge({ className }: { className?: string }) {
+  const t = useT("opportunities");
+  return (
+    <span
+      title={t("ownJob.hint")}
+      className={cn("inline-flex shrink-0 items-center gap-1 rounded-full bg-info-soft px-2 py-0.5 text-xs font-medium text-info", className)}
+    >
+      <Briefcase className="size-3" aria-hidden />
+      {t("ownJob.badge")}
     </span>
   );
 }

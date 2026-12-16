@@ -298,7 +298,7 @@
     "does": "What it does",
     "never": "Never changes or deletes anything in the source.",
     "steps": "How to connect",
-    "privacyCandidates": "Imported candidates arrive as private drafts. They can't be matched or shared with partners until a recruiter confirms the privacy notice and records the candidate's authorization.",
+    "privacyCandidates": "Imported candidates arrive as private drafts. They can't be matched or shared with partners until a recruiter confirms they have the candidate's authorization.",
     "privacyJobs": "Imported jobs belong to your organization and are never shown to partners until you activate them and open them to partners.",
     "soonTitle": "Coming soon",
     "soonBody": "The {name} connector is in development. Until it's ready, you can send records from {name} with the Workatent API (or Zapier/Make), or export them to a spreadsheet.",

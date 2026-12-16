@@ -4,7 +4,7 @@ import { getGlobalT } from "@/i18n/server";
 import { Logo } from "@/components/layout/logo";
 import { AccountMenu } from "@/components/layout/account-menu";
 import { AcceptanceBlock } from "./acceptance-block";
-import { buildAcceptanceTexts, defaultLocaleFor, getRulesVersionById, supportEmail } from "../page-data";
+import { acceptanceLocales, acceptanceVersion, buildAcceptanceTexts, defaultLocaleFor, getRulesVersionById, supportEmail } from "../page-data";
 import { acceptanceNeeds } from "../ui-state";
 
 /**
@@ -43,9 +43,10 @@ export async function RulesGate({ ctx, switcher }: { ctx: RequestContext; switch
           variant="gate"
           orgSlug={ctx.organizationSlug}
           orgName={ctx.organizationName}
-          version={{ id: current.id, label: current.label, effectiveAt: current.effectiveAt, type: current.type, legalReason: version?.legal_reason }}
+          version={acceptanceVersion({ id: current.id, label: current.label, effectiveAt: current.effectiveAt, type: current.type, legalReason: version?.legal_reason })}
           texts={texts}
           defaultLocale={defaultLocale}
+          locales={acceptanceLocales(defaultLocale, texts)}
           needOrg={needs.org}
           orgAcceptedAt={isOrgAdmin && !ctx.settlementMode ? orgAcceptedAt : null}
           supportEmail={supportEmail()}

@@ -12,7 +12,6 @@ import { useFormatter, useGlobalT, useT } from "@/i18n/client";
 import { contestClaim, getClaimEvidenceUrl } from "../actions";
 import type { ClaimStatus, SourcePresentation, TargetPresentation } from "../queries";
 import { BusinessDeadline } from "./business-deadline";
-import { RequestAuthCheckDialog } from "@/features/hire-reports/components/auth-check";
 
 const STATUS: Record<ClaimStatus, { tone: Tone; icon: LucideIcon }> = {
   open: { tone: "warning", icon: Clock },
@@ -30,8 +29,6 @@ type Props =
       orgSlug: string;
       referralId: string;
       partner: string;
-      /** N3 BR-37 / AC-79: when B already asked for an authorization check in this dispute (`get_referral_hire_state`). */
-      authCheckRequestedAt?: string | null;
     };
 
 /**
@@ -115,16 +112,6 @@ export function ClaimPanel(props: Props) {
           </Row>
         ) : null}
       </dl>
-      {/* N3 §2.13 trigger 3 (AC-79): B may ask for an authorization check while its objection is contested; once. */}
-      {props.side === "target" && claim.status === "contested" ? (
-        props.authCheckRequestedAt ? (
-          <p className="text-sm text-muted-foreground">{t("authCheck.requestedLine", { date: f.date(props.authCheckRequestedAt) })}</p>
-        ) : (
-          <div className="flex sm:justify-end">
-            <RequestAuthCheckDialog orgSlug={orgSlug} referralId={referralId} partner={partner} />
-          </div>
-        )
-      ) : null}
     </Panel>
   );
 }

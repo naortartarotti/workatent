@@ -119,7 +119,7 @@ export default function Loading() {
               ))}
             </div>
           </div>
-          {/* Agreement split */}
+          {/* Referral fee */}
           <div className={PANEL}>
             <PanelTitle action />
             <div className="grid grid-cols-3 gap-2">

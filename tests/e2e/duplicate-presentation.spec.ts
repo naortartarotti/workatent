@@ -1,6 +1,6 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { admin, chooseMoreAction, createAccount, createOrg, expectActionUnavailable, openToReferrals, signIn, termsOf, waitForMatch, type Account } from "./support";
+import { admin, chooseMoreAction, createAccount, createOrg, expectActionUnavailable, openToReferrals, signIn, feeVersionOf, waitForMatch, type Account } from "./support";
 
 /**
  * N1 main journeys through the UI (docs/specs/duplicate-prior-presentation): stop, two-step pending
@@ -57,7 +57,7 @@ async function deliver(acct: Account, orgId: string, candidateId: string, jobId:
     .single();
   if (cErr) throw cErr;
   const { data, error } = await acct.client
-    .rpc("submit_referral", { p_candidate: candidateId, p_job: jobId, p_terms_version: await termsOf(jobId), p_fields: ["headline", "skills"], p_document_ids: [], p_consent: consent.id, p_idempotency_key: randomUUID() })
+    .rpc("submit_referral", { p_candidate: candidateId, p_job: jobId, p_fee_version: await feeVersionOf(jobId), p_fee_accepted: true, p_fields: ["headline", "skills"], p_document_ids: [], p_consent: consent.id, p_idempotency_key: randomUUID() })
     .single();
   if (error) throw error;
   expect(data.outcome).toBe("created");
@@ -67,7 +67,7 @@ async function deliver(acct: Account, orgId: string, candidateId: string, jobId:
 async function pending(acct: Account, candidateId: string, jobId: string) {
   const { data, error } = await acct.client
     .rpc("submit_referral_for_candidate", {
-      p_candidate: candidateId, p_job: jobId, p_terms_version: await termsOf(jobId), p_fields: ["headline", "skills"], p_document_ids: [], p_idempotency_key: randomUUID(),
+      p_candidate: candidateId, p_job: jobId, p_fee_version: await feeVersionOf(jobId), p_fee_accepted: true, p_fields: ["headline", "skills"], p_document_ids: [], p_idempotency_key: randomUUID(),
     })
     .single();
   if (error) throw error;
@@ -290,7 +290,7 @@ test("candidate page: a closed referral shows 'already sent' on every reopen (AC
   // A1 got a pending warning (no referral); acknowledge to deliver.
   const { data: c2 } = await a1.client.from("candidates").select("id").eq("email", shared).limit(1).single();
   const { data: k } = await a1.client.from("candidate_consents").insert({ organization_id: orgA1.id, candidate_id: c2!.id, kind: "job_sharing", job_id: jobId, scope: "Share", evidence: "Email confirmation", recorded_by: a1.id }).select("id").single();
-  const r = await a1.client.rpc("submit_referral", { p_candidate: c2!.id, p_job: jobId, p_terms_version: await termsOf(jobId), p_fields: ["skills"], p_document_ids: [], p_consent: k!.id, p_idempotency_key: randomUUID(), p_acknowledge_pending: true }).single();
+  const r = await a1.client.rpc("submit_referral", { p_candidate: c2!.id, p_job: jobId, p_fee_version: await feeVersionOf(jobId), p_fee_accepted: true, p_fields: ["skills"], p_document_ids: [], p_consent: k!.id, p_idempotency_key: randomUUID(), p_acknowledge_pending: true }).single();
   expect(r.data?.outcome).toBe("created");
 
   const ctx = await browser.newContext();

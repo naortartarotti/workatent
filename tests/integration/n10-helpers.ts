@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { admin, anon, createCandidate, createJob, sharingConsent, sql, termsOf, type TestUser } from "./helpers";
+import { admin, anon, createCandidate, createJob, sharingConsent, sql, feeVersionOf, type TestUser } from "./helpers";
 
 /** Shared fixtures for the N10 suites (network-rules-*.test.ts). */
 
@@ -12,7 +12,7 @@ export async function referralBetween(src: TestUser, srcOrg: string, tgt: TestUs
   const consent = await sharingConsent(src, srcOrg, candidateId, jobId);
   const { data, error } = await src.client
     .rpc("submit_referral", {
-      p_candidate: candidateId, p_job: jobId, p_terms_version: await termsOf(jobId), p_fields: ["headline", "skills"],
+      p_candidate: candidateId, p_job: jobId, p_fee_version: await feeVersionOf(jobId), p_fee_accepted: true, p_fields: ["headline", "skills"],
       p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID(), p_acknowledge_pending: false,
     })
     .single();
@@ -27,7 +27,7 @@ export async function trySubmit(src: TestUser, srcOrg: string, jobId: string, ca
   const cand = candidateId ?? (await createCandidate(src, srcOrg));
   const consent = await sharingConsent(src, srcOrg, cand, jobId);
   const r = await src.client.rpc("submit_referral", {
-    p_candidate: cand, p_job: jobId, p_terms_version: await termsOf(jobId), p_fields: ["headline", "skills"],
+    p_candidate: cand, p_job: jobId, p_fee_version: await feeVersionOf(jobId), p_fee_accepted: true, p_fields: ["headline", "skills"],
     p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID(), p_acknowledge_pending: false,
   });
   if (r.error) return r.error.message;

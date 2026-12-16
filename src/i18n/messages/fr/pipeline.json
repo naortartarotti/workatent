@@ -4,12 +4,11 @@
   "readOnly": "Où en est chaque candidat accepté. Seuls les membres qui examinent les recommandations peuvent les déplacer.",
   "allJobs": "Tous les postes",
   "closed": "Fermés",
+  "ratePartner": "Évaluer le partenaire",
   "columnEmpty": "Aucun candidat",
   "ownerHint": "Accepté par cette personne de votre équipe",
-  "openPlacement": "Ouvrir le placement",
   "reportHire": "Enregistrer l'embauche",
   "moved": "Déplacé vers {stage}",
-  "waitingAgreement": "En attente de la confirmation du partage de commission par le partenaire",
   "closeDialog": {
     "description": "Le candidat quitte le pipeline. Le partenaire voit le changement et votre motif sur la recommandation."
   },
@@ -25,12 +24,12 @@
   "status": {
     "ready": "Prêt",
     "readyHint": "Vous pouvez faire passer ce candidat à l'étape suivante",
-    "awaitingSplit": "Partage en attente",
-    "viewOnly": "Lecture seule"
+    "viewOnly": "Lecture seule",
+    "hireReported": "Embauche signalée",
+    "hireReportedHint": "Le recruteur source a signalé une embauche. Marquez-la comme embauchée si c'est exact."
   },
   "menu": "Actions pour {candidate}",
   "moveTo": "Passer à {stage}",
   "openReferral": "Ouvrir la recommandation",
-  "feeHint": "Honoraires de placement prévus pour ce poste",
   "inStage": "À cette étape depuis"
 }

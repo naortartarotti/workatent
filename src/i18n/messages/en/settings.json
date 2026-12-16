@@ -195,7 +195,7 @@
       "keptTitle": "What we keep",
       "kept": {
         "history": "Referral history and messages. Partners still see them, with the organization shown as closed",
-        "records": "Authorizations, commission terms, placements, payment records and audit records, kept as the law requires",
+        "records": "Authorizations, referral records and audit records, kept as the law requires",
         "accounts": "Members' accounts. They can create or join another organization"
       },
       "confirmLabel": "To confirm, type the workspace URL: {slug}",

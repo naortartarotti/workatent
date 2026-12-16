@@ -9,7 +9,7 @@
       "one": "{count} candidat n'est pas encore en jumelage.",
       "other": "{count} candidats ne sont pas encore en jumelage."
     },
-    "notMatchingHint": "Consignez leur autorisation et activez le jumelage pour leur trouver des postes partenaires.",
+    "notMatchingHint": "Activez le jumelage pour leur trouver des postes partenaires.",
     "showThem": "Les afficher",
     "searchPlaceholder": "Rechercher par nom, titre ou compétence exacte",
     "searchLabel": "Rechercher des candidats",
@@ -43,7 +43,7 @@
   },
   "detail": {
     "metaTitle": "Candidat",
-    "created": "Candidat enregistré. Prochaine étape : consigner son autorisation, puis activer le jumelage.",
+    "created": "Candidat enregistré. Prochaine étape : activer le jumelage.",
     "updated": "Modifications enregistrées. Les correspondances seront actualisées dans un instant.",
     "noHeadline": "Aucun titre pour l'instant",
     "edit": "Modifier",
@@ -67,7 +67,7 @@
     "opportunities": "Correspondances",
     "allOpportunities": "Toutes les correspondances",
     "matchingOff": "Activez le jumelage pour voir les postes partenaires qui conviennent.",
-    "noOpportunities": "Aucun poste partenaire ne convient pour l'instant. Nous revérifions automatiquement.",
+    "noOpportunities": "Aucun poste ne convient pour l'instant. Nous revérifions automatiquement.",
     "referrals": "Recommandations",
     "noReferrals": "Pas encore soumis à un poste partenaire.",
     "permission": "Autorisation du candidat",
@@ -94,6 +94,8 @@
     "more": "Plus d'actions",
     "privacyRecord": "Dossier de confidentialité",
     "about": "À propos",
+    "payTitle": "Rémunération et disponibilité",
+    "noNotes": "Aucune note pour l’instant.",
     "tabs": {
       "label": "Sections du candidat",
       "profile": "Profil",
@@ -126,8 +128,9 @@
     "present": "aujourd'hui",
     "workAuthorizationLine": "Autorisé à travailler : {list}",
     "createdMatching": "Candidat enregistré. Le jumelage est activé.",
-    "matchingFailed": "Candidat enregistré, mais le jumelage n'est pas encore activé. Consignez l'autorisation dans Documents.",
-    "resumeFailed": "Candidat enregistré, mais le CV n'a pas été joint. Téléversez-le dans Documents."
+    "matchingFailed": "Candidat enregistré, mais le jumelage n'est pas encore activé. Activez-le depuis cette page.",
+    "resumeFailed": "Candidat enregistré, mais le CV n'a pas été joint. Téléversez-le dans Documents.",
+    "experienceFailed": "Le candidat a été enregistré, mais pas son parcours. Ajoutez-le depuis Modifier."
   },
   "form": {
     "fullName": "Nom complet",
@@ -166,6 +169,14 @@
     "decrease": "Moins d'années",
     "increase": "Plus d'années",
     "years": "ans",
+    "summarySkills": {
+      "one": "{count} compétence",
+      "other": "{count} compétences"
+    },
+    "summaryRoles": {
+      "one": "{count} poste",
+      "other": "{count} postes"
+    },
     "moreDetails": "Salaire, disponibilité et résumé",
     "moreDetailsHint": "Facultatif — améliore le classement des matchs",
     "salaryRange": "Prétentions salariales",
@@ -192,10 +203,19 @@
     "matchingSummary": "Compétences, séniorité, langues, modes de travail, lieu",
     "notesTitle": "Notes et source",
     "notesSummary": "Notes privées, provenance, avis de confidentialité",
-    "authTitle": "Autorisation obtenue",
-    "authSummary": "Facultatif. Consignez-la maintenant pour activer le jumelage tout de suite.",
-    "authHint": "Utilisez « Enregistrer et activer le jumelage » pour enregistrer cette autorisation avec le candidat.",
-    "saveAndMatch": "Enregistrer et activer le jumelage"
+    "saveAndMatch": "Enregistrer et activer le jumelage",
+    "experienceTitle": "Expérience",
+    "experienceSummary": "Postes passés et actuels — remplis à partir du CV",
+    "experienceEmpty": "Aucun poste pour l'instant.",
+    "experienceRole": "Poste",
+    "experienceCompany": "Entreprise",
+    "experienceStart": "Début",
+    "experienceEnd": "Fin (vide si en poste)",
+    "experienceDescription": "Ce que la personne y faisait (facultatif)",
+    "experienceAdd": "Ajouter un poste",
+    "experienceRemove": "Retirer le poste {n}",
+    "phoneCountry": "Indicatif du pays",
+    "authorization": "Je confirme avoir l'autorisation de ce candidat pour conserver son profil et le jumeler à des postes partenaires."
   },
   "setup": {
     "toast": {
@@ -215,42 +235,26 @@
     "getMatchedTitle": "Jumelez {name} avec des postes partenaires",
     "getMatchedBody": "Deux étapes rapides. Les partenaires ne voient jamais votre candidat, à moins que vous ne décidiez de le soumettre.",
     "stepProfile": "Profil enregistré",
-    "stepPermission": "Autorisation du candidat consignée",
-    "stepPermissionHint": "Notez comment la personne a accepté d'être représentée (p. ex. un courriel ou un formulaire d'accueil signé).",
-    "stepPermissionLink": "Consigner l'autorisation",
     "stepMatching": "Jumelage activé",
     "stepMatchingReady": "Workatent commencera à chercher des postes partenaires qui conviennent.",
-    "stepMatchingLocked": "Disponible une fois l'autorisation consignée.",
-    "turnOn": "Activer le jumelage"
+    "turnOn": "Activer le jumelage",
+    "bannerBody": "Les partenaires ne voient jamais votre candidat, à moins que vous ne le soumettiez.",
+    "modalTitle": "Activer le jumelage pour {name}",
+    "modalBody": "Confirmez que vous avez l'autorisation de {name}. Le jumelage commence tout de suite après.",
+    "turnBackOn": "Réactiver le jumelage"
   },
   "consent": {
-    "none": "Aucune autorisation au dossier pour l'instant.",
+    "none": "Aucune autorisation confirmée pour l'instant.",
     "processing": "Autorisation de jumelage",
     "jobSharing": "Autorisation de partage (un poste)",
     "revokedOn": "Révoquée le {date}",
-    "active": "Active",
-    "basis": "Fondement :",
-    "covers": "Portée :",
-    "evidence": "Comment elle a été donnée :",
-    "givenOn": "Donnée le :",
-    "expires": "expire le {date}",
-    "revocationReason": "Motif de la révocation :",
     "revoke": "Révoquer",
     "revokeTitle": "Révoquer cette autorisation?",
     "revokeJobSharing": "Le recruteur partenaire perd immédiatement l'accès au profil et aux documents partagés pour cette recommandation. Cette action est irréversible; une nouvelle autorisation serait nécessaire.",
     "revokeProcessing": "Le jumelage s'arrête immédiatement pour ce candidat. Les dossiers antérieurs sont conservés pour votre piste d'audit.",
     "revokeConfirm": "Révoquer l'autorisation",
     "reason": "Motif",
-    "recordTitle": "Consigner l'autorisation du candidat",
-    "basisLabel": "Fondement",
-    "basisHint": "La plupart des recruteurs utilisent le consentement. Validez le bon fondement avec votre conseiller en protection de la vie privée.",
-    "scope": "Ce à quoi la personne a consenti",
-    "scopeDefault": "Conserver le profil et le jumeler aux postes ouverts des partenaires à des fins de recrutement",
-    "evidenceLabel": "Comment et quand la personne a consenti",
-    "evidenceHint": "p. ex. « Confirmé par courriel le 3 nov. » ou « Formulaire d'accueil signé »",
-    "expiresAt": "Expiration (facultatif)",
-    "save": "Enregistrer l'autorisation",
-    "details": "Détails"
+    "confirmedOn": "Confirmée le {date}"
   },
   "documents": {
     "scanned": "Analysé",
@@ -318,7 +322,6 @@
     "row": "ligne"
   },
   "validation": {
-    "expiresAt": "Entrez une date valide",
     "nameRequired": "Entrez le nom du candidat",
     "emailInvalid": "Entrez une adresse courriel valide",
     "countryCode": "Utilisez un code de pays à 2 lettres (p. ex. CA)",
@@ -328,14 +331,16 @@
     "tooLong": "Utilisez {max} caractères ou moins",
     "invalidOption": "Choisissez l'une des options proposées",
     "currency": "Utilisez un code de devise à 3 lettres (p. ex. CAD)",
-    "scope": "Décrivez la portée",
-    "evidence": "Décrivez comment et quand l'autorisation a été obtenue",
-    "linkedin": "Utilisez un lien de profil LinkedIn (https://www.linkedin.com/…)."
+    "linkedin": "Utilisez un lien de profil LinkedIn (https://www.linkedin.com/…).",
+    "monthDate": "Indiquez un mois comme 2024-03",
+    "experienceTitle": "Chaque poste doit avoir un titre",
+    "experienceDates": "La fin d'un poste ne peut pas précéder son début",
+    "phone": "Entrez un numéro de téléphone valide",
+    "authorization": "Confirmez que vous avez l'autorisation du candidat."
   },
   "errors": {
     "notFound": "Candidat introuvable.",
-    "permissionRequired": "Consignez l'autorisation du candidat avant d'activer le jumelage.",
-    "selectJob": "Sélectionnez le poste visé par cette autorisation.",
+    "permissionRequired": "Confirmez l'autorisation du candidat avant d'activer le jumelage.",
     "revokeReason": "Indiquez un motif pour la révocation.",
     "consentNotFound": "Autorisation introuvable ou déjà révoquée.",
     "chooseFile": "Choisissez un fichier PDF ou DOCX.",
@@ -359,13 +364,12 @@
   "success": {
     "activated": "Le jumelage est activé. Les nouvelles correspondances apparaissent généralement en moins d'une minute.",
     "statusUpdated": "Statut mis à jour.",
-    "consentRecorded": "Autorisation consignée.",
     "consentRevoked": "Autorisation révoquée. Tout accès partenaire fondé sur celle-ci a été retiré.",
     "uploaded": "Téléversé. Le fichier est en cours d'analyse et pourra être partagé une fois l'analyse réussie.",
     "documentDeleted": "Document supprimé.",
     "imported": {
-      "one": "{count} candidat importé comme brouillon. Vérifiez-le et consignez l'autorisation avant de l'activer.",
-      "other": "{count} candidats importés comme brouillons. Vérifiez chacun et consignez les autorisations avant de les activer."
+      "one": "{count} candidat importé comme brouillon. Vérifiez-le, puis activez le jumelage.",
+      "other": "{count} candidats importés comme brouillons. Vérifiez chacun, puis activez le jumelage."
     },
     "photoUpdated": "Photo mise à jour.",
     "photoRemoved": "Photo retirée."
@@ -394,6 +398,7 @@
     },
     "doneAi": "Lu par l'IA. Les champs vides ne figuraient pas dans le CV.",
     "doneBasic": "Lecture de base : coordonnées et compétences. Remplissez le reste ci-dessous.",
+    "doneAiFailed": "La lecture par IA n'est pas disponible pour le moment : voici une lecture de base. Réessayez plus tard ou complétez le reste ci-dessous.",
     "again": "Utiliser un autre CV",
     "errors": {
       "fileType": "Utilisez un fichier PDF, DOCX ou TXT.",

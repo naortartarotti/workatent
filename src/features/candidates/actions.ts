@@ -13,7 +13,7 @@ import { fromZodError, toActionError, type ActionResult } from "@/lib/actions/re
 import { formToObject } from "@/lib/validation/form-data";
 import { parseMajorToMinor } from "@/lib/money/format";
 import { msg } from "@/i18n/translate";
-import { ALLOWED_DOC_TYPES, ALLOWED_PHOTO_TYPES, MAX_DOC_BYTES, MAX_PHOTO_BYTES, candidateFormSchema, consentSchema, statusSchema, type CandidateFormValues } from "./schemas";
+import { ALLOWED_DOC_TYPES, ALLOWED_PHOTO_TYPES, MAX_DOC_BYTES, MAX_PHOTO_BYTES, authorizationSchema, candidateFormSchema, statusSchema, type CandidateFormValues } from "./schemas";
 
 function toRow(v: CandidateFormValues) {
   const toMinor = (n: number | null) => (n === null ? null : parseMajorToMinor(String(n), v.salaryCurrency));
@@ -53,14 +53,35 @@ function toRow(v: CandidateFormValues) {
   };
 }
 
-/** The optional "Authorization obtained" block on the new-candidate form: the consent record minus the candidate. */
-const createConsentSchema = consentSchema.omit({ candidateId: true, jobId: true });
-const CONSENT_FIELD: Record<string, string> = { legalBasis: "consentLegalBasis", scope: "consentScope", evidence: "consentEvidence", expiresAt: "consentExpiresAt" };
+/**
+ * Replaces the candidate's work history with the posted one. `undefined` (field not posted) leaves it alone.
+ * Caller has checked the permission and the candidate's tenant (the table's guard trigger checks it again).
+ */
+async function replaceExperiences(ctx: RequestContext, candidateId: string, rows: CandidateFormValues["experiences"]): Promise<ActionResult> {
+  if (rows === undefined) return { ok: true };
+  const del = await ctx.db.from("candidate_experiences").delete().eq("candidate_id", candidateId).eq("organization_id", ctx.organizationId);
+  if (del.error) return toActionError(del.error);
+  if (!rows.length) return { ok: true };
+  const { error } = await ctx.db.from("candidate_experiences").insert(
+    rows.map((e) => ({
+      organization_id: ctx.organizationId,
+      candidate_id: candidateId,
+      title: e.title,
+      company: e.company,
+      start_date: e.startDate,
+      end_date: e.endDate,
+      description: e.description,
+    })),
+  );
+  if (error) return toActionError(error);
+  return { ok: true };
+}
 
 /**
- * Creates the candidate. Optionally, in the same submit:
+ * Creates the candidate. The recruiter must confirm they have the candidate's authorization; that
+ * confirmation is stored with who gave it and when. Optionally, in the same submit:
  * - `resumeFile`: the resume used to pre-fill the form is kept as a candidate document;
- * - `intent=activate`: records the matching authorization and turns matching on (same rules as the detail page).
+ * - `intent=activate`: turns matching on.
  * The candidate is saved first; a failed attachment or activation is reported on the detail page, not lost.
  */
 export async function createCandidate(orgSlug: string, _: ActionResult | null, formData: FormData): Promise<ActionResult> {
@@ -69,15 +90,12 @@ export async function createCandidate(orgSlug: string, _: ActionResult | null, f
     assertCan(ctx, "candidates:write");
     const raw = formToObject(formData, ["workArrangements"]);
     const parsed = candidateFormSchema.safeParse(raw);
-    const consent =
-      raw.intent === "activate"
-        ? createConsentSchema.safeParse({ kind: "processing", legalBasis: raw.consentLegalBasis, scope: raw.consentScope, evidence: raw.consentEvidence, expiresAt: raw.consentExpiresAt })
-        : null;
-    if (!parsed.success || (consent && !consent.success)) {
-      const fieldErrors: Record<string, string[] | undefined> = parsed.success ? {} : { ...z.flattenError(parsed.error).fieldErrors };
-      if (consent && !consent.success) {
-        for (const [k, v] of Object.entries(z.flattenError(consent.error).fieldErrors)) fieldErrors[CONSENT_FIELD[k] ?? k] = v as string[] | undefined;
-      }
+    const authorized = authorizationSchema.safeParse(raw);
+    if (!parsed.success || !authorized.success) {
+      const fieldErrors: Record<string, string[] | undefined> = {
+        ...(parsed.success ? {} : z.flattenError(parsed.error).fieldErrors),
+        ...(authorized.success ? {} : z.flattenError(authorized.error).fieldErrors),
+      };
       return { ok: false, error: msg("errors.invalidFields"), fieldErrors };
     }
     const resume = formData.get("resumeFile");
@@ -85,7 +103,7 @@ export async function createCandidate(orgSlug: string, _: ActionResult | null, f
       .from("candidates")
       .insert({
         ...toRow(parsed.data),
-        legal_basis: consent?.data?.legalBasis ?? parsed.data.legalBasis ?? "consent",
+        legal_basis: parsed.data.legalBasis ?? "consent",
         organization_id: ctx.organizationId,
         owner_id: ctx.userId,
         created_by: ctx.userId,
@@ -98,14 +116,22 @@ export async function createCandidate(orgSlug: string, _: ActionResult | null, f
     if (error) return toActionError(error);
 
     const flags = new URLSearchParams({ created: "1" });
+    if (parsed.data.experiences?.length) {
+      const x = await replaceExperiences(ctx, data.id, parsed.data.experiences);
+      if (!x.ok) flags.set("experience", "failed");
+    }
     if (resume instanceof File && resume.size > 0 && ALLOWED_DOC_TYPES[resume.type as keyof typeof ALLOWED_DOC_TYPES]) {
       const r = await rateLimit(ctx.db, "candidate.upload", 30, 3600)
         .then(() => storeDocument(ctx, data.id, resume))
-        .catch(() => ({ ok: false }) as const);
+        .catch((e: unknown) => {
+          console.error(JSON.stringify({ evt: "candidate.resume_attach_failed", message: e instanceof Error ? e.message : String(e) }));
+          return { ok: false } as const;
+        });
       if (!r.ok) flags.set("resume", "failed");
     }
-    if (consent?.data) {
-      const c = await insertConsent(ctx, { ...consent.data, candidateId: data.id, jobId: undefined });
+    // If this write fails on a plain save, turning matching on later asks for the confirmation again.
+    const c = await recordAuthorization(ctx, data.id);
+    if (raw.intent === "activate") {
       const s = c.ok ? await applyStatus(ctx, data.id, "active_for_matching") : c;
       flags.set("matching", s.ok ? "1" : "failed");
       revalidatePath(`/workspace/${orgSlug}/opportunities`, "layout");
@@ -131,8 +157,67 @@ export async function updateCandidate(orgSlug: string, candidateId: string, _: A
       .select("id");
     if (error) return toActionError(error);
     if (!data?.length) return { ok: false, error: msg("candidates.errors.notFound") };
+    const x = await replaceExperiences(ctx, candidateId, parsed.data.experiences);
+    if (!x.ok) return x;
     revalidatePath(`/workspace/${orgSlug}/candidates/${candidateId}`);
     redirect(`/workspace/${orgSlug}/candidates/${candidateId}?updated=1`);
+  });
+}
+
+/** Columns each profile section may change. A section save writes these and nothing else. */
+const SECTION_COLUMNS = {
+  contact: ["full_name", "headline", "email", "phone", "linkedin_url", "postal_code", "location_city", "location_region", "location_country"],
+  about: ["summary"],
+  matching: ["skills", "seniority", "years_experience", "languages", "work_arrangements"],
+  experience: [],
+  pay: ["salary_expectation_min", "salary_expectation_max", "salary_currency", "available_from"],
+  mobility: ["open_to_relocation", "relocation_scope", "relocation_destinations", "travel_availability", "has_passport", "passport_countries", "work_authorization"],
+  notes: ["notes", "source_detail", "privacy_notice_given_at"],
+} as const satisfies Record<string, (keyof ReturnType<typeof toRow>)[]>;
+export type CandidateSection = keyof typeof SECTION_COLUMNS;
+const sectionSchema = z.enum(Object.keys(SECTION_COLUMNS) as [CandidateSection, ...CandidateSection[]]);
+
+/**
+ * Saves one section of the profile in place. The posted fields go through the full form schema (the
+ * name and country are filled from the stored row when the section doesn't post them), then only
+ * that section's columns are written, so the rest of the record is never touched.
+ */
+export async function updateCandidateSection(orgSlug: string, candidateId: string, section: CandidateSection, _: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  return guard(async () => {
+    const ctx = await getRequestContext(orgSlug);
+    assertCan(ctx, "candidates:write");
+    parse(id, candidateId);
+    parse(sectionSchema, section);
+    const { data: cur, error: readError } = await ctx.db
+      .from("candidates")
+      .select("full_name, location_country, privacy_notice_given_at, status")
+      .eq("id", candidateId)
+      .eq("organization_id", ctx.organizationId)
+      .maybeSingle();
+    if (readError) return toActionError(readError);
+    if (!cur || cur.status === "deleted") return { ok: false, error: msg("candidates.errors.notFound") };
+
+    const raw = formToObject(formData, ["workArrangements"]);
+    const parsed = candidateFormSchema.safeParse({ fullName: cur.full_name, locationCountry: cur.location_country ?? "", ...raw });
+    if (!parsed.success) return fromZodError(parsed.error);
+
+    const row = toRow(parsed.data);
+    const patch: Record<string, unknown> = Object.fromEntries(SECTION_COLUMNS[section].map((k) => [k, row[k]]));
+    // The notice date records when it was first given: ticking it again keeps that date, unticking keeps the record.
+    if (section === "notes") patch.privacy_notice_given_at = cur.privacy_notice_given_at ?? row.privacy_notice_given_at ?? undefined;
+
+    const { error } = await ctx.db
+      .from("candidates")
+      .update({ ...patch, last_reviewed_at: new Date().toISOString() })
+      .eq("id", candidateId)
+      .eq("organization_id", ctx.organizationId);
+    if (error) return toActionError(error);
+    if (section === "experience") {
+      const x = await replaceExperiences(ctx, candidateId, parsed.data.experiences ?? []);
+      if (!x.ok) return x;
+    }
+    revalidatePath(`/workspace/${orgSlug}/candidates/${candidateId}`);
+    return { ok: true, message: msg("candidates.detail.updated") };
   });
 }
 
@@ -178,32 +263,36 @@ async function applyStatus(ctx: RequestContext, candidateId: string, status: (ty
   return { ok: true };
 }
 
-export async function recordConsent(orgSlug: string, _: ActionResult | null, formData: FormData): Promise<ActionResult> {
+/**
+ * "Turn on matching" from the profile banner for a candidate without a confirmed authorization
+ * (imports): the modal posts the confirmation checkbox, which is stored, then matching turns on.
+ */
+export async function authorizeAndActivate(orgSlug: string, _: ActionResult | null, formData: FormData): Promise<ActionResult> {
   return guard(async () => {
     const ctx = await getRequestContext(orgSlug);
     assertCan(ctx, "candidates:write");
-    const parsed = consentSchema.safeParse(formToObject(formData));
+    const parsed = authorizationSchema.extend({ candidateId: id }).safeParse(formToObject(formData));
     if (!parsed.success) return fromZodError(parsed.error);
-    const r = await insertConsent(ctx, parsed.data);
-    if (!r.ok) return r;
+    const c = await recordAuthorization(ctx, parsed.data.candidateId);
+    if (!c.ok) return c;
+    const s = await applyStatus(ctx, parsed.data.candidateId, "active_for_matching");
     revalidatePath(`/workspace/${orgSlug}/candidates/${parsed.data.candidateId}`);
+    revalidatePath(`/workspace/${orgSlug}/candidates`);
     revalidatePath(`/workspace/${orgSlug}/opportunities`, "layout");
-    return { ok: true, message: msg("candidates.success.consentRecorded") };
+    if (!s.ok) return s;
+    return { ok: true, message: msg("candidates.setup.toast.active_for_matching") };
   });
 }
 
-/** Inserts an already-validated consent record. Caller has checked the permission. */
-async function insertConsent(ctx: RequestContext, v: z.output<typeof consentSchema>): Promise<ActionResult> {
-  if (v.kind === "job_sharing" && !v.jobId) return { ok: false, error: msg("candidates.errors.selectJob") };
+/** Stores the recruiter's confirmation (who, when) as the candidate's matching authorization. Caller has checked the permission and the checkbox. */
+async function recordAuthorization(ctx: RequestContext, candidateId: string): Promise<ActionResult> {
   const { error } = await ctx.db.from("candidate_consents").insert({
     organization_id: ctx.organizationId,
-    candidate_id: v.candidateId,
-    kind: v.kind,
-    job_id: v.kind === "job_sharing" ? v.jobId : null,
-    legal_basis: v.legalBasis,
-    scope: v.scope,
-    evidence: v.evidence,
-    expires_at: v.expiresAt,
+    candidate_id: candidateId,
+    kind: "processing",
+    legal_basis: "consent",
+    scope: "Store profile and match against partner job openings for recruitment purposes",
+    evidence: "Recruiter confirmed having the candidate's authorization (checkbox).",
     recorded_by: ctx.userId,
   });
   if (error) return toActionError(error);
@@ -247,6 +336,25 @@ export async function uploadDocument(orgSlug: string, candidateId: string, _: Ac
   });
 }
 
+/** A network-level failure ("fetch failed": the request never reached Storage), as opposed to an answer from it. */
+const isNetworkError = (e: { message?: string; statusCode?: string | number; status?: number } | null) =>
+  !!e && !e.statusCode && !e.status && /fetch failed|network|socket|ECONNRESET|ETIMEDOUT|other side closed/i.test(e.message ?? "");
+
+/** Uploads, retrying twice when the request didn't get through. Returns the last error, or null. */
+async function uploadWithRetry(ctx: RequestContext, path: string, bytes: Uint8Array, contentType: string) {
+  let last: ({ message: string } & Record<string, unknown>) | null = null;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    const { error } = await ctx.db.storage.from("candidate-documents").upload(path, bytes, { contentType, upsert: false });
+    if (!error) return null;
+    last = error as unknown as { message: string } & Record<string, unknown>;
+    const original = (last.originalError ?? null) as { cause?: unknown } | null;
+    console.error(JSON.stringify({ evt: "candidate.document_upload_failed", attempt, size: bytes.length, message: last.message, cause: String(original?.cause ?? "") }));
+    if (!isNetworkError(last as Parameters<typeof isNetworkError>[0])) break;
+    await new Promise((r) => setTimeout(r, 400 * attempt));
+  }
+  return last;
+}
+
 /** Checks type and size, stores the file and records it. Caller has checked the permission and the candidate's tenant. */
 async function storeDocument(ctx: RequestContext, candidateId: string, file: File): Promise<ActionResult> {
   const ext = ALLOWED_DOC_TYPES[file.type as keyof typeof ALLOWED_DOC_TYPES];
@@ -255,7 +363,7 @@ async function storeDocument(ctx: RequestContext, candidateId: string, file: Fil
   const bytes = new Uint8Array(await file.arrayBuffer());
   const sha256 = createHash("sha256").update(bytes).digest("hex");
   const path = `${ctx.organizationId}/${candidateId}/${randomUUID()}.${ext}`;
-  const { error: upErr } = await ctx.db.storage.from("candidate-documents").upload(path, bytes, { contentType: file.type, upsert: false });
+  const upErr = await uploadWithRetry(ctx, path, bytes, file.type);
   if (upErr) return toActionError(upErr);
   const safeName = file.name.replace(/[^\w.\- ()]/g, "_").slice(0, 160);
   const { error } = await ctx.db.from("candidate_documents").insert({

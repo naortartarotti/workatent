@@ -12,8 +12,8 @@ import { MENU, Reveal, SectionHeader, type PageKey } from "./shared";
 export type AudienceKey = "independent" | "agencies" | "hiring";
 
 const RELATED: Record<AudienceKey, readonly PageKey[]> = {
-  independent: ["matching", "security", "commissions"],
-  agencies: ["integrations", "how", "commissions"],
+  independent: ["matching", "security", "how"],
+  agencies: ["integrations", "how", "matching"],
   hiring: ["matching", "how", "security"],
 };
 

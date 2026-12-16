@@ -195,7 +195,7 @@
       "keptTitle": "O que mantemos",
       "kept": {
         "history": "O histórico e as mensagens das indicações. Os parceiros continuam vendo, com a organização marcada como encerrada",
-        "records": "Autorizações, termos de comissão, colocações, comprovantes de pagamento e registros de auditoria, mantidos conforme exige a lei",
+        "records": "Autorizações, registros de indicações e registros de auditoria, mantidos conforme exige a lei",
         "accounts": "As contas dos membros. Eles podem criar ou entrar em outra organização"
       },
       "confirmLabel": "Para confirmar, digite o endereço do workspace: {slug}",

@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import { admin, createCandidate, createJob, createOrg, createUser, drainQueue, opportunityFor, sharingConsent, sql, termsOf, effectiveTerms, type TestUser } from "./helpers";
+import { admin, createCandidate, createJob, createOrg, createUser, drainQueue, opportunityFor, sharingConsent, sql, feeVersionOf, effectiveTerms, type TestUser } from "./helpers";
 import { allocateMinor } from "@/lib/money/allocate";
 
 let a: TestUser, b: TestUser, c: TestUser, platform: TestUser;
@@ -45,7 +45,7 @@ describe("Journey A — match to settled placement", () => {
   it("refuses submission without a job-specific sharing authorization", async () => {
     const { data: processing } = await a.client.from("candidate_consents").select("id").eq("candidate_id", candidateA).eq("kind", "processing").single();
     const { error } = await a.client.rpc("submit_referral", {
-      p_candidate: candidateA, p_job: jobB, p_terms_version: await termsOf(jobB), p_fields: ["headline", "skills"], p_document_ids: [],
+      p_candidate: candidateA, p_job: jobB, p_fee_version: await feeVersionOf(jobB), p_fee_accepted: true, p_fields: ["headline", "skills"], p_document_ids: [],
       p_consent: processing!.id, p_idempotency_key: randomUUID(),
     });
     expect(error?.message).toMatch(/sharing_authorization_missing/);
@@ -57,7 +57,7 @@ describe("Journey A — match to settled placement", () => {
     const args = {
       p_candidate: candidateA, p_job: jobB, p_fields: ["headline", "skills", "seniority", "location"],
       p_document_ids: [], p_consent: consent, p_idempotency_key: key, p_note: "Strong fit, available in January.",
-      p_terms_version: await termsOf(jobB),
+      p_fee_version: await feeVersionOf(jobB), p_fee_accepted: true,
     };
     const first = await a.client.rpc("submit_referral", args).single();
     expect(first.error).toBeNull();
@@ -237,7 +237,7 @@ describe("Journey B — revocation and expiry", () => {
     await drainQueue();
     consent = await sharingConsent(a, orgA.id, cand, job);
     const r = await a.client.rpc("submit_referral", {
-      p_candidate: cand, p_job: job, p_terms_version: await termsOf(job), p_fields: ["full_name", "skills"], p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID(),
+      p_candidate: cand, p_job: job, p_fee_version: await feeVersionOf(job), p_fee_accepted: true, p_fields: ["full_name", "skills"], p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID(),
     }).single();
     expect(r.error).toBeNull();
     expect(r.data?.outcome).toBe("created");

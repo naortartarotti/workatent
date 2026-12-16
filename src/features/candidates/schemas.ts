@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { normalizeSkills } from "@/features/matching/domain/skills";
 import { msg } from "@/i18n/translate";
+import { normalizePhone } from "@/lib/phone";
 
 const tooLong = (max: number) => msg("candidates.validation.tooLong", { max });
 const invalidOption = msg("candidates.validation.invalidOption");
@@ -48,6 +49,41 @@ export const RELOCATION_VALUES = ["none", "region", "country", "international"] 
 export const SENIORITY_VALUES = ["intern", "junior", "mid", "senior", "lead", "principal", "executive"] as const;
 export const ARRANGEMENT_VALUES = ["remote", "hybrid", "onsite"] as const;
 
+/** One role on the candidate's work history, as the form and the resume import carry it (months as "YYYY-MM"). */
+export type ExperienceDraft = { title: string; company: string; startDate: string; endDate: string; description: string };
+export const MAX_EXPERIENCES = 30;
+
+/** "YYYY-MM" or "YYYY-MM-DD" → first day of that month (the table stores dates). */
+const monthDate = z
+  .string()
+  .trim()
+  .optional()
+  .refine((v) => !v || /^\d{4}-(0[1-9]|1[0-2])(-\d{2})?$/.test(v), msg("candidates.validation.monthDate"))
+  .transform((v) => (v ? `${v.slice(0, 7)}-01` : null));
+
+const experienceSchema = z
+  .object({
+    title: z.string().trim().min(1, msg("candidates.validation.experienceTitle")).max(200, tooLong(200)),
+    company: optText(200),
+    startDate: monthDate,
+    endDate: monthDate,
+    description: optText(4000),
+  })
+  .refine((e) => !e.startDate || !e.endDate || e.startDate <= e.endDate, msg("candidates.validation.experienceDates"));
+
+/** Posted as JSON in one hidden field. Absent → leave the stored history alone; "[]" → clear it. */
+const experiences = z.preprocess(
+  (v) => {
+    if (typeof v !== "string" || !v.trim()) return undefined;
+    try {
+      return JSON.parse(v);
+    } catch {
+      return null;
+    }
+  },
+  z.array(experienceSchema, msg("candidates.validation.invalidOption")).max(MAX_EXPERIENCES).optional(),
+);
+
 export const candidateFormSchema = z
   .object({
     fullName: z.string().trim().min(1, msg("candidates.validation.nameRequired")).max(160, tooLong(160)),
@@ -81,6 +117,7 @@ export const candidateFormSchema = z
     workAuthorization: countryList(30),
     workArrangements: z.array(z.enum(ARRANGEMENT_VALUES, invalidOption)).default([]),
     seniority: z.enum(SENIORITY_VALUES, invalidOption).optional().or(z.literal("")).transform((v) => v || null),
+    experiences,
     yearsExperience: optNumber.refine((v) => v === null || v <= 70, msg("candidates.validation.maxYears")),
     skills: list,
     languages: list,
@@ -92,25 +129,28 @@ export const candidateFormSchema = z
     notes: optText(10000),
     source: z.enum(["manual", "csv_import", "resume_upload", "referral", "other"]).default("manual"),
     sourceDetail: optText(200),
-    // Not on the candidate form any more (the authorization records it). Optional so an edit never resets it.
+    // Not on the candidate form any more (always consent for new candidates). Optional so an edit never resets it.
     legalBasis: z.enum(["consent", "contract", "legitimate_interest", "other_documented"]).optional(),
     privacyNoticeGiven: z.string().optional().transform((v) => v === "on"),
   })
   .refine((v) => v.salaryMin === null || v.salaryMax === null || v.salaryMin <= v.salaryMax, {
     path: ["salaryMax"],
     message: msg("candidates.validation.salaryOrder"),
+  })
+  // Phones are stored in E.164 ("+15145551234"); a number without "+" is read in the candidate's country.
+  .transform((v, ctx) => {
+    const phone = normalizePhone(v.phone, v.locationCountry);
+    if (phone === false) {
+      ctx.addIssue({ code: "custom", path: ["phone"], message: msg("candidates.validation.phone") });
+      return z.NEVER;
+    }
+    return { ...v, phone };
   });
 export type CandidateFormValues = z.infer<typeof candidateFormSchema>;
 
-export const consentSchema = z.object({
-  candidateId: z.uuid(),
-  kind: z.enum(["processing", "job_sharing"]),
-  jobId: z.uuid().optional(),
-  legalBasis: z.enum(["consent", "contract", "legitimate_interest", "other_documented"]),
-  scope: z.string().trim().min(5, msg("candidates.validation.scope")).max(1000, tooLong(1000)),
-  evidence: z.string().trim().min(5, msg("candidates.validation.evidence")).max(2000, tooLong(2000)),
-  // A real calendar date or nothing: a malformed value must fail here, before anything is saved.
-  expiresAt: z.union([z.iso.date(msg("candidates.validation.expiresAt")), z.literal("")]).optional().transform((v) => v || null),
+/** The one checkbox that replaces the authorization form: the recruiter confirms they have the candidate's authorization. */
+export const authorizationSchema = z.object({
+  authorizationConfirmed: z.literal("on", { error: msg("candidates.validation.authorization") }),
 });
 
 export const statusSchema = z.object({

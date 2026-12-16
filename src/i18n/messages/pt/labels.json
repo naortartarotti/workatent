@@ -34,27 +34,11 @@
     "hire_reported": "Contratação registrada",
     "invoiced": "Faturado",
     "payment_partially_verified": "Parcialmente pago",
-    "commission_payable": "Comissão a pagar",
+    "commission_payable": "Taxa a pagar",
     "settled": "Quitado",
     "disputed": "Em disputa",
     "cancelled": "Cancelado",
     "fee_pending": "Detalhes da taxa pendentes"
-  },
-  "placementStatusDescription": {
-    "hire_reported": "Comissão prevista — ainda não faturada.",
-    "invoiced": "Cliente faturado; pagamento ainda não verificado.",
-    "payment_partially_verified": "Parte do pagamento do cliente foi verificada.",
-    "commission_payable": "Pagamento do cliente verificado; as partes são devidas.",
-    "settled": "Todas as obrigações verificadas como pagas.",
-    "disputed": "Congelado até a análise da plataforma.",
-    "cancelled": "Colocação cancelada.",
-    "fee_pending": "A contratação conta. O recrutador da vaga ainda precisa informar a data de início, o salário e a taxa faturada."
-  },
-  "evidenceKind": {
-    "client_payment": "Pagamento do cliente recebido",
-    "sourcing_payout": "Repasse ao recrutador de origem",
-    "platform_remittance": "Repasse da parte da plataforma",
-    "client_refund": "Reembolso ao cliente"
   },
   "band": {
     "strong": "Match forte",
@@ -96,9 +80,6 @@
     "none": "sem viagens",
     "occasional": "viagens ocasionais",
     "frequent": "viagens frequentes"
-  },
-  "commissionRule": {
-    "default": "Divisão padrão do Workatent"
   },
   "claimStatus": {
     "open": "Aberta",

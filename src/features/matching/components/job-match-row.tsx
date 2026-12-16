@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useFormatter, useGlobalT, useT } from "@/i18n/client";
-import { InternalBadge } from "./internal-badge";
+import { InternalBadge, OwnJobBadge } from "./internal-badge";
 import { REFERRAL_STATUS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
-import { isSubmitted } from "../triage";
 import { TriageActions, type OpportunityView } from "./opportunity-card";
-import { ScoreRing } from "./score-ring";
-import { shareFigure } from "@/features/jobs/terms-display";
+import { feeAmount } from "@/lib/money/referral-fee";
+import { MatchScore } from "./match-score";
+import { PartnerReputation } from "@/features/ratings/components/partner-reputation";
 
 /**
  * One match inside a group card. `subject="candidate"` (default) names the candidate (inside a job
@@ -32,14 +32,15 @@ export function JobMatchRow({
   const t = useT("opportunities");
   const tg = useGlobalT();
   const f = useFormatter();
-  const share = shareFigure(opp, tg, f);
-  const submitted = isSubmitted(opp);
+  const own = opp.is_internal;
+  const fee = !own && opp.referral_fee_minor !== null && opp.referral_fee_currency ? feeAmount(f, opp.referral_fee_minor, opp.referral_fee_currency) : null;
+  const submitted = opp.submitted;
   const canAct = !submitted && opp.band !== "not_eligible";
   const gaps = opp.gaps.length;
   const name = subject === "job" ? opp.job_title : opp.candidate_name;
   const sub =
     subject === "job"
-      ? [opp.job_org_name, opp.client_label, [tg(`labels.arrangement.${opp.work_arrangement}`), opp.location].filter(Boolean).join(", ")].filter(Boolean).join(" · ")
+      ? [own ? null : opp.job_org_name, opp.client_label, [tg(`labels.arrangement.${opp.work_arrangement}`), opp.location].filter(Boolean).join(", ")].filter(Boolean).join(" · ")
       : opp.candidate_headline ?? t("card.noHeadline");
 
   return (
@@ -51,7 +52,7 @@ export function JobMatchRow({
         opp.triage_state === "dismissed" && "opacity-60",
       )}
     >
-      <ScoreRing score={opp.score} className="size-11 [&_span]:text-xs" />
+      <MatchScore score={opp.score} band={opp.score_band} size="md" />
 
       <div className="min-w-0 flex-1 basis-40 sm:basis-auto">
         <div className="flex items-center gap-2">
@@ -65,19 +66,20 @@ export function JobMatchRow({
           >
             {name}
           </Link>
-          {subject === "job" && opp.internal ? <InternalBadge org={opp.job_org_name} /> : null}
+          {subject === "job" && own ? <OwnJobBadge /> : subject === "job" && opp.internal ? <InternalBadge org={opp.job_org_name} /> : null}
         </div>
         <p className="mt-0.5 flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
           <span className="truncate">{sub}</span>
+          {subject === "job" && !own && opp.job_org_id ? <PartnerReputation orgSlug={orgSlug} orgId={opp.job_org_id} orgName={opp.job_org_name} summary={opp.job_org_reputation} /> : null}
           {gaps ? <span className="shrink-0 text-warning">· {t("row.gaps", { count: gaps })}</span> : null}
         </p>
       </div>
 
-      {/* Inside a candidate card each row is a different job, so its fee share differs: show it per row. */}
-      {subject === "job" ? (
+      {/* Inside a candidate card each row is a different job, so its referral fee differs: show it per row (BR-7). */}
+      {subject === "job" && fee ? (
         <div className="hidden shrink-0 text-right sm:block">
-          {share.amount ? <p className="text-sm font-semibold tabular-nums text-success">{share.amount}</p> : <p className="text-sm font-medium">{share.text}</p>}
-          <p className="text-xs text-muted-foreground">{share.label}</p>
+          <p className="text-sm font-semibold tabular-nums text-success">{fee}</p>
+          <p className="text-xs text-muted-foreground">{t("fee.title")}</p>
         </div>
       ) : null}
 
@@ -87,8 +89,8 @@ export function JobMatchRow({
             <Link href={`/workspace/${orgSlug}/referrals/${opp.referral_id}`}>{tg(`labels.referralStatus.${opp.referral_status as keyof typeof REFERRAL_STATUS}`)}</Link>
           </Button>
         ) : null}
-        {canAct ? <TriageActions opp={opp} orgSlug={orgSlug} compact /> : null}
-        {canAct && opp.triage_state !== "dismissed" ? (
+        {canAct ? <TriageActions opp={opp} orgSlug={orgSlug} compact={!own} shortlist={own} /> : null}
+        {canAct && !own && opp.triage_state !== "dismissed" ? (
           <Button size="sm" asChild className="relative z-10 ml-1">
             <Link href={`/workspace/${orgSlug}/opportunities/${opp.match_id}`} aria-label={t("row.submitAria", { name: opp.candidate_name })}>
               {t("row.submit")}

@@ -4,19 +4,7 @@ import { normalizeSkills } from "@/features/matching/domain/skills";
 import { SENIORITY_VALUES, ARRANGEMENT_VALUES } from "@/features/candidates/schemas";
 import { parseMajorToMinor } from "@/lib/money/format";
 import { clientKey } from "@/lib/client-key";
-import {
-  FEE_BASES,
-  FLAT_FEE_CURRENCIES,
-  GUARANTEE_DAYS,
-  GUARANTEE_REMEDIES,
-  OWNERSHIP_MONTHS_MAX,
-  OWNERSHIP_MONTHS_MIN,
-  PAYMENT_TERMS_MAX_DAYS,
-  MAX_FEE_MINOR,
-  SEARCH_TYPES,
-  parseRateToBps,
-  type TermsValues,
-} from "@/lib/money/terms";
+import { MAX_REFERRAL_FEE_MINOR, REFERRAL_FEE_CURRENCIES, REFERRAL_FEE_TERMS_MAX, type ReferralFee } from "@/lib/money/referral-fee";
 
 const list = z
   .string()
@@ -35,17 +23,14 @@ const optMoney = z
     }
     return n;
   });
-const optText = z.string().trim().max(40).optional().transform((v) => v || null);
 
 /**
- * The job form, including the N2 terms card (T1–T9). The card is read only while
- * `acceptsExternalReferrals` is on; then it must be complete and the job permanent (BR-6, any status).
- * Output `terms` is in database units (bps, minor units) or null when the job isn't opened.
+ * The job form, including the referral fee block (referral-fee-pivot BR-2). The block is read only while
+ * `acceptsExternalReferrals` is on; then it must be complete and the job permanent with a real client name.
+ * Output `referralFee` is in database units (minor units) or null when the job isn't opened to partners.
  *
- * Card fields (FormData names): feeBasis, feeRate (percent, ≤ 2 decimals), minimumFee (major units, salary
- * currency, optional, % bases), flatFee (major units), flatCurrency, searchType, guaranteeDays,
- * guaranteeRemedy (omitted when 0 days), paymentTermsDays, ownershipMonths, directClientAttested ("on").
- * Whether the attestation is required depends on the stored version, so the action checks it (BR-4).
+ * Fee fields (FormData names): referralFee (major units, e.g. "5000" or "5,000.50"), referralFeeCurrency
+ * (CAD | USD | EUR | GBP | BRL), referralFeeTerms (optional free text, ≤ 500 characters).
  */
 export const jobFormSchema = z
   .object({
@@ -80,90 +65,28 @@ export const jobFormSchema = z
     shareSalary: bool,
     shareLocation: bool,
     status: z.enum(["draft", "active"]).default("draft"),
-    // N2 terms card (raw strings; validated below only when the job is opened to referrals)
-    feeBasis: optText,
-    feeRate: optText,
-    minimumFee: optText,
-    flatFee: optText,
-    flatCurrency: optText,
-    searchType: optText,
-    guaranteeDays: optText,
-    guaranteeRemedy: optText,
-    paymentTermsDays: optText,
-    ownershipMonths: optText,
-    directClientAttested: bool,
+    // Referral fee block (raw strings; validated below only when the job is opened to partners)
+    referralFee: z.string().trim().max(40).optional().transform((v) => v || null),
+    referralFeeCurrency: z.string().trim().toUpperCase().max(3).optional().transform((v) => v || null),
+    referralFeeTerms: z.string().trim().max(REFERRAL_FEE_TERMS_MAX, msg("jobs.validation.referralFeeTermsTooLong")).optional().transform((v) => v || null),
   })
   .refine((v) => v.salaryMin === null || v.salaryMax === null || v.salaryMin <= v.salaryMax, { path: ["salaryMax"], message: msg("jobs.validation.salaryRange") })
   .refine((v) => v.clientConfidential || v.clientName, { path: ["clientName"], message: msg("jobs.validation.clientRequired") })
   .transform((v, ctx) => {
-    const {
-      feeBasis, feeRate, minimumFee, flatFee, flatCurrency, searchType, guaranteeDays, guaranteeRemedy, paymentTermsDays,
-      ownershipMonths, directClientAttested, ...job
-    } = v;
-    if (!v.acceptsExternalReferrals) return { ...job, terms: null, attested: false };
+    const { referralFee, referralFeeCurrency, referralFeeTerms, ...job } = v;
+    if (!v.acceptsExternalReferrals) return { ...job, referralFee: null as ReferralFee | null };
 
     const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
     // N3 BR-1: a real client name (a client key) to open the job to partners, even with "Hide client" on.
-    // Refused before anything is saved (drafts included); the database refuses it too.
     if (clientKey(v.clientName) === null) issue("clientName", msg("jobs.validation.clientRequiredForPartners"));
     if (v.contractType !== "permanent") issue("contractType", msg("jobs.validation.permanentForReferrals"));
 
-    const basis = (FEE_BASES as readonly string[]).includes(feeBasis ?? "") ? (feeBasis as TermsValues["feeBasis"]) : null;
-    if (!basis) issue("feeBasis", msg("jobs.errors.termsIncomplete"));
+    const currency = (REFERRAL_FEE_CURRENCIES as readonly string[]).includes(referralFeeCurrency ?? "") ? referralFeeCurrency! : null;
+    if (!currency) issue("referralFeeCurrency", msg("jobs.validation.referralFeeCurrency"));
+    const feeMinor = referralFee ? parseMajorToMinor(referralFee, currency ?? "CAD") : null;
+    if (!feeMinor || feeMinor <= 0 || feeMinor > MAX_REFERRAL_FEE_MINOR) issue("referralFee", msg("jobs.validation.referralFeeRequired"));
 
-    let rateBps: number | null = null;
-    let flatFeeMinor: number | null = null;
-    let minFeeMinor: number | null = null;
-    let currency = v.salaryCurrency;
-    if (basis === "flat") {
-      currency = (flatCurrency ?? "").toUpperCase();
-      if (!(FLAT_FEE_CURRENCIES as readonly string[]).includes(currency)) issue("flatCurrency", msg("jobs.errors.termsIncomplete"));
-      flatFeeMinor = flatFee ? parseMajorToMinor(flatFee, (FLAT_FEE_CURRENCIES as readonly string[]).includes(currency) ? currency : "CAD") : null;
-      if (!flatFeeMinor || flatFeeMinor <= 0 || flatFeeMinor > MAX_FEE_MINOR) issue("flatFee", msg("jobs.validation.flatAmountRequired"));
-      // AC-3 (QA-N2-03): a minimum fee exists on % bases only; refused, not dropped.
-      if (minimumFee) issue("minimumFee", msg("jobs.errors.termsIncomplete"));
-    } else if (basis) {
-      rateBps = parseRateToBps(feeRate);
-      if (rateBps === null) issue("feeRate", msg("jobs.validation.feeRateRange"));
-      if (minimumFee) {
-        minFeeMinor = parseMajorToMinor(minimumFee, v.salaryCurrency);
-        if (!minFeeMinor || minFeeMinor <= 0 || minFeeMinor > MAX_FEE_MINOR) issue("minimumFee", msg("jobs.validation.minimumPositive"));
-      }
-    }
-
-    const st = (SEARCH_TYPES as readonly string[]).includes(searchType ?? "") ? (searchType as TermsValues["searchType"]) : null;
-    if (!st) issue("searchType", msg("jobs.errors.termsIncomplete"));
-
-    const days = Number(guaranteeDays);
-    const daysOk = guaranteeDays !== null && (GUARANTEE_DAYS as readonly number[]).includes(days);
-    if (!daysOk) issue("guaranteeDays", msg("jobs.errors.termsIncomplete"));
-    // AC-5 (QA-N2-03): no guarantee means no remedy; a posted remedy is refused, not dropped.
-    if (daysOk && days === 0 && guaranteeRemedy) issue("guaranteeRemedy", msg("jobs.errors.termsIncomplete"));
-    const remedy = days === 0 ? null : (GUARANTEE_REMEDIES as readonly string[]).includes(guaranteeRemedy ?? "") ? (guaranteeRemedy as TermsValues["guaranteeRemedy"]) : null;
-    if (daysOk && days !== 0 && !remedy) issue("guaranteeRemedy", msg("jobs.validation.remedyRequired"));
-
-    const payment = Number(paymentTermsDays);
-    if (paymentTermsDays === null || !Number.isInteger(payment) || payment < 0 || payment > PAYMENT_TERMS_MAX_DAYS) {
-      issue("paymentTermsDays", msg("jobs.validation.paymentDaysRange"));
-    }
-    const months = Number(ownershipMonths);
-    if (ownershipMonths === null || !Number.isInteger(months) || months < OWNERSHIP_MONTHS_MIN || months > OWNERSHIP_MONTHS_MAX) {
-      issue("ownershipMonths", msg("jobs.errors.termsIncomplete"));
-    }
-
-    const terms: TermsValues = {
-      feeBasis: basis ?? "pct_base",
-      rateBps,
-      flatFeeMinor,
-      minFeeMinor,
-      currency,
-      searchType: st ?? "contingent_shared",
-      guaranteeDays: days,
-      guaranteeRemedy: remedy,
-      paymentTermsDays: payment,
-      ownershipMonths: months,
-    };
-    return { ...job, terms, attested: directClientAttested };
+    return { ...job, referralFee: { feeMinor: feeMinor ?? 0, currency: currency ?? "CAD", terms: referralFeeTerms } as ReferralFee | null };
   });
 
 export type JobFormValues = z.infer<typeof jobFormSchema>;

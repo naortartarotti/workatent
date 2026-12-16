@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createHash, randomUUID } from "node:crypto";
-import { admin, anon, createCandidate, createJob, createOrg, createUser, drainQueue, issueCandidateToken, sharingConsent, sql, termsOf, type TestUser } from "./helpers";
+import { admin, anon, createCandidate, createJob, createOrg, createUser, drainQueue, issueCandidateToken, sharingConsent, sql, feeVersionOf, type TestUser } from "./helpers";
 
 /**
  * QA (step 5) for N1 duplicate and prior-presentation protection. Fills the gaps left by
@@ -26,7 +26,7 @@ async function submit(u: TestUser, orgId: string, candidateId: string, jobId: st
   const consent = opts.newConsent ? null : await sharingConsent(u, orgId, candidateId, jobId);
   const { data, error } = await u.client
     .rpc("submit_referral", {
-      p_candidate: candidateId, p_job: jobId, p_terms_version: await termsOf(jobId), p_fields: ["headline", "skills"], p_document_ids: [], p_consent: consent as string,
+      p_candidate: candidateId, p_job: jobId, p_fee_version: await feeVersionOf(jobId), p_fee_accepted: true, p_fields: ["headline", "skills"], p_document_ids: [], p_consent: consent as string,
       p_idempotency_key: randomUUID(), p_acknowledge_pending: opts.ack ?? false,
       p_new_consent: opts.newConsent ? { legal_basis: "consent", scope: "Share with partner", evidence: "Email from candidate" } : undefined,
     })
@@ -39,7 +39,7 @@ async function submit(u: TestUser, orgId: string, candidateId: string, jobId: st
 async function submitForCandidate(u: TestUser, candidateId: string, jobId: string, ack = false) {
   const { data, error } = await u.client
     .rpc("submit_referral_for_candidate", {
-      p_candidate: candidateId, p_job: jobId, p_terms_version: await termsOf(jobId), p_fields: ["headline", "skills"], p_document_ids: [],
+      p_candidate: candidateId, p_job: jobId, p_fee_version: await feeVersionOf(jobId), p_fee_accepted: true, p_fields: ["headline", "skills"], p_document_ids: [],
       p_idempotency_key: randomUUID(), p_acknowledge_pending: ack,
     })
     .single();
@@ -202,7 +202,7 @@ describe("probing defence and rate limits (BR-19, BR-22, AC-18, A-1)", () => {
     for (let i = 0; i < 32; i++) {
       const { data, error } = await prober.client
         .rpc("submit_referral", {
-          p_candidate: y, p_job: j1, p_terms_version: await termsOf(j1), p_fields: ["skills"], p_document_ids: [], p_consent: null as never, p_idempotency_key: randomUUID(),
+          p_candidate: y, p_job: j1, p_fee_version: await feeVersionOf(j1), p_fee_accepted: true, p_fields: ["skills"], p_document_ids: [], p_consent: null as never, p_idempotency_key: randomUUID(),
           p_new_consent: { legal_basis: "consent", scope: "Share", evidence: "Email from candidate" },
         })
         .single();
@@ -231,14 +231,14 @@ describe("probing defence and rate limits (BR-19, BR-22, AC-18, A-1)", () => {
     await submit(a1, orgA1.id, await cand(a1, orgA1.id, { email: shared }), j1);
     const inactive = await cand(a, orgA.id, { email: shared, status: "archived" as never });
     const res = await a.client.rpc("submit_referral", {
-      p_candidate: inactive, p_job: j1, p_terms_version: await termsOf(j1), p_fields: ["skills"], p_document_ids: [], p_consent: null as never, p_idempotency_key: randomUUID(),
+      p_candidate: inactive, p_job: j1, p_fee_version: await feeVersionOf(j1), p_fee_accepted: true, p_fields: ["skills"], p_document_ids: [], p_consent: null as never, p_idempotency_key: randomUUID(),
       p_new_consent: { legal_basis: "consent", scope: "Share", evidence: "Email from candidate" },
     });
     expect(res.error?.message).toMatch(/candidate_not_active/);
     const closed = await bJob(`Closed ${uniq()}`);
     await b.client.from("jobs").update({ status: "closed" }).eq("id", closed);
     const res2 = await a.client.rpc("submit_referral", {
-      p_candidate: await cand(a, orgA.id, { email: shared }), p_job: closed, p_terms_version: await termsOf(closed), p_fields: ["skills"], p_document_ids: [], p_consent: null as never,
+      p_candidate: await cand(a, orgA.id, { email: shared }), p_job: closed, p_fee_version: await feeVersionOf(closed), p_fee_accepted: true, p_fields: ["skills"], p_document_ids: [], p_consent: null as never,
       p_idempotency_key: randomUUID(), p_new_consent: { legal_basis: "consent", scope: "Share", evidence: "Email from candidate" },
     });
     expect(res2.error?.message).toMatch(/job_not_open_for_referrals/);
@@ -403,9 +403,9 @@ describe("advisory lock on the recorded path (BR-8, EC-3, R-4, A-8)", () => {
     const j1 = await bJob(`Par ${uniq()}`);
     const ys = await Promise.all([cand(a, orgA.id, { email: shared }), cand(a1, orgA1.id, { email: shared }), cand(c, orgC.id, { email: shared })]);
     const consents = await Promise.all([sharingConsent(a, orgA.id, ys[0], j1), sharingConsent(a1, orgA1.id, ys[1], j1), sharingConsent(c, orgC.id, ys[2], j1)]);
-    const t1 = await termsOf(j1);
+    const t1 = await feeVersionOf(j1);
     const call = (u: TestUser, y: string, k: string) =>
-      u.client.rpc("submit_referral", { p_candidate: y, p_job: j1, p_terms_version: t1, p_fields: ["skills"], p_document_ids: [], p_consent: k, p_idempotency_key: randomUUID() }).single();
+      u.client.rpc("submit_referral", { p_candidate: y, p_job: j1, p_fee_version: t1, p_fee_accepted: true, p_fields: ["skills"], p_document_ids: [], p_consent: k, p_idempotency_key: randomUUID() }).single();
     const res = await Promise.all([call(a, ys[0], consents[0]), call(a1, ys[1], consents[1]), call(c, ys[2], consents[2])]);
     expect(res.map((r) => r.error)).toEqual([null, null, null]);
     expect(res.map((r) => (r.data as Outcome).outcome).sort()).toEqual(["created", "stopped", "stopped"]);
@@ -509,7 +509,7 @@ describe("claims: remaining rules (BR-12, BR-15, PD-028, AC-24, AC-27, AC-34, AC
     const lateJob = await bJob(client);
     const y = await cand(a1, orgA1.id);
     const consent = await sharingConsent(a1, orgA1.id, y, lateJob);
-    const late = ((await a1.client.rpc("submit_referral", { p_candidate: y, p_job: lateJob, p_terms_version: await termsOf(lateJob), p_fields: ["skills"], p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID() }).single()).data as Outcome).referral_id!;
+    const late = ((await a1.client.rpc("submit_referral", { p_candidate: y, p_job: lateJob, p_fee_version: await feeVersionOf(lateJob), p_fee_accepted: true, p_fields: ["skills"], p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID() }).single()).data as Outcome).referral_id!;
     await a1.client.from("candidate_consents").update({ revoked_at: new Date().toISOString(), revoked_reason: "Candidate request" }).eq("id", consent);
     expect((await admin().from("referrals").select("sharing_revoked_at").eq("id", late).single()).data!.sharing_revoked_at).not.toBeNull();
     expect((await presentation(b, late, orgB.id)).can_claim).toBe(true);
@@ -813,7 +813,7 @@ describe("round 2 (B-1 depth, PD-032, PD-030, m-5 lookup)", () => {
   }
   const forCandidate = async (u: TestUser, candidateId: string, jobId: string, key: string = randomUUID()) =>
     u.client.rpc("submit_referral_for_candidate", {
-      p_candidate: candidateId, p_job: jobId, p_terms_version: await termsOf(jobId), p_fields: ["skills"], p_document_ids: [], p_idempotency_key: key,
+      p_candidate: candidateId, p_job: jobId, p_fee_version: await feeVersionOf(jobId), p_fee_accepted: true, p_fields: ["skills"], p_document_ids: [], p_idempotency_key: key,
     }).single() as unknown as Promise<{ data: { outcome: string; referral_id: string | null } | null; error: { message: string; code: string; details: string | null; hint: string | null } | null }>;
 
   // N9 (brief R-5, BR-9): the R2-1 invalid_token tests are retired: no RPC takes a caller-supplied

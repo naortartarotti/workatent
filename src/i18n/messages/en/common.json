@@ -82,5 +82,21 @@
     "clear": "Clear search",
     "noResultsTitle": "No results",
     "noResultsBody": "Nothing matches “{q}”. Check the spelling or try a shorter term."
+  },
+  "richText": {
+    "toolbar": "Formatting",
+    "bold": "Bold",
+    "italic": "Italic",
+    "heading2": "Heading",
+    "heading3": "Subheading",
+    "bulletList": "Bulleted list",
+    "orderedList": "Numbered list",
+    "link": "Add link",
+    "linkUrl": "Link URL",
+    "linkApply": "Apply",
+    "linkInvalid": "Enter a web address that starts with http:// or https://.",
+    "unlink": "Remove link",
+    "undo": "Undo",
+    "redo": "Redo"
   }
 }

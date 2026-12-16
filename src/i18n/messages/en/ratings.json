@@ -1,0 +1,113 @@
+{
+  "stars": {
+    "value": "{value} out of 5 stars",
+    "input": "Your rating, from 1 to 5 stars",
+    "option": { "one": "{count} star", "other": "{count} stars" },
+    "required": "Choose from 1 to 5 stars."
+  },
+  "tags": {
+    "responsive": "Responsive",
+    "clear_feedback": "Clear feedback",
+    "paid_as_agreed": "Paid as agreed",
+    "paid_late": "Paid late",
+    "not_paid": "Not paid",
+    "qualified_candidate": "Qualified candidate",
+    "candidate_well_briefed": "Candidate well briefed",
+    "good_communication": "Good communication",
+    "candidate_dropped": "Candidate dropped out"
+  },
+  "direction": {
+    "to_hiring": "As the hiring side",
+    "to_sourcing": "As the sourcing side"
+  },
+  "panel": {
+    "title": "Rate this partner",
+    "titleNamed": "Rate {partner}",
+    "description": "Your partner sees your rating once they rate you too, or 14 days after the first rating. Ratings never show your name.",
+    "starsLabel": "Stars",
+    "tagsLabel": "What stood out (optional)",
+    "paymentHint": "Pick one payment tag at most.",
+    "commentLabel": "Comment (optional)",
+    "commentHint": "Shown on their reputation as \"A partner\". Keep it about the work.",
+    "submit": "Submit rating",
+    "save": "Save changes",
+    "submitting": "Saving…",
+    "cancel": "Cancel",
+    "edit": "Edit",
+    "finalNote": "Ratings on this referral are final once submitted."
+  },
+  "own": {
+    "title": "Your rating",
+    "editableUntil": "You can edit it until {date}, so you can reflect payment.",
+    "final": "This rating is final."
+  },
+  "counterpart": {
+    "title": "Their rating of you",
+    "none": "They haven't rated you yet.",
+    "hidden": "Rated, hidden until you rate or {date}",
+    "commentHidden": "Comment hidden by moderation."
+  },
+  "badge": {
+    "new": "New to the network",
+    "label": "Rated {avg} out of 5 from {count} ratings",
+    "count": "({count})"
+  },
+  "reputation": {
+    "open": "See reputation",
+    "openNamed": "See {org}'s reputation",
+    "title": "{org}'s reputation",
+    "description": "Built from ratings by partners who worked with them. Ratings show only after both sides rate, or after 14 days.",
+    "ratingsCount": { "zero": "No ratings yet", "one": "{count} rating", "other": "{count} ratings" },
+    "averageFromThree": "The average shows once there are 3 ratings.",
+    "tagsTitle": "What partners mention",
+    "noTags": "No tags yet.",
+    "signalsTitle": "Activity",
+    "paidAsAgreed": "Paid as agreed",
+    "paidAsAgreedValue": "{rate} of {count} payment ratings",
+    "firstResponse": "Median first response",
+    "businessDays": { "zero": "Same business day", "one": "{count} business day", "other": "{count} business days" },
+    "answered": "Referrals answered",
+    "answeredValue": "{rate} of {count} received",
+    "signalsWindow": "Response figures cover the last 12 months.",
+    "hires": "Hires",
+    "hiresValue": "{hiring} as hiring side · {sourcing} as sourcing side",
+    "noData": "Not enough data yet",
+    "reviewsTitle": "Comments",
+    "reviewsEmpty": "No comments yet.",
+    "partner": "A partner",
+    "loadMore": "Show more",
+    "loading": "Loading reputation…",
+    "error": "We couldn't load this reputation. Try again.",
+    "retry": "Try again"
+  },
+  "admin": {
+    "title": "Rating comments",
+    "description": "Comments partners left on each other. Hide a comment that breaks the rules. The stars still count.",
+    "filterLabel": "Show",
+    "filter": { "visible": "Visible comments", "all": "All comments" },
+    "empty": "No comments to review.",
+    "emptyHint": "Comments appear here once partners rate each other.",
+    "fromTo": "{rater} rated {ratee}",
+    "hiddenOn": "Hidden on {date}",
+    "hiddenReason": "Reason: {reason}",
+    "openReferral": "Open referral",
+    "hide": "Hide comment",
+    "hideTitle": "Hide this comment?",
+    "hideDescription": "The comment disappears from {org}'s reputation and from the rated partner's view. The stars still count. This is logged.",
+    "reason": "Reason",
+    "reasonHint": "Shown in the audit log. 3 to 500 characters.",
+    "reasonRequired": "Enter a reason of at least 3 characters.",
+    "hiding": "Hiding…"
+  },
+  "errors": {
+    "not_rateable": "This referral can't be rated. Only referrals that were accepted and then closed can be rated.",
+    "rating_final": "This rating is final and can't be changed.",
+    "invalid_rating": "Choose from 1 to 5 stars and keep the comment under 500 characters.",
+    "invalid_rating_tags": "One of these tags doesn't fit this rating. Pick one payment tag at most."
+  },
+  "messages": {
+    "saved": "Rating saved",
+    "updated": "Rating updated",
+    "commentHidden": "Comment hidden"
+  }
+}

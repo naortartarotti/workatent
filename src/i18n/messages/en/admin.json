@@ -3,34 +3,14 @@
   "backToWorkspace": "Back to my dashboard",
   "kpi": {
     "organizations": "Organizations",
-    "placements": "Placements",
+    "placements": "Hires",
     "users": "Users",
     "newThisMonth": "+{count} in the last 30 days",
     "attention": "Needs attention",
-    "attentionHint": "Evidence and disputes",
+    "attentionHint": "Open disputes",
     "activeJobs": "Active jobs",
     "activeCandidates": "Candidates open to matching",
     "referrals": "Referrals"
-  },
-  "evidence": {
-    "title": "Payment evidence queue",
-    "empty": "Nothing awaiting verification.",
-    "ref": "ref {reference}",
-    "fees": "fees {amount}",
-    "ownRecord": "You recorded this; another platform admin must verify it.",
-    "description": "Payments recorded by organizations, each verified by a second admin.",
-    "emptyHint": "New evidence shows up here as soon as it's recorded.",
-    "placement": "Placement",
-    "history": "Recently reviewed",
-    "noHistory": "Nothing reviewed yet.",
-    "kind": "Type",
-    "organization": "Recorded by",
-    "amount": "Amount",
-    "reviewed": "Reviewed",
-    "status": {
-      "verified": "Verified",
-      "rejected": "Rejected"
-    }
   },
   "disputes": {
     "title": "Disputes",
@@ -78,29 +58,6 @@
         "other": "{count} open items"
       }
     }
-  },
-  "revenue": {
-    "title": "Platform revenue (verified ledger)",
-    "empty": "No verified revenue yet.",
-    "line": "{earned} earned · {outstanding} awaiting remittance"
-  },
-  "rules": {
-    "title": "Fee rules",
-    "sourcing": "Sourcing recruiter %",
-    "jobOwner": "Hiring recruiter %",
-    "platform": "Platform %",
-    "publish": "Publish new version",
-    "description": "Default split for new agreements. Each change publishes a new version.",
-    "currentTitle": "Current split · v{version}",
-    "none": "No default rule yet",
-    "snapshotNote": "Accepted referrals keep the split that was in force when they were accepted.",
-    "publishTitle": "Publish a new version",
-    "history": "Version history",
-    "version": "Version",
-    "split": "Sourcing / Hiring / Platform",
-    "effective": "In force",
-    "retired": "Retired",
-    "inForce": "Current"
   },
   "orgs": {
     "title": "Organizations",
@@ -167,7 +124,7 @@
     "suspended": "Organization suspended.",
     "reinstated": "Organization reinstated.",
     "disputeClosed": "Dispute closed.",
-    "rulePublished": "New rule version published. Existing agreements keep the split they were created with.",
+    "rulePublished": "New rule version published.",
     "claimUpheld": "Objection upheld. Both organizations were notified.",
     "claimRejected": "Objection rejected. The referral is back in review, and both organizations were notified."
   },
@@ -178,22 +135,18 @@
     "overview": "Overview",
     "organizations": "Organizations",
     "users": "Users",
-    "finance": "Finance",
     "cases": "Cases",
-    "rules": "Fee rules",
     "compliance": "Compliance",
     "audit": "Audit log",
     "pending": "pending",
-    "referralTerms": "Referral terms",
-    "networkRules": "Network Rules"
+    "networkRules": "Network Rules",
+    "ratings": "Rating comments"
   },
   "cases": {
     "title": "Cases",
     "tabsLabel": "Case queues",
     "tabs": {
-      "evidence": "Payment evidence",
-      "disputes": "Disputes",
-      "hireReports": "Hire reports"
+      "disputes": "Disputes"
     }
   },
   "overview": {
@@ -203,9 +156,7 @@
     "pending": "Pending",
     "clear": "All clear",
     "queues": {
-      "evidence": "Evidence to verify",
-      "disputes": "Open disputes",
-      "hireReports": "Hire reports"
+      "disputes": "Open disputes"
     },
     "marketplace": "Marketplace",
     "privacyNote": "Counts only. Candidate details stay with their organization.",
@@ -418,11 +369,7 @@
       "other": "{count} rejected objections in 90 days"
     },
     "empty": "No organizations flagged.",
-    "note": "Flags are signals for review. Nothing happens automatically.",
-    "rejectedHireReports": {
-      "one": "{count} rejected hire report in 90 days",
-      "other": "{count} rejected hire reports in 90 days"
-    }
+    "note": "Flags are signals for review. Nothing happens automatically."
   },
   "duplicateMetrics": {
     "title": "Duplicate protection (last 30 days)",
@@ -438,168 +385,17 @@
     "resolvedOnTime": "Resolved within 5 business days",
     "rejectedShare": "Objections rejected"
   },
-  "referralTerms": {
-    "title": "Referral terms",
-    "description": "Find a referral to see or amend its terms.",
-    "lookupLabel": "Referral link or ID",
-    "lookupHint": "Paste the referral link from the organizations' written request.",
-    "find": "Find referral",
-    "finding": "Finding…",
-    "notFound": "No referral matches this link or ID. Check it and try again.",
-    "meta": {
-      "job": "Job",
-      "hiringOrg": "Hiring organization",
-      "sourcingOrg": "Sourcing organization",
-      "status": "Status",
-      "delivered": "Delivered",
-      "placement": "Placement",
-      "viewPlacement": "Open placement",
-      "noPlacement": "No placement",
-      "client": "Client",
-      "candidate": "Candidate"
-    },
-    "effective": "Effective terms",
-    "history": "History",
-    "historyOriginal": "Original: job terms version {version} · {date}",
-    "historyAmendment": "Amendment · {date} · {admin}",
-    "historyReason": "Reason: {reason}",
-    "historyRequests": "Written requests: hiring organization “{hiring}” · sourcing organization “{sourcing}”",
-    "amendTitle": "Record an amendment",
-    "amendDescription": "Only when both organizations asked in writing, before a hire is recorded. The original terms stay visible to both.",
-    "attestationCarried": "The hiring organization's direct-client statement carries over from the original terms.",
-    "splitLocked": "The split can't be amended.",
-    "windowLocked": "This referral was delivered on {date}. The ownership window can't change after delivery.",
-    "reason": "Reason",
-    "reasonHint": "Only platform admins see this. 10 to 1,000 characters. Don't include candidate names or contact details.",
-    "requestHiring": "Hiring organization's written request",
-    "requestSourcing": "Sourcing organization's written request",
-    "requestHint": "Where to find it, e.g. email of Nov 14 from the organization admin. 3 to 200 characters.",
-    "bothAsked": "Both organizations asked for this change in writing.",
-    "validation": {
-      "reasonLength": "Enter a reason of 10 to 1,000 characters",
-      "requestLength": "Enter a reference of 3 to 200 characters",
-      "bothAskedRequired": "Confirm both organizations asked in writing"
-    },
-    "amendSubmit": "Record amendment",
-    "amendConfirmTitle": "Record this terms amendment?",
-    "amendConfirmDescription": "Both organizations are notified, and the original terms stay visible. You can't undo this, but you can record another amendment before a hire is recorded.",
-    "changeLine": "{field}: {from} → {to}",
-    "recording": "Recording…",
-    "messages": {
-      "recorded": "Amendment recorded. Both organizations were notified."
-    },
-    "blockedHired": "A hire was recorded on {date}. Terms can't be amended after a hire. Fee differences are handled with the invoiced fee and its reason, or in a placement dispute.",
-    "blockedLegacy": "This referral was sent before the terms card. There are no recorded terms to amend.",
-    "notDelivered": "Not delivered"
-  },
   "termsMetrics": {
-    "title": "Terms for partners",
-    "completeTerms": "Partner-visible jobs with complete terms",
-    "hiddenJobs": "Referral-open jobs hidden for missing terms"
+    "title": "Referral fees",
+    "completeTerms": "Partner-visible jobs with a referral fee",
+    "hiddenJobs": "Referral-open jobs hidden for a missing fee"
   },
   "hireRecord": {
-    "noteSaved": "Note saved.",
-    "title": "Hire record",
-    "kind": {
-      "placement": "Placement",
-      "noSplit": "Recorded without a split"
-    },
-    "recordedOn": "Recorded on {date}",
-    "acceptance": "Offer accepted: {date}",
-    "acceptanceUnknown": "Offer accepted: unknown",
-    "start": "Start date: {date}",
-    "role": "Role: {role}",
-    "late": "Late record",
-    "note": "Admin note",
-    "noteHint": "Only platform admins see this. For example: “Hired by a related organization of {org} (shared member).”",
-    "saveNote": "Save note"
+    "noteSaved": "Note saved."
   },
   "hireReports": {
     "noticeSentLine": "Rule 6.4 notice sent on {date}.",
-    "title": "Hire reports",
-    "description": "Contested hire reports, authorization checks and overdue duties.",
-    "sections": {
-      "decide": "To decide",
-      "waiting": "Waiting on a party",
-      "tasks": "Tasks",
-      "closed": "Recently closed"
-    },
-    "empty": {
-      "decide": "Nothing to decide.",
-      "waiting": "Nothing waiting.",
-      "tasks": "No tasks.",
-      "all": "No hire reports, checks or tasks right now."
-    },
-    "type": {
-      "contested": "Contested",
-      "unanswered": "Unanswered: notice not delivered"
-    },
-    "overdue": "Overdue",
-    "decideBy": "Decide by",
-    "clientKeyCommit": "Normalized client key (at submission): {key}",
-    "clientKeyDelivery": "Normalized client key (at delivery): {key}",
-    "jobClientToday": "Client name on the job today: {client}",
-    "windowEnd": "Ownership window ends {date}",
-    "tailEnd": "Re-engagement tail ends {date}",
-    "coverage": {
-      "title": "Coverage test (you apply it)",
-      "one": "The referral was in progress when the offer was made.",
-      "two": "The offer was accepted inside the window (start date if the acceptance date is unknown).",
-      "three": "The selection process started inside the window, and the offer was accepted within 3 months after it ended.",
-      "never": "Never a defence inside the protection: “we found them ourselves”, “they applied directly”, “through another agency”, “a different role”, “the referral was declined or withdrawn”."
-    },
-    "noDeliveryRecords": "No email delivery records (emails start with N7).",
-    "candidateContacted": "Candidate contacted (times)",
-    "candidateContactedHint": "At most one contact is expected.",
-    "clientConfirmation": {
-      "label": "Client's written confirmation",
-      "not_requested": "Not requested",
-      "requested": "Requested",
-      "provided": "Provided",
-      "refused": "Refused"
-    },
-    "clientConfirmationHint": "A refusal counts against {org} (Network Rules 7.2).",
-    "saveNotes": "Save notes",
-    "uphold": "Uphold report",
-    "upholdTitle": "Uphold this hire report?",
-    "upholdBodyPlacement": "The hire counts on this referral. A placement is created with fee details pending from {org}, due in 10 business days. Both organizations are notified.",
-    "upholdBodyNoSplit": "The hire counts, but this referral has no confirmed agreement, so it's recorded without a split. Both organizations are notified.",
-    "reject": "Reject report",
-    "rejectTitle": "Reject this hire report?",
-    "finding": {
-      "label": "Finding",
-      "not_hired": "Not hired",
-      "outside_window": "Outside the protection",
-      "different_person": "Different person",
-      "not_this_client": "Not this client"
-    },
-    "findingHint": "For “Not this client”, the sourcing side sees only “Not this client”, not your resolution.",
-    "resolution": "Written resolution",
-    "resolutionHint": "Both organizations read it. Don't name the client.",
-    "noticeSent": "Record notice sent",
-    "task": {
-      "feeOverdue": "Rule 6.4 notice due: fee details overdue since {date}",
-      "late": "Late hire record: recorded {date}, start {start}"
-    },
     "detail": {
-      "facts": "Referral facts",
-      "answer": "Answer from {org}",
-      "noAnswer": "No answer.",
-      "rebuttal": "Rebuttal from {org}",
-      "signals": "Signals",
-      "deliveryRecords": "Email delivery records",
-      "adminFields": "Admin follow-up",
-      "note": "Admin note",
-      "delivered": "Delivered {date}",
-      "legacy": "Terms not recorded (sent before the terms card): {value}",
-      "history": "Status history",
-      "emailChanged": "Candidate email changed on {date}.",
-      "notesSaved": "Notes saved.",
-      "decided": "Decision saved. Both organizations were notified.",
-      "sentOn": "Sent on",
-      "noticeSaved": "Notice recorded.",
-      "chooseFinding": "Choose a finding",
-      "openReport": "Open hire report",
       "filed": "Filed {date}"
     }
   },
@@ -933,32 +729,28 @@
       "cannotIncrease": "A review can't increase the sanction. To go higher, send a new notice."
     }
   },
-  "authCheck": {
-    "open": "Open authorization check",
-    "requestedBy": {
-      "label": "Requested by",
-      "submitter": "Stopped submitter (via support)",
-      "candidate": "Candidate",
-      "hiring_side": "Hiring side, in a dispute"
+  "referral": {
+    "title": "Referral",
+    "unavailable": "This referral's details can't be shown here right now.",
+    "notDelivered": "Not delivered",
+    "meta": {
+      "job": "Job",
+      "hiringOrg": "Hiring organization",
+      "sourcingOrg": "Sourcing organization",
+      "status": "Status",
+      "delivered": "Delivered",
+      "client": "Client",
+      "candidate": "Candidate"
+    }
+  },
+  "referralTerms": {
+    "validation": {
+      "reasonLength": "Enter a reason of 10 to 1,000 characters",
+      "requestLength": "Enter a reference of 3 to 200 characters",
+      "bothAskedRequired": "Confirm both organizations asked in writing"
     },
-    "challengerEvidence": "The challenger brought evidence",
-    "recentChange": "Recent-change note: {value}",
-    "valid": "Mark valid",
-    "invalid": "Mark invalid",
-    "invalidTitle": "Void this referral?",
-    "invalidBody": "The referral stops counting and loses first position. No fee is owed on it. The consent is marked disputed, and the case is flagged for breach review. A pending hire report closes. You can't undo this.",
-    "noEvidence": "No evidence by the deadline.",
-    "candidateContacted": "I contacted the candidate through contact details the sourcing recruiter didn't provide",
-    "opened": "Authorization check opened.",
-    "decided": "Authorization check closed.",
-    "none": "No authorization check",
-    "evidenceDue": "Evidence due",
-    "evidenceDueAt": "Evidence due {when} ET",
-    "chooseRequester": "Choose who asked for the check",
-    "status": {
-      "open": "Open",
-      "valid": "Valid",
-      "invalid": "Invalid: referral void"
+    "messages": {
+      "recorded": "Amendment recorded. Both organizations were notified."
     }
   }
 }

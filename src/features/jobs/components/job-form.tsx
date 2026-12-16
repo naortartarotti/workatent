@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { ChevronDown, CircleAlert, EyeOff, Sparkles } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { RichTextEditor } from "@/components/shared/rich-text-editor";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ import type { ActionResult } from "@/lib/actions/result";
 import { ARRANGEMENT, CONTRACT, SENIORITY } from "@/lib/labels";
 import { useGlobalT, useT } from "@/i18n/client";
 import { TagInput } from "@/features/organizations/components/tag-input";
-import { TermsFields, type TermsFormContext } from "./terms-fields";
+import { ReferralFeeFields, type ReferralFeeFormContext } from "./referral-fee-fields";
 import { Alert } from "@/components/ui/alert";
 
 export type JobDefaults = Partial<{
@@ -80,8 +80,8 @@ export function JobForm({
   autoFilled?: readonly string[];
   /** When set, the form's buttons render here (e.g. the page header) instead of below the form. */
   actionsTarget?: HTMLElement | null;
-  /** N2 terms card context: current version (if any), referral count and the default split. */
-  terms: TermsFormContext;
+  /** referral-fee-pivot BR-2: the "Referral fee" block's starting values and referral count. */
+  terms: ReferralFeeFormContext;
   /** N10 (S20-b): why an open job is hidden from partners at org level, or that this member must accept first. */
   network?: JobNetworkState;
   /** New job: the organization's country, used when no country was imported. */
@@ -108,14 +108,14 @@ export function JobForm({
   const [salaryCurrency, setSalaryCurrency] = useState(d.salaryCurrency ?? "CAD");
   const [contractType, setContractType] = useState(d.contractType ?? "permanent");
   // BR-10: on for a new job; an existing job keeps its value (PD-047), except that opening a job that
-  // was never open and has no terms version switches it on (it can be switched off before saving).
+  // was never open and has no referral fee switches it on (it can be switched off before saving).
   const [shareSalary, setShareSalary] = useState(d.shareSalary ?? isNew);
   const [shareDescription, setShareDescription] = useState(d.shareDescription ?? true);
   const [shareLocation, setShareLocation] = useState(d.shareLocation ?? true);
   const [initiallyOpen] = useState(d.acceptsExternalReferrals ?? true);
   const toggleExternal = (on: boolean) => {
     setExternal(on);
-    if (on && !initiallyOpen && !terms.current) setShareSalary(true);
+    if (on && !initiallyOpen && !terms.defaults) setShareSalary(true);
   };
   const notPermanent = external && contractType !== "permanent";
   const formRef = useRef<HTMLFormElement>(null);
@@ -206,14 +206,14 @@ export function JobForm({
           </Label>
         </div>
         <FormField badge={auto("description")} id="description" label={t("form.description")} hint={t("form.descriptionHint")}>
-          <Textarea id="description" name="description" rows={8} defaultValue={d.description} />
+          <RichTextEditor id="description" name="description" defaultValue={d.description ?? ""} aria-label={t("form.description")} aria-describedby="description-hint" maxLength={20000} />
         </FormField>
       </Panel>
 
       <Panel className="grid gap-5 p-6">
         <h2 className="text-base font-semibold">{t("form.requirements")}</h2>
         <FormField badge={auto("requiredSkills")} id="requiredSkills" label={t("form.requiredSkills")} error={fe?.requiredSkills} hint={t("form.requiredSkillsHint")}>
-          <TagInput id="requiredSkills" value={required} onChange={setRequired} placeholder={t("form.tagPlaceholder")} max={40} tone="blue" describedBy="requiredSkills-hint" />
+          <TagInput id="requiredSkills" value={required} onChange={setRequired} placeholder={t("form.tagPlaceholder")} max={40} describedBy="requiredSkills-hint" />
           <input type="hidden" name="requiredSkills" value={required.join(", ")} />
         </FormField>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -262,7 +262,7 @@ export function JobForm({
                 <input type="hidden" name="preferredSkills" value={preferred.join(", ")} />
               </FormField>
               <FormField badge={auto("languages")} id="languages" label={t("form.languages")} error={fe?.languages} hint={t("form.languagesHint")}>
-                <TagInput id="languages" value={languages} onChange={setLanguages} placeholder={t("form.tagPlaceholder")} suggestions={LANGUAGE_SUGGESTIONS} max={40} tone="green" describedBy="languages-hint" />
+                <TagInput id="languages" value={languages} onChange={setLanguages} placeholder={t("form.tagPlaceholder")} suggestions={LANGUAGE_SUGGESTIONS} max={40} describedBy="languages-hint" />
                 <input type="hidden" name="languages" value={languages.join(", ")} />
               </FormField>
               <FormField badge={auto("minYearsExperience")} id="minYearsExperience" label={t("form.minYears")} error={fe?.minYearsExperience}>
@@ -322,7 +322,7 @@ export function JobForm({
         ) : null}
         {notPermanent ? (
           <Alert id="permanent-only" tone="warning" icon={CircleAlert} className="px-3 py-2.5">
-            <span className="text-pretty">{t("form.terms.permanentOnly")}</span>
+            <span className="text-pretty">{t("form.permanentOnly")}</span>
           </Alert>
         ) : null}
         {external ? (
@@ -336,6 +336,9 @@ export function JobForm({
               <Label className="flex min-h-11 items-center gap-2 font-normal sm:min-h-0">
                 <Checkbox name="shareLocation" checked={shareLocation} onCheckedChange={(v) => setShareLocation(v === true)} /> {t("form.shareLocation")}
               </Label>
+              <Label className="flex min-h-11 items-center gap-2 font-normal sm:min-h-0">
+                <Checkbox name="shareSalary" checked={shareSalary} onCheckedChange={(v) => setShareSalary(v === true)} /> {t("form.shareSalaryBand")}
+              </Label>
             </div>
           </fieldset>
         ) : (
@@ -348,18 +351,8 @@ export function JobForm({
         )}
       </Panel>
 
-      {/* N2: the card renders (and posts) only while the job is open to partners (spec 2.1). */}
-      {external ? (
-        <TermsFields
-          ctx={terms}
-          salaryMin={salaryMin}
-          salaryMax={salaryMax}
-          salaryCurrency={salaryCurrency}
-          shareSalary={shareSalary}
-          onShareSalaryChange={setShareSalary}
-          errors={fe}
-        />
-      ) : null}
+      {/* BR-2: the referral fee block renders (and posts) only while the job is open to partners. */}
+      {external ? <ReferralFeeFields ctx={terms} errors={fe} fallbackCurrency={salaryCurrency} /> : null}
 
       <FormMessage state={state && !state.ok && state.code === "rules_acceptance_required" && network ? { ...state, error: t("form.errors.userMustAccept", { label: network.userMustAcceptLabel ?? "" }) } : state} />
       {actionsTarget === undefined ? <div className="flex flex-wrap justify-end gap-2">{buttons}</div> : actionsTarget ? createPortal(buttons, actionsTarget) : null}

@@ -4,13 +4,9 @@ import { getAdminQueuesOnce } from "@/features/admin/queries";
 import { getT } from "@/i18n/server";
 import { cn } from "@/lib/utils";
 
-export type CasesTab = "evidence" | "disputes" | "hireReports";
+export type CasesTab = "disputes";
 
-const TABS: { key: CasesTab; href: string }[] = [
-  { key: "evidence", href: "/admin/evidence" },
-  { key: "disputes", href: "/admin/disputes" },
-  { key: "hireReports", href: "/admin/hire-reports" },
-];
+const TABS: { key: CasesTab; href: string }[] = [{ key: "disputes", href: "/admin/disputes" }];
 
 /**
  * One "Cases" header above the three placement-money queues (evidence, disputes, hire reports). Each tab
@@ -19,7 +15,7 @@ const TABS: { key: CasesTab; href: string }[] = [
  */
 export async function CasesHeader({ active }: { active: CasesTab }) {
   const [t, queues] = await Promise.all([getT("admin"), getAdminQueuesOnce()]);
-  const counts: Partial<Record<CasesTab, number>> = { evidence: queues.evidence, disputes: queues.disputes };
+  const counts: Partial<Record<CasesTab, number>> = { disputes: queues.disputes };
   return (
     <>
       <PageHeader title={t("cases.title")} description={t(`${active}.description`)} />

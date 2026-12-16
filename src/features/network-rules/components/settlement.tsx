@@ -2,7 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowLeftRight, ChevronRight, HandCoins, OctagonPause, Scale, ShieldCheck } from "lucide-react";
+import { ArrowLeftRight, ChevronRight, OctagonPause, Scale, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/shared/card";
 import { useT } from "@/i18n/client";
@@ -34,10 +34,9 @@ export function SettlementCanDo({ orgSlug, isOrgAdmin, counts, headingLevel = "h
   const ts = useT("settings");
   const base = `/workspace/${orgSlug}`;
   const H = headingLevel;
-  const line = (n: number | undefined, key: "referrals" | "placements" | "disputes") => (counts ? (n ? t(`settlement.${key}`, { count: n }) : t("settlement.nothingLeft")) : null);
+  const line = (n: number | undefined, key: "referrals" | "disputes") => (counts ? (n ? t(`settlement.${key}`, { count: n }) : t("settlement.nothingLeft")) : null);
   const items = [
     { href: `${base}/referrals`, icon: ArrowLeftRight, label: line(counts?.referrals_in_progress, "referrals") ?? countless(t("settlement.referrals", { count: 2 })) },
-    { href: `${base}/commissions`, icon: HandCoins, label: line(counts?.commissions_open, "placements") ?? countless(t("settlement.placements", { count: 2 })) },
     { href: `${base}/referrals`, icon: Scale, label: line(counts?.disputes_to_answer, "disputes") ?? countless(t("settlement.disputes", { count: 2 })) },
     ...(isOrgAdmin ? [{ href: `${base}/settings/standing`, icon: ShieldCheck, label: ts("nav.standing") }] : []),
   ];

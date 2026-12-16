@@ -35,23 +35,21 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Panel } from "@/components/shared/card";
+import { ConfirmCheckbox } from "@/components/shared/confirm-checkbox";
 import { FormField } from "@/components/shared/form-field";
 import { FormMessage } from "@/components/shared/form-message";
 import { SubmitButton } from "@/components/shared/submit-button";
-import { NativeSelect } from "@/components/shared/native-select";
 import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { SkillChips } from "@/components/shared/skill-chips";
 import { StatusPill, type Tone } from "@/components/shared/status-pill";
-import { ScoreRing } from "@/features/matching/components/score-ring";
-import { LEGAL_BASIS } from "@/lib/labels";
+import { MatchScore } from "@/features/matching/components/match-score";
+import type { ScoreBand } from "@/features/matching/domain/engine";
 import { cn } from "@/lib/utils";
 import { useFormatter, useGlobalT, useT } from "@/i18n/client";
 import { DEFAULT_DISCLOSURE, DISCLOSURE_FIELDS, DISCLOSURE_GROUPS, type DisclosureKey } from "../disclosure";
 import { submitReferral, type SubmitOutcome } from "../actions";
 import type { ActionResult } from "@/lib/actions/result";
-import type { PartnerTerms } from "@/features/matching/queries";
-import { NetworkRules, TermsSummary } from "@/features/jobs/components/terms-summary";
-import { feeShort, splitFromPartner, termsFromPartner } from "@/features/jobs/terms-display";
+import type { PartnerFee } from "@/features/matching/queries";
 
 /** The sourcing recruiter's own view of the candidate, pre-formatted on the server. */
 export type ComposerCandidate = {
@@ -83,6 +81,7 @@ export type ComposerJob = {
   facts: { icon: "location" | "arrangement" | "contract" | "salary" | "seniority"; label: string }[];
   requiredSkills: string[];
   score: number;
+  scoreBand: ScoreBand;
   band: { label: string; tone: Tone };
   reasons: string[];
   gaps: string[];
@@ -137,9 +136,8 @@ export function SubmitReferralForm({
   jobTitle,
   candidate: c,
   job,
-  consents,
   documents,
-  terms: initialTerms,
+  fee: initialFee,
   blocked,
   codeMessages,
 }: {
@@ -149,10 +147,9 @@ export function SubmitReferralForm({
   jobTitle: string;
   candidate: ComposerCandidate;
   job: ComposerJob;
-  consents: { id: string; evidence: string; obtained_at: string; expires_at: string | null }[];
   documents: { id: string; name: string; ready: boolean }[];
-  /** N2 (BR-8): the job's current terms card, from get_opportunities. Its version id is posted (BR-12). */
-  terms: PartnerTerms;
+  /** referral-fee-pivot BR-3: the job's current referral fee, from get_opportunities. Its version is posted. */
+  fee: PartnerFee;
   /** N10 (BR-9 b, S20-d): replaces the submit panel when this member must accept the rules first. */
   blocked?: ReactNode;
   /** N10 server codes with context copy (partner_activity_restricted, rules_acceptance_required, spec §5.16). */
@@ -182,10 +179,7 @@ export function SubmitReferralForm({
     return dispatch(fd);
   };
   const [allReasons, setAllReasons] = useState(false);
-  const [basis, setBasis] = useState<keyof typeof LEGAL_BASIS>("consent");
-  const [basisOpen, setBasisOpen] = useState(false);
   const [docs, setDocs] = useState<string[]>([]);
-  const [consentId, setConsentId] = useState(consents[0]?.id ?? "new");
   // Default: the candidate confirms by email (needs an address); the recorded path stays available.
   const [authMethod, setAuthMethod] = useState<"candidate_email" | "recorded">(c.email ? "candidate_email" : "recorded");
   const [preview, setPreview] = useState(false);
@@ -200,20 +194,19 @@ export function SubmitReferralForm({
   // No email, phone or LinkedIn on file: known before submitting (S1-b). The server re-checks.
   const noIdentifier = !c.email && !c.phone && !c.hasLinkedin;
   const identifierAlert = noIdentifier || outcome?.outcome === "identifier_required";
-  // N2 `terms_changed` (S5-e): nothing was sent. Re-render the card at the new version with Changed
-  // badges against the one the form showed, keep every field, reset N1's acknowledgement tick and post
-  // the new version id next time (the payload carries the current card, backend.md §4.2).
-  const [card, setCard] = useState<{ terms: PartnerTerms; previous: PartnerTerms | null }>({ terms: initialTerms, previous: null });
+  // BR-3 `fee_changed`: nothing was sent. Show the new fee, keep every field, reset the acknowledgement
+  // tick and post the new version next time.
+  const [fee, setFee] = useState<PartnerFee>(initialFee);
   const [seenState, setSeenState] = useState(state);
   if (state !== seenState) {
     setSeenState(state);
-    if (state?.ok && state.data?.outcome === "terms_changed") {
-      const next = state.data.terms;
-      setCard((c) => (c.terms.terms_version_id === next.terms_version_id ? c : { terms: next, previous: c.terms }));
+    if (state?.ok && state.data?.outcome === "fee_changed") {
+      const next = state.data.fee;
+      setFee((cur) => (cur.version === next.version ? cur : next));
       setAcknowledged(false);
     }
   }
-  const termsChanged = outcome?.outcome === "terms_changed";
+  const feeChanged = outcome?.outcome === "fee_changed";
   const resultRef = useRef<HTMLDivElement>(null);
   const submitRef = useRef<HTMLButtonElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -258,7 +251,7 @@ export function SubmitReferralForm({
     <ActionForm ref={formRef} action={action} className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
       <input type="hidden" name="matchId" value={matchId} />
       <input type="hidden" name="idempotencyKey" value={idempotencyKey} />
-      <input type="hidden" name="termsVersionId" value={card.terms.terms_version_id} />
+      <input type="hidden" name="feeVersion" value={fee.version ?? ""} />
       {[...selected].map((k) => <input key={k} type="hidden" name="fields" value={k} />)}
 
       {/* ------------------------------------------------------------------ Candidate profile */}
@@ -466,7 +459,7 @@ export function SubmitReferralForm({
 
           <div className="mt-5 border-t border-border/60 pt-5">
             <div className="flex items-center gap-3">
-              <ScoreRing score={job.score} className="size-12" />
+              <MatchScore score={job.score} band={job.scoreBand} size="lg" />
               <div className="grid justify-items-start gap-1">
                 <p className="text-sm font-semibold">{t("composer.match")}</p>
                 <StatusPill tone={job.band.tone} label={job.band.label} />
@@ -490,7 +483,7 @@ export function SubmitReferralForm({
           </div>
         </Panel>
 
-        <PartnerTermsPanel terms={card.terms} previous={card.previous} partner={recipient} />
+        <ReferralFeePanel fee={fee} partner={recipient} />
 
         <Panel className="grid gap-5 p-6">
           <h2 className="text-lg font-semibold tracking-tight">{t("composer.submitTitle", { partner: recipient })}</h2>
@@ -537,54 +530,9 @@ export function SubmitReferralForm({
               />
             </div>
             {authMethod === "recorded" ? (
-              <>
-                {consents.length ? (
-                  <FormField id="consentId" label={t("form.authorization")}>
-                    <NativeSelect id="consentId" name="consentId" value={consentId} onChange={(e) => setConsentId(e.target.value)}>
-                      {consents.map((x) => <option key={x.id} value={x.id}>{t("form.recorded", { date: fmt.date(x.obtained_at), evidence: x.evidence.slice(0, 60) })}</option>)}
-                      <option value="new">{t("form.newAuthorization")}</option>
-                    </NativeSelect>
-                  </FormField>
-                ) : <input type="hidden" name="consentId" value="new" />}
-                {consentId === "new" ? (
-                  <>
-                    {basisOpen ? (
-                      <FormField id="newConsentBasis" label={t("form.legalBasis")} hint={t("form.legalBasisHint")}>
-                        <NativeSelect id="newConsentBasis" name="newConsentBasis" value={basis} onChange={(e) => setBasis(e.target.value as keyof typeof LEGAL_BASIS)}>
-                          {(Object.keys(LEGAL_BASIS) as (keyof typeof LEGAL_BASIS)[]).map((v) => <option key={v} value={v}>{tg(`labels.legalBasis.${v}`)}</option>)}
-                        </NativeSelect>
-                      </FormField>
-                    ) : (
-                      // Still posted while collapsed: the server keeps its own default, this mirrors it.
-                      <p className="flex flex-wrap items-center gap-x-1.5 text-sm">
-                        <input type="hidden" name="newConsentBasis" value={basis} />
-                        <span>{t("composer.legalBasisValue", { basis: tg(`labels.legalBasis.${basis}`) })}</span>
-                        <span aria-hidden className="text-muted-foreground">·</span>
-                        <button
-                          type="button"
-                          aria-label={t("composer.changeLegalBasis")}
-                          onClick={() => {
-                            setBasisOpen(true);
-                            requestAnimationFrame(() => document.getElementById("newConsentBasis")?.focus());
-                          }}
-                          className="min-h-11 rounded font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-6"
-                        >
-                          {t("composer.change")}
-                        </button>
-                      </p>
-                    )}
-                    <FormField id="newConsentEvidence" label={t("form.evidence")} error={fe?.newConsentEvidence} hint={t("form.evidenceHint")}>
-                      <Textarea id="newConsentEvidence" name="newConsentEvidence" rows={3} />
-                    </FormField>
-                  </>
-                ) : null}
-                <Label className="flex items-start gap-2.5 rounded-2xl bg-muted/50 p-3 leading-5 font-normal">
-                  <Checkbox name="confirmInterest" className="mt-0.5" />
-                  <span className="text-sm">{t("form.confirmInterest")}</span>
-                </Label>
-                {fe?.confirmInterest ? <p role="alert" className="text-xs font-medium text-danger">{fe.confirmInterest[0]}</p> : null}
-              </>
+              <ConfirmCheckbox name="confirmInterest" error={fe?.confirmInterest}>{t("form.confirmInterest")}</ConfirmCheckbox>
             ) : null}
+            <ConfirmCheckbox name="feeAccepted" error={fe?.feeAccepted}>{t("form.acceptFee")}</ConfirmCheckbox>
           </div>
 
           <FormField id="note" label={t("composer.noteTitle")}>
@@ -609,11 +557,11 @@ export function SubmitReferralForm({
               </div>
             </details>
           </div>
-          {termsChanged ? (
-            <Alert ref={resultRef} id="terms-changed" role="alert" tabIndex={-1} tone="warning" icon={RefreshCw} className="outline-none focus-visible:ring-2 focus-visible:ring-ring">
-              <AlertTitle className={ALERT_TITLE}>{t("termsChanged.title")}</AlertTitle>
+          {feeChanged ? (
+            <Alert ref={resultRef} id="fee-changed" role="alert" tabIndex={-1} tone="warning" icon={RefreshCw} className="outline-none focus-visible:ring-2 focus-visible:ring-ring">
+              <AlertTitle className={ALERT_TITLE}>{t("feeChanged.title")}</AlertTitle>
               <AlertDescription className="text-foreground">
-                <p>{t("termsChanged.description", { partner: recipient, date: fmt.date(card.terms.terms_published_at) })}</p>
+                <p>{t("feeChanged.description", { partner: recipient })}</p>
               </AlertDescription>
             </Alert>
           ) : null}
@@ -659,8 +607,8 @@ export function SubmitReferralForm({
               <p className="flex items-start gap-1.5 text-xs text-muted-foreground">
                 <FileCheck2 className="mt-px size-3.5 shrink-0" aria-hidden />
                 <span>
-                  {t("form.termsLine", { version: card.terms.terms_version_no, date: fmt.date(card.terms.terms_published_at) })}
-                  {authMethod === "candidate_email" ? <> {t("form.termsLineConfirm")}</> : null}
+                  {fee.feeMinor !== null && fee.currency ? t("form.feeLine", { fee: fmt.money(fee.feeMinor, fee.currency, { whole: fee.feeMinor % 100 === 0 }) }) : null}
+                  {authMethod === "candidate_email" ? <> {t("form.feeLineConfirm")}</> : null}
                 </span>
               </p>
             </div>
@@ -689,10 +637,10 @@ export function SubmitReferralForm({
                 size="lg"
                 className="w-full shrink-0 sm:w-auto"
                 disabled={noIdentifier}
-                aria-describedby={identifierAlert ? "identifier-alert" : termsChanged ? "terms-changed" : undefined}
+                aria-describedby={identifierAlert ? "identifier-alert" : feeChanged ? "fee-changed" : undefined}
                 pendingLabel={t("form.submitting")}
               >
-                {termsChanged ? t("termsChanged.submit") : t("form.submit")}
+                {feeChanged ? t("feeChanged.submit") : t("form.submit")}
               </SubmitButton>
             )}
           </div>
@@ -841,78 +789,21 @@ function Empty({ children }: { children: ReactNode }) {
   return <p className="text-sm text-muted-foreground">{children}</p>;
 }
 
-/**
- * S5 "Terms for this job": the current version as partners see it (BR-8), the gated estimate (BR-9:
- * the server sends no estimate on % jobs that keep the band private) and the network rules.
- */
-function PartnerTermsPanel({ terms, previous, partner }: { terms: PartnerTerms; previous: PartnerTerms | null; partner: string }) {
-  const tj = useT("jobs");
+/** BR-3: the referral fee the job owner pays the sourcing recruiter directly, and their conditions. */
+function ReferralFeePanel({ fee, partner }: { fee: PartnerFee; partner: string }) {
   const t = useT("referrals");
-  const [expanded, setExpanded] = useState(false);
-  // Changed terms (S5-e) open the full card so the Changed badges are seen.
-  const open = expanded || previous !== null;
-  const tg = useGlobalT();
   const f = useFormatter();
-  const view = termsFromPartner(terms);
-  const flat = terms.fee_basis === "flat";
-  const percent = f.percent(terms.sourcing_bps);
-  const hasEstimate = terms.estimated_fee_minor !== null && terms.estimated_share_minor !== null;
-  // Internal jobs carry no share (the agreement gives the sourcing part to the job owner): no box.
-  const estimate = flat ? (
-    terms.estimated_share_minor !== null ? (
-      <div className="grid gap-1 rounded-2xl bg-muted/40 p-3">
-        <p className="text-sm font-semibold tabular-nums">{tj("terms.flatShare", { share: f.money(terms.estimated_share_minor, terms.fee_currency, { code: true }), percent })}</p>
-        <p className="text-xs text-muted-foreground">{tj("terms.flatShareHint")}</p>
-      </div>
-    ) : null
-  ) : hasEstimate ? (
-    <div className="grid gap-1 rounded-2xl bg-muted/40 p-3">
-      <p className="text-sm font-semibold text-pretty tabular-nums">
-        {tj("terms.estimate", {
-          fee: f.money(terms.estimated_fee_minor, terms.fee_currency, { code: true, whole: true }),
-          share: f.money(terms.estimated_share_minor, terms.fee_currency, { code: true, whole: true }),
-          percent,
-        })}
-      </p>
-      <p className="text-xs text-muted-foreground">{tj("terms.estimateHint")}</p>
-    </div>
-  ) : terms.internal ? null : (
-    <p className="flex items-start gap-2 rounded-2xl bg-muted/40 p-3 text-sm text-muted-foreground">
-      <EyeOff className="mt-0.5 size-4 shrink-0" aria-hidden />
-      {tj("terms.estimateHidden", { partner })}
-    </p>
-  );
   return (
-    <Panel role="region" className="grid gap-4 p-6" aria-labelledby="partner-terms-title">
-      <div className="grid gap-1.5">
-        <h2 id="partner-terms-title" className="text-lg font-semibold tracking-tight">{tj("terms.partnerTitle")}</h2>
-        <p className="text-sm font-medium text-pretty">{t("composer.termsFee", { fee: feeShort(view, tg, f) })}</p>
-        <p className="text-xs text-muted-foreground">{tj("terms.versionLine", { version: terms.terms_version_no, date: f.date(terms.terms_published_at) })}</p>
-        {terms.terms_updated_at ? (
-          <StatusPill size="sm" wrap tone="info" icon={RefreshCw} label={tj("terms.updatedChip", { date: f.date(terms.terms_updated_at) })} className="w-fit" />
-        ) : null}
-      </div>
-      {estimate}
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls="partner-terms-full"
-        onClick={() => setExpanded(!open)}
-        className="flex min-h-11 w-fit items-center gap-1.5 rounded text-sm font-medium focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:min-h-8"
-      >
-        {open ? t("composer.termsHide") : t("composer.termsShow")}
-        <ChevronDown className={cn("size-4 text-muted-foreground transition-transform", open && "rotate-180")} aria-hidden />
-      </button>
-      <div id="partner-terms-full" hidden={!open} className="grid gap-4">
-        <TermsSummary
-          variant="partner"
-          terms={view}
-          split={splitFromPartner(terms)}
-          client={terms.client_label}
-          changedFrom={previous ? termsFromPartner(previous) : null}
-          amountShown={flat || hasEstimate}
-        />
-        <NetworkRules />
+    <Panel role="region" className="grid gap-3 p-6" aria-labelledby="referral-fee-title">
+      <h2 id="referral-fee-title" className="text-lg font-semibold tracking-tight">{t("composer.feeTitle")}</h2>
+      <p className="text-2xl font-semibold tracking-tight tabular-nums">
+        {fee.feeMinor !== null && fee.currency ? f.money(fee.feeMinor, fee.currency, { whole: fee.feeMinor % 100 === 0 }) : "—"}
+      </p>
+      <p className="text-sm text-muted-foreground">{t("composer.feeHint", { partner })}</p>
+      {fee.updatedAt ? <StatusPill size="sm" wrap tone="info" icon={RefreshCw} label={t("composer.feeUpdated", { date: f.date(fee.updatedAt) })} className="w-fit" /> : null}
+      <div className="grid gap-1 rounded-2xl bg-muted/40 p-3">
+        <p className="text-xs font-medium text-muted-foreground">{t("composer.feeConditions")}</p>
+        <p className="text-sm whitespace-pre-line [overflow-wrap:anywhere]">{fee.terms?.trim() ? fee.terms : t("composer.feeNoConditions")}</p>
       </div>
     </Panel>
   );

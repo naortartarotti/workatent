@@ -4,12 +4,11 @@
   "readOnly": "Onde está cada candidato aceito. Só membros que revisam indicações podem movê-los.",
   "allJobs": "Todas as vagas",
   "closed": "Encerrados",
+  "ratePartner": "Avaliar parceiro",
   "columnEmpty": "Nenhum candidato",
   "ownerHint": "Aceito por esta pessoa da sua equipe",
-  "openPlacement": "Abrir colocação",
   "reportHire": "Registrar contratação",
   "moved": "Movido para {stage}",
-  "waitingAgreement": "Aguardando o parceiro confirmar a divisão da comissão",
   "closeDialog": {
     "description": "O candidato sai do pipeline. O parceiro vê a mudança e o seu motivo na indicação."
   },
@@ -25,12 +24,12 @@
   "status": {
     "ready": "Pronto",
     "readyHint": "Você pode mover este candidato para a próxima etapa",
-    "awaitingSplit": "Aguardando divisão",
-    "viewOnly": "Só leitura"
+    "viewOnly": "Só leitura",
+    "hireReported": "Contratação informada",
+    "hireReportedHint": "O recrutador de origem informou uma contratação. Marque como contratado se estiver correto."
   },
   "menu": "Ações para {candidate}",
   "moveTo": "Mover para {stage}",
   "openReferral": "Abrir indicação",
-  "feeHint": "Taxa de colocação prevista para esta vaga",
   "inStage": "Nesta etapa desde"
 }

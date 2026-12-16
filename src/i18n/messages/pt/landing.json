@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Workatent · Split de comissão entre recrutadores",
-    "description": "Agências têm candidatos qualificados que não se encaixam nas próprias vagas. A Workatent os conecta às vagas de agências parceiras, mantém a identidade oculta até a autorização e registra o split 45/45/10."
+    "title": "Workatent · Rede de indicações para recrutadores",
+    "description": "Combine seus candidatos com suas próprias vagas e com as de parceiros. Trabalhe com parceiros confiáveis e avaliados que definem uma taxa de indicação e pagam você diretamente. Um plano simples, sem ficar com parte das suas taxas."
   },
   "nav": {
     "label": "Principal",
@@ -15,13 +15,13 @@
     "eyebrow": "Para agências de recrutamento e recrutadores independentes",
     "line1": "Seus candidatos parados,",
     "line2": "colocados por parceiros.",
-    "subtitle": "Toda agência tem candidatos avaliados que não se encaixam nas suas vagas abertas, e vagas que não consegue preencher a tempo. A Workatent conecta os dois entre agências parceiras, com a identidade oculta até o candidato autorizar e o split da comissão registrado.",
+    "subtitle": "Toda agência tem candidatos qualificados que não se encaixam nas vagas abertas, e vagas que não consegue preencher a tempo. A Workatent combina seus candidatos com suas próprias vagas e com as de parceiros, mantém as identidades ocultas até o candidato autorizar e deixa o parceiro definir a taxa de indicação que paga diretamente a você.",
     "primary": "Entrar na rede",
     "secondary": "Ver como funciona",
     "card": {
       "matchLabel": "Match forte",
-      "splitTitle": "Divisão da comissão",
-      "splitBody": "45 · 45 · 10"
+      "feeTitle": "Taxa de indicação",
+      "feeBody": "Paga diretamente a você"
     },
     "loop": {
       "label": "Novos matches",
@@ -66,7 +66,7 @@
   },
   "problem": {
     "eyebrow": "O problema",
-    "title": "Todo mês, agências deixam comissões na mesa.",
+    "title": "Todo mês, agências deixam bons candidatos parados.",
     "subtitle": "Não por falta de candidatos ou de vagas, mas porque o candidato certo e a vaga certa estão em agências diferentes.",
     "items": {
       "a": {
@@ -78,20 +78,20 @@
         "body": "A vaga de um cliente se arrasta por semanas. Quanto mais tempo aberta, mais perto você está de perder o contrato."
       },
       "c": {
-        "title": "Splits dependem só de confiança",
-        "body": "Compartilhar um candidato é expor sua rede. Um acordo fechado por telefone não deixa registro de quem indicou quem, nem prova de que a comissão é devida."
+        "title": "Indicações dependem só de confiança",
+        "body": "Compartilhar um candidato expõe sua rede. Acordos feitos por telefone não deixam registro de quem indicou quem, nem da taxa combinada."
       }
     }
   },
   "solution": {
     "eyebrow": "A solução",
-    "title": "Uma rede privada de splits que transforma sua base em colocações.",
+    "title": "Uma rede privada de indicações que transforma seu banco de dados em contratações.",
     "subtitle": "Uma resposta para cada problema, dentro do seu fluxo de trabalho.",
     "items": {
       "a": {
         "answers": "Resolve o 01",
-        "title": "Seus candidatos, conectados a vagas de parceiros",
-        "body": "A Workatent avalia seus candidatos contra as vagas dos parceiros e explica cada match: forte, parcial ou não elegível, com os motivos."
+        "title": "Seus candidatos, combinados com suas vagas e as de parceiros",
+        "body": "A Workatent avalia seus candidatos em relação às suas vagas e às de parceiros, e explica cada combinação: Forte, Parcial ou Não elegível, com os motivos."
       },
       "b": {
         "answers": "Resolve o 02",
@@ -100,8 +100,8 @@
       },
       "c": {
         "answers": "Resolve o 03",
-        "title": "Protegido por padrão, pago com registro",
-        "body": "A identidade fica oculta até o candidato autorizar aquela vaga específica. As condições são combinadas antes e cada etapa da comissão 45/45/10 fica registrada."
+        "title": "Parceiros confiáveis, taxa visível",
+        "body": "As identidades ficam ocultas até o candidato autorizar aquela vaga específica. Cada parceiro define a taxa de indicação de antemão e paga você diretamente, e as avaliações mostram com quem você está trabalhando."
       }
     }
   },
@@ -112,19 +112,19 @@
     "steps": {
       "one": {
         "title": "Adicione candidatos com privacidade",
-        "body": "Importe um CSV ou cadastre perfis manualmente. Registre a autorização de matching do candidato e ligue o matching. Só a sua organização vê."
+        "body": "Importe um CSV ou cadastre perfis manualmente. Confirme que você tem a autorização do candidato e ligue o matching. Só a sua organização vê."
       },
       "two": {
-        "title": "Receba matches com vagas parceiras",
-        "body": "O motor compara seus candidatos com vagas de parceiros e classifica em forte, parcial ou não elegível, explicando o porquê em linguagem simples."
+        "title": "Receba combinações com suas vagas e as de parceiros",
+        "body": "O mecanismo avalia seus candidatos em relação às suas vagas e às de parceiros e os classifica como Forte, Parcial e Não elegível, com uma explicação clara."
       },
       "three": {
         "title": "Envie com autorização",
-        "body": "Escolha exatamente quais campos e documentos compartilhar, registre a autorização específica da vaga, confirme o interesse do candidato e envie."
+        "body": "Confira a taxa de indicação e as condições do parceiro, escolha exatamente quais campos e documentos compartilhar, confirme a autorização do candidato e envie."
       },
       "four": {
-        "title": "Contrate e divida a taxa",
-        "body": "Acompanhe entrevistas, propostas e a contratação. Cada etapa da comissão fica registrada: prevista, a pagar, paga."
+        "title": "Contrate, receba e avalie o parceiro",
+        "body": "Acompanhe entrevistas, ofertas e a contratação. O parceiro paga a taxa de indicação diretamente, e os dois avaliam a parceria."
       }
     }
   },
@@ -172,39 +172,18 @@
         "body": "Os dados de cada agência ficam no seu próprio espaço. Outras agências não conseguem navegar por eles."
       },
       "consent": {
-        "title": "Autorização documentada",
-        "body": "Autorizações de tratamento e por vaga são registradas antes de qualquer compartilhamento."
+        "title": "Autorização confirmada",
+        "body": "Recrutadores confirmam a autorização do candidato antes de qualquer compartilhamento."
       },
       "audit": {
         "title": "Trilha de auditoria completa",
-        "body": "Cada indicação, decisão e lançamento no extrato fica registrado e pode ser revisado."
+        "body": "Cada indicação e decisão fica registrada e pode ser revisada."
       },
       "requests": {
         "title": "Solicitações de privacidade",
         "body": "Pedidos de acesso e exclusão são acompanhados com prazos, direto nas configurações."
       }
     }
-  },
-  "commissions": {
-    "eyebrow": "Comissões",
-    "title": "Uma divisão que todos enxergam desde o início.",
-    "subtitle": "Combine os termos antes do trabalho começar. O extrato mostra exatamente quem deve receber o quê, em cada etapa.",
-    "split": {
-      "source": "Recrutador de origem",
-      "job": "Recrutador da vaga",
-      "platform": "Workatent"
-    },
-    "ledger": {
-      "title": "Extrato da colocação",
-      "projected": "Prevista",
-      "payable": "A pagar",
-      "paid": "Paga",
-      "projectedBody": "Contratação informada com taxa de colocação e data de início",
-      "payableBody": "Pagamento do cliente verificado pela plataforma",
-      "paidBody": "Recebimento confirmado pelo recrutador"
-    },
-    "note": "Nenhum dinheiro passa pelo Workatent. Os pagamentos acontecem entre você e seus parceiros, e a plataforma guarda os comprovantes.",
-    "configurable": "As regras de divisão são configuráveis e versionadas."
   },
   "faq": {
     "eyebrow": "Perguntas frequentes",
@@ -215,12 +194,12 @@
         "a": "Não. Seus candidatos são visíveis apenas para a sua organização. O recrutador da vaga vê apenas a contagem anônima de matches. Um candidato só é revelado quando você o envia para uma vaga específica, compartilhando somente os campos e documentos que escolher."
       },
       "b": {
-        "q": "Como a comissão é dividida?",
-        "a": "Por padrão, 45% para o recrutador de origem, 45% para o recrutador da vaga e 10% para o Workatent. As regras são configuráveis e versionadas, e os dois lados confirmam um acordo de colaboração antes de o processo seguir."
+        "q": "Quem define a taxa de indicação?",
+        "a": "O recrutador que publica a vaga. Ele define um valor fixo e eventuais condições, e você vê os dois antes de enviar. Cada indicação mantém a taxa com que foi enviada, mesmo se a taxa da vaga mudar depois."
       },
       "c": {
-        "q": "O Workatent processa pagamentos?",
-        "a": "Nenhum dinheiro passa pela plataforma. Você fatura seu cliente normalmente e registra os comprovantes. Os pagamentos do cliente são verificados pela plataforma, e os repasses são confirmados por quem os recebe."
+        "q": "A Workatent fica com uma parte?",
+        "a": "Não. A Workatent não fica com nenhuma parte das taxas de indicação e nenhum dinheiro passa pela plataforma. O recrutador que contrata paga a taxa de indicação diretamente a você. A Workatent é paga por meio de um plano simples."
       },
       "d": {
         "q": "Como funciona o matching?",
@@ -252,13 +231,9 @@
       "title": "Como funciona",
       "description": "Veja como o Workatent leva um candidato do seu pipeline privado até a vaga de um parceiro em quatro etapas, para os dois recrutadores."
     },
-    "commissions": {
-      "title": "Comissões",
-      "description": "Como funciona a divisão padrão 45/45/10, como uma colocação passa de prevista para a pagar e depois paga, e por que nenhum valor passa pelo Workatent."
-    },
     "faq": {
       "title": "Perguntas frequentes",
-      "description": "Respostas ao que os recrutadores perguntam primeiro: privacidade dos candidatos, divisão da comissão, pagamentos, matching e equipe."
+      "description": "Respostas ao que recrutadores perguntam primeiro sobre a Workatent: privacidade dos candidatos, taxas de indicação, combinações e acesso da equipe."
     },
     "matching": {
       "title": "Matching",
@@ -274,23 +249,19 @@
     },
     "independent": {
       "title": "Para recrutadores independentes",
-      "description": "Coloque para trabalhar os candidatos que você não consegue colocar: conecte-os às vagas de parceiros e divida a comissão."
+      "description": "Coloque para trabalhar os candidatos que você não consegue alocar: combine-os com suas vagas e as de parceiros e receba a taxa de indicação que eles pagam diretamente a você."
     },
     "agencies": {
       "title": "Para agências de recrutamento",
-      "description": "Transforme a base parada da sua equipe em receita de split, com papéis, controle de acesso e importação das ferramentas que você usa."
+      "description": "Transforme o banco de dados parado da sua equipe em contratações, com funções, controle de acesso e importação das ferramentas que você já usa."
     },
     "hiring": {
       "title": "Para recrutadores com a vaga",
       "description": "Abra uma vaga para indicações de parceiros e veja quantos candidatos combinam antes de alguém compartilhar um nome."
     },
-    "calculator": {
-      "title": "Calculadora de split",
-      "description": "Calcule a comissão de uma colocação e veja quanto ganham o recrutador do candidato, o da vaga e o Workatent em um split 45/45/10."
-    },
     "about": {
       "title": "Sobre nós",
-      "description": "Por que o Workatent existe: tornar o split seguro o bastante para ser normal, privado por padrão, autorizado pelo candidato e registrado."
+      "description": "Por que a Workatent existe: tornar as indicações entre recrutadores seguras o bastante para serem normais, privadas por padrão, autorizadas pelo candidato e com parceiros confiáveis."
     },
     "careers": {
       "title": "Carreiras",
@@ -321,10 +292,6 @@
         "title": "Importação e integrações",
         "desc": "CSV, currículos lidos por IA, conectores de ATS e API."
       },
-      "commissions": {
-        "title": "Comissões",
-        "desc": "Divisão 45/45/10 combinada antes, cada etapa registrada."
-      },
       "security": {
         "title": "Privacidade e segurança",
         "desc": "Anônimo até a autorização, com trilha de auditoria completa."
@@ -341,10 +308,6 @@
         "title": "Recrutadores com a vaga",
         "desc": "Candidatos com match antes de alguém compartilhar um nome."
       },
-      "calculator": {
-        "title": "Calculadora de split",
-        "desc": "Veja quanto cada lado ganha em uma colocação."
-      },
       "faq": {
         "title": "FAQ",
         "desc": "Respostas diretas ao que os recrutadores perguntam primeiro."
@@ -355,7 +318,7 @@
       },
       "careers": {
         "title": "Carreiras",
-        "desc": "Ajude a tornar o split seguro o bastante para ser normal."
+        "desc": "Ajude a tornar as indicações entre recrutadores seguras o bastante para serem normais."
       },
       "contact": {
         "title": "Contato",
@@ -370,13 +333,12 @@
       "how": "De um candidato no seu pipeline até a contratação, em quatro etapas que precisam da sua aprovação e ficam registradas.",
       "matching": "Um motor em duas etapas: primeiro os limites obrigatórios, depois um score ponderado com uma explicação clara.",
       "integrations": "Traga candidatos e vagas de CSV, planilhas, currículos, Greenhouse, Lever, Ashby, Workable ou da API.",
-      "commissions": "Termos combinados antes de começar e cada etapa da comissão registrada: prevista, a pagar, paga.",
       "security": "Parceiros veem a quantidade de matches, nunca as identidades, até você enviar com a autorização do candidato."
     }
   },
   "whoFor": {
     "eyebrow": "Para quem",
-    "title": "Feito para os dois lados de um split."
+    "title": "Feito para os dois lados de uma indicação."
   },
   "learnMore": "Saiba mais",
   "related": "Continue explorando",
@@ -392,7 +354,7 @@
   "audience": {
     "independent": {
       "title": "Sua base tem candidatos que você nunca vai colocar. Faça eles trabalharem para você.",
-      "subtitle": "Faça split dos candidatos que não servem para as suas vagas, sem entregar a sua rede.",
+      "subtitle": "Indique os candidatos que não se encaixam nas suas vagas e receba a taxa de indicação do parceiro, sem expor sua rede.",
       "pains": {
         "a": {
           "title": "Bons candidatos, vagas erradas",
@@ -403,7 +365,7 @@
           "body": "Encontrar novos clientes consome as horas que você preferia usar recrutando."
         },
         "c": {
-          "title": "Split informal é arriscado",
+          "title": "Indicações informais são arriscadas",
           "body": "Um acordo fechado por ligação ou mensagem não deixa nada registrado quando algo dá errado."
         }
       },
@@ -417,13 +379,13 @@
           "body": "Nada sai das suas mãos até você enviar, campo por campo, com a autorização do candidato."
         },
         "c": {
-          "title": "O split registrado",
-          "body": "Os termos são combinados antes e cada etapa da comissão fica registrada."
+          "title": "Taxa combinada de antemão",
+          "body": "Você vê a taxa e as condições do parceiro antes de enviar, além da avaliação dele feita por outros recrutadores."
         }
       }
     },
     "agencies": {
-      "title": "Transforme a base parada da sua equipe em receita de split.",
+      "title": "Transforme o banco de dados parado da sua equipe em contratações.",
       "subtitle": "Coloque os candidatos e as vagas de cada recrutador para trabalhar na rede, com papéis e acessos que você controla.",
       "pains": {
         "a": {
@@ -431,7 +393,7 @@
           "body": "Candidatos antigos raramente ganham uma segunda chance de colocação."
         },
         "b": {
-          "title": "Splits perdidos no e-mail",
+          "title": "Indicações ficam perdidas no e-mail",
           "body": "Cada recrutador cuida dos parceiros do seu jeito, e ninguém vê o quadro completo."
         },
         "c": {
@@ -450,7 +412,7 @@
         },
         "c": {
           "title": "Todas as colocações em um só lugar",
-          "body": "Acompanhe indicações, contratações e a comissão em cada etapa, de toda a equipe."
+          "body": "Acompanhe indicações e contratações de toda a equipe, com suas próprias vagas combinadas também com seus próprios candidatos."
         }
       }
     },
@@ -589,26 +551,17 @@
     },
     "ats": {
       "title": "Seu ATS continua.",
-      "body": "O Workatent funciona ao lado do seu ATS, não no lugar dele. Ele cuida do split: matching, compartilhamento com autorização e a comissão registrada."
+      "body": "A Workatent funciona ao lado do seu ATS, não no lugar dele. Ela cuida da indicação: combinação, compartilhamento com autorização e taxa de indicação combinada de antemão."
     }
-  },
-  "calculator": {
-    "title": "Quanto vale um split.",
-    "subtitle": "Informe um salário e uma comissão para ver quanto cada lado ganha em uma colocação.",
-    "salary": "Salário anual",
-    "feePct": "Comissão da colocação (%)",
-    "currency": "Moeda",
-    "fee": "Comissão da colocação",
-    "note": "Uma ilustração com a divisão padrão 45/45/10. As regras de divisão podem ser definidas para cada colaboração."
   },
   "about": {
     "eyebrow": "Sobre nós",
-    "title": "O split funciona. O jeito de fazer, não.",
-    "subtitle": "O Workatent existe para tornar o split de comissão seguro o bastante para virar o normal: privado por padrão, autorizado pelo candidato e registrado do primeiro match ao último pagamento.",
+    "title": "Indicações funcionam. O jeito como fazemos, não.",
+    "subtitle": "A Workatent existe para tornar as indicações entre recrutadores seguras o bastante para serem normais: privadas por padrão, autorizadas pelo candidato e com parceiros confiáveis.",
     "problem": {
       "title": "Todo recrutador tem os mesmos dois desperdícios.",
       "a": "Bons candidatos que não servem para as suas vagas ficam parados no ATS. Vagas que você ganhou, mas não consegue fechar rápido, travam enquanto o cliente espera.",
-      "b": "Um split transforma os dois em receita: um recrutador tem o candidato, outro tem a vaga, e eles dividem a comissão. Recrutadores fazem isso há décadas, quase sempre no aperto de mão, numa ligação ou num e-mail de uma página.",
+      "b": "Uma indicação transforma os dois em receita: um recrutador tem o candidato, outro tem a vaga, e quem contrata paga uma taxa de indicação. Recrutadores fazem isso há décadas, quase sempre com um aperto de mão, uma ligação ou um e-mail de uma página.",
       "c": "Esse jeito informal é gratuito e baseado em confiança, mas nada fica registrado quando algo dá errado. O Workatent mantém o que funciona e acrescenta o que falta: matching, a autorização do candidato, termos combinados antes e o registro de cada etapa."
     },
     "beliefs": {
@@ -623,8 +576,8 @@
         "body": "Parceiros veem a quantidade de matches, não pessoas, até você decidir enviar."
       },
       "record": {
-        "title": "O split registrado",
-        "body": "Os termos são combinados antes de começar, e cada etapa da comissão fica registrada."
+        "title": "Parceiros confiáveis",
+        "body": "A taxa de indicação é definida antes de qualquer nome ser compartilhado, e as avaliações mostram como cada parceiro trabalha."
       },
       "decide": {
         "title": "Quem decide é o recrutador, não o algoritmo",
@@ -638,7 +591,7 @@
   },
   "careers": {
     "eyebrow": "Carreiras",
-    "title": "Ajude a tornar o split seguro o bastante para ser normal.",
+    "title": "Ajude a tornar as indicações entre recrutadores seguras o bastante para serem normais.",
     "subtitle": "Somos uma equipe pequena construindo infraestrutura de confiança para recrutadores. O trabalho é cuidadoso, os problemas são reais e quem usa nota cada detalhe.",
     "values": {
       "title": "Como trabalhamos",

@@ -1,12 +1,21 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-/** Long plain text clamped to a few lines, with a toggle that only appears when it actually overflows. */
-export function ExpandableText({ text, moreLabel, lessLabel, lines = 6 }: { text: string; moreLabel: string; lessLabel: string; lines?: number }) {
-  const ref = useRef<HTMLParagraphElement>(null);
+/**
+ * Long plain text clamped to a few lines, with a toggle that only appears when it actually overflows.
+ * Pass `children` (e.g. MarkdownText) instead of `text` to clamp rich content by height.
+ */
+export function ExpandableText({
+  text,
+  children,
+  moreLabel,
+  lessLabel,
+  lines = 6,
+}: { moreLabel: string; lessLabel: string; lines?: number } & ({ text: string; children?: never } | { text?: never; children: ReactNode })) {
+  const ref = useRef<HTMLDivElement & HTMLParagraphElement>(null);
   const [open, setOpen] = useState(false);
   const [overflows, setOverflows] = useState(false);
 
@@ -22,13 +31,23 @@ export function ExpandableText({ text, moreLabel, lessLabel, lines = 6 }: { text
 
   return (
     <div>
-      <p
-        ref={ref}
-        className={cn("text-[15px] leading-relaxed whitespace-pre-line text-muted-foreground", !open && "line-clamp-(--lines)")}
-        style={{ "--lines": lines } as CSSProperties}
-      >
-        {text}
-      </p>
+      {children !== undefined ? (
+        <div
+          ref={ref}
+          className={cn("leading-relaxed", !open && "max-h-[calc(var(--lines)*1lh)] overflow-hidden")}
+          style={{ "--lines": lines } as CSSProperties}
+        >
+          {children}
+        </div>
+      ) : (
+        <p
+          ref={ref}
+          className={cn("text-[15px] leading-relaxed whitespace-pre-line text-muted-foreground", !open && "line-clamp-(--lines)")}
+          style={{ "--lines": lines } as CSSProperties}
+        >
+          {text}
+        </p>
+      )}
       {overflows || open ? (
         <button
           type="button"

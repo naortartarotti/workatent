@@ -3,10 +3,11 @@ import { redirect } from "next/navigation";
 import { Inbox, Sparkles } from "lucide-react";
 import { getRequestContext } from "@/server/auth/context";
 import { OpportunitiesRestricted, isPartnerRestricted } from "@/features/network-rules/components/restricted-states";
-import { listOpportunities, needsDecision, type Opportunity } from "@/features/matching/queries";
+import { MATCH_SCOPES, compareReferralFee, listOpportunities, needsDecision, parseMatchScope, type MatchScope, type Opportunity } from "@/features/matching/queries";
 import { countReferralsByCandidate, type CandidateReferralStats } from "@/features/candidates/queries";
 import { MarkSeen } from "@/features/matching/components/mark-seen";
 import { MatchPanel, type OpportunityView } from "@/features/matching/components/opportunity-card";
+import { feeAmount } from "@/lib/money/referral-fee";
 import { JobMatchRow } from "@/features/matching/components/job-match-row";
 import { PageHeader } from "@/components/shared/page-header";
 import { EmptyState } from "@/components/shared/empty-state";
@@ -16,8 +17,9 @@ import type { Formatter } from "@/i18n/format";
 import type { GlobalTranslator, Translator } from "@/i18n/translate";
 import { cn } from "@/lib/utils";
 import { RefreshCw } from "lucide-react";
-import { compareEarnings, shareFigure } from "@/features/jobs/terms-display";
-import { InternalBadge } from "@/features/matching/components/internal-badge";
+import { InternalBadge, OwnJobBadge } from "@/features/matching/components/internal-badge";
+import { getOrgReputationSummaries, type OrgReputationSummary } from "@/features/ratings/queries";
+import { PartnerReputation } from "@/features/ratings/components/partner-reputation";
 
 export async function generateMetadata() {
   return { title: (await getT("opportunities"))("title") };
@@ -30,7 +32,7 @@ type T = Translator<"opportunities">;
 const VIEWS = [{ key: "review" }, { key: "saved" }, { key: "dismissed" }, { key: "not_eligible" }] as const;
 type ViewKey = (typeof VIEWS)[number]["key"];
 
-const SORTS = [{ key: "fit" }, { key: "earnings" }] as const;
+const SORTS = [{ key: "fit" }, { key: "fee" }] as const;
 type SortKey = (typeof SORTS)[number]["key"];
 
 const GROUPS = [{ key: "job" }, { key: "candidate" }] as const;
@@ -66,11 +68,14 @@ export default async function OpportunitiesPage({ params, searchParams }: PagePr
   // `band` is the pre-inbox parameter; keep old links working.
   const legacyView = sp.band === "not_eligible" ? "not_eligible" : undefined;
   const view = pick(VIEWS, sp.view ?? legacyView, "review") as ViewKey;
-  const sort = pick(SORTS, sp.sort, "fit") as SortKey;
+  // BR-7: "earnings" became "referral fee"; old links keep working.
+  const sort = pick(SORTS, sp.sort === "earnings" ? "fee" : sp.sort, "fit") as SortKey;
   const group = pick(GROUPS, sp.group, "job") as GroupKey;
+  // internal-matching BR-6: all jobs, partners' jobs only, or the org's own jobs only.
+  const scope = parseMatchScope(sp.scope);
 
   const [allRaw, activeCandidates] = await Promise.all([
-    listOpportunities(ctx, { candidateId: candidate }),
+    listOpportunities(ctx, { candidateId: candidate, scope }),
     ctx.db.from("candidates").select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId).eq("status", "active_for_matching"),
   ]);
   // `?job=` (from the dashboard) narrows the page to one partner job.
@@ -79,8 +84,15 @@ export default async function OpportunitiesPage({ params, searchParams }: PagePr
   const counts = Object.fromEntries(VIEWS.map((v) => [v.key, all.filter((o) => inView(o, v.key)).length])) as Record<ViewKey, number>;
   const newCount = all.filter((o) => inView(o, "review") && o.is_new).length;
 
-  // Highest earnings (AC-22): jobs without an amount (band kept private) sort last, then by rate.
-  const rows = (all.filter((o) => inView(o, view)) as unknown as OpportunityView[]).sort((a, b) => (sort === "earnings" ? compareEarnings(a, b) : b.score - a.score));
+  // BR-7 "Referral fee": highest amount first, then currency; own-job rows (no fee) last.
+  const viewRows = (all.filter((o) => inView(o, view)) as unknown as OpportunityView[]).sort((a, b) => (sort === "fee" ? compareReferralFee(a, b) : b.score - a.score));
+
+  // partner-ratings BR-7: one batched reputation lookup for the partner orgs on screen (never own jobs).
+  const selectedRaw = typeof sp.match === "string" ? (all.find((o) => o.match_id === sp.match) as unknown as OpportunityView | undefined) : undefined;
+  const partnerOrgIds = [...new Set([...viewRows, ...(selectedRaw ? [selectedRaw] : [])].filter((o) => !o.is_internal && o.job_org_id).map((o) => o.job_org_id!))];
+  const reputation = await getOrgReputationSummaries(ctx, partnerOrgIds).catch(() => new Map<string, OrgReputationSummary>());
+  const withRep = (o: OpportunityView): OpportunityView => (!o.is_internal && o.job_org_id ? { ...o, job_org_reputation: reputation.get(o.job_org_id) ?? null } : o);
+  const rows = viewRows.map(withRep);
 
   const byCandidate = group === "candidate" && !candidate && !jobFilter;
   const referralStats = byCandidate ? await countReferralsByCandidate(ctx, [...new Set(rows.map((o) => o.candidate_id))]) : new Map<string, CandidateReferralStats>();
@@ -89,15 +101,15 @@ export default async function OpportunitiesPage({ params, searchParams }: PagePr
 
   const base = `/workspace/${orgSlug}/opportunities`;
   const qs = (patch: Record<string, string | undefined>) => {
-    const next = { view, sort, group, ...(candidate ? { candidate } : {}), ...(jobFilter ? { job: jobFilter } : {}), ...patch };
-    const defaults: Record<string, string> = { view: "review", sort: "fit", group: "job" };
+    const next = { scope, view, sort, group, ...(candidate ? { candidate } : {}), ...(jobFilter ? { job: jobFilter } : {}), ...patch };
+    const defaults: Record<string, string> = { scope: "all", view: "review", sort: "fit", group: "job" };
     const entries = Object.entries(next).filter(([k, v]) => v && defaults[k] !== v) as [string, string][];
     return entries.length ? `${base}?${new URLSearchParams(entries)}` : base;
   };
 
   // Split view: `?match=<id>` opens that match's details beside the list. Filters/tabs drop it (qs omits it).
   const selectedId = typeof sp.match === "string" ? sp.match : undefined;
-  const selected = selectedId ? (all.find((o) => o.match_id === selectedId) as unknown as OpportunityView | undefined) : undefined;
+  const selected = selectedId && selectedRaw ? withRep(selectedRaw) : undefined;
   const detail: Detail = (o) => ({
     detailHref: o.match_id === selected?.match_id ? qs({}) : qs({ match: o.match_id }),
     selected: o.match_id === selected?.match_id,
@@ -119,14 +131,21 @@ export default async function OpportunitiesPage({ params, searchParams }: PagePr
 
       {jobFilter ? (
         <p className="text-sm text-muted-foreground">
-          {t("filteredByJob")} <Link href={base} className="font-medium text-foreground underline-offset-4 hover:underline">{tg("common.actions.showAll")}</Link>
+          {t("filteredByJob")} <Link href={qs({ job: undefined, match: undefined })} className="font-medium text-foreground underline-offset-4 hover:underline">{tg("common.actions.showAll")}</Link>
         </p>
       ) : null}
       {candidate ? (
         <p className="text-sm text-muted-foreground">
-          {t("filteredByCandidate")} <Link href={base} className="font-medium text-foreground underline-offset-4 hover:underline">{tg("common.actions.showAll")}</Link>
+          {t("filteredByCandidate")} <Link href={qs({ candidate: undefined, match: undefined })} className="font-medium text-foreground underline-offset-4 hover:underline">{tg("common.actions.showAll")}</Link>
         </p>
       ) : null}
+
+      <Toggle
+        label={t("scope.label")}
+        items={MATCH_SCOPES.map((k) => ({ key: k, label: t(`scope.${k}`), href: qs({ scope: k, match: undefined }) }))}
+        current={scope}
+        className="w-fit rounded-full border border-border bg-card p-1"
+      />
 
       {/* One toolbar row: status tabs on the left, sort on the right. */}
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -158,7 +177,7 @@ export default async function OpportunitiesPage({ params, searchParams }: PagePr
       </div>
 
       {rows.length === 0 ? (
-        <Empty t={t} view={view} hasActive={hasActive} orgSlug={orgSlug} counts={counts} qs={qs} hasAny={all.length > 0} />
+        <Empty t={t} view={view} scope={scope} hasActive={hasActive} orgSlug={orgSlug} counts={counts} qs={qs} hasAny={all.length > 0} />
       ) : (
         byCandidate ? (
           <CandidateGroups t={t} f={f} rows={rows} orgSlug={orgSlug} sort={sort} detail={detail} referralStats={referralStats} />
@@ -176,9 +195,9 @@ export default async function OpportunitiesPage({ params, searchParams }: PagePr
   );
 }
 
-function Toggle({ label, items, current }: { label: string; items: { key: string; label: string; href: string }[]; current: string }) {
+function Toggle({ label, items, current, className }: { label: string; items: { key: string; label: string; href: string }[]; current: string; className?: string }) {
   return (
-    <div role="group" aria-label={label} className="inline-flex items-center gap-1 text-sm">
+    <div role="group" aria-label={label} className={cn("inline-flex flex-wrap items-center gap-1 text-sm", className)}>
       {items.map((o) => (
         <Link
           key={o.key}
@@ -197,7 +216,7 @@ function groupBy(rows: OpportunityView[], key: (o: OpportunityView) => string, s
   const map = new Map<string, OpportunityView[]>();
   for (const o of rows) map.set(key(o), [...(map.get(key(o)) ?? []), o]);
   // Rows arrive sorted, so each group's first row is its best by the active sort.
-  if (sort === "earnings") return [...map.values()].sort((a, b) => compareEarnings(a[0], b[0]));
+  if (sort === "fee") return [...map.values()].sort((a, b) => compareReferralFee(a[0], b[0]));
   const metric = (items: OpportunityView[]) => Math.max(...items.map((o) => o.score));
   return [...map.values()].sort((a, b) => metric(b) - metric(a));
 }
@@ -209,35 +228,40 @@ function JobGroups({ t, tg, f, rows, orgSlug, sort, detail }: { t: T; tg: Global
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {groupBy(rows, (o) => o.job_id, sort).map((items) => {
         const j = items[0];
-        const meta = [j.job_org_name, j.client_label, [tg(`labels.arrangement.${j.work_arrangement}`), j.location].filter(Boolean).join(" · ")];
-        const share = shareFigure(j, tg, f);
+        const own = j.is_internal;
+        const meta = [own ? null : j.job_org_name, j.client_label, [tg(`labels.arrangement.${j.work_arrangement}`), j.location].filter(Boolean).join(" · ")].filter(Boolean);
+        const fee = !own && j.referral_fee_minor !== null && j.referral_fee_currency ? feeAmount(f, j.referral_fee_minor, j.referral_fee_currency) : null;
         return (
           <section key={j.job_id} aria-label={j.job_title} className="rounded-3xl border border-border/60 bg-card p-2">
-            {/* Below sm the share figure sits under the meta line, so the title keeps the full width (B-2). */}
+            {/* Below sm the fee sits under the meta line, so the title keeps the full width (B-2). */}
             <header className="flex flex-col gap-2 px-4 pt-3 pb-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h3 className="text-lg font-semibold tracking-tight">{j.job_title}</h3>
                   <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{t("jobGroup.candidates", { count: items.length })}</span>
-                  {j.internal ? <InternalBadge org={j.job_org_name} /> : null}
+                  {own ? <OwnJobBadge /> : j.internal ? <InternalBadge org={j.job_org_name} /> : null}
                 </div>
-                <p className="mt-0.5 truncate text-sm text-muted-foreground">{meta.join("  ·  ")}</p>
-                {j.terms_updated_at ? (
+                <div className="mt-0.5 flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
+                  <p className="truncate">{meta.join("  ·  ")}</p>
+                  {!own && j.job_org_id ? <PartnerReputation orgSlug={orgSlug} orgId={j.job_org_id} orgName={j.job_org_name} summary={j.job_org_reputation} /> : null}
+                </div>
+                {j.referral_fee_updated_at ? (
                   <span className="mt-1.5 inline-flex max-w-full items-start gap-1.5 rounded-2xl bg-info-soft px-2.5 py-1 text-xs font-medium whitespace-normal text-info">
                     <RefreshCw className="mt-px size-3.5 shrink-0" aria-hidden />
-                    {tg("jobs.terms.updatedChip", { date: f.date(j.terms_updated_at) })}
+                    {t("fee.updatedChip", { date: f.date(j.referral_fee_updated_at) })}
                   </span>
                 ) : null}
               </div>
-              {/* B-2: a text figure (fr "20 % de la rémunération globale") may shrink and wrap; an amount stays on one line. */}
-              <div className={cn("min-w-0 sm:text-right", share.amount ? "sm:shrink-0" : "sm:max-w-[45%]")}>
-                {share.amount ? (
-                  <p className="text-lg font-semibold tabular-nums text-success">{share.amount}</p>
-                ) : (
-                  <p className="text-sm font-medium text-pretty break-words">{share.text}</p>
-                )}
-                <p className="text-xs text-muted-foreground">{share.label}</p>
+              {fee ? (
+              <div className="min-w-0 sm:shrink-0 sm:text-right">
+                <p className="text-lg font-semibold tabular-nums text-success">{fee}</p>
+                <p className="text-xs text-muted-foreground">{t("fee.title")}</p>
               </div>
+              ) : own ? (
+                <Link href={`/workspace/${orgSlug}/jobs/${j.job_id}`} className="shrink-0 text-sm font-medium underline-offset-4 hover:underline">
+                  {t("ownJob.openJob")}
+                </Link>
+              ) : null}
             </header>
             <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5 border-t border-border/60 pt-1.5">
               {items.map((o) => <JobMatchRow key={o.match_id} opp={o} orgSlug={orgSlug} {...detail(o)} />)}
@@ -271,13 +295,14 @@ function CandidateGroups({
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {groupBy(rows, (o) => o.candidate_id, sort).map((items) => {
         const c = items[0];
-        const best = items.reduce((m, o) => ((o.estimated_share_minor ?? 0) > (m.estimated_share_minor ?? 0) ? o : m), items[0]);
-        const bestAmount = best.estimated_share_minor !== null ? f.money(best.estimated_share_minor, best.fee_currency ?? "CAD", { code: true, whole: true, approx: best.fee_basis !== "flat" }) : null;
+        // Highest referral fee among this candidate's partner jobs (amounts in different currencies aren't converted).
+        const best = [...items].sort(compareReferralFee)[0];
+        const bestAmount = best.referral_fee_minor !== null && best.referral_fee_currency ? feeAmount(f, best.referral_fee_minor, best.referral_fee_currency) : null;
         const refs = referralStats.get(c.candidate_id);
         const refDetail = refs ? [refs.open ? t("candidateGroup.inProgress", { count: refs.open }) : null, refs.hired ? t("candidateGroup.hired", { count: refs.hired }) : null].filter(Boolean).join(" · ") : "";
         return (
           <section key={c.candidate_id} aria-label={c.candidate_name} className="rounded-3xl border border-border/60 bg-card p-2">
-            {/* Below sm the share figure sits under the meta line, so the title keeps the full width (B-2). */}
+            {/* Below sm the fee sits under the meta line, so the title keeps the full width (B-2). */}
             <header className="flex flex-col gap-2 px-4 pt-3 pb-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
@@ -302,7 +327,7 @@ function CandidateGroups({
               {bestAmount ? (
                 <div className="sm:shrink-0 sm:text-right">
                   <p className="text-lg font-semibold tabular-nums text-success">{bestAmount}</p>
-                  <p className="text-xs text-muted-foreground">{t("candidateGroup.bestShare")}</p>
+                  <p className="text-xs text-muted-foreground">{t("candidateGroup.bestFee")}</p>
                 </div>
               ) : null}
             </header>
@@ -319,6 +344,7 @@ function CandidateGroups({
 function Empty({
   t,
   view,
+  scope,
   hasActive,
   hasAny,
   orgSlug,
@@ -327,6 +353,7 @@ function Empty({
 }: {
   t: T;
   view: ViewKey;
+  scope: MatchScope;
   hasActive: boolean;
   hasAny: boolean;
   orgSlug: string;
@@ -344,7 +371,10 @@ function Empty({
     );
   }
   const key = view === "review" ? (hasAny ? "caughtUp" : "none") : view;
-  const copy = { title: t(`empty.${key}.title`), description: t(`empty.${key}.description`) };
+  const copy =
+    key === "none" && scope !== "all"
+      ? { title: t(`empty.scope.${scope}.title`), description: t(`empty.scope.${scope}.description`) }
+      : { title: t(`empty.${key}.title`), description: t(`empty.${key}.description`) };
   const action =
     view !== "review" && counts.review ? (
       <Button variant="outline" asChild><Link href={qs({ view: "review" })}>{t("empty.reviewCount", { count: counts.review })}</Link></Button>

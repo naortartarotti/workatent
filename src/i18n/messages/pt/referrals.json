@@ -81,22 +81,6 @@
     "you": "Você",
     "partnerRecruiter": "Recrutador de {partner}",
     "noMessages": "Nenhuma mensagem ainda.",
-    "agreement": {
-      "title": "Acordo de colaboração",
-      "sourcing": "Recrutador de origem",
-      "jobOwner": "Recrutador da vaga",
-      "platform": "Plataforma",
-      "rule": "{rule} v{version} · termos {terms}",
-      "confirmed": "Confirmado por ambas as partes",
-      "awaiting": "Aguardando o recrutador de origem",
-      "openPlacement": "Abrir colocação e extrato",
-      "pending": "Criado automaticamente a partir da regra de comissão vigente quando o recrutador da vaga aceita. Depois disso, a divisão fica congelada.",
-      "internal": "Indicação interna: as duas organizações têm um membro em comum, então não há comissão para o recrutador de origem. O recrutador da vaga fica com essa parte; a taxa da plataforma não muda.",
-      "pendingSnapshot": "Criado quando o recrutador da vaga aceitar, com os termos desta indicação e a divisão vigente no envio. A divisão fica congelada para esta indicação.",
-      "deemed": "Criado a partir dos termos da indicação",
-      "deemedLine": "Criado em {date} a partir dos termos e da divisão congelados no envio, porque a contratação foi registrada antes da confirmação do acordo.",
-      "none": "Nenhum acordo: a contratação foi registrada sem divisão."
-    },
     "timeline": "Linha do tempo",
     "reasonQuote": "“{reason}”",
     "showMore": "Mostrar mais",
@@ -114,11 +98,12 @@
     "next": {
       "yourMove": "Sua vez",
       "do": {
-        "agreement": "Confirme a divisão para que {partner} possa avançar.",
         "review": "Analise o perfil e depois aceite ou recuse.",
         "interviewing": "Mova para entrevistas assim que começarem.",
         "offer": "Registre a proposta quando o cliente fizer uma.",
-        "recordHire": "Registre a contratação quando o candidato assinar."
+        "recordHire": "Registre a contratação quando o candidato assinar.",
+        "markHired": "Marque o candidato como contratado assim que ele aceitar a oferta.",
+        "reportHire": "Se {partner} contratou este candidato, informe a contratação para que ele confirme."
       },
       "waiting": "Aguardando {partner}",
       "waitingBody": "Você será avisado assim que atualizarem esta indicação.",
@@ -126,7 +111,7 @@
       "closedBy": "{status} por {who}",
       "closedByYou": "{status} por você",
       "noReason": "Nenhum motivo informado.",
-      "hired": "Contratado · a colocação agora é acompanhada em Comissões.",
+      "hired": "Contratado. Acerte a taxa de indicação diretamente com o parceiro.",
       "awaitingCandidate": "Aguardando aprovação do candidato",
       "awaitingSent": "E-mail enviado para {email} {time}. O link expira em {date}. {partner} só vê a indicação depois da confirmação.",
       "awaitingViewed": "O candidato abriu o link {time}.",
@@ -138,13 +123,9 @@
       "alreadyPresentedBody": "O candidato confirmou, mas já tinha sido apresentado a {partner} para este cliente, por isso esta indicação não foi entregue. {partner} não a vê, e nada foi compartilhado.",
       "claimFiledSource": "Recusada por {partner}: apresentação anterior",
       "claimFiledSourceBody": "{partner} diz que já tinha este candidato para este cliente. Veja a objeção abaixo. Você pode contestá-la até {when} (horário de Toronto).",
-      "hiredNoSplit": "Contratação registrada sem divisão",
-      "hiredNoSplitTargetReleased": "Esta indicação não gera divisão.",
-      "hiredNoSplitTargetNoAgreement": "Nenhuma colocação: a indicação não tinha acordo confirmado.",
-      "hiredNoSplitSource": "{partner} registrou uma contratação em {date}. Nenhuma colocação foi criada.",
-      "hiredNoSplitSourceRule": "A indicação não tinha acordo confirmado. Se você entende que uma parte é devida, a regra 7.5 das Regras da rede descreve os próximos passos.",
       "void": "Esta indicação deixou de contar.",
-      "voidSource": "Um admin da plataforma considerou inválida a confirmação do candidato."
+      "voidSource": "Um admin da plataforma considerou inválida a confirmação do candidato.",
+      "hiredStarts": "Começa em {date}."
     },
     "awaitingFlash": "Indicação criada. Enviamos um e-mail para {email}; ela será entregue a {partner} assim que o candidato confirmar.",
     "awaitingNotSentFlash": "Indicação criada, mas o e-mail para o candidato não foi enviado. Use “Reenviar e-mail” abaixo.",
@@ -177,7 +158,23 @@
     "ownershipVoid": "Esta indicação deixou de contar.",
     "closedStaleOwn": "Encerrada pelo Workatent: sem atividade por 60 dias após a retirada da sua organização da rede.",
     "closedStalePartner": "Encerrada pelo Workatent após um longo período sem atividade.",
-    "recordCreated": "Perfil do candidato criado em {date}."
+    "recordCreated": "Perfil do candidato criado em {date}.",
+    "hireReportedSource": "Você informou uma contratação em {date}. O recrutador da vaga foi notificado.",
+    "hireReportedTarget": "Contratação informada pelo recrutador de origem da {partner} em {date}. Marque o candidato como contratado se estiver correto.",
+    "fee": {
+      "title": "Taxa de indicação",
+      "hintSource": "{partner} paga esse valor diretamente a você quando o candidato for contratado.",
+      "hintTarget": "Você paga esse valor diretamente à {partner} quando o candidato for contratado.",
+      "noConditions": "Sem condições extras.",
+      "frozen": "Definida no envio da indicação. Mudanças posteriores na taxa da vaga não se aplicam a ela.",
+      "internal": "Indicação interna: sem taxa de indicação.",
+      "none": "Esta indicação foi enviada antes das taxas de indicação. Combine qualquer valor diretamente com o parceiro.",
+      "hired": "Contratado",
+      "startsOn": "Começa em {date}",
+      "hireReported": "Contratação informada pelo recrutador de origem",
+      "reportedHireDate": "contratado por volta de {date}",
+      "line": "Taxa de indicação de {fee}"
+    }
   },
   "actions": {
     "under_review": "Iniciar análise",
@@ -195,78 +192,13 @@
     "reason": "Motivo",
     "updated": "Atualizado"
   },
-  "agreement": {
-    "trigger": "Analisar e confirmar termos",
-    "title": "Confirmar o acordo de colaboração?",
-    "description": "Você concorda com a divisão de comissão exibida, congelada para esta indicação. Os termos-modelo são um rascunho pendente de revisão jurídica; confirme suas próprias obrigações contratuais separadamente.",
-    "confirm": "Confirmar acordo",
-    "descriptionSnapshot": "Estes são os termos desta indicação. Eles não podem ser alterados para esta indicação, a menos que as duas organizações peçam por escrito ao Workatent antes da contratação. As regras da rede são um rascunho pendente de revisão jurídica."
-  },
   "hire": {
-    "trigger": "Registrar contratação",
-    "title": "Registrar uma contratação",
-    "description": "Cria a colocação com a taxa, a moeda e a garantia que você informar. A comissão fica prevista até o pagamento do cliente ser verificado.",
-    "fee": "Taxa de colocação",
-    "currency": "Moeda",
-    "startDate": "Data de início",
-    "startRange": "Datas permitidas: de {min} a {max}",
-    "guarantee": "Garantia (dias)",
-    "recording": "Registrando…",
-    "submit": "Registrar contratação",
-    "descriptionSnapshot": "Cria a colocação com os termos desta indicação. A comissão fica prevista até o pagamento do cliente ser verificado.",
-    "termsTitle": "Termos",
-    "base": "Salário-base do primeiro ano ({currency})",
-    "baseHint": "Conforme a oferta aceita. As duas organizações veem este valor; o candidato, não.",
-    "bonus": "Bônus-alvo ({currency})",
-    "bonusHint": "Bônus-alvo anual previsto na oferta. Informe 0 se não houver. Não inclua ações, bônus de contratação, benefícios nem auxílio-mudança.",
-    "computedFee": "Taxa calculada",
-    "breakdownRate": "{rate} × {amount}",
-    "breakdownMinimum": "Vale a taxa mínima",
-    "breakdownFlat": "Taxa fixa",
-    "guaranteeEnds": "A garantia termina em {date}",
-    "noGuarantee": "Sem garantia",
-    "differentToggle": "A taxa faturada é diferente",
-    "invoiced": "Taxa faturada ({currency})",
-    "invoicedHint": "A taxa cobrada do cliente por esta contratação, adiantamento incluído. Não inclua outros serviços.",
-    "reason": "Motivo",
     "note": "Nota (opcional)",
-    "noteRequired": "Nota",
-    "noteHint": "As duas organizações veem esta nota. Não inclua nomes nem contatos de candidatos.",
-    "difference": "Diferença: {amount}",
-    "lowerConsequence": "A parte de {partner} continua baseada na taxa calculada, então sua parte cobre a diferença e pode ficar negativa. {partner} será avisado.",
-    "higherConsequence": "As partes nunca são calculadas sobre menos que a taxa calculada. Se você faturar mais, todas as partes acompanham a taxa faturada. {partner} será avisado.",
-    "legacyTitle": "Termos não registrados",
-    "legacyDescription": "Esta indicação foi enviada antes dos termos da vaga. Informe a taxa, a moeda e a garantia combinadas com {partner}.",
     "validation": {
       "acceptanceAfterStart": "A data do aceite deve ser igual ou anterior à data de início",
       "acceptanceFuture": "Informe uma data que não esteja no futuro",
       "otherRoleTitle": "Informe o título da vaga (até 120 caracteres)"
-    },
-    "anyStatusNote": "Status desta indicação: {status}. Você ainda pode registrar a contratação: valem os termos da indicação.",
-    "acceptedOn": "Oferta aceita em (opcional)",
-    "acceptedOnHint": "Deixe em branco se não souber. Vamos usar a data de início.",
-    "startFromReport": "Do relato de {partner} (por volta de {month}). Ajuste se precisar.",
-    "roleGroup": "Vaga ocupada",
-    "roleThisJob": "Esta vaga: {job}",
-    "roleOther": "Outra vaga neste cliente",
-    "otherRoleTitle": "Título da vaga",
-    "otherRoleHint": "O título da vaga em que a pessoa foi contratada. Não inclua dados do candidato. A taxa segue os termos desta indicação e o salário desta vaga.",
-    "objectionOpenTitle": "Sua objeção nesta indicação ainda está aberta",
-    "objectionOpenBody": "Você poderá registrar a contratação depois que sua objeção por apresentação anterior for decidida. Se ela for mantida, esta indicação deixa de contar.",
-    "close": "Fechar",
-    "refresh": "Atualizar página",
-    "deemedTitle": "Esta indicação não tem acordo confirmado",
-    "deemedBody": "Registrar a contratação cria o acordo a partir dos termos do envio de {partner} (versão {version}, {date}) e da divisão congelada naquele momento. {partner} é avisado e não precisa confirmar.",
-    "deemedBodyLegacy": "Registrar a contratação cria o acordo a partir da divisão vigente quando {partner} enviou esta indicação. {partner} é avisado e não precisa confirmar.",
-    "noAgreementTitle": "Nenhuma colocação será criada",
-    "noAgreementBody": "Esta indicação não tem acordo confirmado, então a contratação é registrada para as duas organizações, sem divisão.",
-    "noAgreementTermsLine": "Esta indicação foi enviada com a versão {version} dos termos ({date}).",
-    "recordOnlyTitle": "Contratação registrada",
-    "recordOnlyResult": "Esta indicação não gera divisão. Nenhuma colocação foi criada.",
-    "noAgreementResult": "Nenhuma colocação foi criada, porque a indicação não tinha acordo confirmado. {partner} foi avisado.",
-    "done": "Concluir",
-    "nonPermanentHint": "Contratações como PJ ou autônomo, por EOR, empresa de folha de pagamento, empresa do mesmo grupo ou outra agência contam como contratação. Os termos da indicação continuam definindo a parte de {partner}, salvo concordância prévia por escrito de {partner}.",
-    "reportedStart": "{partner} relatou um início por volta de {month}."
+    }
   },
   "message": {
     "label": "Mensagem",
@@ -288,18 +220,10 @@
     "documents": "Documentos",
     "noDocuments": "Nenhum documento cadastrado.",
     "awaitingScan": "Aguardando verificação",
-    "step2": "2. Registre a autorização do candidato",
     "authBefore": "O compartilhamento exige autorização específica para",
     "authAnd": "e para",
     "authAfter": ". O simples envio de um currículo não autoriza o compartilhamento.",
-    "authorization": "Autorização",
-    "recorded": "Registrada em {date}: {evidence}",
-    "newAuthorization": "Registrar nova autorização",
-    "legalBasis": "Base legal",
-    "legalBasisHint": "Opções provisórias — confirme com um assessor de privacidade.",
-    "evidence": "Comprovante",
-    "evidenceHint": "ex.: 'Candidato aprovou por e-mail em 2026-11-06 após ler o resumo da vaga.'",
-    "confirmInterest": "Confirmei que o candidato tem interesse nesta vaga específica e aprovou o compartilhamento das informações selecionadas.",
+    "confirmInterest": "Confirmo que tenho a autorização do candidato para compartilhar as informações selecionadas para esta vaga específica e que ele tem interesse nela.",
     "step3": "3. Adicione uma nota (opcional)",
     "noteLabel": "Nota para o recrutador da vaga",
     "notePlaceholder": "Contexto para o recrutador da vaga: motivação, aviso prévio, por que combina…",
@@ -319,15 +243,16 @@
     "methodEmailHint": "Enviamos um link privado para {email}. Quando o candidato confirmar, a indicação vai para {partner} automaticamente.",
     "methodEmailMissing": "Sem e-mail na ficha do candidato. Adicione um e-mail para pedir a confirmação.",
     "methodRecorded": "Já tenho a autorização do candidato",
-    "methodRecordedHint": "Registre como e quando o candidato autorizou (ex.: por telefone).",
+    "methodRecordedHint": "Confirme marcando uma caixa.",
     "duplicateCheckNote": "O Workatent compara os dados de contato do candidato para checar se ele já foi apresentado a {partner} para este cliente.",
     "identifierRequired": {
       "title": "Adicione dados de contato para enviar",
       "description": "Toda indicação precisa de pelo menos uma forma de contato com o candidato: e-mail, telefone completo com código de área ou perfil do LinkedIn.",
       "action": "Editar candidato"
     },
-    "termsLine": "Você está enviando com a versão {version} dos termos ({date}).",
-    "termsLineConfirm": "Estes termos valem mesmo que o candidato confirme depois."
+    "acceptFee": "Aceito a taxa de indicação e as condições acima",
+    "feeLine": "Você está enviando por uma taxa de indicação de {fee}.",
+    "feeLineConfirm": "Essa taxa vale mesmo se o candidato confirmar depois."
   },
   "disclosure": {
     "headline": "Título",
@@ -347,8 +272,7 @@
   },
   "validation": {
     "selectField": "Selecione pelo menos um campo para compartilhar",
-    "confirmInterest": "Confirme que o candidato tem interesse nesta vaga",
-    "describeAuthorization": "Descreva como o candidato autorizou o compartilhamento com este recrutador para esta vaga",
+    "confirmInterest": "Confirme a autorização do candidato e o interesse nesta vaga",
     "writeMessage": "Escreva uma mensagem",
     "enterFee": "Informe a taxa de colocação",
     "enterStartDate": "Informe uma data de início",
@@ -366,7 +290,8 @@
     "invoicedPositive": "Informe uma taxa faturada maior que 0",
     "reasonRequired": "Escolha um motivo",
     "noteRequiredOther": "Adicione uma nota explicando a diferença",
-    "noteTooLong": "Use no máximo 500 caracteres na nota"
+    "noteTooLong": "Use no máximo 500 caracteres na nota",
+    "acceptFee": "Marque a caixa para aceitar a taxa de indicação e as condições"
   },
   "errors": {
     "opportunityGone": "Este match não está mais disponível.",
@@ -376,14 +301,15 @@
   },
   "success": {
     "statusUpdated": "Status atualizado. O parceiro foi notificado.",
-    "agreementConfirmed": "Acordo confirmado. Os termos de comissão agora estão congelados para esta indicação.",
     "candidateEmailResent": "E-mail reenviado para {email}.",
     "withdrawn": "Indicação retirada. Ela mantém a prioridade para este cliente até {date}.",
     "withdrawnReleased": "Indicação retirada e candidato liberado.",
     "released": "Candidato liberado para este cliente.",
     "claimFiled": "Objeção registrada.",
     "contested": "Objeção contestada. Um admin da plataforma vai analisá-la.",
-    "evidenceRemoved": "Arquivo removido."
+    "evidenceRemoved": "Arquivo removido.",
+    "markedHired": "Marcado como contratado. Seu parceiro foi notificado.",
+    "hireReported": "Contratação informada. O recrutador da vaga foi notificado."
   },
   "queue": {
     "bucketNav": "Etapa da indicação",
@@ -442,7 +368,6 @@
       "one": "{count} mensagem",
       "other": "{count} mensagens"
     },
-    "agreementLine": "Divisão: origem {sourcing} · você {owner} · plataforma {platform}",
     "accept": "Aceitar",
     "decline": "Recusar",
     "askInfo": "Pedir informações",
@@ -470,7 +395,7 @@
     "infoHint": "A indicação fica pausada até o parceiro responder.",
     "infoPlaceholder": "Ex.: Pode informar o aviso prévio e projetos recentes?",
     "done": {
-      "accepted": "Aceito. O acordo de colaboração foi criado.",
+      "accepted": "Aceita. O parceiro foi notificado.",
       "declined": "Recusado. O parceiro foi avisado.",
       "info_requested": "Pergunta enviada ao parceiro.",
       "under_review": "Marcado como em avaliação.",
@@ -604,12 +529,6 @@
     "lastSelection": "Usando sua última seleção",
     "resetDefault": "Restaurar padrão",
     "showFewer": "Mostrar menos",
-    "termsFee": "Taxa: {fee}",
-    "termsShow": "Ver termos completos",
-    "termsHide": "Ocultar termos completos",
-    "legalBasisValue": "Base legal: {basis}",
-    "change": "Alterar",
-    "changeLegalBasis": "Alterar base legal",
     "moreDetails": "Detalhes",
     "bar": {
       "fields": {
@@ -621,8 +540,13 @@
         "other": "{count} documentos"
       },
       "byEmail": "o candidato confirma por e-mail",
-      "recorded": "autorização registrada"
-    }
+      "recorded": "autorização confirmada por você"
+    },
+    "feeTitle": "Taxa de indicação",
+    "feeHint": "{partner} paga esse valor diretamente a você quando o candidato for contratado. A Workatent não fica com nenhuma parte.",
+    "feeUpdated": "Atualizada em {date}",
+    "feeConditions": "Condições",
+    "feeNoConditions": "Sem condições extras. Combine os detalhes do pagamento com o parceiro."
   },
   "duplicate": {
     "pendingTitle": "Este candidato talvez já esteja em processo com {partner}",
@@ -630,7 +554,7 @@
     "acknowledge": "Entendi e quero enviar esta indicação mesmo assim.",
     "submitAnyway": "Enviar mesmo assim",
     "stopTitle": "Candidato já apresentado",
-    "message": "Este candidato já foi apresentado a {partner} para este cliente, por isso esta indicação não pode ser enviada. Essa regra só define qual indicação conta para a comissão. Ela não impede {partner} de contratar o candidato.",
+    "message": "Este candidato já foi apresentado à {partner} para este cliente, então esta indicação não pode ser enviada. Esta regra só define qual indicação conta para a taxa de indicação. Ela não impede a {partner} de contratar o candidato.",
     "stopNext": "Nada foi enviado ao candidato nem a {partner}.",
     "backToOpportunities": "Voltar aos matches",
     "supportBefore": "Acha que é um engano?",
@@ -777,149 +701,13 @@
     "endsToday": "Termina hoje",
     "closed": "Encerrado em {when} (horário de Toronto)"
   },
-  "termsChanged": {
-    "title": "Os termos desta vaga mudaram",
-    "description": "{partner} publicou novos termos em {date}. Nada foi enviado. Confira as mudanças marcadas abaixo e envie de novo.",
-    "submit": "Enviar com os novos termos"
-  },
   "hireReport": {
-    "limit": "Você pode relatar uma contratação até {date}.",
-    "limitTail": "Você pode relatar uma contratação até {date} se o processo seletivo do cliente começou antes de {windowEnd}.",
-    "limitClosed": "O prazo para relatar uma contratação terminou em {date}.",
-    "messages": {
-      "filed": "Relato de contratação enviado. {partner} tem até {when} (horário de Toronto) para responder."
-    },
     "validation": {
-      "employer": "Informe o empregador (até 200 caracteres)",
-      "startMonth": "Escolha o mês e o ano",
-      "statement": "Escreva de 20 a 2000 caracteres",
-      "itemDate": "Informe uma data que não esteja no futuro",
-      "capturedBefore": "A data de captura não pode ser anterior à data do comprovante",
-      "link": "Informe um link que comece com https://",
-      "tail": "Confirme quando o processo começou e marque o comprovante que mostra isso",
-      "learnedVia": "Escolha como você soube",
-      "itemType": "Escolha o tipo",
-      "attestation": "Marque a caixa para confirmar",
-      "role": "Use até 120 caracteres no cargo"
+      "itemDate": "Informe uma data que não esteja no futuro"
     },
-    "trigger": "Relatar contratação",
     "title": "Relatar uma contratação a {partner}",
-    "description": "Avise {partner} de que, na sua avaliação, o cliente contratou este candidato. {partner} vê a sua explicação, o empregador e as datas dos seus comprovantes. Só os admins do Workatent veem arquivos e links. {partner} tem 10 dias úteis para responder. Enquanto o relato estiver pendente, você não pode liberar este candidato para este cliente.",
-    "tailStatement": "O processo seletivo do cliente que levou a esta contratação (primeira entrevista ou avaliação) começou antes de {windowEnd}.",
-    "tailHint": "Marque pelo menos um comprovante que mostre quando o processo começou.",
-    "item": {
-      "backsTail": "Este comprovante mostra quando o processo começou",
-      "type": "Tipo",
-      "date": "Data do comprovante",
-      "captured": "Capturado em (opcional)",
-      "link": "Link (opcional)",
-      "linkHint": "Começa com https://. Só os admins do Workatent o veem.",
-      "add": "Adicionar outro comprovante",
-      "remove": "Remover comprovante {n}",
-      "legend": "Comprovante {n}",
-      "attach": "Anexar um arquivo",
-      "more": "Mais detalhes"
-    },
-    "employer": "Empregador, como você o conhece",
-    "startMonth": "Início aproximado",
-    "role": "Cargo, se souber",
-    "learnedVia": "Como você soube",
-    "evidence": "Comprovantes",
-    "evidenceHint": "Adicione pelo menos um comprovante datado.",
-    "weightHint": "Uma captura de tela sem link nem data é aceita, mas tem menos peso.",
     "evidenceHelp": "O que conta como comprovante?",
-    "evidenceCounts": "Uma mensagem do candidato, um anúncio da empresa, uma mudança de perfil ou a palavra de um terceiro. Dê a cada comprovante a data que ele mostra.",
-    "filesHint": "PDF, PNG ou JPEG. Até 5 arquivos, de até 10 MB cada. Só os admins do Workatent os veem. {partner} vê quando cada um foi carregado e o SHA-256.",
-    "statement": "Explicação",
-    "statementHint": "O que você sabe e como sabe. {partner} lê este texto. 20 a 2000 caracteres.",
-    "attestation": "Confirmo que este relato é verdadeiro e completo, até onde sei (Regras da rede, regra 4.8).",
-    "submit": "Enviar relato",
-    "filing": "Enviando…",
-    "file": {
-      "waiting": "Aguarde até que todos os arquivos sejam verificados.",
-      "removeRejected": "Remova o arquivo que não pode ser usado."
-    },
-    "unavailableHint": "Se você tiver uma pergunta para {partner}, escreva nas mensagens da indicação.",
-    "rightToolUnavailable": "Relatos de contratação são enviados a partir da indicação, com comprovantes datados, enquanto ela conta. Caso contrário, escreva para {org} nas mensagens da indicação.",
-    "panel": {
-      "title": "Relato de contratação",
-      "filedBy": "Enviado em {when} (Toronto) por {who}",
-      "notGiven": "Não informado",
-      "tailMade": "O recrutador de origem declarou que o processo seletivo começou antes de {windowEnd}.",
-      "linksHidden": "Só {partner} e os admins do Workatent podem ver os links.",
-      "filesHidden": "Só {partner} e os admins do Workatent podem ver os arquivos.",
-      "releasePaused": "Enquanto este relato estiver pendente, você não pode liberar este candidato para este cliente.",
-      "earlier": "Relatos anteriores ({count})",
-      "earlierLine": "Enviado em {date}: {outcome}",
-      "status": {
-        "awaitingTarget": "Responda até {when} (horário de Toronto): confirme e registre a contratação, ou conteste o relato.",
-        "awaitingSource": "{partner} tem até {when} (horário de Toronto) para responder.",
-        "unansweredTarget": "O prazo de resposta terminou. Um admin da plataforma está analisando o relato. Você ainda pode registrar a contratação.",
-        "unansweredSource": "{partner} não respondeu no prazo. Um admin da plataforma está analisando o relato.",
-        "contestedTarget": "Contestado. {partner} pode apresentar uma réplica até {when} (horário de Toronto). Depois, um admin da plataforma decide.",
-        "contestedSource": "{partner} contestou este relato. Você pode apresentar uma réplica até {when} (horário de Toronto).",
-        "inReview": "Um admin da plataforma está analisando o relato.",
-        "confirmedTarget": "Você confirmou esta contratação em {date}.",
-        "confirmedSource": "{partner} confirmou esta contratação em {date}.",
-        "closedByRecordTarget": "Encerrado: você registrou a contratação em {date}.",
-        "closedByRecordSource": "Encerrado: o recrutador da vaga confirmou a contratação em {date}.",
-        "deemedTarget": "Confirmado em {date}: sem resposta no prazo, depois que o aviso chegou por e-mail a duas pessoas de {org}. Informe os detalhes da taxa até {when} (horário de Toronto).",
-        "deemedSource": "Confirmado em {date}: {partner} não respondeu no prazo.",
-        "upheld": "Mantido por um admin da plataforma em {date}. A contratação conta.",
-        "rejected": "Não mantido por um admin da plataforma em {date}.",
-        "notThisClient": "Não é este cliente.",
-        "voidTarget": "Encerrado por um admin da plataforma em {date}. Esta indicação deixou de contar.",
-        "voidSource": "Encerrado em {date}: um admin da plataforma considerou inválida a confirmação do candidato. Esta indicação deixou de contar."
-      },
-      "confirm": "Confirmar e registrar contratação",
-      "contest": "Contestar",
-      "addRebuttal": "Apresentar réplica",
-      "resolution": "Resolução: “{text}”",
-      "rows": {
-        "employer": "Empregador informado",
-        "role": "Cargo",
-        "learnedVia": "Como o recrutador de origem soube",
-        "tail": "Início do processo seletivo",
-        "files": "Arquivos",
-        "contest": "Contestação",
-        "rebuttal": "Réplica"
-      },
-      "itemCaptured": "capturado em {date}",
-      "newTab": "(abre em uma nova aba)"
-    },
-    "month": "Mês",
-    "year": "Ano"
-  },
-  "hireContest": {
-    "messages": {
-      "contested": "Relato contestado. {partner} pode apresentar uma réplica até {when} (horário de Toronto)."
-    },
-    "validation": {
-      "dates": "Informe as duas datas. O processo não pode começar depois do aceite da oferta.",
-      "reason": "Escolha um motivo"
-    },
-    "title": "Contestar este relato de contratação?",
-    "description": "Um admin da plataforma decide com base no histórico. {partner} pode apresentar uma réplica em até 5 dias úteis. Uma contestação falsa descumpre a regra 4.8 das Regras da rede.",
-    "reason": "Motivo",
-    "noPriorHint": "“Nós já tínhamos este candidato” não é um motivo aqui. Isso era a objeção, em até 5 dias úteis após a entrega.",
-    "acceptedOn": "Oferta aceita em",
-    "processStarted": "Processo seletivo iniciado em",
-    "processHint": "A primeira entrevista ou avaliação para a vaga em que a pessoa foi contratada.",
-    "statement": "Explicação",
-    "statementHint": "{partner} lê este texto. Não cite o nome do seu cliente.",
-    "statementHintAdmin": "Só os admins do Workatent leem este texto.",
-    "files": "Documentos (opcional)",
-    "filesHint": "Só os admins do Workatent os veem. Por exemplo, a declaração por escrito do cliente, compartilhada com a permissão dele.",
-    "attestation": "Confirmo que esta contestação é verdadeira e completa, até onde sei (Regras da rede, regra 4.8).",
-    "submit": "Contestar relato"
-  },
-  "hireRebuttal": {
-    "messages": {
-      "sent": "Réplica enviada. Um admin da plataforma vai decidir."
-    },
-    "title": "Apresentar sua réplica",
-    "description": "Você pode apresentar uma única réplica. Depois, um admin da plataforma decide com base no histórico.",
-    "submit": "Enviar réplica"
+    "rightToolUnavailable": "Relatos de contratação são enviados a partir da indicação, com comprovantes datados, enquanto ela conta. Caso contrário, escreva para {org} nas mensagens da indicação."
   },
   "authCheck": {
     "messages": {
@@ -939,5 +727,31 @@
     "attestation": "Confirmo que estes comprovantes são autênticos (Regras da rede, regra 4.8).",
     "submit": "Enviar comprovantes"
   },
-  "closedOrg": "Encerrada"
+  "closedOrg": "Encerrada",
+  "feeChanged": {
+    "title": "A taxa de indicação desta vaga mudou",
+    "description": "{partner} atualizou a taxa de indicação. Nada foi enviado. Confira a nova taxa e as condições e envie de novo.",
+    "submit": "Enviar com a nova taxa"
+  },
+  "markHired": {
+    "trigger": "Marcar como contratado",
+    "title": "Marcar como contratado",
+    "description": "{partner} será notificado. Pague a taxa de indicação diretamente à {partner}, como combinado.",
+    "startDate": "Data de início",
+    "note": "Observação (opcional)",
+    "noteHint": "Visível para as duas organizações.",
+    "cancel": "Cancelar",
+    "saving": "Salvando…",
+    "submit": "Marcar como contratado"
+  },
+  "reportHire": {
+    "trigger": "Informar contratação",
+    "title": "Informar contratação",
+    "description": "Avise a {partner} que você soube da contratação deste candidato. Ela será notificada e poderá marcar a indicação como contratada. Você só pode informar uma vez.",
+    "note": "O que você sabe",
+    "noteHint": "Por exemplo, como você soube da contratação. Visível para as duas organizações.",
+    "date": "Data da contratação ou de início (opcional)",
+    "sending": "Enviando…",
+    "submit": "Informar contratação"
+  }
 }

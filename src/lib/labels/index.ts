@@ -1,6 +1,5 @@
 import type { Tone } from "@/components/shared/status-pill";
 import type { Database } from "@/server/db/database.types";
-import type { GlobalTranslator } from "@/i18n/translate";
 
 /**
  * Visual metadata for database enums. The human-readable text lives in the i18n `labels`
@@ -73,11 +72,8 @@ export function isPast(iso: string | null | undefined): boolean {
 
 /**
  * Name of the platform's default commission rule. It is a stable identifier in the database (rule versions
- * are grouped by name and frozen into agreements), so it stays in English there; show it to users through
- * `commissionRuleLabel`, which translates it.
+ * are grouped by name and frozen into agreements), so it stays in English there. referral-fee-pivot: no longer
+ * shown to users.
  */
 export const DEFAULT_COMMISSION_RULE_NAME = "Standard marketplace split";
 
-export function commissionRuleLabel(name: string, tg: GlobalTranslator): string {
-  return name === DEFAULT_COMMISSION_RULE_NAME ? tg("labels.commissionRule.default") : name;
-}

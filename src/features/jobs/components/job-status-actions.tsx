@@ -21,10 +21,16 @@ const NEXT: Record<string, { primary?: Move; more: Move[] }> = {
   cancelled: { more: [] },
 };
 
-export function JobStatusActions({ orgSlug, jobId, status }: { orgSlug: string; jobId: string; status: string }) {
+/**
+ * Status moves for a job. `variant="buttons"` (default): the primary move as a button, the rest in a "⋯" menu.
+ * `variant="menu"`: every move, primary first, in a single "⋯" menu (job detail header).
+ */
+export function JobStatusActions({ orgSlug, jobId, status, variant = "buttons" }: { orgSlug: string; jobId: string; status: string; variant?: "buttons" | "menu" }) {
   const [pending, start] = useTransition();
   const t = useT("jobs");
-  const { primary, more } = NEXT[status] ?? { more: [] };
+  const next = NEXT[status] ?? { more: [] };
+  const primary = variant === "menu" ? undefined : next.primary;
+  const more = variant === "menu" && next.primary ? [next.primary, ...next.more] : next.more;
   const run = (m: Move) =>
     start(async () => {
       const r = await setJobStatus(orgSlug, { jobId, status: m.to });

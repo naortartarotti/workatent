@@ -111,10 +111,10 @@ async function main() {
         description: "Synthetic demo job. Build reliable products with a small, senior team.", location_country: "CA", languages: ["english"], salary_currency: "CAD", fee_currency: "CAD",
       } as never).select("id").single();
       if (error) throw error;
-      // N2: a job opens to partner referrals only with a published terms card (save_job_terms).
-      const { error: tErr } = await blair.client.rpc("save_job_terms", {
-        p_job: (row as { id: string }).id, p_open: true, p_fee_basis: "pct_base", p_rate_bps: 2000, p_search_type: "contingent_shared",
-        p_attested: true, p_guarantee_days: 90, p_guarantee_remedy: "replacement_then_prorata", p_payment_terms_days: 30, p_ownership_months: 6,
+      // referral-fee-pivot: a job opens to partner referrals only with a referral fee (save_job_referral_fee).
+      const { error: tErr } = await blair.client.rpc("save_job_referral_fee", {
+        p_job: (row as { id: string }).id, p_open: true, p_fee_minor: 500000, p_currency: "CAD",
+        p_terms: "Paid 30 days after the start date, if the candidate stays 90 days.",
       });
       if (tErr) throw tErr;
     }

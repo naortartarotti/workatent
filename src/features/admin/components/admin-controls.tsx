@@ -1,17 +1,9 @@
 "use client";
 
-import { ActionForm } from "@/components/shared/action-form";
-
-import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { FormField } from "@/components/shared/form-field";
-import { FormMessage } from "@/components/shared/form-message";
-import { SubmitButton } from "@/components/shared/submit-button";
-import { publishRule, resolveDispute } from "../actions";
+import { resolveDispute } from "../actions";
 import { useT } from "@/i18n/client";
-import { DEFAULT_COMMISSION_RULE_NAME } from "@/lib/labels";
 
 export function DisputeResolution({ disputeId }: { disputeId: string }) {
   const t = useT("admin");
@@ -20,22 +12,5 @@ export function DisputeResolution({ disputeId }: { disputeId: string }) {
       <ConfirmDialog trigger={<Button size="sm">{t("dispute.resolve")}</Button>} title={t("dispute.resolveTitle")} description={t("dispute.resolveDescription")} confirmLabel={t("dispute.resolve")} reasonLabel={t("dispute.resolution")} reasonRequired onConfirm={(r) => resolveDispute({ disputeId, upheld: true, resolution: r })} />
       <ConfirmDialog trigger={<Button size="sm" variant="outline">{t("dispute.reject")}</Button>} title={t("dispute.rejectTitle")} description={t("dispute.rejectDescription")} confirmLabel={t("dispute.reject")} reasonLabel={t("dispute.reason")} reasonRequired onConfirm={(r) => resolveDispute({ disputeId, upheld: false, resolution: r })} />
     </div>
-  );
-}
-
-export function RuleForm({ current }: { current: { sourcing: number; jobOwner: number; platform: number } }) {
-  const t = useT("admin");
-  const [state, action] = useActionState(publishRule, null);
-  return (
-    <ActionForm action={action} className="grid gap-4">
-      <input type="hidden" name="name" value={DEFAULT_COMMISSION_RULE_NAME} />
-      <div className="grid grid-cols-3 gap-3">
-        <FormField id="sourcing" label={t("rules.sourcing")}><Input id="sourcing" name="sourcing" inputMode="decimal" defaultValue={current.sourcing} /></FormField>
-        <FormField id="jobOwner" label={t("rules.jobOwner")}><Input id="jobOwner" name="jobOwner" inputMode="decimal" defaultValue={current.jobOwner} /></FormField>
-        <FormField id="platform" label={t("rules.platform")}><Input id="platform" name="platform" inputMode="decimal" defaultValue={current.platform} /></FormField>
-      </div>
-      <FormMessage state={state} />
-      <SubmitButton variant="secondary" className="justify-self-start">{t("rules.publish")}</SubmitButton>
-    </ActionForm>
   );
 }

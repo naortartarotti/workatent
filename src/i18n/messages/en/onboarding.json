@@ -14,7 +14,7 @@
     "url": "Workspace URL",
     "urlHint": "Lowercase letters, numbers and dashes. You can't change it later.",
     "currency": "Default currency",
-    "currencyHint": "Used for fees and commissions. Each placement can still use its own currency.",
+    "currencyHint": "Your default currency for salaries and referral fees. Each job can still use its own currency.",
     "country": "Country",
     "countryPlaceholder": "Choose a country",
     "derived": "Workspace URL: {url} · Currency: {currency}",

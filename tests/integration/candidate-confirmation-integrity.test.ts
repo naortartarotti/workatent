@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { admin, anon, createCandidate, createJob, createOrg, createUser, issueCandidateToken, sql, termsOf, type TestUser } from "./helpers";
+import { admin, anon, createCandidate, createJob, createOrg, createUser, issueCandidateToken, sql, feeVersionOf, type TestUser } from "./helpers";
 
 /**
  * N9 candidate-confirmation integrity (docs/specs/candidate-confirmation-integrity, brief §7
@@ -24,7 +24,7 @@ async function submitForCandidate(u: TestUser = a, candidateId?: string, jobId?:
   const theJob = jobId ?? (await job());
   const { data, error } = await u.client
     .rpc("submit_referral_for_candidate", {
-      p_candidate: candidateId ?? (await cand()), p_job: theJob, p_terms_version: await termsOf(theJob), p_fields: ["headline", "skills"],
+      p_candidate: candidateId ?? (await cand()), p_job: theJob, p_fee_version: await feeVersionOf(theJob), p_fee_accepted: true, p_fields: ["headline", "skills"],
       p_document_ids: [], p_idempotency_key: randomUUID(),
     })
     .single();

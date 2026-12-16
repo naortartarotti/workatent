@@ -14,8 +14,10 @@ import { env } from "@/server/env";
  */
 
 const ENDPOINT = "https://api.openai.com/v1/chat/completions";
-const DEFAULT_MODEL = "gpt-5-mini";
+const DEFAULT_MODEL = "gpt-6.1-terra";
 const MAX_INPUT_CHARS = 60_000;
+
+export const aiModel = () => env.OPENAI_MODEL || DEFAULT_MODEL;
 
 export function aiEnabled(): boolean {
   return Boolean(env.OPENAI_API_KEY);
@@ -90,7 +92,7 @@ export async function structured<S extends z.ZodType>(opts: {
   }
 
   const body: Record<string, unknown> = {
-    model: env.OPENAI_MODEL || DEFAULT_MODEL,
+    model: aiModel(),
     messages: [
       { role: "system", content: opts.system },
       { role: "user", content },

@@ -81,22 +81,6 @@
     "you": "Vous",
     "partnerRecruiter": "Recruteur de {partner}",
     "noMessages": "Aucun message pour l'instant.",
-    "agreement": {
-      "title": "Entente de collaboration",
-      "sourcing": "Recruteur d'origine",
-      "jobOwner": "Recruteur du poste",
-      "platform": "Plateforme",
-      "rule": "{rule} v{version} · conditions {terms}",
-      "confirmed": "Confirmée par les deux parties",
-      "awaiting": "En attente du recruteur d'origine",
-      "openPlacement": "Ouvrir le placement et le registre",
-      "pending": "Créée automatiquement à partir de la règle de commission en vigueur lorsque le recruteur du poste accepte. Le partage est ensuite figé.",
-      "internal": "Recommandation interne : les deux organisations ont un membre en commun, il n'y a donc pas de commission de recrutement. Le recruteur du poste conserve cette part; les frais de plateforme ne changent pas.",
-      "pendingSnapshot": "Créée lorsque le recruteur du poste accepte, à partir des conditions de cette recommandation et du partage en vigueur à la soumission. Le partage est figé pour cette recommandation.",
-      "deemed": "Créée à partir des conditions de la recommandation",
-      "deemedLine": "Créée le {date} à partir des conditions et du partage figés à la soumission, parce que l'embauche a été enregistrée avant la confirmation de l'entente.",
-      "none": "Aucune entente : l'embauche a été enregistrée sans partage."
-    },
     "timeline": "Historique",
     "reasonQuote": "« {reason} »",
     "showMore": "Afficher plus",
@@ -114,11 +98,12 @@
     "next": {
       "yourMove": "À vous de jouer",
       "do": {
-        "agreement": "Confirmez le partage pour que {partner} puisse avancer.",
         "review": "Examinez le profil, puis acceptez ou refusez.",
         "interviewing": "Passez en entrevues dès qu'elles commencent.",
         "offer": "Consignez l'offre quand le client en fait une.",
-        "recordHire": "Consignez l'embauche dès que le candidat signe."
+        "recordHire": "Consignez l'embauche dès que le candidat signe.",
+        "markHired": "Marquez le candidat comme embauché dès qu'il accepte l'offre.",
+        "reportHire": "Si {partner} a embauché ce candidat, signalez l'embauche pour qu'il la confirme."
       },
       "waiting": "En attente de {partner}",
       "waitingBody": "Vous serez averti dès qu'ils mettront à jour cette recommandation.",
@@ -126,7 +111,7 @@
       "closedBy": "{status} par {who}",
       "closedByYou": "{status} par vous",
       "noReason": "Aucune raison indiquée.",
-      "hired": "Embauché · le placement est maintenant suivi dans Commissions.",
+      "hired": "Embauché. Réglez les honoraires de recommandation directement avec votre partenaire.",
       "awaitingCandidate": "En attente du candidat",
       "awaitingSent": "Courriel envoyé à {email} {time}. Le lien expire le {date}. {partner} ne voit la recommandation qu'après confirmation.",
       "awaitingViewed": "Le candidat a ouvert le lien {time}.",
@@ -138,13 +123,9 @@
       "alreadyPresentedBody": "Le candidat a confirmé, mais il avait déjà été présenté à {partner} pour ce client : cette recommandation n'a donc pas été transmise. {partner} ne la voit pas et n'a reçu aucune information.",
       "claimFiledSource": "Refusée par {partner} : présentation antérieure",
       "claimFiledSourceBody": "{partner} affirme avoir déjà eu ce candidat pour ce client. Consultez l'objection ci-dessous. Vous pouvez la contester jusqu'au {when} HE.",
-      "hiredNoSplit": "Embauche enregistrée sans partage",
-      "hiredNoSplitTargetReleased": "Cette recommandation ne donne pas lieu à un partage.",
-      "hiredNoSplitTargetNoAgreement": "Aucun placement : la recommandation n'avait pas d'entente confirmée.",
-      "hiredNoSplitSource": "{partner} a enregistré une embauche le {date}. Aucun placement n'a été créé.",
-      "hiredNoSplitSourceRule": "La recommandation n'avait pas d'entente confirmée. Si vous estimez qu'une part vous est due, la règle 7.5 des Règles du réseau décrit les prochaines étapes.",
       "void": "Cette recommandation ne compte plus.",
-      "voidSource": "Un administrateur de la plateforme a jugé la confirmation du candidat invalide."
+      "voidSource": "Un administrateur de la plateforme a jugé la confirmation du candidat invalide.",
+      "hiredStarts": "Entrée en poste le {date}."
     },
     "awaitingFlash": "Recommandation créée. Nous avons écrit à {email}; elle sera transmise à {partner} dès que le candidat confirmera.",
     "awaitingNotSentFlash": "Recommandation créée, mais le courriel au candidat n'a pas été envoyé. Utilisez « Renvoyer le courriel » ci-dessous.",
@@ -177,7 +158,23 @@
     "ownershipVoid": "Cette recommandation ne compte plus.",
     "closedStaleOwn": "Fermée par Workatent : aucune activité pendant 60 jours après le retrait de votre organisation du réseau.",
     "closedStalePartner": "Fermée par Workatent après une longue période sans activité.",
-    "recordCreated": "Profil du candidat créé le {date}."
+    "recordCreated": "Profil du candidat créé le {date}.",
+    "hireReportedSource": "Vous avez signalé une embauche le {date}. Le recruteur du poste a été avisé.",
+    "hireReportedTarget": "Embauche signalée par le recruteur source de {partner} le {date}. Marquez le candidat comme embauché si c'est exact.",
+    "fee": {
+      "title": "Honoraires de recommandation",
+      "hintSource": "{partner} vous verse ce montant directement à l'embauche du candidat.",
+      "hintTarget": "Vous versez ce montant directement à {partner} à l'embauche du candidat.",
+      "noConditions": "Aucune condition particulière.",
+      "frozen": "Fixés à l'envoi de la recommandation. Les changements ultérieurs des honoraires du poste ne s'y appliquent pas.",
+      "internal": "Recommandation interne : aucuns honoraires.",
+      "none": "Cette recommandation a été envoyée avant les honoraires de recommandation. Convenez de tout montant directement avec votre partenaire.",
+      "hired": "Embauché",
+      "startsOn": "Entrée en poste le {date}",
+      "hireReported": "Embauche signalée par le recruteur source",
+      "reportedHireDate": "embauche vers le {date}",
+      "line": "{fee} d'honoraires de recommandation"
+    }
   },
   "actions": {
     "under_review": "Commencer l'examen",
@@ -195,78 +192,13 @@
     "reason": "Motif",
     "updated": "Mis à jour"
   },
-  "agreement": {
-    "trigger": "Examiner et confirmer les conditions",
-    "title": "Confirmer l'entente de collaboration?",
-    "description": "Vous acceptez la répartition de commission affichée, figée pour cette recommandation. Les conditions types sont une ébauche en attente de révision juridique; confirmez vos propres obligations contractuelles séparément.",
-    "confirm": "Confirmer l'entente",
-    "descriptionSnapshot": "Voici les conditions de cette recommandation. Elles ne peuvent pas être modifiées pour cette recommandation, sauf si les deux organisations le demandent par écrit à Workatent avant l'embauche. Les règles du réseau sont une ébauche en attente de révision juridique."
-  },
   "hire": {
-    "trigger": "Enregistrer l'embauche",
-    "title": "Enregistrer une embauche",
-    "description": "Crée le placement à partir des honoraires, de la devise et de la garantie que vous entrez. La commission reste prévue jusqu'à ce que le paiement du client soit vérifié.",
-    "fee": "Honoraires de placement",
-    "currency": "Devise",
-    "startDate": "Date d'entrée en fonction",
-    "startRange": "Dates permises : du {min} au {max}",
-    "guarantee": "Garantie (jours)",
-    "recording": "Enregistrement…",
-    "submit": "Enregistrer l'embauche",
-    "descriptionSnapshot": "Crée le placement à partir des conditions de cette recommandation. La commission reste prévue jusqu'à ce que le paiement du client soit vérifié.",
-    "termsTitle": "Conditions",
-    "base": "Salaire de base de la première année ({currency})",
-    "baseHint": "Selon l'offre acceptée. Les deux organisations voient ce montant; le candidat, non.",
-    "bonus": "Prime cible ({currency})",
-    "bonusHint": "Prime cible annuelle prévue dans l'offre. Entrez 0 s'il n'y en a pas. N'incluez pas les actions, la prime d'embauche, les avantages sociaux ni les frais de réinstallation.",
-    "computedFee": "Honoraires calculés",
-    "breakdownRate": "{rate} × {amount}",
-    "breakdownMinimum": "Les honoraires minimaux s'appliquent",
-    "breakdownFlat": "Honoraires forfaitaires",
-    "guaranteeEnds": "Fin de la garantie : {date}",
-    "noGuarantee": "Aucune garantie",
-    "differentToggle": "Les honoraires facturés sont différents",
-    "invoiced": "Honoraires facturés ({currency})",
-    "invoicedHint": "Les honoraires facturés au client pour cette embauche, provision comprise. N'incluez pas d'autres services.",
-    "reason": "Motif",
     "note": "Note (facultative)",
-    "noteRequired": "Note",
-    "noteHint": "Les deux organisations voient cette note. N'incluez pas le nom ni les coordonnées du candidat.",
-    "difference": "Écart : {amount}",
-    "lowerConsequence": "La part de {partner} reste établie sur les honoraires calculés : votre part couvre donc l'écart et peut devenir négative. {partner} sera avisé.",
-    "higherConsequence": "Les parts ne sont jamais établies sur moins que les honoraires calculés. Si vous facturez plus, chaque part suit les honoraires facturés. {partner} sera avisé.",
-    "legacyTitle": "Conditions non enregistrées",
-    "legacyDescription": "Cette recommandation a été envoyée avant les conditions du poste. Entrez les honoraires, la devise et la garantie convenus avec {partner}.",
     "validation": {
       "acceptanceAfterStart": "La date d'acceptation doit être le même jour ou avant la date d'entrée en fonction",
       "acceptanceFuture": "Entrez une date qui n'est pas dans le futur",
       "otherRoleTitle": "Entrez le titre du poste (120 caractères ou moins)"
-    },
-    "anyStatusNote": "Statut de cette recommandation : {status}. Vous pouvez quand même enregistrer l'embauche : les conditions de la recommandation s'appliquent.",
-    "acceptedOn": "Offre acceptée le (facultatif)",
-    "acceptedOnHint": "Laissez vide si vous ne la connaissez pas. Nous utiliserons la date d'entrée en fonction.",
-    "startFromReport": "Selon la déclaration de {partner} (vers {month}). Ajustez au besoin.",
-    "roleGroup": "Poste occupé",
-    "roleThisJob": "Ce poste : {job}",
-    "roleOther": "Un autre poste chez ce client",
-    "otherRoleTitle": "Titre du poste",
-    "otherRoleHint": "Le titre du poste pour lequel la personne a été embauchée. N'ajoutez aucun renseignement sur le candidat. Les honoraires suivent les conditions de cette recommandation et le salaire de ce poste.",
-    "objectionOpenTitle": "Votre objection sur cette recommandation est toujours ouverte",
-    "objectionOpenBody": "Vous pourrez enregistrer l'embauche une fois votre objection pour présentation antérieure tranchée. Si elle est retenue, cette recommandation ne compte plus.",
-    "close": "Fermer",
-    "refresh": "Actualiser la page",
-    "deemedTitle": "Cette recommandation n'a pas d'entente confirmée",
-    "deemedBody": "Enregistrer l'embauche crée l'entente à partir des conditions de la soumission de {partner} (version {version}, {date}) et du partage figé à ce moment. {partner} en est avisé et n'a rien à confirmer.",
-    "deemedBodyLegacy": "Enregistrer l'embauche crée l'entente à partir du partage en vigueur quand {partner} a soumis cette recommandation. {partner} en est avisé et n'a rien à confirmer.",
-    "noAgreementTitle": "Aucun placement ne sera créé",
-    "noAgreementBody": "Cette recommandation n'a pas d'entente confirmée : l'embauche est donc enregistrée pour les deux organisations, sans partage.",
-    "noAgreementTermsLine": "Cette recommandation a été soumise selon la version {version} des conditions ({date}).",
-    "recordOnlyTitle": "Embauche enregistrée",
-    "recordOnlyResult": "Cette recommandation ne donne pas lieu à un partage. Aucun placement n'a été créé.",
-    "noAgreementResult": "Aucun placement n'a été créé, car la recommandation n'avait pas d'entente confirmée. {partner} en a été avisé.",
-    "done": "Terminé",
-    "nonPermanentHint": "Les engagements comme travailleur autonome, par un EOR, un fournisseur de paie, une société affiliée ou une autre agence comptent comme des embauches. Les conditions de la recommandation fixent quand même la part de {partner}, sauf accord écrit préalable de {partner}.",
-    "reportedStart": "{partner} a déclaré une entrée en fonction vers {month}."
+    }
   },
   "message": {
     "label": "Message",
@@ -288,18 +220,10 @@
     "documents": "Documents",
     "noDocuments": "Aucun document au dossier.",
     "awaitingScan": "Analyse en attente",
-    "step2": "2. Consigner l'autorisation du candidat",
     "authBefore": "Le partage exige une autorisation propre à",
     "authAnd": "et à",
     "authAfter": ". Le simple téléversement d'un CV n'autorise pas le partage.",
-    "authorization": "Autorisation",
-    "recorded": "Consignée le {date} : {evidence}",
-    "newAuthorization": "Consigner une nouvelle autorisation",
-    "legalBasis": "Fondement juridique",
-    "legalBasisHint": "Options provisoires — à confirmer avec un conseiller en protection de la vie privée.",
-    "evidence": "Pièce justificative",
-    "evidenceHint": "p. ex. « Le candidat a approuvé par courriel le 2026-11-06 après avoir lu le résumé du poste. »",
-    "confirmInterest": "J'ai confirmé que le candidat est intéressé par ce poste précis et qu'il a approuvé le partage des renseignements sélectionnés.",
+    "confirmInterest": "Je confirme avoir l'autorisation du candidat pour partager les renseignements sélectionnés pour ce poste précis, et que ce poste l'intéresse.",
     "step3": "3. Ajouter une note (facultatif)",
     "noteLabel": "Note au recruteur du poste",
     "notePlaceholder": "Contexte pour le recruteur du poste : motivation, préavis, pourquoi c'est un bon choix…",
@@ -319,15 +243,16 @@
     "methodEmailHint": "Nous envoyons un lien privé à {email}. Dès sa confirmation, la recommandation est transmise à {partner}.",
     "methodEmailMissing": "Aucun courriel sur la fiche du candidat. Ajoutez-en un pour demander la confirmation.",
     "methodRecorded": "J'ai déjà l'autorisation du candidat",
-    "methodRecordedHint": "Indiquez comment et quand le candidat a donné son accord (ex. : par téléphone).",
+    "methodRecordedHint": "Confirmez-le en cochant une case.",
     "duplicateCheckNote": "Workatent compare les coordonnées du candidat pour s'assurer qu'il n'a pas déjà été présenté à {partner} pour ce client.",
     "identifierRequired": {
       "title": "Ajoutez des coordonnées pour soumettre",
       "description": "Chaque recommandation exige au moins un moyen de joindre le candidat : un courriel, un numéro de téléphone complet (avec l'indicatif régional) ou un profil LinkedIn.",
       "action": "Modifier le candidat"
     },
-    "termsLine": "Vous soumettez selon la version {version} des conditions ({date}).",
-    "termsLineConfirm": "Ces conditions s'appliquent même si le candidat confirme plus tard."
+    "acceptFee": "J'accepte les honoraires de recommandation et les conditions ci-dessus",
+    "feeLine": "Vous soumettez pour des honoraires de recommandation de {fee}.",
+    "feeLineConfirm": "Ces honoraires s'appliquent même si le candidat confirme plus tard."
   },
   "disclosure": {
     "headline": "Titre",
@@ -347,8 +272,7 @@
   },
   "validation": {
     "selectField": "Sélectionnez au moins un champ à partager",
-    "confirmInterest": "Confirmez que le candidat est intéressé par ce poste",
-    "describeAuthorization": "Décrivez comment le candidat a autorisé le partage avec ce recruteur pour ce poste",
+    "confirmInterest": "Confirmez l'autorisation du candidat et son intérêt pour ce poste",
     "writeMessage": "Rédigez un message",
     "enterFee": "Saisissez les honoraires de placement",
     "enterStartDate": "Saisissez une date d'entrée en fonction",
@@ -366,7 +290,8 @@
     "invoicedPositive": "Entrez des honoraires facturés supérieurs à 0",
     "reasonRequired": "Choisissez un motif",
     "noteRequiredOther": "Ajoutez une note pour expliquer l'écart",
-    "noteTooLong": "Limitez la note à 500 caractères"
+    "noteTooLong": "Limitez la note à 500 caractères",
+    "acceptFee": "Cochez la case pour accepter les honoraires de recommandation et les conditions"
   },
   "errors": {
     "opportunityGone": "Cette correspondance n'est plus disponible.",
@@ -376,14 +301,15 @@
   },
   "success": {
     "statusUpdated": "Statut mis à jour. Le partenaire a été avisé.",
-    "agreementConfirmed": "Entente confirmée. Les conditions de commission sont maintenant figées pour cette recommandation.",
     "candidateEmailResent": "Courriel renvoyé à {email}.",
     "withdrawn": "Recommandation retirée. Elle conserve sa priorité pour ce client jusqu'au {date}.",
     "withdrawnReleased": "Recommandation retirée et candidat libéré.",
     "released": "Candidat libéré pour ce client.",
     "claimFiled": "Objection déposée.",
     "contested": "Objection contestée. Un administrateur de la plateforme l'examinera.",
-    "evidenceRemoved": "Fichier retiré."
+    "evidenceRemoved": "Fichier retiré.",
+    "markedHired": "Marqué comme embauché. Votre partenaire a été avisé.",
+    "hireReported": "Embauche signalée. Le recruteur du poste a été avisé."
   },
   "queue": {
     "bucketNav": "Étape de la recommandation",
@@ -442,7 +368,6 @@
       "one": "{count} message",
       "other": "{count} messages"
     },
-    "agreementLine": "Partage : recruteur d'origine {sourcing} · vous {owner} · plateforme {platform}",
     "accept": "Accepter",
     "decline": "Refuser",
     "askInfo": "Demander des précisions",
@@ -470,7 +395,7 @@
     "infoHint": "La recommandation est en pause jusqu'à la réponse du partenaire.",
     "infoPlaceholder": "p. ex. Pouvez-vous indiquer son préavis et ses projets récents?",
     "done": {
-      "accepted": "Accepté. L'entente de collaboration a été créée.",
+      "accepted": "Acceptée. Le partenaire a été avisé.",
       "declined": "Refusé. Le partenaire a été avisé.",
       "info_requested": "Question envoyée au partenaire.",
       "under_review": "Marqué en évaluation.",
@@ -604,12 +529,6 @@
     "lastSelection": "Votre dernière sélection est utilisée",
     "resetDefault": "Rétablir par défaut",
     "showFewer": "Afficher moins",
-    "termsFee": "Honoraires : {fee}",
-    "termsShow": "Voir les conditions complètes",
-    "termsHide": "Masquer les conditions complètes",
-    "legalBasisValue": "Base légale : {basis}",
-    "change": "Modifier",
-    "changeLegalBasis": "Modifier la base légale",
     "moreDetails": "Détails",
     "bar": {
       "fields": {
@@ -621,8 +540,13 @@
         "other": "{count} documents"
       },
       "byEmail": "le candidat confirme par courriel",
-      "recorded": "autorisation consignée"
-    }
+      "recorded": "autorisation confirmée par vous"
+    },
+    "feeTitle": "Honoraires de recommandation",
+    "feeHint": "{partner} vous verse ce montant directement à l'embauche du candidat. Workatent ne prend aucune part.",
+    "feeUpdated": "Mis à jour le {date}",
+    "feeConditions": "Conditions",
+    "feeNoConditions": "Aucune condition particulière. Convenez des modalités de paiement avec le partenaire."
   },
   "duplicate": {
     "pendingTitle": "Ce candidat est peut-être déjà proposé à {partner}",
@@ -630,7 +554,7 @@
     "acknowledge": "Je comprends et je veux soumettre cette recommandation quand même.",
     "submitAnyway": "Soumettre quand même",
     "stopTitle": "Candidat déjà présenté",
-    "message": "Ce candidat a déjà été présenté à {partner} pour ce client : cette recommandation ne peut donc pas être soumise. Cette règle détermine seulement quelle recommandation compte pour la commission. Elle n'empêche pas {partner} d'embaucher le candidat.",
+    "message": "Ce candidat a déjà été présenté à {partner} pour ce client : cette recommandation ne peut donc pas être soumise. Cette règle détermine seulement quelle recommandation compte pour les honoraires de recommandation. Elle n'empêche pas {partner} d'embaucher le candidat.",
     "stopNext": "Rien n'a été envoyé au candidat ni à {partner}.",
     "backToOpportunities": "Retour aux correspondances",
     "supportBefore": "Vous croyez qu'il s'agit d'une erreur?",
@@ -777,149 +701,13 @@
     "endsToday": "Dernier jour",
     "closed": "Terminé le {when} HE"
   },
-  "termsChanged": {
-    "title": "Les conditions de ce poste ont changé",
-    "description": "{partner} a publié de nouvelles conditions le {date}. Rien n'a été envoyé. Vérifiez les changements indiqués ci-dessous, puis soumettez de nouveau.",
-    "submit": "Soumettre à ces conditions"
-  },
   "hireReport": {
-    "limit": "Vous pouvez déclarer une embauche jusqu'au {date}.",
-    "limitTail": "Vous pouvez déclarer une embauche jusqu'au {date} si le processus de sélection du client a commencé avant le {windowEnd}.",
-    "limitClosed": "La période pour déclarer une embauche s'est terminée le {date}.",
-    "messages": {
-      "filed": "Déclaration d'embauche déposée. {partner} a jusqu'au {when} HE pour répondre."
-    },
     "validation": {
-      "employer": "Entrez l'employeur (200 caractères ou moins)",
-      "startMonth": "Choisissez le mois et l'année",
-      "statement": "Écrivez de 20 à 2000 caractères",
-      "itemDate": "Entrez une date qui n'est pas dans le futur",
-      "capturedBefore": "La date de capture ne peut pas précéder la date de la pièce",
-      "link": "Entrez un lien qui commence par https://",
-      "tail": "Confirmez quand le processus a commencé et indiquez la pièce qui le montre",
-      "learnedVia": "Choisissez comment vous l'avez appris",
-      "itemType": "Choisissez le type",
-      "attestation": "Cochez la case pour confirmer",
-      "role": "Le poste doit compter 120 caractères ou moins"
+      "itemDate": "Entrez une date qui n'est pas dans le futur"
     },
-    "trigger": "Déclarer une embauche",
     "title": "Déclarer une embauche à {partner}",
-    "description": "Indiquez à {partner} que, selon vous, le client a embauché ce candidat. {partner} voit votre explication, l'employeur et les dates de vos pièces justificatives. Seuls les administrateurs de Workatent voient les fichiers et les liens. {partner} a 10 jours ouvrables pour répondre. Tant que la déclaration est en attente, vous ne pouvez pas libérer ce candidat pour ce client.",
-    "tailStatement": "Le processus de sélection du client qui a mené à cette embauche (première entrevue ou évaluation) a commencé avant le {windowEnd}.",
-    "tailHint": "Indiquez au moins une pièce justificative qui montre quand le processus a commencé.",
-    "item": {
-      "backsTail": "Cette pièce montre quand le processus a commencé",
-      "type": "Type",
-      "date": "Date de la pièce",
-      "captured": "Capturée le (facultatif)",
-      "link": "Lien (facultatif)",
-      "linkHint": "Commence par https://. Seuls les administrateurs de Workatent le voient.",
-      "add": "Ajouter une autre pièce",
-      "remove": "Retirer la pièce {n}",
-      "legend": "Pièce {n}",
-      "attach": "Joindre un fichier",
-      "more": "Plus de détails"
-    },
-    "employer": "Employeur, tel que vous le connaissez",
-    "startMonth": "Entrée en fonction approximative",
-    "role": "Poste, si vous le connaissez",
-    "learnedVia": "Comment vous l'avez appris",
-    "evidence": "Pièces justificatives",
-    "evidenceHint": "Ajoutez au moins une pièce datée.",
-    "weightHint": "Une capture d'écran sans lien ni date est acceptée, mais elle a moins de poids.",
     "evidenceHelp": "Qu'est-ce qui compte comme pièce justificative?",
-    "evidenceCounts": "Un message du candidat, une annonce de l'entreprise, un changement de profil ou le témoignage d'un tiers. Donnez à chaque pièce la date qu'elle montre.",
-    "filesHint": "PDF, PNG ou JPEG. Jusqu'à 5 fichiers, 10 Mo chacun. Seuls les administrateurs de Workatent les voient. {partner} voit le moment du téléversement et le SHA-256 de chacun.",
-    "statement": "Explication",
-    "statementHint": "Ce que vous savez et comment vous le savez. {partner} lit ce texte. 20 à 2000 caractères.",
-    "attestation": "Je confirme que cette déclaration est vraie et complète, au meilleur de ma connaissance (Règles du réseau, règle 4.8).",
-    "submit": "Déposer la déclaration",
-    "filing": "Dépôt en cours…",
-    "file": {
-      "waiting": "Attendez que chaque fichier soit vérifié.",
-      "removeRejected": "Retirez le fichier qui ne peut pas être utilisé."
-    },
-    "unavailableHint": "Si vous avez une question pour {partner}, écrivez dans les messages de la recommandation.",
-    "rightToolUnavailable": "Une déclaration d'embauche se dépose à partir de la recommandation, avec des pièces justificatives datées, tant qu'elle compte. Sinon, écrivez à {org} dans les messages de la recommandation.",
-    "panel": {
-      "title": "Déclaration d'embauche",
-      "filedBy": "Déposée le {when} HE par {who}",
-      "notGiven": "Non précisé",
-      "tailMade": "Le recruteur d'origine a déclaré que le processus de sélection a commencé avant le {windowEnd}.",
-      "linksHidden": "Seuls {partner} et les administrateurs de Workatent peuvent voir les liens.",
-      "filesHidden": "Seuls {partner} et les administrateurs de Workatent peuvent voir les fichiers.",
-      "releasePaused": "Tant que cette déclaration est en attente, vous ne pouvez pas libérer ce candidat pour ce client.",
-      "earlier": "Déclarations précédentes ({count})",
-      "earlierLine": "Déposée le {date} : {outcome}",
-      "status": {
-        "awaitingTarget": "Répondez d'ici le {when} HE : confirmez et enregistrez l'embauche, ou contestez-la.",
-        "awaitingSource": "{partner} a jusqu'au {when} HE pour répondre.",
-        "unansweredTarget": "Le délai de réponse est passé. Un administrateur de la plateforme examine la déclaration. Vous pouvez encore enregistrer l'embauche.",
-        "unansweredSource": "{partner} n'a pas répondu dans le délai. Un administrateur de la plateforme examine la déclaration.",
-        "contestedTarget": "Contestée. {partner} peut ajouter une réplique jusqu'au {when} HE. Ensuite, un administrateur de la plateforme décide.",
-        "contestedSource": "{partner} a contesté cette déclaration. Vous pouvez ajouter une réplique jusqu'au {when} HE.",
-        "inReview": "Un administrateur de la plateforme examine la déclaration.",
-        "confirmedTarget": "Vous avez confirmé cette embauche le {date}.",
-        "confirmedSource": "{partner} a confirmé cette embauche le {date}.",
-        "closedByRecordTarget": "Fermée : vous avez enregistré l'embauche le {date}.",
-        "closedByRecordSource": "Fermée : le recruteur du poste a confirmé l'embauche le {date}.",
-        "deemedTarget": "Confirmée le {date} : aucune réponse dans le délai, après que l'avis est parvenu par courriel à deux personnes de {org}. Entrez les détails des honoraires d'ici le {when} HE.",
-        "deemedSource": "Confirmée le {date} : {partner} n'a pas répondu dans le délai.",
-        "upheld": "Retenue par un administrateur de la plateforme le {date}. L'embauche compte.",
-        "rejected": "Non retenue par un administrateur de la plateforme le {date}.",
-        "notThisClient": "Pas ce client.",
-        "voidTarget": "Fermée par un administrateur de la plateforme le {date}. Cette recommandation ne compte plus.",
-        "voidSource": "Fermée le {date} : un administrateur de la plateforme a jugé la confirmation du candidat invalide. Cette recommandation ne compte plus."
-      },
-      "confirm": "Confirmer et enregistrer l'embauche",
-      "contest": "Contester",
-      "addRebuttal": "Ajouter une réplique",
-      "resolution": "Résolution : « {text} »",
-      "rows": {
-        "employer": "Employeur déclaré",
-        "role": "Poste",
-        "learnedVia": "Comment le recruteur d'origine l'a appris",
-        "tail": "Début du processus de sélection",
-        "files": "Fichiers",
-        "contest": "Contestation",
-        "rebuttal": "Réplique"
-      },
-      "itemCaptured": "capturée le {date}",
-      "newTab": "(s'ouvre dans un nouvel onglet)"
-    },
-    "month": "Mois",
-    "year": "Année"
-  },
-  "hireContest": {
-    "messages": {
-      "contested": "Déclaration contestée. {partner} peut ajouter une réplique jusqu'au {when} HE."
-    },
-    "validation": {
-      "dates": "Entrez les deux dates. Le processus ne peut pas commencer après l'acceptation de l'offre.",
-      "reason": "Choisissez un motif"
-    },
-    "title": "Contester cette déclaration d'embauche?",
-    "description": "Un administrateur de la plateforme décide selon le dossier. {partner} peut ajouter une réplique dans les 5 jours ouvrables. Une contestation fausse enfreint la règle 4.8 des Règles du réseau.",
-    "reason": "Motif",
-    "noPriorHint": "« Nous avions déjà ce candidat » n'est pas un motif ici. C'était l'objet de l'objection, dans les 5 jours ouvrables suivant la transmission.",
-    "acceptedOn": "Offre acceptée le",
-    "processStarted": "Processus de sélection commencé le",
-    "processHint": "La première entrevue ou évaluation pour le poste occupé.",
-    "statement": "Explication",
-    "statementHint": "{partner} lit ce texte. Ne nommez pas votre client.",
-    "statementHintAdmin": "Seuls les administrateurs de Workatent lisent ce texte.",
-    "files": "Documents (facultatif)",
-    "filesHint": "Seuls les administrateurs de Workatent les voient. Par exemple, la déclaration écrite du client, transmise avec sa permission.",
-    "attestation": "Je confirme que cette contestation est vraie et complète, au meilleur de ma connaissance (Règles du réseau, règle 4.8).",
-    "submit": "Contester la déclaration"
-  },
-  "hireRebuttal": {
-    "messages": {
-      "sent": "Réplique envoyée. Un administrateur de la plateforme décidera."
-    },
-    "title": "Ajouter votre réplique",
-    "description": "Vous pouvez ajouter une seule réplique. Ensuite, un administrateur de la plateforme décide selon le dossier.",
-    "submit": "Envoyer la réplique"
+    "rightToolUnavailable": "Une déclaration d'embauche se dépose à partir de la recommandation, avec des pièces justificatives datées, tant qu'elle compte. Sinon, écrivez à {org} dans les messages de la recommandation."
   },
   "authCheck": {
     "messages": {
@@ -939,5 +727,31 @@
     "attestation": "Je confirme que ces pièces justificatives sont authentiques (Règles du réseau, règle 4.8).",
     "submit": "Envoyer les pièces"
   },
-  "closedOrg": "Fermée"
+  "closedOrg": "Fermée",
+  "feeChanged": {
+    "title": "Les honoraires de recommandation de ce poste ont changé",
+    "description": "{partner} a modifié les honoraires de recommandation. Rien n'a été envoyé. Vérifiez les nouveaux honoraires et conditions, puis soumettez de nouveau.",
+    "submit": "Soumettre avec les nouveaux honoraires"
+  },
+  "markHired": {
+    "trigger": "Marquer comme embauché",
+    "title": "Marquer comme embauché",
+    "description": "{partner} sera avisé. Versez les honoraires de recommandation directement à {partner}, comme convenu.",
+    "startDate": "Date d'entrée en poste",
+    "note": "Note (facultatif)",
+    "noteHint": "Visible par les deux organisations.",
+    "cancel": "Annuler",
+    "saving": "Enregistrement…",
+    "submit": "Marquer comme embauché"
+  },
+  "reportHire": {
+    "trigger": "Signaler une embauche",
+    "title": "Signaler une embauche",
+    "description": "Indiquez à {partner} que vous avez appris l'embauche de ce candidat. Il sera avisé et pourra marquer la recommandation comme embauchée. Vous ne pouvez signaler qu'une fois.",
+    "note": "Ce que vous savez",
+    "noteHint": "Par exemple, comment vous avez appris l'embauche. Visible par les deux organisations.",
+    "date": "Date d'embauche ou d'entrée en poste (facultatif)",
+    "sending": "Envoi…",
+    "submit": "Signaler l'embauche"
+  }
 }

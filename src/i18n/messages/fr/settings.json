@@ -195,7 +195,7 @@
       "keptTitle": "Ce que nous conservons",
       "kept": {
         "history": "L'historique et les messages des recommandations. Les partenaires les voient toujours, avec l'organisation indiquée comme fermée",
-        "records": "Les autorisations, les conditions de commission, les placements, les pièces justificatives de paiement et le journal d'audit, conservés comme l'exige la loi",
+        "records": "Les autorisations, les dossiers de recommandation et le journal d'audit, conservés comme l'exige la loi",
         "accounts": "Les comptes des membres. Ils peuvent créer une autre organisation ou en rejoindre une"
       },
       "confirmLabel": "Pour confirmer, saisissez l'adresse de l'espace : {slug}",

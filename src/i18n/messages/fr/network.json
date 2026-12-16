@@ -67,11 +67,11 @@
     "settlement": {
       "suspended": {
         "title": "Votre organisation est suspendue",
-        "body": "Vous pouvez encore finaliser les recommandations en cours, régler les commissions et répondre aux litiges. Vos obligations envers les partenaires continuent."
+        "body": "Vous pouvez encore finaliser les recommandations en cours et répondre aux litiges. Vos obligations envers les partenaires continuent."
       },
       "terminated": {
         "title": "Votre organisation a été retirée du réseau le {date}",
-        "body": "Vous pouvez finaliser les recommandations en cours et régler les commissions et les litiges. Une fois tout réglé, les membres de votre organisation n’auront plus accès à Workatent."
+        "body": "Vous pouvez finaliser les recommandations en cours et régler les litiges. Une fois tout réglé, les membres de votre organisation n’auront plus accès à Workatent."
       }
     },
     "cta": {
@@ -113,7 +113,7 @@
   "partner": {
     "notTakingReferrals": "{org} n’accepte pas de nouvelles recommandations pour le moment.",
     "noLongerMember": "{org} ne fait plus partie du réseau Workatent.",
-    "back": "Retour aux occasions"
+    "back": "Retour aux correspondances"
   },
   "team": {
     "lastAdmin": "Votre organisation doit garder au moins un administrateur actif."
@@ -142,7 +142,7 @@
       "hireTextNoSupport": "Écrivez à {org} dans les messages de la recommandation.",
       "amount": "Un montant est-il erroné ou impayé?",
       "openDispute": "Ouvrir un litige",
-      "amountText": "Les montants se règlent par un litige sur le placement, pas par un signalement.",
+      "amountText": "Workatent ne perçoit ni ne règle les honoraires de recommandation. Entendez-vous directement avec votre partenaire sur le paiement.",
       "noAnswer": "Pas de réponse du partenaire?",
       "noAnswerText": "Ce n’est pas un manquement. Vous pouvez retirer la recommandation ou attendre la fin du délai de réponse.",
       "noAnswerTextHiring": "Ce n’est pas un manquement. Vous pouvez refuser la recommandation si vous ne pouvez pas avancer.",
@@ -153,14 +153,14 @@
       "went_around": "Par exemple, ils ont joint votre client au sujet du poste ou des honoraires, ou votre candidat à votre insu.",
       "misused": "Par exemple, ils ont proposé votre candidat pour d’autres postes, l’ont ajouté à leur base de données ou ont republié votre poste.",
       "shared_outside": "Par exemple, ils ont envoyé le CV d’un candidat à une autre agence ou entreprise.",
-      "hire_payout": "Par exemple, le client a embauché votre candidat sans que ce soit déclaré, ou votre versement est en retard.",
+      "hire_payout": "Par exemple, le client a embauché votre candidat sans que ce soit signalé, ou les honoraires de recommandation n’ont pas été versés.",
       "false_info": "Par exemple, un candidat qui n’a jamais accepté, une fausse confirmation, de fausses pièces justificatives ou une fausse déclaration d’embauche.",
       "job_terms": "Par exemple, aucun poste réel à pourvoir, un poste périmé, des conditions inexactes ou des pressions pour changer les conditions.",
       "discrimination": "Traitement injuste d’un candidat fondé sur un motif protégé par les lois sur les droits de la personne.",
       "retaliation": "Par exemple : des mesures contre vous après un signalement, des accusations publiques ou un signalement de mauvaise foi.",
       "other": "Une autre règle qui, selon vous, a été enfreinte."
     },
-    "hirePayoutMoney": "Un signalement ne permet pas de récupérer l’argent. Pour un montant, ouvrez un litige sur le placement.",
+    "hirePayoutMoney": "Un signalement ne permet pas de percevoir de l’argent. Les honoraires de recommandation sont versés directement entre recruteurs, hors de Workatent.",
     "what": "Que s’est-il passé?",
     "whatHint": "Les faits, les dates et l’endroit où c’est arrivé. Ne donnez que les renseignements sur le candidat ou le client dont nous avons besoin.",
     "counter": "{count} / {max}",
@@ -289,7 +289,7 @@
       "pausedTitle": "En pause",
       "continuesTitle": "Se poursuit",
       "holdPaused": "Ouvrir des postes aux partenaires, soumettre des recommandations et en recevoir de nouvelles.",
-      "holdContinues": "Les recommandations en cours, les déclarations d’embauche, les factures, les versements, les remboursements et les litiges. Votre travail interne : candidats, postes, pipeline et équipe.",
+      "holdContinues": "Les recommandations en cours et les litiges. Votre travail interne : candidats, postes, pipeline et équipe.",
       "warning": "Un avertissement ne limite pas votre travail. Il compte pendant 12 mois si un autre manquement est constaté."
     },
     "rulesRow": "Version {label} des Règles du réseau non acceptée",
@@ -397,8 +397,8 @@
       "warning": "Cet avertissement compte pendant 12 mois, jusqu’au {date}. Il ne limite pas votre travail.",
       "hold": "À partir du {date}, vos postes sont masqués aux partenaires, et vous ne pouvez pas soumettre de recommandations ni en recevoir de nouvelles. Les recommandations en cours se poursuivent. La restriction dure jusqu’à ce que Workatent la lève.",
       "holdLifted": "La restriction réseau est levée à partir du {date}.",
-      "suspension": "À partir du {date}, votre organisation est suspendue et en mode finalisation. Vous pouvez finaliser les recommandations en cours, régler les commissions et répondre aux litiges. Rien d’autre n’est offert tant que la suspension n’est pas levée.",
-      "termination": "À partir du {date}, votre organisation est retirée du réseau. Vous pouvez finaliser les recommandations en cours et régler les commissions et les litiges jusqu’au règlement de chacun. Votre organisation pourra présenter une nouvelle demande d’adhésion après 12 mois (règle 9.7)."
+      "suspension": "À partir du {date}, votre organisation est suspendue et en mode finalisation. Vous pouvez finaliser les recommandations en cours et répondre aux litiges. Rien d’autre n’est offert tant que la suspension n’est pas levée.",
+      "termination": "À partir du {date}, votre organisation est retirée du réseau. Vous pouvez finaliser les recommandations en cours et régler les litiges jusqu’au règlement de chacun. Votre organisation pourra présenter une nouvelle demande d’adhésion après 12 mois (règle 9.7)."
     },
     "reviewLine": "Vous pouvez demander une seule révision d’ici le {when} HE. Un autre administrateur de la plateforme révisera la décision. La sanction reste en vigueur pendant la révision.",
     "reviewLineFinding": "Vous pouvez demander une seule révision d’ici le {when} HE. Un autre administrateur de la plateforme révisera le constat."
@@ -444,7 +444,7 @@
     "nothingLeft": "Rien à régler ici.",
     "paused": "Ce qui est en pause",
     "pausedList": "Candidats, postes, occasions, importations, fonctions d’IA, connecteurs et clés d’API, invitations et changements de paramètres.",
-    "continuesList": "Recommandations en cours, déclarations d’embauche, factures, versements, remboursements et litiges, ainsi que le statut réseau et la liste de l’équipe.",
+    "continuesList": "Les recommandations en cours et les litiges, ainsi que la situation dans le réseau et la liste de l'équipe.",
     "blockedTitle": "Cette page n’est pas offerte en mode finalisation",
     "blockedDescription": "Votre organisation peut seulement finaliser les recommandations en cours et régler ce qui est dû.",
     "goReferrals": "Aller aux recommandations",

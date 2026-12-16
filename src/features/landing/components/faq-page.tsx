@@ -21,7 +21,7 @@ export async function FaqPage() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       <Faq t={t} />
-      <Related t={t} keys={["how", "commissions", "calculator"]} />
+      <Related t={t} keys={["how", "matching", "security"]} />
     </>
   );
 }

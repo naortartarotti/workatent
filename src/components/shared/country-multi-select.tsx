@@ -7,7 +7,7 @@ import { FormField } from "./form-field";
 import { useCountryOptions } from "./location-fields";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
-import { TONE, flagEmoji, type Tone } from "./tones";
+import { TAG, flagEmoji } from "./tones";
 
 /**
  * Pick several countries. Posts `name` as comma-separated ISO 3166-1 alpha-2 codes ("CA, PT"),
@@ -21,7 +21,6 @@ export function CountryMultiSelect({
   error,
   defaultValue = [],
   max = 30,
-  tone = "neutral",
 }: {
   id: string;
   name: string;
@@ -30,7 +29,6 @@ export function CountryMultiSelect({
   error?: string | string[];
   defaultValue?: string[];
   max?: number;
-  tone?: Tone;
 }) {
   const t = useT("common");
   const { options, loading } = useCountryOptions();
@@ -42,17 +40,17 @@ export function CountryMultiSelect({
     <FormField id={id} label={label} hint={hint} error={error}>
       <div className="grid gap-2">
         {codes.length ? (
-          <ul className="flex flex-wrap gap-1.5">
+          <ul className="flex flex-wrap gap-1">
             {codes.map((c) => (
               <li key={c}>
-                <span className={cn("inline-flex items-center gap-1.5 rounded-full py-1 pr-1 pl-2.5 text-sm font-medium", TONE[tone].tag)}>
+                <span className={cn("inline-flex items-center gap-1 rounded-md py-0.5 pr-0.5 pl-2 text-sm", TAG.chip)}>
                   <span aria-hidden>{flagEmoji(c)}</span>
                   {labelOf(c)}
                   <button
                     type="button"
                     onClick={() => setCodes((xs) => xs.filter((x) => x !== c))}
                     aria-label={t("countries.remove", { country: labelOf(c) })}
-                    className={cn("grid size-5 place-items-center rounded-full opacity-70 hover:opacity-100", TONE[tone].tagRemove)}
+                    className={cn("grid size-5 place-items-center rounded", TAG.remove)}
                   >
                     <X className="size-3" aria-hidden />
                   </button>

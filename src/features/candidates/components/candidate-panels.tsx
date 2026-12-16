@@ -2,61 +2,68 @@
 
 import { ActionForm } from "@/components/shared/action-form";
 
-import { useActionState, useTransition } from "react";
-import Link from "next/link";
+import { useActionState, useCallback, useEffect, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { CheckCircle2, ChevronDown, Circle, MoreHorizontal, Download, FileText, ShieldCheck, ShieldOff, Trash2, Upload } from "lucide-react";
-import { Panel } from "@/components/shared/card";
+import { MoreHorizontal, Download, FileText, ShieldCheck, ShieldOff, Sparkles, Trash2, Upload } from "lucide-react";
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { FormField } from "@/components/shared/form-field";
+import { ConfirmCheckbox } from "@/components/shared/confirm-checkbox";
 import { FormMessage } from "@/components/shared/form-message";
 import { SubmitButton } from "@/components/shared/submit-button";
 import { StatusPill } from "@/components/shared/status-pill";
 import { ConfirmDialog } from "@/components/shared/confirm-dialog";
-import { NativeSelect } from "@/components/shared/native-select";
-import { LEGAL_BASIS } from "@/lib/labels";
-import { useFormatter, useGlobalT, useT } from "@/i18n/client";
+import { useFormatter, useT } from "@/i18n/client";
 import {
   anonymizeCandidate,
+  authorizeAndActivate,
   deleteDocument,
   getDocumentUrl,
-  recordConsent,
   revokeConsent,
   setCandidateStatus,
   uploadDocument,
 } from "../actions";
-import { Alert } from "@/components/ui/alert";
 
 type Status = "draft" | "active_for_matching" | "unavailable" | "archived" | "deleted";
 
 const TOAST_STATUSES = ["active_for_matching", "unavailable", "archived"] as const;
 const hasToast = (s: string): s is (typeof TOAST_STATUSES)[number] => (TOAST_STATUSES as readonly string[]).includes(s);
 
-function Step({ done, current, title, children }: { done: boolean; current: boolean; title: string; children?: React.ReactNode }) {
+/** The authorization checkbox in a modal; confirming it turns matching on. Mounted only while open. */
+function ActivateForm({ orgSlug, candidateId, onDone }: { orgSlug: string; candidateId: string; onDone: () => void }) {
   const t = useT("candidates");
+  const tc = useT("common");
+  const [state, action] = useActionState(authorizeAndActivate.bind(null, orgSlug), null);
+  useEffect(() => {
+    if (state?.ok) {
+      toast.success(state.message ?? t("setup.toast.active_for_matching"));
+      onDone();
+    }
+  }, [state, onDone, t]);
+  const fe = state && !state.ok ? state.fieldErrors : undefined;
   return (
-    <li className="flex gap-3">
-      {done ? (
-        <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
-      ) : (
-        <Circle className={cn("mt-0.5 size-5 shrink-0", current ? "text-foreground" : "text-muted-foreground/50")} aria-hidden />
-      )}
-      <div className="min-w-0">
-        <p className={cn("text-sm font-medium", !done && !current && "text-muted-foreground")}>
-          {title}
-          <span className="sr-only">{done ? ` (${t("setup.doneSr")})` : current ? ` (${t("setup.nextSr")})` : ""}</span>
-        </p>
-        {children ? <div className="mt-1 text-sm text-muted-foreground">{children}</div> : null}
-      </div>
-    </li>
+    <ActionForm action={action} noValidate className="grid gap-4">
+      <input type="hidden" name="candidateId" value={candidateId} />
+      <ConfirmCheckbox name="authorizationConfirmed" error={fe?.authorizationConfirmed}>{t("form.authorization")}</ConfirmCheckbox>
+      {state && !state.ok ? <FormMessage state={state} /> : null}
+      <DialogFooter className="gap-2 pt-2">
+        <DialogClose asChild>
+          <Button type="button" variant="ghost">{tc("actions.cancel")}</Button>
+        </DialogClose>
+        <SubmitButton>
+          <ShieldCheck className="size-4" aria-hidden /> {t("setup.turnOn")}
+        </SubmitButton>
+      </DialogFooter>
+    </ActionForm>
   );
 }
 
-/** One place that explains where the candidate stands and what to do next. */
+/**
+ * One-line banner while matching is off. The button turns matching on right away when an
+ * authorization was confirmed; otherwise (imports) it opens a modal to confirm it first.
+ */
 export function MatchingSetup({
   orgSlug,
   candidateId,
@@ -74,56 +81,43 @@ export function MatchingSetup({
 }) {
   const t = useT("candidates");
   const [pending, start] = useTransition();
-  const run = (next: string) =>
-    start(async () => {
-      const r = await setCandidateStatus(orgSlug, { candidateId, status: next });
-      if (r.ok) toast.success(hasToast(next) ? t(`setup.toast.${next}`) : (r.message ?? t("setup.updated")));
-      else toast.error(r.error);
-    });
-  if (status === "deleted") return null;
-
-  // When matching is on, the header status + "⋯" menu say it all; no banner.
-  if (status === "active_for_matching") return null;
+  const [open, setOpen] = useState(false);
+  const close = useCallback(() => setOpen(false), []);
+  if (status === "deleted" || status === "active_for_matching") return null;
 
   const paused = status === "unavailable" || status === "archived";
+  const turnOn = () => {
+    if (!hasPermission) return setOpen(true);
+    start(async () => {
+      const r = await setCandidateStatus(orgSlug, { candidateId, status: "active_for_matching" });
+      if (r.ok) toast.success(t("setup.toast.active_for_matching"));
+      else toast.error(r.error);
+    });
+  };
   return (
-    <Panel className="grid gap-4">
-      <div>
-        <p className="font-medium">{paused ? t("setup.pausedTitle", { name: firstName }) : t("setup.getMatchedTitle", { name: firstName })}</p>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          {paused ? t("setup.pausedBody") : t("setup.getMatchedBody")}
-        </p>
-      </div>
-      <ol className="grid gap-3">
-        <Step done current={false} title={t("setup.stepProfile")} />
-        <Step done={hasPermission} current={!hasPermission} title={t("setup.stepPermission")}>
-          {hasPermission ? null : (
-            <>
-              {t("setup.stepPermissionHint")}{" "}
-              {/* The authorization form lives on the Documents tab. */}
-              <Link href={`/workspace/${orgSlug}/candidates/${candidateId}?tab=documents#permission`} className="font-medium text-foreground underline underline-offset-4">
-                {t("setup.stepPermissionLink")}
-              </Link>
-            </>
-          )}
-        </Step>
-        <Step done={false} current={hasPermission} title={t("setup.stepMatching")}>
-          {hasPermission ? t("setup.stepMatchingReady") : t("setup.stepMatchingLocked")}
-        </Step>
-      </ol>
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl border border-card-border bg-card px-5 py-3.5 shadow-card">
+      <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-muted text-muted-foreground" aria-hidden>
+        <Sparkles className="size-4" />
+      </span>
+      <p className="min-w-0 flex-1 text-sm">
+        <span className="font-medium">{paused ? t("setup.pausedTitle", { name: firstName }) : t("setup.getMatchedTitle", { name: firstName })}</span>
+        <span className="hidden text-muted-foreground xl:inline"> · {paused ? t("setup.pausedBody") : t("setup.bannerBody")}</span>
+      </p>
       {canWrite ? (
-        <div className="flex flex-wrap gap-2">
-          <Button onClick={() => run("active_for_matching")} disabled={pending || !hasPermission}>
-            <ShieldCheck className="size-4" aria-hidden /> {t("setup.turnOn")}
-          </Button>
-          {status !== "archived" ? (
-            <Button variant="ghost" onClick={() => run("archived")} disabled={pending}>
-              {t("setup.archive")}
-            </Button>
-          ) : null}
-        </div>
+        <Button onClick={turnOn} disabled={pending} className="shrink-0">
+          <ShieldCheck className="size-4" aria-hidden /> {paused ? t("setup.turnBackOn") : t("setup.turnOn")}
+        </Button>
       ) : null}
-    </Panel>
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{t("setup.modalTitle", { name: firstName })}</DialogTitle>
+            <DialogDescription>{t("setup.modalBody", { name: firstName })}</DialogDescription>
+          </DialogHeader>
+          {open ? <ActivateForm orgSlug={orgSlug} candidateId={candidateId} onDone={close} /> : null}
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }
 
@@ -160,114 +154,41 @@ export function CandidateStatusMenu({ orgSlug, candidateId, status }: { orgSlug:
   );
 }
 
-type Consent = {
-  id: string;
-  kind: "processing" | "job_sharing";
-  legal_basis: keyof typeof LEGAL_BASIS;
-  scope: string;
-  evidence: string;
-  obtained_at: string;
-  expires_at: string | null;
-  revoked_at: string | null;
-  revoked_reason: string | null;
-  job_id: string | null;
-};
+type Consent = { id: string; kind: "processing" | "job_sharing"; obtained_at: string; revoked_at: string | null };
 
-export function ConsentPanel({ orgSlug, candidateId, consents, canWrite }: { orgSlug: string; candidateId: string; consents: Consent[]; canWrite: boolean }) {
+/** Confirmed authorizations, and the way to withdraw one when the candidate changes their mind. */
+export function ConsentPanel({ orgSlug, consents, canWrite }: { orgSlug: string; consents: Consent[]; canWrite: boolean }) {
   const t = useT("candidates");
-  const tg = useGlobalT();
   const f = useFormatter();
-  const [state, action] = useActionState(recordConsent.bind(null, orgSlug), null);
-  const fe = state && !state.ok ? state.fieldErrors : undefined;
+  if (!consents.length) return <p className="text-sm text-muted-foreground">{t("consent.none")}</p>;
   return (
-    <div className="grid gap-4">
-      {consents.length === 0 ? (
-        <Alert tone="warning" icon={ShieldOff} role={undefined} className="px-4 font-medium">
-          {t("consent.none")}
-        </Alert>
-      ) : (
-        <ul className="-my-1 divide-y divide-border/60">
-          {consents.map((c) => (
-            <li key={c.id} className="py-3 first:pt-1 last:pb-1">
-              <div className="flex items-start gap-3">
-                <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", c.revoked_at ? "bg-danger/10 text-danger" : "bg-success/10 text-success")} aria-hidden>
-                  {c.revoked_at ? <ShieldOff className="size-4" /> : <ShieldCheck className="size-4" />}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium">{c.kind === "processing" ? t("consent.processing") : t("consent.jobSharing")}</p>
-                  <p className="text-xs text-muted-foreground">
-                    <span className={cn("font-medium", c.revoked_at ? "text-danger" : "text-success")}>
-                      {c.revoked_at ? t("consent.revokedOn", { date: f.date(c.revoked_at) }) : t("consent.active")}
-                    </span>
-                    {" · "}
-                    {[tg(`labels.legalBasis.${c.legal_basis}`), f.date(c.obtained_at), c.expires_at ? t("consent.expires", { date: f.date(c.expires_at) }) : null].filter(Boolean).join(" · ")}
-                  </p>
-                </div>
-              </div>
-              <details className="group mt-2 pl-12 text-sm">
-                <summary className="flex w-fit cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
-                  {t("consent.details")}
-                  <ChevronDown className="size-3.5 transition-transform group-open:rotate-180" aria-hidden />
-                </summary>
-                <dl className="mt-2 grid gap-1.5 text-muted-foreground">
-                  <div><dt className="text-xs font-medium text-foreground">{t("consent.covers")}</dt><dd>{c.scope}</dd></div>
-                  <div><dt className="text-xs font-medium text-foreground">{t("consent.evidence")}</dt><dd>{c.evidence}</dd></div>
-                  {c.revoked_reason ? <div><dt className="text-xs font-medium text-foreground">{t("consent.revocationReason")}</dt><dd>{c.revoked_reason}</dd></div> : null}
-                </dl>
-                {!c.revoked_at && canWrite ? (
-                  <div className="mt-3">
-                    <ConfirmDialog
-                      trigger={<Button variant="outline" size="sm">{t("consent.revoke")}</Button>}
-                      title={t("consent.revokeTitle")}
-                      description={c.kind === "job_sharing" ? t("consent.revokeJobSharing") : t("consent.revokeProcessing")}
-                      confirmLabel={t("consent.revokeConfirm")}
-                      destructive
-                      reasonLabel={t("consent.reason")}
-                      reasonRequired
-                      onConfirm={(reason) => revokeConsent(orgSlug, { consentId: c.id, reason })}
-                    />
-                  </div>
-                ) : null}
-              </details>
-            </li>
-          ))}
-        </ul>
-      )}
-      {canWrite ? (
-        <details
-          id="permission"
-          open={!consents.some((c) => c.kind === "processing" && !c.revoked_at)}
-          className="group scroll-mt-6 rounded-2xl border border-dashed border-border p-4"
-        >
-          <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-medium [&::-webkit-details-marker]:hidden">
-            {t("consent.recordTitle")}
-            <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden />
-          </summary>
-          <ActionForm action={action} className="mt-4 grid gap-4">
-            <input type="hidden" name="candidateId" value={candidateId} />
-            <input type="hidden" name="kind" value="processing" />
-            <FormField id="legalBasis" label={t("consent.basisLabel")} hint={t("consent.basisHint")}>
-              <NativeSelect id="legalBasis" name="legalBasis" defaultValue="consent">
-                {(Object.keys(LEGAL_BASIS) as (keyof typeof LEGAL_BASIS)[]).map((v) => (
-                  <option key={v} value={v}>{tg(`labels.legalBasis.${v}`)}</option>
-                ))}
-              </NativeSelect>
-            </FormField>
-            <FormField id="scope" label={t("consent.scope")} error={fe?.scope}>
-              <Input id="scope" name="scope" defaultValue={t("consent.scopeDefault")} />
-            </FormField>
-            <FormField id="evidence" label={t("consent.evidenceLabel")} error={fe?.evidence} hint={t("consent.evidenceHint")}>
-              <Textarea id="evidence" name="evidence" rows={2} />
-            </FormField>
-            <FormField id="expiresAt" label={t("consent.expiresAt")}>
-              <Input id="expiresAt" name="expiresAt" type="date" />
-            </FormField>
-            <FormMessage state={state} />
-            <SubmitButton className="justify-self-start">{t("consent.save")}</SubmitButton>
-          </ActionForm>
-        </details>
-      ) : null}
-    </div>
+    <ul className="-my-1 divide-y divide-border/60">
+      {consents.map((c) => (
+        <li key={c.id} className="flex items-center gap-3 py-3 first:pt-1 last:pb-1">
+          <span className={cn("grid size-9 shrink-0 place-items-center rounded-xl", c.revoked_at ? "bg-danger/10 text-danger" : "bg-success/10 text-success")} aria-hidden>
+            {c.revoked_at ? <ShieldOff className="size-4" /> : <ShieldCheck className="size-4" />}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-medium">{c.kind === "processing" ? t("consent.processing") : t("consent.jobSharing")}</p>
+            <p className="text-xs text-muted-foreground">
+              {c.revoked_at ? t("consent.revokedOn", { date: f.date(c.revoked_at) }) : t("consent.confirmedOn", { date: f.date(c.obtained_at) })}
+            </p>
+          </div>
+          {!c.revoked_at && canWrite ? (
+            <ConfirmDialog
+              trigger={<Button variant="outline" size="sm">{t("consent.revoke")}</Button>}
+              title={t("consent.revokeTitle")}
+              description={c.kind === "job_sharing" ? t("consent.revokeJobSharing") : t("consent.revokeProcessing")}
+              confirmLabel={t("consent.revokeConfirm")}
+              destructive
+              reasonLabel={t("consent.reason")}
+              reasonRequired
+              onConfirm={(reason) => revokeConsent(orgSlug, { consentId: c.id, reason })}
+            />
+          ) : null}
+        </li>
+      ))}
+    </ul>
   );
 }
 

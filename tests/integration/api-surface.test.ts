@@ -32,15 +32,16 @@ let user: TestUser;
 // Only these RPCs may be executed by a signed-in user. Everything else is service_role only.
 const AUTHENTICATED_RPCS = new Set([
   "accept_invitation", "anonymize_candidate", "audit_document_access", "authorize_referral_document",
-  "confirm_agreement", "consume_rate_limit", "create_invitation", "create_organization",
-  "get_job_match_summary", "get_opportunities", "open_dispute", "platform_metrics",
-  "publish_commission_rule", "record_invoice", "record_payment_evidence", "report_hire",
-  "resolve_dispute", "review_payment_evidence", "submit_referral",
+  "consume_rate_limit", "create_invitation", "create_organization",
+  "get_job_match_summary", "get_opportunities", "platform_metrics",
+  "submit_referral",
   "transition_referral",
   // Referral review & match triage (20261108000200/000300): each checks org membership internally.
   "review_referral", "decline_referrals", "decline_pending_for_job", "set_match_triage", "mark_matches_seen",
   // Sent-referral job status (20261109000200): checks org membership internally.
   "get_sent_referral_jobs",
+  // internal-matching (20261215001000): own-job internal match list; job-org membership checked internally.
+  "get_job_internal_matches",
   // Candidate-confirmed referrals (20261111000200): source-org membership checked internally.
   // (Pre-existing gap in this list, closed with N1.) N9 (20261115000100): neither takes a token or
   // token hash any more. Never allow-list issue_candidate_request_token: it returns the raw
@@ -61,27 +62,19 @@ const AUTHENTICATED_RPCS = new Set([
   "presentation_admin_metrics", "presentation_abuse_flags",
   // PD-033 / m-5 (20261113001000): platform-admin lookup of a stop by its support reference.
   "get_stop_by_reference",
-  // N2 job terms card (20261116000200): save_job_terms re-checks job edit rights (owner or manager) and is
-  // the only path that publishes a terms version or opens a job; get_jobs_terms_state checks membership.
-  "save_job_terms", "get_jobs_terms_state",
-  // N2 drop 2 (20261116000400): admin_* check app.is_platform_admin(); get_referral_terms_context checks
-  // app.can_see_referral (either side, record scope).
-  "admin_amend_referral_terms", "admin_get_referral_terms", "get_referral_terms_context",
-  // N3 drop 1 (20261117000300–000500). report_hire re-checks the hiring side (record scope); complete_fee_details
-  // likewise; get_referral_hire_state answers either side or "not found"; admin_* check app.is_platform_admin()
-  // and answer "not found" otherwise. N3 BR-2: record_candidate_request_delivery is service_role only now (the
-  // app's email path), like issue_candidate_request_token. Never allow-list run_hire_maintenance (service role).
-  "complete_fee_details", "get_referral_hire_state", "admin_get_hire_record", "admin_set_hire_record_note",
-  "admin_list_hire_tasks", "admin_record_fee_notice",
-  // N3 drop 2 (20261117000700–000900). Member RPCs resolve the side from the acting org (record scope) and answer
-  // not_found / the generic hire_report_unavailable otherwise; admin_* check app.is_platform_admin(). Never
-  // allow-list the service-role ones: hire_evidence_scan_target, record_hire_evidence_scan, purge_orphan_hire_files.
-  "file_hire_report", "contest_hire_report", "rebut_hire_report", "get_hire_reports",
-  "register_hire_evidence", "list_hire_evidence_files", "remove_hire_evidence", "authorize_hire_evidence",
-  "request_authorization_check", "submit_authorization_evidence",
-  "admin_list_hire_reports", "admin_hire_report_flags", "admin_get_hire_report", "admin_set_hire_report_fields",
-  "admin_decide_hire_report", "admin_open_authorization_check", "admin_decide_authorization_check", "admin_get_authorization_checks",
-  "get_placement_fee_state",
+  // referral-fee-pivot (20261215002000). save_job_referral_fee re-checks job edit rights (owner or manager) and is the
+  // only path that sets the fee or opens a job; get_jobs_referral_fee_state checks membership; mark_referral_hired /
+  // report_referral_hire resolve the side from the acting org (record scope) and answer not_found otherwise.
+  // Revoked from every client role (BR-1, never re-add): confirm_agreement, open_dispute, resolve_dispute,
+  // publish_commission_rule, record_invoice, record_payment_evidence, review_payment_evidence, report_hire,
+  // save_job_terms, get_jobs_terms_state, admin_amend_referral_terms, admin_get_referral_terms,
+  // get_referral_terms_context, complete_fee_details, get_referral_hire_state, get_placement_fee_state, the N3
+  // hire-report / hire-evidence / authorization-check RPCs and their admin_* counterparts. Never allow-list
+  // run_hire_maintenance (service role).
+  "save_job_referral_fee", "get_jobs_referral_fee_state", "mark_referral_hired", "report_referral_hire",
+  // partner-ratings (20261215005000): every RPC checks membership of the acting org; reads apply the reveal rule.
+  "rate_partner", "get_referral_ratings", "get_org_reputation", "get_org_reputation_summaries", "list_org_reviews",
+  "admin_list_rating_comments", "admin_hide_rating_comment",
   // N10 Network Rules enforcement (20261116001000–001700). set_organization_suspension is dropped
   // (BR-29): never re-add it. Member RPCs re-check membership / side from auth.uid() and answer
   // not_found; admin_* and the rules publishing RPCs check app.is_platform_admin(). Never allow-list

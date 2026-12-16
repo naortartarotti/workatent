@@ -5,7 +5,7 @@ import { getSkillRelations, relatedOf, skillsImpliedBy } from "./skill-relations
 import { createHash } from "node:crypto";
 
 /**
- * INTERNAL cross-organization matching. Runs only inside the background worker with the
+ * INTERNAL matching (cross-organization, and within an org against its own active jobs). Runs only inside the background worker with the
  * service-role client. It never returns data to a user: it writes the `matches` table, which
  * users can only read through role-scoped SECURITY DEFINER projections (get_opportunities /
  * get_job_match_summary). Nothing here is logged with personal data.
@@ -117,31 +117,36 @@ export async function recomputeForCandidate(db: AdminClient, candidateId: string
   const authorized = await hasProcessingAuthorization(db, [candidateId]);
   const mc = toMatchCandidate(candidate, authorized.has(candidateId));
 
-  // Filter-then-rank: only jobs from OTHER orgs, open, sharing at least one skill (GIN overlap) —
-  // exactly, or through a cached semantic relation ("next.js" also reaches jobs asking for "react").
+  // Filter-then-rank: jobs sharing at least one skill (GIN overlap) — exactly, or through a cached semantic
+  // relation ("next.js" also reaches jobs asking for "react"). Two passes (internal-matching BR-1):
+  // (a) OTHER orgs' active jobs open to partners (read-time visibility: get_opportunities / job_partner_visible),
+  // (b) the candidate's OWN org's active jobs, whether or not they accept external referrals.
   const reachable = mc.skills.length ? [...new Set([...mc.skills, ...(await skillsImpliedBy(db, mc.skills))])] : [];
   let written = 0;
-  for (let from = 0; ; from += PAGE) {
-    let q = db
-      .from("jobs")
-      .select(`${JOB_FIELDS}, organizations!inner(is_demo, suspended_at, deleted_at)`)
-      .eq("organizations.is_demo", flags.is_demo)
-      .is("organizations.suspended_at", null)
-      .is("organizations.deleted_at", null) // organization deletion BR-4
-      .eq("status", "active")
-      .eq("accepts_external_referrals", true)
-      .neq("organization_id", candidate.organization_id)
-      .order("id")
-      .range(from, from + PAGE - 1);
-    if (reachable.length) q = q.overlaps("required_skills", reachable);
-    const { data: jobs, error: jErr } = await q;
-    if (jErr) throw jErr;
-    if (!jobs?.length) break;
-    const relations = await getSkillRelations(db, jobs.flatMap((j) => [...(j.required_skills ?? []), ...(j.preferred_skills ?? [])]));
-    const rows = jobs.map((j) => buildRow(candidate, mc, j, relations));
-    await upsert(db, rows);
-    written += rows.length;
-    if (jobs.length < PAGE) break;
+  for (const scope of ["external", "internal"] as const) {
+    for (let from = 0; ; from += PAGE) {
+      let q = db
+        .from("jobs")
+        .select(`${JOB_FIELDS}, organizations!inner(is_demo, suspended_at, deleted_at)`)
+        .eq("organizations.is_demo", flags.is_demo)
+        .is("organizations.suspended_at", null)
+        .is("organizations.deleted_at", null) // organization deletion BR-4
+        .eq("status", "active")
+        .order("id")
+        .range(from, from + PAGE - 1);
+      q = scope === "external"
+        ? q.eq("accepts_external_referrals", true).neq("organization_id", candidate.organization_id)
+        : q.eq("organization_id", candidate.organization_id);
+      if (reachable.length) q = q.overlaps("required_skills", reachable);
+      const { data: jobs, error: jErr } = await q;
+      if (jErr) throw jErr;
+      if (!jobs?.length) break;
+      const relations = await getSkillRelations(db, jobs.flatMap((j) => [...(j.required_skills ?? []), ...(j.preferred_skills ?? [])]));
+      const rows = jobs.map((j) => buildRow(candidate, mc, j, relations));
+      await upsert(db, rows);
+      written += rows.length;
+      if (jobs.length < PAGE) break;
+    }
   }
   return { written };
 }
@@ -150,9 +155,20 @@ export async function recomputeForJob(db: AdminClient, jobId: string) {
   const { data: job, error } = await db.from("jobs").select(JOB_FIELDS).eq("id", jobId).maybeSingle();
   if (error) throw error;
   if (!job) return { written: 0 };
-  if (job.status !== "active" || !job.accepts_external_referrals) {
-    await db.from("matches").update({ expired_at: new Date().toISOString() }).eq("job_id", jobId).is("expired_at", null);
+  const now = () => new Date().toISOString();
+  // internal-matching BR-3: inactive → expire everything; closed to partners → expire only external matches
+  // (candidate org ≠ job org) and keep computing the internal ones.
+  if (job.status !== "active") {
+    await db.from("matches").update({ expired_at: now() }).eq("job_id", jobId).is("expired_at", null);
     return { written: 0 };
+  }
+  if (!job.accepts_external_referrals) {
+    await db
+      .from("matches")
+      .update({ expired_at: now() })
+      .eq("job_id", jobId)
+      .neq("candidate_org_id", job.organization_id)
+      .is("expired_at", null);
   }
   const flags = await orgFlags(db, job.organization_id);
   if (flags.suspended_at || flags.deleted_at) return { written: 0 };
@@ -160,27 +176,30 @@ export async function recomputeForJob(db: AdminClient, jobId: string) {
   const required = mj.requiredSkills;
   const relations = await getSkillRelations(db, [...required, ...mj.preferredSkills]);
   const reachable = [...new Set([...required, ...relatedOf(relations, required)])];
+  const scopes = job.accepts_external_referrals ? (["internal", "external"] as const) : (["internal"] as const);
   let written = 0;
-  for (let from = 0; ; from += PAGE) {
-    let q = db
-      .from("candidates")
-      .select(`${CANDIDATE_FIELDS}, organizations!inner(is_demo, suspended_at, deleted_at)`)
-      .eq("organizations.is_demo", flags.is_demo)
-      .is("organizations.suspended_at", null)
-      .is("organizations.deleted_at", null) // organization deletion BR-4
-      .eq("status", "active_for_matching")
-      .neq("organization_id", job.organization_id)
-      .order("id")
-      .range(from, from + PAGE - 1);
-    if (reachable.length) q = q.overlaps("skills", reachable);
-    const { data: candidates, error: cErr } = await q;
-    if (cErr) throw cErr;
-    if (!candidates?.length) break;
-    const authorized = await hasProcessingAuthorization(db, candidates.map((c) => c.id));
-    const rows = candidates.map((c) => buildRow(c, toMatchCandidate(c, authorized.has(c.id)), job, relations));
-    await upsert(db, rows);
-    written += rows.length;
-    if (candidates.length < PAGE) break;
+  for (const scope of scopes) {
+    for (let from = 0; ; from += PAGE) {
+      let q = db
+        .from("candidates")
+        .select(`${CANDIDATE_FIELDS}, organizations!inner(is_demo, suspended_at, deleted_at)`)
+        .eq("organizations.is_demo", flags.is_demo)
+        .is("organizations.suspended_at", null)
+        .is("organizations.deleted_at", null) // organization deletion BR-4
+        .eq("status", "active_for_matching")
+        .order("id")
+        .range(from, from + PAGE - 1);
+      q = scope === "external" ? q.neq("organization_id", job.organization_id) : q.eq("organization_id", job.organization_id);
+      if (reachable.length) q = q.overlaps("skills", reachable);
+      const { data: candidates, error: cErr } = await q;
+      if (cErr) throw cErr;
+      if (!candidates?.length) break;
+      const authorized = await hasProcessingAuthorization(db, candidates.map((c) => c.id));
+      const rows = candidates.map((c) => buildRow(c, toMatchCandidate(c, authorized.has(c.id)), job, relations));
+      await upsert(db, rows);
+      written += rows.length;
+      if (candidates.length < PAGE) break;
+    }
   }
   return { written };
 }

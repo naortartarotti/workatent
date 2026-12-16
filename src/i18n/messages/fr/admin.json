@@ -3,34 +3,14 @@
   "backToWorkspace": "Retour à mon tableau de bord",
   "kpi": {
     "organizations": "Organisations",
-    "placements": "Placements",
+    "placements": "Embauches",
     "users": "Utilisateurs",
     "newThisMonth": "+{count} ces 30 derniers jours",
     "attention": "À traiter",
-    "attentionHint": "Pièces justificatives et litiges",
+    "attentionHint": "Litiges ouverts",
     "activeJobs": "Postes actifs",
     "activeCandidates": "Candidats ouverts aux correspondances",
     "referrals": "Recommandations"
-  },
-  "evidence": {
-    "title": "Pièces justificatives de paiement",
-    "empty": "Rien en attente de vérification.",
-    "ref": "réf. {reference}",
-    "fees": "frais {amount}",
-    "ownRecord": "Vous avez consigné cette pièce justificative; un autre administrateur de la plateforme doit la vérifier.",
-    "description": "Paiements consignés par les organisations, chacun vérifié par un second admin.",
-    "emptyHint": "Les nouvelles pièces justificatives apparaissent ici dès qu'elles sont consignées.",
-    "placement": "Placement",
-    "history": "Vérifiées récemment",
-    "noHistory": "Rien de vérifié pour l'instant.",
-    "kind": "Type",
-    "organization": "Consignée par",
-    "amount": "Montant",
-    "reviewed": "Vérifiée le",
-    "status": {
-      "verified": "Vérifiée",
-      "rejected": "Rejetée"
-    }
   },
   "disputes": {
     "title": "Litiges",
@@ -78,29 +58,6 @@
         "other": "{count} éléments ouverts"
       }
     }
-  },
-  "revenue": {
-    "title": "Revenus de la plateforme (registre vérifié)",
-    "empty": "Aucun revenu vérifié pour l'instant.",
-    "line": "{earned} gagnés · {outstanding} en attente de versement"
-  },
-  "rules": {
-    "title": "Règles d'honoraires",
-    "sourcing": "Recruteur d'origine %",
-    "jobOwner": "Recruteur du poste %",
-    "platform": "Plateforme %",
-    "publish": "Publier une nouvelle version",
-    "description": "Partage par défaut des nouvelles ententes. Chaque changement publie une nouvelle version.",
-    "currentTitle": "Partage actuel · v{version}",
-    "none": "Aucune règle par défaut",
-    "snapshotNote": "Les recommandations acceptées gardent le partage en vigueur au moment de leur acceptation.",
-    "publishTitle": "Publier une nouvelle version",
-    "history": "Historique des versions",
-    "version": "Version",
-    "split": "Origine / Poste / Plateforme",
-    "effective": "En vigueur",
-    "retired": "Retirée",
-    "inForce": "En vigueur"
   },
   "orgs": {
     "title": "Organisations",
@@ -167,7 +124,7 @@
     "suspended": "Organisation suspendue.",
     "reinstated": "Organisation rétablie.",
     "disputeClosed": "Litige clos.",
-    "rulePublished": "Nouvelle version de la règle publiée. Les ententes existantes conservent le partage avec lequel elles ont été créées.",
+    "rulePublished": "Nouvelle version de la règle publiée.",
     "claimUpheld": "Objection retenue. Les deux organisations ont été avisées.",
     "claimRejected": "Objection rejetée. La recommandation est de nouveau en examen, et les deux organisations ont été avisées."
   },
@@ -178,22 +135,18 @@
     "overview": "Vue d'ensemble",
     "organizations": "Organisations",
     "users": "Utilisateurs",
-    "finance": "Finances",
     "cases": "Dossiers",
-    "rules": "Règles d'honoraires",
     "compliance": "Conformité",
     "audit": "Journal d'audit",
     "pending": "en attente",
-    "referralTerms": "Conditions des recommandations",
-    "networkRules": "Règles du réseau"
+    "networkRules": "Règles du réseau",
+    "ratings": "Commentaires des notes"
   },
   "cases": {
     "title": "Dossiers",
     "tabsLabel": "Files de dossiers",
     "tabs": {
-      "evidence": "Pièces de paiement",
-      "disputes": "Litiges",
-      "hireReports": "Déclarations d'embauche"
+      "disputes": "Litiges"
     }
   },
   "overview": {
@@ -203,9 +156,7 @@
     "pending": "En attente",
     "clear": "À jour",
     "queues": {
-      "evidence": "Pièces justificatives à vérifier",
-      "disputes": "Litiges ouverts",
-      "hireReports": "Déclarations d'embauche"
+      "disputes": "Litiges ouverts"
     },
     "marketplace": "Marché",
     "privacyNote": "Des nombres seulement. Les détails des candidats restent dans leur organisation.",
@@ -418,11 +369,7 @@
       "other": "{count} objections rejetées en 90 jours"
     },
     "empty": "Aucune organisation signalée.",
-    "note": "Ces signalements servent à l'examen. Aucune mesure n'est prise automatiquement.",
-    "rejectedHireReports": {
-      "one": "{count} déclaration d'embauche rejetée en 90 jours",
-      "other": "{count} déclarations d'embauche rejetées en 90 jours"
-    }
+    "note": "Ces signalements servent à l'examen. Aucune mesure n'est prise automatiquement."
   },
   "duplicateMetrics": {
     "title": "Protection contre les doublons (30 derniers jours)",
@@ -438,168 +385,17 @@
     "resolvedOnTime": "Résolus en 5 jours ouvrables ou moins",
     "rejectedShare": "Objections rejetées"
   },
-  "referralTerms": {
-    "title": "Conditions des recommandations",
-    "description": "Trouvez une recommandation pour voir ou modifier ses conditions.",
-    "lookupLabel": "Lien ou identifiant de la recommandation",
-    "lookupHint": "Collez le lien de la recommandation tiré de la demande écrite des organisations.",
-    "find": "Trouver la recommandation",
-    "finding": "Recherche…",
-    "notFound": "Aucune recommandation ne correspond à ce lien ou à cet identifiant. Vérifiez-le et réessayez.",
-    "meta": {
-      "job": "Poste",
-      "hiringOrg": "Organisation du poste",
-      "sourcingOrg": "Organisation d'origine",
-      "status": "Statut",
-      "delivered": "Transmise le",
-      "placement": "Placement",
-      "viewPlacement": "Ouvrir le placement",
-      "noPlacement": "Aucun placement",
-      "client": "Client",
-      "candidate": "Candidat"
-    },
-    "effective": "Conditions en vigueur",
-    "history": "Historique",
-    "historyOriginal": "Initiales : version {version} des conditions du poste · {date}",
-    "historyAmendment": "Modification · {date} · {admin}",
-    "historyReason": "Motif : {reason}",
-    "historyRequests": "Demandes écrites : organisation du poste « {hiring} » · organisation d'origine « {sourcing} »",
-    "amendTitle": "Enregistrer une modification",
-    "amendDescription": "Seulement si les deux organisations l'ont demandé par écrit, avant qu'une embauche soit enregistrée. Les conditions initiales restent visibles pour les deux.",
-    "attestationCarried": "La déclaration de client direct de l'organisation du poste est reprise des conditions initiales.",
-    "splitLocked": "Le partage ne peut pas être modifié.",
-    "windowLocked": "Cette recommandation a été transmise le {date}. La période de propriété ne peut plus changer après la transmission.",
-    "reason": "Motif",
-    "reasonHint": "Seuls les administrateurs de la plateforme le voient. 10 à 1000 caractères. N'incluez pas le nom ni les coordonnées du candidat.",
-    "requestHiring": "Demande écrite de l'organisation du poste",
-    "requestSourcing": "Demande écrite de l'organisation d'origine",
-    "requestHint": "Où la retrouver, p. ex. courriel du 14 nov. de l'administrateur de l'organisation. 3 à 200 caractères.",
-    "bothAsked": "Les deux organisations ont demandé ce changement par écrit.",
-    "validation": {
-      "reasonLength": "Entrez un motif de 10 à 1000 caractères",
-      "requestLength": "Entrez une référence de 3 à 200 caractères",
-      "bothAskedRequired": "Confirmez que les deux organisations l'ont demandé par écrit"
-    },
-    "amendSubmit": "Enregistrer la modification",
-    "amendConfirmTitle": "Enregistrer cette modification des conditions?",
-    "amendConfirmDescription": "Les deux organisations seront avisées, et les conditions initiales resteront visibles. Vous ne pourrez pas annuler cette action, mais vous pourrez enregistrer une autre modification avant qu'une embauche soit enregistrée.",
-    "changeLine": "{field} : {from} → {to}",
-    "recording": "Enregistrement…",
-    "messages": {
-      "recorded": "Modification enregistrée. Les deux organisations ont été avisées."
-    },
-    "blockedHired": "Une embauche a été enregistrée le {date}. Les conditions ne peuvent plus être modifiées après une embauche. Les écarts d'honoraires se règlent avec les honoraires facturés et leur motif, ou dans un litige sur le placement.",
-    "blockedLegacy": "Cette recommandation a été envoyée avant les conditions du poste. Il n'y a aucune condition enregistrée à modifier.",
-    "notDelivered": "Non transmise"
-  },
   "termsMetrics": {
-    "title": "Conditions pour les partenaires",
-    "completeTerms": "Postes visibles par les partenaires avec conditions complètes",
-    "hiddenJobs": "Postes ouverts aux recommandations masqués faute de conditions"
+    "title": "Honoraires de recommandation",
+    "completeTerms": "Postes visibles par les partenaires avec des honoraires",
+    "hiddenJobs": "Postes ouverts aux recommandations masqués faute d'honoraires"
   },
   "hireRecord": {
-    "noteSaved": "Note enregistrée.",
-    "title": "Embauche enregistrée",
-    "kind": {
-      "placement": "Placement",
-      "noSplit": "Enregistrée sans partage"
-    },
-    "recordedOn": "Enregistrée le {date}",
-    "acceptance": "Offre acceptée : {date}",
-    "acceptanceUnknown": "Offre acceptée : date inconnue",
-    "start": "Entrée en fonction : {date}",
-    "role": "Poste : {role}",
-    "late": "Enregistrement en retard",
-    "note": "Note d'administration",
-    "noteHint": "Seuls les administrateurs de la plateforme voient cette note. Par exemple : « Embauché par une organisation liée à {org} (membre commun). »",
-    "saveNote": "Enregistrer la note"
+    "noteSaved": "Note enregistrée."
   },
   "hireReports": {
     "noticeSentLine": "Avis selon la règle 6.4 envoyé le {date}.",
-    "title": "Déclarations d'embauche",
-    "description": "Déclarations d'embauche contestées, vérifications de l'autorisation et obligations en retard.",
-    "sections": {
-      "decide": "À trancher",
-      "waiting": "En attente d'une partie",
-      "tasks": "Tâches",
-      "closed": "Fermées récemment"
-    },
-    "empty": {
-      "decide": "Rien à trancher.",
-      "waiting": "Rien en attente.",
-      "tasks": "Aucune tâche.",
-      "all": "Aucune déclaration, vérification ou tâche pour le moment."
-    },
-    "type": {
-      "contested": "Contestée",
-      "unanswered": "Sans réponse : avis non livré"
-    },
-    "overdue": "En retard",
-    "decideBy": "Trancher d'ici le",
-    "clientKeyCommit": "Clé client normalisée (à la soumission) : {key}",
-    "clientKeyDelivery": "Clé client normalisée (à la transmission) : {key}",
-    "jobClientToday": "Nom du client sur le poste aujourd'hui : {client}",
-    "windowEnd": "Fin de la période de propriété : {date}",
-    "tailEnd": "Fin du délai de réembauche : {date}",
-    "coverage": {
-      "title": "Critères de couverture (à appliquer par vous)",
-      "one": "La recommandation était en cours au moment de l'offre.",
-      "two": "L'offre a été acceptée pendant la période (date d'entrée en fonction si la date d'acceptation est inconnue).",
-      "three": "Le processus de sélection a commencé pendant la période, et l'offre a été acceptée dans les 3 mois suivant sa fin.",
-      "never": "Jamais une défense pendant la protection : « nous l'avons trouvé nous-mêmes », « il a postulé directement », « par une autre agence », « un autre poste », « la recommandation a été refusée ou retirée »."
-    },
-    "noDeliveryRecords": "Aucune donnée de livraison des courriels (les courriels arrivent avec N7).",
-    "candidateContacted": "Candidat joint (nombre de fois)",
-    "candidateContactedHint": "On s'attend à un seul contact au plus.",
-    "clientConfirmation": {
-      "label": "Confirmation écrite du client",
-      "not_requested": "Non demandée",
-      "requested": "Demandée",
-      "provided": "Fournie",
-      "refused": "Refusée"
-    },
-    "clientConfirmationHint": "Un refus compte contre {org} (Règles du réseau, règle 7.2).",
-    "saveNotes": "Enregistrer les notes",
-    "uphold": "Retenir la déclaration",
-    "upholdTitle": "Retenir cette déclaration d'embauche?",
-    "upholdBodyPlacement": "L'embauche compte sur cette recommandation. Un placement est créé avec des détails des honoraires attendus de {org} dans les 10 jours ouvrables. Les deux organisations sont avisées.",
-    "upholdBodyNoSplit": "L'embauche compte, mais cette recommandation n'a pas d'entente confirmée : elle est donc enregistrée sans partage. Les deux organisations sont avisées.",
-    "reject": "Rejeter la déclaration",
-    "rejectTitle": "Rejeter cette déclaration d'embauche?",
-    "finding": {
-      "label": "Constat",
-      "not_hired": "Pas embauché",
-      "outside_window": "Hors de la protection",
-      "different_person": "Autre personne",
-      "not_this_client": "Pas ce client"
-    },
-    "findingHint": "Pour « Pas ce client », le recruteur d'origine voit seulement « Pas ce client », pas votre résolution.",
-    "resolution": "Résolution écrite",
-    "resolutionHint": "Les deux organisations la lisent. Ne nommez pas le client.",
-    "noticeSent": "Consigner l'avis envoyé",
-    "task": {
-      "feeOverdue": "Avis selon la règle 6.4 à envoyer : détails des honoraires en retard depuis le {date}",
-      "late": "Embauche enregistrée en retard : le {date}, entrée en fonction le {start}"
-    },
     "detail": {
-      "facts": "Faits sur la recommandation",
-      "answer": "Réponse de {org}",
-      "noAnswer": "Aucune réponse.",
-      "rebuttal": "Réplique de {org}",
-      "signals": "Signaux",
-      "deliveryRecords": "Données de livraison des courriels",
-      "adminFields": "Suivi de l'administration",
-      "note": "Note d'administration",
-      "delivered": "Transmise le {date}",
-      "legacy": "Conditions non enregistrées (recommandation antérieure aux conditions du poste) : {value}",
-      "history": "Historique des statuts",
-      "emailChanged": "Courriel du candidat modifié le {date}.",
-      "notesSaved": "Notes enregistrées.",
-      "decided": "Décision enregistrée. Les deux organisations ont été avisées.",
-      "sentOn": "Envoyé le",
-      "noticeSaved": "Avis consigné.",
-      "chooseFinding": "Choisissez un constat",
-      "openReport": "Ouvrir la déclaration d'embauche",
       "filed": "Déposée le {date}"
     }
   },
@@ -933,32 +729,28 @@
       "cannotIncrease": "Une révision ne peut pas alourdir la sanction. Pour aller plus loin, envoyez un nouvel avis."
     }
   },
-  "authCheck": {
-    "open": "Ouvrir une vérification de l'autorisation",
-    "requestedBy": {
-      "label": "Demandée par",
-      "submitter": "Soumission bloquée (par le soutien)",
-      "candidate": "Candidat",
-      "hiring_side": "Recruteur du poste, dans un litige"
+  "referral": {
+    "title": "Recommandation",
+    "unavailable": "Les détails de cette recommandation ne peuvent pas être affichés ici pour le moment.",
+    "notDelivered": "Non livrée",
+    "meta": {
+      "job": "Poste",
+      "hiringOrg": "Organisation qui recrute",
+      "sourcingOrg": "Organisation source",
+      "status": "Statut",
+      "delivered": "Livrée",
+      "client": "Client",
+      "candidate": "Candidat"
+    }
+  },
+  "referralTerms": {
+    "validation": {
+      "reasonLength": "Entrez un motif de 10 à 1000 caractères",
+      "requestLength": "Entrez une référence de 3 à 200 caractères",
+      "bothAskedRequired": "Confirmez que les deux organisations l'ont demandé par écrit"
     },
-    "challengerEvidence": "Le demandeur a fourni des pièces justificatives",
-    "recentChange": "Note de changement récent : {value}",
-    "valid": "Marquer valide",
-    "invalid": "Marquer invalide",
-    "invalidTitle": "Invalider cette recommandation?",
-    "invalidBody": "La recommandation cesse de compter et perd sa priorité. Aucuns honoraires ne sont dus sur elle. Le consentement est marqué comme contesté, et le dossier est signalé pour examen d'un manquement. Une déclaration d'embauche en attente est fermée. Cette action est irréversible.",
-    "noEvidence": "Aucune pièce justificative dans le délai.",
-    "candidateContacted": "J'ai joint le candidat par des coordonnées que le recruteur d'origine n'a pas fournies",
-    "opened": "Vérification de l'autorisation ouverte.",
-    "decided": "Vérification de l'autorisation fermée.",
-    "none": "Aucune vérification de l'autorisation",
-    "evidenceDue": "Date limite des pièces",
-    "evidenceDueAt": "Pièces justificatives attendues d'ici le {when} HE",
-    "chooseRequester": "Choisissez qui a demandé la vérification",
-    "status": {
-      "open": "Ouverte",
-      "valid": "Valide",
-      "invalid": "Invalide : recommandation invalidée"
+    "messages": {
+      "recorded": "Modification enregistrée. Les deux organisations ont été avisées."
     }
   }
 }

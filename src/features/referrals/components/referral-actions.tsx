@@ -18,8 +18,7 @@ import type { REFERRAL_STATUS } from "@/lib/labels";
 import { useT } from "@/i18n/client";
 import { ReleaseDialog, WithdrawDialog } from "./release-dialogs";
 import { ClaimForm, type ClaimContext } from "./claim-dialog";
-import { ReportHireDialog, type HireDialogState } from "./report-hire-dialog";
-import type { ReferralTerms } from "./referral-terms";
+import { MarkHiredDialog, ReportHireDialog } from "./hire-dialogs";
 import { DeclineDialog, InfoDialog, chipReasonText } from "./review-queue";
 import { getReferralDocumentUrl, resendCandidateRequest, reviewReferral, sendReferralMessage, transitionReferral } from "../actions";
 
@@ -35,9 +34,9 @@ const NEGATIVE = new Set(["declined", "withdrawn", "rejected", "cancelled"]);
  * What the one primary button does, decided on the server from the viewer's side and the status
  * (`to:<status>` = that transition). `null` = nothing moves it forward for this viewer right now.
  */
-export type PrimaryAction = "agreement" | "resend" | "recordHire" | "reportHire" | `to:${string}` | null;
+export type PrimaryAction = "resend" | "markHired" | "reportHire" | `to:${string}` | null;
 
-type Transition = { to_status: keyof typeof REFERRAL_STATUS; requires_reason: boolean; requires_active_agreement: boolean };
+type Transition = { to_status: keyof typeof REFERRAL_STATUS; requires_reason: boolean };
 type DialogState =
   | { kind: "decline" }
   | { kind: "close"; to: string; label: string }
@@ -46,7 +45,8 @@ type DialogState =
   | { kind: "withdraw" }
   | { kind: "release" }
   | { kind: "claim" }
-  | { kind: "recordHire" }
+  | { kind: "markHired" }
+  | { kind: "reportHire" }
   | null;
 
 /**
@@ -61,12 +61,11 @@ export function ReferralActionBar({
   status,
   transitions,
   primary,
-  agreement,
   resend,
   withdraw,
   release,
   claim,
-  recordHire,
+  markHired,
   reportHire,
   pipelineHref,
 }: {
@@ -78,8 +77,6 @@ export function ReferralActionBar({
   /** Allowed transitions for this viewer (empty when the pipeline is locked to its owner). */
   transitions: Transition[];
   primary: PrimaryAction;
-  /** Confirm-split dialog (sourcing side, agreement pending): always the primary when present. */
-  agreement?: ReactNode;
   /** Resend the candidate's confirmation email (awaiting candidate). */
   resend?: boolean;
   /** Sourcing side, N1 (BR-25): release option inside Withdraw when its guards hold; `counts` = still first. */
@@ -88,10 +85,10 @@ export function ReferralActionBar({
   release?: { partner: string; ownershipUntil: string } | null;
   /** Hiring side: prior-presentation objection (also offered inside the Decline dialog). */
   claim?: ClaimContext | null;
-  /** Hiring side: record the hire (E1). */
-  recordHire?: { hire: HireDialogState; terms: ReferralTerms | null; partner: string; defaultCurrency: string } | null;
-  /** Sourcing side: the Report a hire dialog (opened via `?reportHire=1` when it isn't the primary). */
-  reportHire?: { node: ReactNode; href: string } | null;
+  /** Hiring side: mark the referral hired (BR-5). */
+  markHired?: { partner: string } | null;
+  /** Sourcing side: report a hire the job owner hasn't marked (BR-5, once per referral). */
+  reportHire?: { partner: string } | null;
   pipelineHref?: string | null;
 }) {
   const t = useT("referrals");
@@ -136,17 +133,14 @@ export function ReferralActionBar({
 
   // ---- Primary button
   let primaryNode: ReactNode = null;
-  if (primary === "agreement" && agreement) primaryNode = agreement;
-  else if (primary === "resend" && resend) primaryNode = (
+  if (primary === "resend" && resend) primaryNode = (
     <Button className={mobile} disabled={pending} onClick={runResend}>
       {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Mail className="size-4" aria-hidden />}
       {pending ? t("detail.resending") : t("detail.resend")}
     </Button>
   );
-  else if (primary === "recordHire" && recordHire) primaryNode = (
-    <ReportHireDialog orgSlug={orgSlug} referralId={referralId} hire={recordHire.hire} terms={recordHire.terms} partner={recordHire.partner} defaultCurrency={recordHire.defaultCurrency} />
-  );
-  else if (primary === "reportHire" && reportHire) primaryNode = reportHire.node;
+  else if (primary === "markHired" && markHired) primaryNode = <MarkHiredDialog orgSlug={orgSlug} referralId={referralId} version={version} partner={markHired.partner} />;
+  else if (primary === "reportHire" && reportHire) primaryNode = <ReportHireDialog orgSlug={orgSlug} referralId={referralId} partner={reportHire.partner} />;
   else if (primaryTransition) primaryNode = (
     <Button className={mobile} disabled={pending} onClick={() => activate(primaryTransition)}>
       {labelFor(primaryTransition.to_status)}
@@ -161,8 +155,8 @@ export function ReferralActionBar({
     items.push({ key: tr.to_status, label: labelFor(tr.to_status), icon: tr.to_status === "info_requested" ? MessageCircleQuestion : ArrowRight, onSelect: () => activate(tr) });
   }
   if (resend && primary !== "resend") items.push({ key: "resend", label: t("detail.resend"), icon: Mail, onSelect: runResend });
-  if (recordHire && primary !== "recordHire") items.push({ key: "recordHire", label: t("hire.trigger"), icon: Trophy, onSelect: () => setDialog({ kind: "recordHire" }) });
-  if (reportHire && primary !== "reportHire") items.push({ key: "reportHire", label: t("hireReport.trigger"), icon: BadgeCheck, href: reportHire.href });
+  if (markHired && primary !== "markHired") items.push({ key: "markHired", label: t("markHired.trigger"), icon: Trophy, onSelect: () => setDialog({ kind: "markHired" }) });
+  if (reportHire && primary !== "reportHire") items.push({ key: "reportHire", label: t("reportHire.trigger"), icon: BadgeCheck, onSelect: () => setDialog({ kind: "reportHire" }) });
   if (pipelineHref) items.push({ key: "pipeline", label: tp("viewInPipeline"), icon: KanbanSquare, href: pipelineHref });
   if (claim) items.push({ key: "claim", label: t("claim.trigger"), icon: Flag, onSelect: () => setDialog({ kind: "claim" }) });
   for (const tr of rest.filter((x) => NEGATIVE.has(x.to_status))) {
@@ -201,8 +195,6 @@ export function ReferralActionBar({
           </DropdownMenuContent>
         </DropdownMenu>
       ) : null}
-      {/* Not the primary: the dialog stays mounted (it opens itself from `?reportHire=1`), its trigger hidden. */}
-      {reportHire && primary !== "reportHire" ? <div hidden>{reportHire.node}</div> : null}
 
       {/* Dialogs opened from the menu (or the primary button). */}
       <DeclineDialog
@@ -281,18 +273,11 @@ export function ReferralActionBar({
           </DialogContent>
         </Dialog>
       ) : null}
-      {recordHire && primary !== "recordHire" ? (
-        <ReportHireDialog
-          orgSlug={orgSlug}
-          referralId={referralId}
-          hire={recordHire.hire}
-          terms={recordHire.terms}
-          partner={recordHire.partner}
-          defaultCurrency={recordHire.defaultCurrency}
-          open={dialog?.kind === "recordHire"}
-          onOpenChange={close}
-          trigger={null}
-        />
+      {markHired && primary !== "markHired" ? (
+        <MarkHiredDialog orgSlug={orgSlug} referralId={referralId} version={version} partner={markHired.partner} open={dialog?.kind === "markHired"} onOpenChange={close} trigger={false} />
+      ) : null}
+      {reportHire && primary !== "reportHire" ? (
+        <ReportHireDialog orgSlug={orgSlug} referralId={referralId} partner={reportHire.partner} open={dialog?.kind === "reportHire"} onOpenChange={close} trigger={false} />
       ) : null}
     </div>
   );
