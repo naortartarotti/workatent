@@ -83,15 +83,15 @@ function Hero({ t }: { t: T }) {
         <div className="relative lg:col-span-5">
           <HeroMatches />
 
-          {/* The agreed split floats over the deck. */}
+          {/* The referral fee floats over the deck. */}
           <div className="lp-pop absolute -bottom-5 left-6 z-40 sm:left-10" style={{ "--rise-delay": "1000ms" } as CSSProperties}>
             <div className="lp-float flex items-center gap-3 rounded-full bg-tile-yellow py-2.5 pr-5 pl-2.5 text-tile-foreground shadow-float [animation-delay:-3s]">
               <span className="grid size-9 place-items-center rounded-full bg-tile-icon text-tile-icon-foreground" aria-hidden>
                 <CircleDollarSign className="size-[18px]" />
               </span>
               <span className="text-sm">
-                <span className="block text-xs opacity-75">{t("hero.card.splitTitle")}</span>
-                <span className="font-semibold tabular-nums">{t("hero.card.splitBody")}</span>
+                <span className="block text-xs opacity-75">{t("hero.card.feeTitle")}</span>
+                <span className="font-semibold tabular-nums">{t("hero.card.feeBody")}</span>
               </span>
             </div>
           </div>
@@ -235,7 +235,7 @@ function PhotoBand({ t }: { t: T }) {
 
 /* ------------------------------------------------------------------------------------------ */
 
-/** One door into each product page. The first two get the wide tiles. */
+/** One door into each product page, two per row. */
 function ProductTour({ t }: { t: T }) {
   const product = MENU[0];
   return (
@@ -244,7 +244,7 @@ function ProductTour({ t }: { t: T }) {
         <SectionHeader eyebrow={t("tour.eyebrow")} title={t("tour.title")} className="max-w-4xl" />
         <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
           {product.items.map((item, i) => (
-            <Reveal as="li" key={item.key} delay={i * 80} className={i < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
+            <Reveal as="li" key={item.key} delay={i * 80} className="lg:col-span-3">
               <Link
                 href={item.href}
                 className={cn("group flex h-full min-h-64 flex-col rounded-[2rem] p-7 text-tile-foreground transition-transform duration-500 hover:-translate-y-1 sm:p-8", item.tone)}

@@ -1,5 +1,3 @@
-import type { FeeBasis } from "@/lib/money/terms";
-import type { ReferralTerms } from "@/features/referrals/components/referral-terms";
 /**
  * Hiring pipeline for accepted referrals. Plain module (no "use client"), shared by the page and the board.
  * The allowed moves are NOT defined here: they come from `referral_transitions` (actor_side = target),
@@ -13,13 +11,32 @@ export type PipelineStage = (typeof PIPELINE_STAGES)[number];
 /** Ends of the journey without a hire. They share the last column. */
 export const PIPELINE_CLOSED = ["rejected", "cancelled", "withdrawn"] as const;
 
+/** Stages still in progress, each with its own column. */
+export const PIPELINE_ACTIVE = ["accepted", "interviewing", "offer"] as const;
+
 /**
- * Statuses moved to Hired by recording the hire (report_hire), not by a plain transition. N3 E2 (PD-075): the
- * drop opens the record-hire dialog from accepted, interviewing or offer; the server picks the variant.
+ * Board columns, left to right (partner-ratings BR-1): the last one, "Closed", groups `hired` and the
+ * closed statuses — the end of the pipeline, where both sides rate each other.
+ */
+export const PIPELINE_COLUMNS = [...PIPELINE_ACTIVE, "closed"] as const;
+export type PipelineColumn = (typeof PIPELINE_COLUMNS)[number];
+
+/**
+ * Statuses moved to Hired with mark_referral_hired (start date + optional note), not by a plain transition
+ * (referral-fee-pivot BR-5). The RPC also accepts submitted / under_review / info_requested.
  */
 export const HIRE_FROM: readonly string[] = ["accepted", "interviewing", "offer"];
 
 export type PipelineTransition = { from_status: string; to_status: string; requires_reason: boolean; requires_active_agreement: boolean };
+
+/** Where a card can go: a column, or "hired" (Mark as hired, which lands in Closed). */
+export type PipelineTarget = PipelineColumn | "hired";
+
+/** What a drop (or a card action) does. Computed on the server, per card. */
+export type PipelineMove = { kind: "transition"; to: string; requiresReason: boolean } | { kind: "hire" };
+
+/** The one status line shown on a card, decided on the server. */
+export type PipelineCardState = "hired" | "closed" | "viewOnly" | "hireReported" | "ready";
 
 export type PipelineCard = {
   id: string;
@@ -38,10 +55,21 @@ export type PipelineCard = {
   owner: string | null;
   /** The current user may move this card (they accepted it, or its owner left the team). */
   canMove: boolean;
-  agreementActive: boolean;
-  placementId: string | null;
-  /** N2: the referral's own fee terms (effective for hireable cards, else the snapshot); null = legacy. */
-  feeTerms: { feeBasis: FeeBasis; rateBps: number | null; flatFeeMinor: number | null; currency: string } | null;
-  /** `getReferralTerms` for cards in `offer` (the hire dialog's variant and currency). */
-  hireTerms: ReferralTerms | null;
+  /** BR-7: the referral fee frozen when the referral was sent; null for older referrals without one. */
+  referralFee: { feeMinor: number; currency: string } | null;
+  /** BR-5: start date recorded by mark_referral_hired (hired cards). */
+  hiredStartDate: string | null;
+  /** BR-5: the sourcing side reported a hire (signal shown on the card until the hiring side marks it). */
+  hireReportedAt: string | null;
+  /** partner-ratings BR-2: closed (or hired) after being accepted, between two orgs: both sides can rate. */
+  rateable: boolean;
+  /** Column the card sits in (hired and the closed statuses share "closed"). */
+  column: PipelineColumn;
+  /** Moves this viewer may make, by target. Empty when the card can't move. */
+  moves: Partial<Record<PipelineTarget, PipelineMove>>;
+  /** Next step forward (next stage, then "hired" after Offer), only when that move is allowed. */
+  next: PipelineTarget | null;
+  /** Can be dragged by this viewer. */
+  draggable: boolean;
+  state: PipelineCardState;
 };

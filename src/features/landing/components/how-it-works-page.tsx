@@ -13,7 +13,7 @@ export async function HowItWorksPage() {
     <>
       <HowItWorks t={t} />
       <Sides t={t} />
-      <Related t={t} keys={["matching", "commissions", "security"]} />
+      <Related t={t} keys={["matching", "integrations", "security"]} />
     </>
   );
 }

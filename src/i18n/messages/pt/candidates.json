@@ -9,7 +9,7 @@
       "one": "{count} candidato ainda não está em matching.",
       "other": "{count} candidatos ainda não estão em matching."
     },
-    "notMatchingHint": "Registre a autorização deles e ligue o matching para encontrar vagas de parceiros.",
+    "notMatchingHint": "Ligue o matching para encontrar vagas de parceiros.",
     "showThem": "Mostrar",
     "searchPlaceholder": "Pesquisar por nome, título ou habilidade exata",
     "searchLabel": "Pesquisar candidatos",
@@ -43,7 +43,7 @@
   },
   "detail": {
     "metaTitle": "Candidato",
-    "created": "Candidato salvo. Próximo passo: registrar a autorização e depois ligar o matching.",
+    "created": "Candidato salvo. Próximo passo: ligar o matching.",
     "updated": "Alterações salvas. Os matches serão atualizados em instantes.",
     "noHeadline": "Ainda sem título",
     "edit": "Editar",
@@ -67,7 +67,7 @@
     "opportunities": "Matches",
     "allOpportunities": "Todos os matches",
     "matchingOff": "Ligue o matching para ver vagas de parceiros compatíveis.",
-    "noOpportunities": "Nenhuma vaga de parceiro compatível ainda. Verificamos de novo automaticamente.",
+    "noOpportunities": "Nenhuma vaga compatível ainda. Verificamos de novo automaticamente.",
     "referrals": "Indicações",
     "noReferrals": "Ainda não enviado para nenhuma vaga de parceiro.",
     "permission": "Autorização do candidato",
@@ -94,6 +94,8 @@
     "more": "Mais ações",
     "privacyRecord": "Registro de privacidade",
     "about": "Sobre",
+    "payTitle": "Remuneração e disponibilidade",
+    "noNotes": "Nenhuma nota ainda.",
     "tabs": {
       "label": "Seções do candidato",
       "profile": "Perfil",
@@ -126,8 +128,9 @@
     "present": "atual",
     "workAuthorizationLine": "Autorizado a trabalhar em: {list}",
     "createdMatching": "Candidato salvo. O matching está ligado.",
-    "matchingFailed": "Candidato salvo, mas o matching ainda não está ligado. Registre a autorização em Documentos.",
-    "resumeFailed": "Candidato salvo, mas o currículo não foi anexado. Envie em Documentos."
+    "matchingFailed": "Candidato salvo, mas o matching ainda não está ligado. Ligue-o nesta página.",
+    "resumeFailed": "Candidato salvo, mas o currículo não foi anexado. Envie em Documentos.",
+    "experienceFailed": "O candidato foi salvo, mas o histórico profissional não. Adicione-o em Editar."
   },
   "form": {
     "fullName": "Nome completo",
@@ -166,6 +169,14 @@
     "decrease": "Menos anos",
     "increase": "Mais anos",
     "years": "anos",
+    "summarySkills": {
+      "one": "{count} competência",
+      "other": "{count} competências"
+    },
+    "summaryRoles": {
+      "one": "{count} cargo",
+      "other": "{count} cargos"
+    },
     "moreDetails": "Salário, disponibilidade e resumo",
     "moreDetailsHint": "Opcional — melhora o ranking dos matches",
     "salaryRange": "Pretensão salarial",
@@ -192,10 +203,19 @@
     "matchingSummary": "Habilidades, senioridade, idiomas, modelos de trabalho, localização",
     "notesTitle": "Notas e origem",
     "notesSummary": "Notas privadas, origem do contato, aviso de privacidade",
-    "authTitle": "Autorização obtida",
-    "authSummary": "Opcional. Registre agora para ligar o matching na hora.",
-    "authHint": "Use “Salvar e ligar o matching” para salvar esta autorização junto com o candidato.",
-    "saveAndMatch": "Salvar e ligar o matching"
+    "saveAndMatch": "Salvar e ligar o matching",
+    "experienceTitle": "Experiência",
+    "experienceSummary": "Cargos anteriores e atuais — preenchidos a partir do currículo",
+    "experienceEmpty": "Nenhum cargo ainda.",
+    "experienceRole": "Cargo",
+    "experienceCompany": "Empresa",
+    "experienceStart": "Início",
+    "experienceEnd": "Fim (vazio se atual)",
+    "experienceDescription": "O que fazia (opcional)",
+    "experienceAdd": "Adicionar cargo",
+    "experienceRemove": "Remover cargo {n}",
+    "phoneCountry": "Código do país",
+    "authorization": "Confirmo que tenho a autorização deste candidato para guardar o perfil e buscar vagas de parceiros para ele."
   },
   "setup": {
     "toast": {
@@ -215,42 +235,26 @@
     "getMatchedTitle": "Encontre vagas de parceiros para {name}",
     "getMatchedBody": "Dois passos rápidos. Os parceiros nunca veem seu candidato, a menos que você decida enviá-lo.",
     "stepProfile": "Perfil salvo",
-    "stepPermission": "Autorização do candidato registrada",
-    "stepPermissionHint": "Anote como a pessoa concordou em ser representada (ex.: um e-mail ou formulário de entrada assinado).",
-    "stepPermissionLink": "Registrar autorização",
     "stepMatching": "Matching ligado",
     "stepMatchingReady": "O Workatent vai começar a procurar vagas de parceiros compatíveis.",
-    "stepMatchingLocked": "Disponível depois que a autorização for registrada.",
-    "turnOn": "Ligar o matching"
+    "turnOn": "Ligar o matching",
+    "bannerBody": "Os parceiros nunca veem seu candidato, a menos que você o envie.",
+    "modalTitle": "Ligar o matching para {name}",
+    "modalBody": "Confirme que você tem a autorização de {name}. O matching começa logo depois.",
+    "turnBackOn": "Religar o matching"
   },
   "consent": {
-    "none": "Nenhuma autorização registrada ainda.",
+    "none": "Nenhuma autorização confirmada ainda.",
     "processing": "Autorização de matching",
     "jobSharing": "Autorização de compartilhamento (uma vaga)",
     "revokedOn": "Revogada em {date}",
-    "active": "Ativa",
-    "basis": "Base legal:",
-    "covers": "Abrange:",
-    "evidence": "Como foi dada:",
-    "givenOn": "Dada em:",
-    "expires": "expira em {date}",
-    "revocationReason": "Motivo da revogação:",
     "revoke": "Revogar",
     "revokeTitle": "Revogar esta autorização?",
     "revokeJobSharing": "O recrutador parceiro perde imediatamente o acesso ao perfil e aos documentos compartilhados nesta indicação. Isso não pode ser desfeito; seria necessária uma nova autorização.",
     "revokeProcessing": "O matching para imediatamente para este candidato. Os registros anteriores são mantidos para sua trilha de auditoria.",
     "revokeConfirm": "Revogar autorização",
     "reason": "Motivo",
-    "recordTitle": "Registrar a autorização do candidato",
-    "basisLabel": "Base legal",
-    "basisHint": "A maioria dos recrutadores usa Consentimento. Confirme a base legal correta com seu assessor de privacidade.",
-    "scope": "Com o que a pessoa concordou",
-    "scopeDefault": "Armazenar o perfil e fazer matching com vagas abertas de parceiros para fins de recrutamento",
-    "evidenceLabel": "Como e quando a pessoa concordou",
-    "evidenceHint": "ex.: “Confirmado por e-mail em 3 de nov.” ou “Formulário de entrada assinado”",
-    "expiresAt": "Expira em (opcional)",
-    "save": "Salvar autorização",
-    "details": "Detalhes"
+    "confirmedOn": "Confirmada em {date}"
   },
   "documents": {
     "scanned": "Verificado",
@@ -318,7 +322,6 @@
     "row": "linha"
   },
   "validation": {
-    "expiresAt": "Informe uma data válida",
     "nameRequired": "Informe o nome do candidato",
     "emailInvalid": "Informe um e-mail válido",
     "countryCode": "Use um código de país de 2 letras (ex.: BR)",
@@ -328,14 +331,16 @@
     "tooLong": "Use no máximo {max} caracteres",
     "invalidOption": "Escolha uma das opções listadas",
     "currency": "Use um código de moeda de 3 letras (ex.: BRL)",
-    "scope": "Descreva o escopo",
-    "evidence": "Descreva como e quando a autorização foi obtida",
-    "linkedin": "Use um link de perfil do LinkedIn (https://www.linkedin.com/…)."
+    "linkedin": "Use um link de perfil do LinkedIn (https://www.linkedin.com/…).",
+    "monthDate": "Use um mês como 2024-03",
+    "experienceTitle": "Cada cargo precisa de um título",
+    "experienceDates": "O fim de um cargo não pode ser antes do início",
+    "phone": "Digite um telefone válido",
+    "authorization": "Confirme que você tem a autorização do candidato."
   },
   "errors": {
     "notFound": "Candidato não encontrado.",
-    "permissionRequired": "Registre a autorização do candidato antes de ligar o matching.",
-    "selectJob": "Selecione a vaga coberta por esta autorização.",
+    "permissionRequired": "Confirme a autorização do candidato antes de ligar o matching.",
     "revokeReason": "Informe um motivo para a revogação.",
     "consentNotFound": "Autorização não encontrada ou já revogada.",
     "chooseFile": "Escolha um arquivo PDF ou DOCX.",
@@ -359,13 +364,12 @@
   "success": {
     "activated": "O matching está ligado. Novos matches costumam aparecer em menos de um minuto.",
     "statusUpdated": "Status atualizado.",
-    "consentRecorded": "Autorização registrada.",
     "consentRevoked": "Autorização revogada. Todo acesso de parceiros baseado nela foi removido.",
     "uploaded": "Enviado. O arquivo está sendo verificado e poderá ser compartilhado depois de aprovado.",
     "documentDeleted": "Documento excluído.",
     "imported": {
-      "one": "{count} candidato importado como rascunho. Revise-o e registre a autorização antes de ativar.",
-      "other": "{count} candidatos importados como rascunhos. Revise cada um e registre as autorizações antes de ativar."
+      "one": "{count} candidato importado como rascunho. Revise-o e ligue o matching.",
+      "other": "{count} candidatos importados como rascunhos. Revise cada um e ligue o matching."
     },
     "photoUpdated": "Foto atualizada.",
     "photoRemoved": "Foto removida."
@@ -394,6 +398,7 @@
     },
     "doneAi": "Lido pela IA. Campos vazios não constavam no currículo.",
     "doneBasic": "Leitura básica: contato e habilidades. Preencha o resto abaixo.",
+    "doneAiFailed": "A leitura por IA está indisponível agora, então esta é uma leitura básica. Tente de novo mais tarde ou preencha o restante abaixo.",
     "again": "Usar outro currículo",
     "errors": {
       "fileType": "Use um arquivo PDF, DOCX ou TXT.",

@@ -1,8 +1,11 @@
+import { formatPhone } from "@/lib/phone";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BookUser, BriefcaseBusiness, CalendarDays, FileText, Globe2, Inbox, Link2, Mail, Pencil, Phone, Plane, ShieldAlert, Sparkles, Stamp, Truck, UserRound } from "lucide-react";
+import { ArrowLeft, BookUser, BriefcaseBusiness, CalendarDays, FileText, Globe2, Inbox, Link2, Mail, NotebookPen, Phone, Plane, ShieldAlert, Sparkles, Stamp, Truck, UserRound } from "lucide-react";
 import { getRequestContext, can } from "@/server/auth/context";
-import { getCandidate, getCandidateRelations } from "@/features/candidates/queries";
+import { getCandidate, getCandidateRelations, getOrganizationCountry } from "@/features/candidates/queries";
+import { toCandidateDefaults } from "@/features/candidates/defaults";
+import { EditableSection, EditSectionSheet } from "@/features/candidates/components/section-editor";
 import { listOpportunities } from "@/features/matching/queries";
 import { AnonymizeButton, CandidateStatusMenu, ConsentPanel, DocumentsPanel, MatchingSetup } from "@/features/candidates/components/candidate-panels";
 import { OpportunityCard, type OpportunityView } from "@/features/matching/components/opportunity-card";
@@ -90,9 +93,10 @@ export default async function CandidatePage({ params, searchParams }: PageProps<
   const candidate = await getCandidate(ctx, candidateId);
   if (!candidate) notFound();
   const matchingOn = candidate.status === "active_for_matching";
-  const [rel, opportunities] = await Promise.all([
+  const [rel, opportunities, orgCountry] = await Promise.all([
     getCandidateRelations(ctx, candidateId),
     matchingOn ? listOpportunities(ctx, { candidateId }) : Promise.resolve([]),
+    getOrganizationCountry(ctx),
   ]);
   const [t, tg, f] = await Promise.all([getT("candidates"), getGlobalT(), getFormatter()]);
   const canWrite = can(ctx, "candidates:write");
@@ -112,10 +116,6 @@ export default async function CandidatePage({ params, searchParams }: PageProps<
   ]
     .filter(Boolean)
     .join(" · ");
-  const arrangements = [
-    ...candidate.work_arrangements.map((a) => tg(`labels.arrangement.${a}`)),
-    ...(candidate.open_to_relocation ? [t("detail.openToRelocation")] : []),
-  ];
   const knownSources = ["manual", "csv_import", "resume_upload", "referral", "other"] as const;
   const source = knownSources.find((k) => k === candidate.source);
   const sourceLabel = source ? t(`detail.sources.${source}`) : candidate.source.replace("_", " ");
@@ -137,6 +137,8 @@ export default async function CandidatePage({ params, searchParams }: PageProps<
   const countryName = (code: string) => regionNames?.of(code) ?? code;
   const list = (items: string[]) => (items.length ? items.map(countryName).join(", ") : null);
   const base = `/workspace/${orgSlug}/candidates/${candidateId}`;
+  /** Shared by every "Edit" on the page: which candidate, and its stored values as the form expects them. */
+  const target = { orgSlug, candidateId, defaults: toCandidateDefaults(candidate, rel.experiences, ctx.currency), countryDefault: orgCountry ?? undefined };
   const segments = TABS.map((k) => ({
     key: k,
     label: t(`detail.tabs.${k}`),
@@ -162,20 +164,14 @@ export default async function CandidatePage({ params, searchParams }: PageProps<
         title={t("detail.pageTitle")}
         actions={
           editable ? (
-            <>
-              <Button variant="outline" asChild>
-                <Link href={`${base}/edit`}>
-                  <Pencil className="size-4" aria-hidden /> {t("detail.edit")}
-                </Link>
-              </Button>
-              <CandidateStatusMenu orgSlug={orgSlug} candidateId={candidateId} status={candidate.status} />
-            </>
+            <CandidateStatusMenu orgSlug={orgSlug} candidateId={candidateId} status={candidate.status} />
           ) : null
         }
       />
       {sp.created ? <Flash message={sp.matching === "1" ? t("detail.createdMatching") : t("detail.created")} /> : null}
       {sp.matching === "failed" ? <Notice>{t("detail.matchingFailed")}</Notice> : null}
       {sp.resume === "failed" ? <Notice>{t("detail.resumeFailed")}</Notice> : null}
+      {sp.experience === "failed" ? <Notice>{t("detail.experienceFailed")}</Notice> : null}
       {sp.updated ? <Flash message={t("detail.updated")} /> : null}
 
       <div className="grid items-start gap-6 lg:grid-cols-[340px_minmax(0,1fr)]">
@@ -197,12 +193,15 @@ export default async function CandidatePage({ params, searchParams }: PageProps<
             </div>
 
             <div className="grid gap-3.5">
-              <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("detail.contactTitle")}</h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("detail.contactTitle")}</h3>
+                {editable ? <EditSectionSheet {...target} section="contact" title={t("form.contactTitle")} description={t("form.contactSummary")} /> : null}
+              </div>
               <InfoRow icon={Mail} label={t("detail.email")}>
                 {candidate.email ? <a href={`mailto:${candidate.email}`} className="hover:underline">{candidate.email}</a> : null}
               </InfoRow>
               <InfoRow icon={Phone} label={t("detail.phone")}>
-                {candidate.phone ? <a href={`tel:${candidate.phone.replace(/[^\d+]/g, "")}`} className="hover:underline">{candidate.phone}</a> : null}
+                {candidate.phone ? <a href={`tel:${candidate.phone.replace(/[^\d+]/g, "")}`} className="hover:underline">{formatPhone(candidate.phone)}</a> : null}
               </InfoRow>
               <InfoRow icon={Link2} label="LinkedIn">
                 {candidate.linkedin_url ? (
@@ -221,17 +220,6 @@ export default async function CandidatePage({ params, searchParams }: PageProps<
               <div className="rounded-2xl border border-border/60 p-3">
                 <p className="text-xs text-muted-foreground">{t("detail.country")}</p>
                 <p className="mt-0.5 text-sm font-medium">{candidate.location_country ? countryName(candidate.location_country) : "—"}</p>
-              </div>
-            </div>
-
-            <div className="grid gap-4">
-              <div>
-                <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("detail.skills")}</h3>
-                <SkillChips skills={candidate.skills} max={8} />
-              </div>
-              <div>
-                <h3 className="mb-2 text-xs font-semibold tracking-wide text-muted-foreground uppercase">{t("detail.arrangement")}</h3>
-                <SkillChips skills={arrangements} />
               </div>
             </div>
 
@@ -263,17 +251,81 @@ export default async function CandidatePage({ params, searchParams }: PageProps<
 
           {tab === "profile" ? (
             <div className="grid gap-6">
-              <Panel className="p-6">
-                <SectionTitle>{t("detail.about")}</SectionTitle>
+              <EditableSection {...target} section="about" title={t("detail.about")} editable={editable}>
                 {candidate.summary ? (
                   <ExpandableText text={candidate.summary} lines={8} moreLabel={t("detail.showMore")} lessLabel={t("detail.showLess")} />
                 ) : (
                   <Empty icon={UserRound}>{editable ? t("detail.noSummaryEdit") : t("detail.noSummary")}</Empty>
                 )}
-              </Panel>
+              </EditableSection>
 
-              <Panel className="p-6">
-                <SectionTitle>{t("detail.mobilityTitle")}</SectionTitle>
+              <EditableSection {...target} section="matching" title={t("form.matchingTitle")} editable={editable}>
+                <dl className="grid gap-5 text-sm">
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <Fact label={t("form.seniority")}>{candidate.seniority ? tg(`labels.seniority.${candidate.seniority}`) : null}</Fact>
+                    <Fact label={t("form.yearsExperience")}>{candidate.years_experience !== null ? t("detail.years", { count: candidate.years_experience }) : null}</Fact>
+                  </div>
+                  <div>
+                    <dt className="mb-1.5 text-xs text-muted-foreground">{t("form.skills")}</dt>
+                    <dd><SkillChips skills={candidate.skills} emphasis /></dd>
+                  </div>
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <div>
+                      <dt className="mb-1.5 text-xs text-muted-foreground">{t("form.languages")}</dt>
+                      <dd><SkillChips skills={candidate.languages} /></dd>
+                    </div>
+                    <div>
+                      <dt className="mb-1.5 text-xs text-muted-foreground">{t("form.arrangements")}</dt>
+                      <dd><SkillChips skills={candidate.work_arrangements.map((a) => tg(`labels.arrangement.${a}`))} /></dd>
+                    </div>
+                  </div>
+                </dl>
+              </EditableSection>
+
+              <EditableSection {...target} section="experience" title={t("detail.experience")} editable={editable}>
+                {rel.experiences.length === 0 ? (
+                  <Empty icon={BriefcaseBusiness}>{t("detail.noExperience")}</Empty>
+                ) : (
+                  <ol className="grid gap-4">
+                    {rel.experiences.map((e) => (
+                      <li key={e.id} className="flex gap-3">
+                        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted" aria-hidden>
+                          <BriefcaseBusiness className="size-4" />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="font-medium">{e.title}</p>
+                          <p className="text-sm text-muted-foreground">
+                            {[e.company, [e.start_date ? f.date(e.start_date) : null, e.end_date ? f.date(e.end_date) : e.start_date ? t("detail.present") : null].filter(Boolean).join(" – ")].filter(Boolean).join(" · ")}
+                          </p>
+                          {e.description ? <p className="mt-1 line-clamp-3 whitespace-pre-line text-sm">{e.description}</p> : null}
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </EditableSection>
+
+              <div className="grid gap-6 xl:grid-cols-2">
+                <EditableSection {...target} section="pay" title={t("detail.payTitle")} editable={editable}>
+                  <dl className="grid gap-4 text-sm sm:grid-cols-2">
+                    <Fact label={t("detail.salary")}>{hasSalary ? salary : null}</Fact>
+                    <Fact label={t("detail.availableFrom")}>{candidate.available_from ? f.date(candidate.available_from) : null}</Fact>
+                  </dl>
+                </EditableSection>
+                <EditableSection {...target} section="notes" title={t("form.notesTitle")} editable={editable}>
+                  {candidate.notes ? (
+                    <p className="text-sm whitespace-pre-line">{candidate.notes}</p>
+                  ) : (
+                    <Empty icon={NotebookPen}>{t("detail.noNotes")}</Empty>
+                  )}
+                  <dl className="mt-4 grid gap-3 border-t border-border/60 pt-4 text-sm sm:grid-cols-2">
+                    <Fact label={t("detail.source")}>{[sourceLabel, candidate.source_detail].filter(Boolean).join(" · ")}</Fact>
+                    <Fact label={t("detail.privacyNotice")}>{candidate.privacy_notice_given_at ? f.date(candidate.privacy_notice_given_at) : t("detail.notRecorded")}</Fact>
+                  </dl>
+                </EditableSection>
+              </div>
+
+              <EditableSection {...target} section="mobility" title={t("detail.mobilityTitle")} editable={editable}>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <InfoRow icon={Plane} label={t("detail.travel")}>
                     {candidate.travel_availability ? t(`mobility.travel.${candidate.travel_availability as "none" | "occasional" | "frequent"}`) : null}
@@ -301,40 +353,7 @@ export default async function CandidatePage({ params, searchParams }: PageProps<
                   <InfoRow icon={Globe2} label={t("detail.workAuthorization")}>{list(candidate.work_authorization)}</InfoRow>
                 </div>
                 <p className="mt-5 text-xs text-muted-foreground">{t("detail.mobilityPrivacy")}</p>
-              </Panel>
-
-              <div className="grid gap-6 xl:grid-cols-2">
-                <Panel className="p-6">
-                  <SectionTitle>{t("detail.experience")}</SectionTitle>
-                  {rel.experiences.length === 0 ? (
-                    <Empty icon={BriefcaseBusiness}>{t("detail.noExperience")}</Empty>
-                  ) : (
-                    <ol className="grid gap-4">
-                      {rel.experiences.map((e) => (
-                        <li key={e.id} className="flex gap-3">
-                          <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-muted" aria-hidden>
-                            <BriefcaseBusiness className="size-4" />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="font-medium">{e.title}</p>
-                            <p className="text-sm text-muted-foreground">
-                              {[e.company, [e.start_date ? f.date(e.start_date) : null, e.end_date ? f.date(e.end_date) : e.start_date ? t("detail.present") : null].filter(Boolean).join(" – ")].filter(Boolean).join(" · ")}
-                            </p>
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </Panel>
-                <Panel className="p-6">
-                  <SectionTitle>{t("detail.languages")}</SectionTitle>
-                  <SkillChips skills={candidate.languages} />
-                  <dl className="mt-5 grid gap-3 border-t border-border/60 pt-5 text-sm">
-                    <Fact label={t("detail.source")}>{[sourceLabel, candidate.source_detail].filter(Boolean).join(" · ")}</Fact>
-                    <Fact label={t("detail.createdAt")}>{f.date(candidate.created_at)}</Fact>
-                  </dl>
-                </Panel>
-              </div>
+              </EditableSection>
             </div>
           ) : null}
           {tab === "opportunities" ? (
@@ -400,7 +419,7 @@ export default async function CandidatePage({ params, searchParams }: PageProps<
               </Panel>
               <Panel className="p-6">
                 <SectionTitle>{t("detail.permission")}</SectionTitle>
-                <ConsentPanel orgSlug={orgSlug} candidateId={candidateId} consents={rel.consents} canWrite={editable} />
+                <ConsentPanel orgSlug={orgSlug} consents={rel.consents} canWrite={editable} />
               </Panel>
             </div>
           ) : null}

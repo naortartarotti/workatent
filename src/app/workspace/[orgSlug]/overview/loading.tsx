@@ -29,7 +29,7 @@ export default function Loading() {
         </div>
       </div>
 
-      {/* Best matches: heading + "view all", then score-ring rows. */}
+      {/* Best matches: heading + "view all", then score rows. */}
       <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
         <div className="flex items-baseline justify-between gap-3">
           <Skeleton className="h-6 w-40 rounded-lg" />
@@ -38,17 +38,18 @@ export default function Loading() {
         <div className={`${PANEL} p-2 sm:p-3`}>
           <div className="divide-y divide-border/60">
             {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="flex items-start gap-3 px-3 py-3 sm:items-center sm:gap-4">
-                <Skeleton className="size-11 shrink-0 rounded-full" />
+              <div key={i} className="flex items-center gap-3 px-3 py-2.5 sm:gap-4">
+                <Skeleton className="size-11 shrink-0 rounded-xl" />
                 <div className="grid min-w-0 flex-1 gap-1.5">
-                  <Skeleton className="h-4 w-56 max-w-full rounded-md" />
-                  <Skeleton className="h-3.5 w-44 max-w-full rounded-md" />
-                  <Skeleton className="h-3 w-64 max-w-full rounded-md" />
+                  <Skeleton className="h-4 w-48 max-w-full rounded-md" />
+                  <Skeleton className="h-3.5 w-36 max-w-full rounded-md" />
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-1.5">
-                  <Skeleton className="hidden h-8 w-24 rounded-full sm:block" />
-                  <Skeleton className="h-3 w-16 rounded-md" />
+                <div className="hidden flex-1 gap-1.5 md:flex">
+                  <Skeleton className="h-5 w-14 rounded-full" />
+                  <Skeleton className="h-5 w-16 rounded-full" />
+                  <Skeleton className="h-5 w-12 rounded-full" />
                 </div>
+                <Skeleton className="h-4 w-16 shrink-0 rounded-md" />
               </div>
             ))}
           </div>

@@ -2,7 +2,6 @@ import { getRequestContext } from "@/server/auth/context";
 import { GettingStarted } from "@/components/shared/getting-started";
 import { PageHeader } from "@/components/shared/page-header";
 import { loadOverview } from "@/features/overview/data";
-import { EarnedTile } from "@/features/overview/components/earned-tile";
 import { AttentionQueue } from "@/features/overview/components/attention-queue";
 import { BestOpportunities } from "@/features/overview/components/best-opportunities";
 import { PipelineChart, type PipelineChartView, type PipelineSide } from "@/features/overview/components/pipeline-chart";
@@ -88,7 +87,7 @@ export default async function OverviewPage({ params }: PageProps<"/workspace/[or
       {data.canMatch ? <BestOpportunities base={base} data={data} /> : null}
       {/* Floating first-run guide (fixed bottom-right); renders nothing once every step is done. */}
       <GettingStarted steps={setupSteps} />
-      <div className={data.canMoney ? "grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]" : "grid grid-cols-[minmax(0,1fr)]"}>
+      <div className="grid grid-cols-[minmax(0,1fr)]">
         <PipelineChart
           title={t("pipeline.title")}
           subtitle={t("pipeline.subtitle")}
@@ -98,7 +97,6 @@ export default async function OverviewPage({ params }: PageProps<"/workspace/[or
           views={views}
           initial={initialSide}
         />
-        {data.canMoney ? <EarnedTile base={base} data={data} /> : null}
       </div>
     </div>
   );

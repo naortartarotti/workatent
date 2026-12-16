@@ -67,11 +67,11 @@
     "settlement": {
       "suspended": {
         "title": "Sua organização está suspensa",
-        "body": "Você ainda pode concluir as indicações em andamento, acertar as comissões e responder a disputas. Suas obrigações com os parceiros continuam."
+        "body": "Você ainda pode concluir as indicações em andamento e responder a disputas. Suas obrigações com os parceiros continuam."
       },
       "terminated": {
         "title": "Sua organização foi retirada da rede em {date}",
-        "body": "Você pode concluir as indicações em andamento e acertar comissões e disputas. Quando tudo estiver acertado, os membros da sua organização perdem o acesso ao Workatent."
+        "body": "Você pode concluir as indicações em andamento e resolver as disputas. Quando tudo estiver resolvido, os membros da sua organização perdem o acesso à Workatent."
       }
     },
     "cta": {
@@ -113,7 +113,7 @@
   "partner": {
     "notTakingReferrals": "{org} não está recebendo novas indicações no momento.",
     "noLongerMember": "{org} não faz mais parte da rede Workatent.",
-    "back": "Voltar para oportunidades"
+    "back": "Voltar aos matches"
   },
   "team": {
     "lastAdmin": "Sua organização precisa de pelo menos um administrador ativo."
@@ -142,7 +142,7 @@
       "hireTextNoSupport": "Escreva para {org} nas mensagens da indicação.",
       "amount": "Algum valor está errado ou não foi pago?",
       "openDispute": "Abrir disputa",
-      "amountText": "Valores são resolvidos com uma disputa na colocação, não com um relato.",
+      "amountText": "A Workatent não cobra nem liquida taxas de indicação. Combine o pagamento diretamente com o parceiro.",
       "noAnswer": "O parceiro não responde?",
       "noAnswerText": "Isso não é uma violação. Você pode retirar a indicação ou esperar o prazo de resposta.",
       "noAnswerTextHiring": "Isso não é uma violação. Você pode recusar a indicação se não puder avançar.",
@@ -153,14 +153,14 @@
       "went_around": "Por exemplo, falaram com seu cliente sobre a vaga ou a taxa, ou com seu candidato sem você saber.",
       "misused": "Por exemplo, usaram seu candidato para outras vagas, adicionaram ao banco de dados deles ou republicaram sua vaga.",
       "shared_outside": "Por exemplo, enviaram o currículo de um candidato para outra agência ou empresa.",
-      "hire_payout": "Por exemplo, o cliente contratou seu candidato e isso não foi informado, ou seu repasse está atrasado.",
+      "hire_payout": "Por exemplo, o cliente contratou seu candidato e isso não foi informado, ou a taxa de indicação não foi paga.",
       "false_info": "Por exemplo, um candidato que nunca concordou, uma confirmação falsa, comprovantes falsos ou um registro de contratação falso.",
       "job_terms": "Por exemplo, vaga que não existe, vaga desatualizada, termos errados ou pressão para mudar os termos.",
       "discrimination": "Tratamento injusto de um candidato com base em um motivo protegido pelas leis de direitos humanos.",
       "retaliation": "Por exemplo, puniram você por um relato, acusaram você em público ou relataram você de má-fé.",
       "other": "Outra regra que você acha que foi descumprida."
     },
-    "hirePayoutMoney": "Um relato não cobra o valor. Para cobrar um valor, abra uma disputa na colocação.",
+    "hirePayoutMoney": "Uma denúncia não cobra valores. As taxas de indicação são pagas diretamente entre recrutadores, fora da Workatent.",
     "what": "O que aconteceu?",
     "whatHint": "Fatos, datas e onde aconteceu. Compartilhe só os dados do candidato ou do cliente de que precisamos.",
     "counter": "{count} / {max}",
@@ -289,7 +289,7 @@
       "pausedTitle": "Pausado",
       "continuesTitle": "Continua",
       "holdPaused": "Abrir vagas para parceiros, enviar indicações e receber novas indicações.",
-      "holdContinues": "Indicações em andamento, registros de contratação, faturas, repasses, reembolsos e disputas. Seu trabalho interno: candidatos, vagas, pipeline e equipe.",
+      "holdContinues": "Indicações em andamento e disputas. Seu trabalho interno: candidatos, vagas, pipeline e equipe.",
       "warning": "Uma advertência não limita seu trabalho. Ela conta por 12 meses se outra violação for constatada."
     },
     "rulesRow": "Versão {label} das Regras da rede não aceita",
@@ -397,8 +397,8 @@
       "warning": "Esta advertência conta por 12 meses, até {date}. Ela não limita seu trabalho.",
       "hold": "A partir de {date}, suas vagas ficam ocultas para parceiros, e você não pode enviar indicações nem receber novas. As indicações em andamento continuam. A restrição vale até o Workatent encerrá-la.",
       "holdLifted": "A restrição de rede foi encerrada em {date}.",
-      "suspension": "A partir de {date}, sua organização está suspensa e em modo de finalização. Você pode concluir as indicações em andamento, acertar as comissões e responder a disputas. Nada mais fica disponível até a suspensão ser encerrada.",
-      "termination": "A partir de {date}, sua organização é retirada da rede. Você pode concluir as indicações em andamento e acertar comissões e disputas até cada uma ser encerrada. Sua organização pode pedir para entrar de novo após 12 meses (regra 9.7)."
+      "suspension": "A partir de {date}, sua organização está suspensa e em modo de encerramento. Você pode concluir as indicações em andamento e responder a disputas. Nada mais fica disponível até a suspensão ser retirada.",
+      "termination": "A partir de {date}, sua organização é removida da rede. Você pode concluir as indicações em andamento e resolver as disputas até que cada uma seja encerrada. Sua organização pode se candidatar de novo após 12 meses (regra 9.7)."
     },
     "reviewLine": "Você pode pedir uma única revisão até {when} (horário de Toronto). Outro admin da plataforma vai revisar a decisão. A sanção continua valendo durante a revisão.",
     "reviewLineFinding": "Você pode pedir uma única revisão até {when} (horário de Toronto). Outro admin da plataforma vai revisar a constatação."
@@ -444,7 +444,7 @@
     "nothingLeft": "Nada a acertar aqui.",
     "paused": "O que está pausado",
     "pausedList": "Candidatos, vagas, oportunidades, importações, recursos de IA, conectores e chaves de API, convites e alterações de configurações.",
-    "continuesList": "Indicações em andamento, registros de contratação, faturas, repasses, reembolsos e disputas, além da situação na rede e da lista da equipe.",
+    "continuesList": "Indicações em andamento e disputas, além da situação na rede e da lista da equipe.",
     "blockedTitle": "Esta página não está disponível no modo de finalização",
     "blockedDescription": "Sua organização só pode concluir as indicações em andamento e acertar o que é devido.",
     "goReferrals": "Ir para indicações",

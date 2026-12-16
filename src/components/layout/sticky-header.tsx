@@ -24,7 +24,7 @@ export function StickyHeader({ children }: { children: ReactNode }) {
   return (
     <div
       ref={ref}
-      className="sticky top-0 z-30 -mx-4 border-b border-border/60 bg-background/85 px-4 py-4 backdrop-blur-md sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10 lg:py-5"
+      className="sticky top-0 z-30 mx-[calc(var(--page-px)*-1)] px-(--page-px) border-b border-border/60 bg-background/85 py-4 backdrop-blur-md lg:py-5"
     >
       {children}
     </div>

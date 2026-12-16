@@ -14,7 +14,7 @@
     "url": "URL do workspace",
     "urlHint": "Letras minúsculas, números e hifens. Não é possível alterá-la depois.",
     "currency": "Moeda padrão",
-    "currencyHint": "Usada para honorários e comissões. Cada contratação ainda pode usar sua própria moeda.",
+    "currencyHint": "Sua moeda padrão para salários e taxas de indicação. Cada vaga ainda pode usar sua própria moeda.",
     "country": "País",
     "countryPlaceholder": "Escolha um país",
     "derived": "Endereço do workspace: {url} · Moeda: {currency}",

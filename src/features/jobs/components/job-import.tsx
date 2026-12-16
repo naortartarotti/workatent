@@ -23,7 +23,7 @@ import type { ActionResult } from "@/lib/actions/result";
 import { importJobPosting, type JobImportResult } from "../actions";
 import { JobForm, type JobDefaults } from "./job-form";
 import type { JobNetworkState } from "@/features/network-rules/job-network";
-import type { TermsFormContext } from "./terms-fields";
+import type { ReferralFeeFormContext } from "./referral-fee-fields";
 
 type Mode = "text" | "url" | "file";
 const MODES: { mode: Mode; icon: typeof Type }[] = [
@@ -51,7 +51,7 @@ export function NewJobFlow({
   network,
   defaultCountry,
 }: {
-  terms: TermsFormContext;
+  terms: ReferralFeeFormContext;
   defaultCountry?: string;
   network?: JobNetworkState;
   ai?: boolean;

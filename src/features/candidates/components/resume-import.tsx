@@ -8,6 +8,7 @@ import {
   Loader2,
   RotateCcw,
   Sparkles,
+  TriangleAlert,
   Type,
   Upload,
 } from "lucide-react";
@@ -160,16 +161,16 @@ function ResumeImport({
 
   if (result) {
     return (
-      <Panel className="flex flex-wrap items-center gap-4 border-success/30 bg-success-soft/50 p-5">
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-success text-on-solid">
-          <CheckCircle2 className="size-5" aria-hidden />
+      <Panel className={cn("flex flex-wrap items-center gap-4 p-5", result.aiFailed ? "border-warning/30 bg-warning-soft/50" : "border-success/30 bg-success-soft/50")}>
+        <span className={cn("grid size-10 shrink-0 place-items-center rounded-full text-on-solid", result.aiFailed ? "bg-warning" : "bg-success")}>
+          {result.aiFailed ? <TriangleAlert className="size-5" aria-hidden /> : <CheckCircle2 className="size-5" aria-hidden />}
         </span>
         <div className="min-w-0 flex-1" role="status">
           <p className="font-semibold">
             {t("resume.done", { count: result.filled.length })}
           </p>
           <p className="text-sm text-muted-foreground">
-            {result.ai ? t("resume.doneAi") : t("resume.doneBasic")}
+            {t(result.ai ? "resume.doneAi" : result.aiFailed ? "resume.doneAiFailed" : "resume.doneBasic")}
           </p>
           {keepsFile ? <p className="text-sm text-muted-foreground">{t("resume.keepsFile")}</p> : null}
         </div>

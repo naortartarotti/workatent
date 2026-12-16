@@ -94,21 +94,17 @@ export async function createJob(acct: Account, orgId: string, title: string) {
   return data.id;
 }
 
-/** N2: publishes a default terms card (20% of base, 6-month window) and opens the job, as the owner. */
+/** referral-fee-pivot: sets a default referral fee (CA$5,000) and opens the job, as the owner. */
 export async function openToReferrals(client: Client, jobId: string) {
-  const { error } = await client.rpc("save_job_terms", {
-    p_job: jobId, p_fee_basis: "pct_base", p_rate_bps: 2000, p_search_type: "contingent_shared", p_attested: true,
-    p_guarantee_days: 90, p_guarantee_remedy: "replacement_then_prorata", p_payment_terms_days: 30, p_ownership_months: 6, p_open: true,
-  } as never);
+  const { error } = await client.rpc("save_job_referral_fee", { p_job: jobId, p_open: true, p_fee_minor: 500000, p_currency: "CAD" });
   if (error) throw error;
 }
 
-/** N2: the job's current terms version id. */
-export async function termsOf(jobId: string): Promise<string> {
-  const { data, error } = await admin().from("job_terms_versions").select("id").eq("job_id", jobId).eq("kind", "job")
-    .order("version_no", { ascending: false }).limit(1).single();
+/** The job's current referral fee version (posted as p_fee_version). */
+export async function feeVersionOf(jobId: string): Promise<number> {
+  const { data, error } = await admin().from("jobs").select("referral_fee_version").eq("id", jobId).single();
   if (error) throw error;
-  return data.id;
+  return data.referral_fee_version;
 }
 
 /** Matching runs in the background worker; skip the debounce and wait for the pair to be scored. */

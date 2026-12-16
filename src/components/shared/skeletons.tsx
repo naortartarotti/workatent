@@ -21,7 +21,7 @@ export async function SkeletonPage({ className, children }: { className?: string
 /** Title + description, like PageHeader. `actions` adds the button(s) on the right. */
 export function HeaderSkeleton({ actions = 0, eyebrow = false, leading = false }: { actions?: number; eyebrow?: boolean; leading?: boolean }) {
   return (
-    <div className="-mx-4 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border/60 px-4 py-4 sm:-mx-8 sm:px-8 lg:-mx-10 lg:px-10 lg:py-5">
+    <div className="mx-[calc(var(--page-px)*-1)] px-(--page-px) flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border/60 py-4 lg:py-5">
       {leading ? <Skeleton className="size-12 shrink-0 rounded-full" /> : null}
       <div className="grid min-w-0 flex-1 gap-2">
         {eyebrow ? <Skeleton className="h-3.5 w-40 max-w-full rounded-md" /> : null}

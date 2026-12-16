@@ -1,13 +1,13 @@
 import type { AdminOrganizationWithCount } from "@/features/admin/queries";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Briefcase, Building2, FileCheck2, Handshake, Scale, Send, Users, type LucideIcon } from "lucide-react";
+import { AlertTriangle, ArrowRight, Briefcase, Building2, Handshake, Send, Users, type LucideIcon } from "lucide-react";
 import { createClient } from "@/server/supabase/server";
 import { KpiTile } from "@/components/shared/kpi-tile";
 import { Panel } from "@/components/shared/card";
 import { PageHeader, SectionTitle } from "@/components/shared/page-header";
 import { StatusPill } from "@/components/shared/status-pill";
 import { InitialsAvatar } from "@/components/shared/initials-avatar";
-import { daysAgo, getAbuseFlags, getAdminQueues, getPresentationMetrics, listAdminHireReports, listAdminHireTasks, listHireReportFlags, type PresentationMetrics } from "@/features/admin/queries";
+import { daysAgo, getAbuseFlags, getAdminQueues, getPresentationMetrics, type PresentationMetrics } from "@/features/admin/queries";
 import { getFormatter, getGlobalT, getT } from "@/i18n/server";
 
 export async function generateMetadata() {
@@ -18,7 +18,7 @@ export async function generateMetadata() {
 export default async function AdminOverviewPage() {
   const [db, t, tg, f] = await Promise.all([createClient(), getT("admin"), getGlobalT(), getFormatter()]);
   const monthAgo = daysAgo(30);
-  const [metrics, users, newOrgs, newUsers, queues, recentOrgs, audit, platformLedger, dupMetrics, flags, hireRows, hireTasks, hireFlags] = await Promise.all([
+  const [metrics, users, newOrgs, newUsers, queues, recentOrgs, audit, dupMetrics, flags] = await Promise.all([
     db.rpc("platform_metrics"),
     db.from("profiles").select("id", { count: "exact", head: true }),
     db.from("organizations").select("id", { count: "exact", head: true }).eq("is_demo", false).gte("created_at", monthAgo),
@@ -30,17 +30,10 @@ export default async function AdminOverviewPage() {
       .select("id, action, entity_type, created_at, actor:profiles!audit_events_actor_profile_fk(full_name), organization:organizations(name)")
       .order("created_at", { ascending: false })
       .limit(8),
-    db.from("commission_ledger_entries").select("amount_minor, currency, entry_type").eq("party", "platform"),
     // N1 (Should): aggregates only. A failure here must not take the overview down.
     getPresentationMetrics(db, 30).catch(() => null),
     getAbuseFlags(db).catch(() => null),
-    // N3 (spec §2.9, §2.14): the Hire reports tile and the HA-6 flag line. Failures never read as zero.
-    listAdminHireReports(db).catch(() => null),
-    listAdminHireTasks(db).catch(() => null),
-    listHireReportFlags(db).catch(() => null),
   ]);
-  // PD-075: section 1 (to decide) + fee-overdue tasks with no notice sent yet.
-  const hireCount = hireRows && hireTasks ? hireRows.filter((r) => r.section === "decide").length + hireTasks.filter((x) => x.task === "fee_overdue" && !x.notice_sent_on).length : null;
   const pct = (n: number, d: number) => (d > 0 ? new Intl.NumberFormat(f.tag, { style: "percent", maximumFractionDigits: 0 }).format(n / d) : "—");
   const dup = (m: PresentationMetrics) =>
     [
@@ -58,18 +51,8 @@ export default async function AdminOverviewPage() {
     ] as const;
   const m = metrics.data?.[0];
 
-  const revenue = new Map<string, { earned: number; outstanding: number }>();
-  for (const e of platformLedger.data ?? []) {
-    const r = revenue.get(e.currency) ?? { earned: 0, outstanding: 0 };
-    if (e.entry_type === "allocation" || e.entry_type === "allocation_reversal") r.earned += e.amount_minor;
-    r.outstanding += e.amount_minor;
-    revenue.set(e.currency, r);
-  }
-
-  const attention: { key: "evidence" | "disputes" | "hireReports"; href: string; icon: LucideIcon; count: number | null }[] = [
-    { key: "evidence", href: "/admin/evidence", icon: FileCheck2, count: queues.evidence },
+  const attention: { key: "disputes"; href: string; icon: LucideIcon; count: number | null }[] = [
     { key: "disputes", href: "/admin/disputes", icon: AlertTriangle, count: queues.disputes },
-    { key: "hireReports", href: "/admin/hire-reports", icon: Scale, count: hireCount },
   ];
   const activity: { key: "activeJobs" | "activeCandidates" | "referrals"; icon: LucideIcon; value: number }[] = [
     { key: "activeJobs", icon: Briefcase, value: m?.active_jobs ?? 0 },
@@ -85,7 +68,7 @@ export default async function AdminOverviewPage() {
         <KpiTile label={t("kpi.organizations")} hint={t("kpi.newThisMonth", { count: String(newOrgs.count ?? 0) })} value={String(m?.organizations ?? 0)} tone="yellow" icon={Building2} href="/admin/organizations" />
         <KpiTile label={t("kpi.users")} hint={t("kpi.newThisMonth", { count: String(newUsers.count ?? 0) })} value={String(users.count ?? 0)} tone="lilac" icon={Users} href="/admin/users" />
         <KpiTile label={t("kpi.placements")} value={String(m?.placements ?? 0)} tone="blue" icon={Handshake} />
-        <KpiTile label={t("kpi.attention")} hint={t("kpi.attentionHint")} value={String(queues.evidence + queues.disputes + (hireCount ?? 0))} tone="green" icon={AlertTriangle} />
+        <KpiTile label={t("kpi.attention")} hint={t("kpi.attentionHint")} value={String(queues.disputes)} tone="green" icon={AlertTriangle} />
       </div>
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-3">
@@ -174,7 +157,7 @@ export default async function AdminOverviewPage() {
           {flags === null ? (
             // A failed load must not read as an all-clear.
             <p role="alert" className="text-sm text-danger">{tg("errors.generic")}</p>
-          ) : !flags.length && !hireFlags?.length ? (
+          ) : !flags.length ? (
             <p className="text-sm text-muted-foreground">{t("flags.empty")}</p>
           ) : (
             <ul className="grid gap-3">
@@ -192,24 +175,6 @@ export default async function AdminOverviewPage() {
               ))}
             </ul>
           )}
-          {/* HA-6 (BR-40): sourcing orgs with 2+ rejected hire reports in 90 days. A failed read is said, never hidden. */}
-          {hireFlags === null ? (
-            <p role="alert" className="mt-3 text-sm text-danger">{tg("errors.generic")}</p>
-          ) : hireFlags.length ? (
-            <ul className="mt-3 grid gap-3">
-              {hireFlags.map((o) => (
-                <li key={`ha6-${o.organization_id}`}>
-                  <Link href={`/admin/organizations/${o.organization_id}`} className="flex items-start gap-3 rounded-xl hover:bg-accent/60">
-                    <InitialsAvatar name={o.organization_name} className="size-9 rounded-xl" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-medium">{o.organization_name}</span>
-                      <span className="block text-xs text-pretty text-muted-foreground">{t("flags.rejectedHireReports", { count: o.rejected_90d })}</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          ) : null}
           <p className="mt-4 text-xs text-muted-foreground">{t("flags.note")}</p>
         </Panel>
 
@@ -252,21 +217,6 @@ export default async function AdminOverviewPage() {
           <p className="mt-4 text-xs text-muted-foreground">{t("overview.privacyNote")}</p>
         </Panel>
 
-        <Panel className="xl:col-span-3">
-          <SectionTitle>{t("revenue.title")}</SectionTitle>
-          {revenue.size === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("revenue.empty")}</p>
-          ) : (
-            <ul className="grid gap-2 text-sm">
-              {[...revenue.entries()].map(([cur, r]) => (
-                <li key={cur} className="flex justify-between">
-                  <span>{cur}</span>
-                  <span className="tabular-nums">{t("revenue.line", { earned: f.money(r.earned, cur), outstanding: f.money(r.outstanding, cur) })}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </Panel>
       </div>
     </div>
   );

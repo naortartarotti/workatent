@@ -1,6 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
 import type { getT } from "@/i18n/server";
-import { BriefcaseBusiness, Building2, Calculator, CircleDollarSign, Compass, Handshake, Mail, Users, MessageCircleQuestion, Plug, ShieldCheck, Sparkles, UserRound, type LucideIcon } from "lucide-react";
+import { BriefcaseBusiness, Building2, Compass, Handshake, Mail, Users, MessageCircleQuestion, Plug, ShieldCheck, Sparkles, UserRound, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { MARKETING_PATHS } from "@/i18n/routing";
 
@@ -17,7 +17,6 @@ export const MENU = [
       { key: "how", href: "/how-it-works", icon: Handshake, tone: "bg-tile-yellow" },
       { key: "matching", href: "/product/matching", icon: Sparkles, tone: "bg-tile-green" },
       { key: "integrations", href: "/product/integrations", icon: Plug, tone: "bg-tile-lilac" },
-      { key: "commissions", href: "/product/commissions", icon: CircleDollarSign, tone: "bg-tile-blue" },
       { key: "security", href: "/security", icon: ShieldCheck, tone: "bg-tile-yellow" },
     ],
   },
@@ -32,7 +31,6 @@ export const MENU = [
   {
     key: "resources",
     items: [
-      { key: "calculator", href: "/resources/split-calculator", icon: Calculator, tone: "bg-tile-green" },
       { key: "faq", href: "/faq", icon: MessageCircleQuestion, tone: "bg-tile-blue" },
     ],
   },

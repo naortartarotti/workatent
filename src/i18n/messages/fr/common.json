@@ -82,5 +82,21 @@
     "clear": "Effacer la recherche",
     "noResultsTitle": "Aucun résultat",
     "noResultsBody": "Rien ne correspond à « {q} ». Vérifiez l'orthographe ou essayez un terme plus court."
+  },
+  "richText": {
+    "toolbar": "Mise en forme",
+    "bold": "Gras",
+    "italic": "Italique",
+    "heading2": "Titre",
+    "heading3": "Sous-titre",
+    "bulletList": "Liste à puces",
+    "orderedList": "Liste numérotée",
+    "link": "Ajouter un lien",
+    "linkUrl": "URL du lien",
+    "linkApply": "Appliquer",
+    "linkInvalid": "Saisissez une adresse web commençant par http:// ou https://.",
+    "unlink": "Supprimer le lien",
+    "undo": "Annuler",
+    "redo": "Rétablir"
   }
 }

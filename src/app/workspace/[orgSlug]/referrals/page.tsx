@@ -22,15 +22,15 @@ import { searchTerm } from "@/lib/search";
 import { Button } from "@/components/ui/button";
 import { JOB_STATUS, REFERRAL_STATUS } from "@/lib/labels";
 import { DIRECTION_STYLE } from "@/features/referrals/components/direction-badge";
-import { ScoreRing } from "@/features/matching/components/score-ring";
-import { bpsToPercent } from "@/lib/money/format";
-import { feeShort } from "@/features/jobs/terms-display";
+import { MatchScore } from "@/features/matching/components/match-score";
 import { getFormatter, getGlobalT, getT } from "@/i18n/server";
 import type { Formatter } from "@/i18n/format";
 import type { GlobalTranslator, Paths, Translator } from "@/i18n/translate";
 import type { Messages } from "@/i18n/messages";
 import { cn } from "@/lib/utils";
 import { profileName } from "@/features/profile/display-name";
+import { getOrgReputationSummaries, type OrgReputationSummary } from "@/features/ratings/queries";
+import type { PartnerRep } from "@/features/referrals/components/review-queue";
 
 /** The claim-rejected banner shows while the referral is back in review (S2-e). */
 const PENDING_REVIEW = new Set(["submitted", "under_review", "info_requested"]);
@@ -103,7 +103,7 @@ async function PipelineTab({ orgSlug, jobId }: { orgSlug: string; jobId?: string
           {jobs.length > 1 ? <QueueJobFilter value={jobId ?? ""} options={jobs.map((j) => ({ id: j.id, label: j.title }))} allLabel={t("allJobs")} hrefFor={hrefFor} /> : null}
         </div>
       ) : null}
-      <PipelineBoard orgSlug={orgSlug} cards={cards} transitions={transitions} canMove={canMove} showJob={!jobId} currency={ctx.currency} />
+      <PipelineBoard orgSlug={orgSlug} cards={cards} transitions={transitions} canMove={canMove} showJob={!jobId} />
     </div>
   );
 }
@@ -179,7 +179,11 @@ async function ReceivedQueue({ orgSlug, sp, t, tg, f }: { orgSlug: string; sp: R
     );
   }
 
-  const rowViews: RowView[] = rows.map((r) => toRowView(r, jobById.get(r.job_id), { bucket, selected: r.id === selectedId, href: r.id === selectedId ? qs({}) : qs({ r: r.id }), t, tg, f }));
+  // partner-ratings BR-7: one batched lookup of the sourcing orgs' reputation (none on internal referrals).
+  const repOrgIds = [...rows.filter((r) => !r.internal).map((r) => r.source_org_id), ...(detail && !detail.referral.internal ? [detail.referral.source_org_id] : [])];
+  const reps = await getOrgReputationSummaries(ctx, repOrgIds).catch(() => new Map<string, OrgReputationSummary>());
+  const repFor = (orgId: string, internal: boolean): PartnerRep => (internal || orgId === ctx.organizationId ? null : { orgId, summary: reps.get(orgId) ?? null });
+  const rowViews: RowView[] = rows.map((r) => ({ ...toRowView(r, jobById.get(r.job_id), { bucket, selected: r.id === selectedId, href: r.id === selectedId ? qs({}) : qs({ r: r.id }), t, tg, f }), partnerRep: repFor(r.source_org_id, r.internal) }));
   // Group this page's referrals by job, in the order the sort put them (best/oldest/newest first).
   const groups: QueueGroup[] = [];
   rows.forEach((r, i) => {
@@ -204,15 +208,18 @@ async function ReceivedQueue({ orgSlug, sp, t, tg, f }: { orgSlug: string; sp: R
   const neighbour = idx >= 0 ? (rows[idx + 1] ?? rows[idx - 1]) : undefined;
   const panel =
     detail && detail.side === "target"
-      ? toPanelView(detail, jobById.get(detail.referral.job_id), {
-          orgSlug,
-          claim: claimCtx,
-          closeHref: qs({}),
-          nextHref: neighbour ? qs({ r: neighbour.id }) : qs({}),
-          t,
-          tg,
-          f,
-        })
+      ? {
+          ...toPanelView(detail, jobById.get(detail.referral.job_id), {
+            orgSlug,
+            claim: claimCtx,
+            closeHref: qs({}),
+            nextHref: neighbour ? qs({ r: neighbour.id }) : qs({}),
+            t,
+            tg,
+            f,
+          }),
+          partnerRep: repFor(detail.referral.source_org_id, detail.referral.internal),
+        }
       : null;
 
   const jobOptions = jobs.map((j) => ({ id: j.id, label: j.pending ? t("queue.jobOption", { title: j.title, count: j.pending }) : j.title }));
@@ -313,6 +320,7 @@ function toRowView(r: QueueRow, job: ReceivedJob | undefined, o: Ctx & { bucket:
     score: r.fit_score,
     partner: r.source_org?.name ?? "",
     partnerClosed: isClosedOrg(r.source_org),
+    partnerRep: null,
     // After a rejected objection, the wait counts from the fresh review clock (BR-18).
     ago: o.f.relative(waitingSince(r)),
     wait: waitTone(waitingSince(r)),
@@ -381,6 +389,7 @@ function toPanelView(d: Detail, job: ReceivedJob | undefined, o: Ctx & { orgSlug
     score: r.fit_score,
     partner,
     partnerClosed: isClosedOrg(r.source_org),
+    partnerRep: null,
     ago: f.relative(waitingSince(r)),
     wait: waitTone(waitingSince(r)),
     status: { ...status, label: status.label + declined },
@@ -402,9 +411,7 @@ function toPanelView(d: Detail, job: ReceivedJob | undefined, o: Ctx & { orgSlug
         ? { who: lastMsg.author_side === "target" ? t("detail.you") : profileName(lastMsg.author, tg("common.deletedUser")) || t("detail.partnerRecruiter", { partner }), body: lastMsg.body, ago: f.relative(lastMsg.created_at) }
         : null,
     },
-    agreement: d.agreement
-      ? t("queue.agreementLine", { sourcing: bpsToPercent(d.agreement.sourcing_bps), owner: bpsToPercent(d.agreement.job_owner_bps), platform: bpsToPercent(d.agreement.platform_bps) })
-      : null,
+    fee: r.referral_fee_minor !== null && r.referral_fee_currency ? t("detail.fee.line", { fee: f.money(r.referral_fee_minor, r.referral_fee_currency, { whole: r.referral_fee_minor % 100 === 0 }) }) : null,
     decision: r.sharing_revoked_at ? "none" : DECIDABLE.has(r.status) ? "decide" : r.status === "info_requested" ? "waiting" : "none",
     claim: o.claim,
     claimRejectedOn: r.claim_rejected_at && PENDING_REVIEW.has(r.status) ? f.date(r.claim_rejected_at) : null,
@@ -487,7 +494,7 @@ async function SentTable({ orgSlug, q }: { orgSlug: string; q: string }) {
               return (
                 <li key={r.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 px-5 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-start">
                   {/* Same fit score the hiring recruiter sees for this submission (frozen at submit). */}
-                  {r.fit_score != null ? <ScoreRing score={r.fit_score} className="size-11 [&_span]:text-xs" /> : <span className="size-11" aria-hidden />}
+                  {r.fit_score != null ? <MatchScore score={r.fit_score} size="md" /> : <span className="size-11" aria-hidden />}
                   <div className="min-w-0 self-center">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                       <Link href={`${base}/${r.id}`} className="font-medium underline-offset-4 hover:underline">{r.candidate?.full_name ?? r.candidate_label}</Link>
@@ -499,12 +506,12 @@ async function SentTable({ orgSlug, q }: { orgSlug: string; q: string }) {
                     </div>
                     {/* What the partner sees instead of the name until contact details are disclosed. */}
                     {r.candidate ? <p className="truncate text-xs text-muted-foreground">{t("sent.partnerSees", { label: r.candidate_label })}</p> : null}
-                    {/* N2 (PD-050 c): the referral's own frozen basis and rate, no money share; legacy rows say so. */}
-                    <p className="text-xs text-pretty text-muted-foreground">
-                      {r.terms
-                        ? feeShort({ feeBasis: r.terms.fee_basis, rateBps: r.terms.rate_bps, flatFeeMinor: r.terms.flat_fee_minor, currency: r.terms.currency }, tg, f)
-                        : tg("jobs.terms.notRecorded")}
-                    </p>
+                    {/* BR-7: the referral's own frozen referral fee. */}
+                    {r.referral_fee_minor !== null && r.referral_fee_currency ? (
+                      <p className="text-xs text-pretty text-muted-foreground tabular-nums">
+                        {t("detail.fee.line", { fee: f.money(r.referral_fee_minor, r.referral_fee_currency, { whole: r.referral_fee_minor % 100 === 0 }) })}
+                      </p>
+                    ) : null}
                     {/* The "already presented" closure is recorded by Workatent, not by either recruiter. */}
                     {ev && ev.to_status !== "submitted" && ev.to_status !== "already_presented" ? (
                       <p className="mt-1 text-sm text-muted-foreground">

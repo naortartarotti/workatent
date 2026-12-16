@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BookText, Building2, FileSignature, Inbox, LayoutGrid, Percent, ScrollText, Users, type LucideIcon } from "lucide-react";
+import { BookText, Building2, Inbox, LayoutGrid, MessageSquareText, ScrollText, Users, type LucideIcon } from "lucide-react";
 import { useT } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 
 type BadgeKey = "evidence" | "disputes";
-type ItemKey = "overview" | "organizations" | "users" | "cases" | "referralTerms" | "rules" | "networkRules" | "audit";
+type ItemKey = "overview" | "organizations" | "users" | "cases" | "networkRules" | "ratings" | "audit";
 /** `also`: other sections that light the item up (Cases covers three queues). `badges`: counts summed. */
 type Item = { key: ItemKey; href: string; icon: LucideIcon; badges?: BadgeKey[]; also?: string[] };
 
-const GROUPS: { key: "operations" | "finance" | "compliance"; items: Item[] }[] = [
+const GROUPS: { key: "operations" | "cases" | "compliance"; items: Item[] }[] = [
   {
     key: "operations",
     items: [
@@ -21,15 +21,13 @@ const GROUPS: { key: "operations" | "finance" | "compliance"; items: Item[] }[] 
     ],
   },
   {
-    key: "finance",
+    key: "cases",
     items: [
-      { key: "cases", href: "/admin/evidence", icon: Inbox, badges: ["evidence", "disputes"], also: ["/admin/disputes", "/admin/hire-reports"] },
-      { key: "referralTerms", href: "/admin/referrals", icon: FileSignature },
-      { key: "rules", href: "/admin/rules", icon: Percent },
+      { key: "cases", href: "/admin/disputes", icon: Inbox, badges: ["disputes"], also: ["/admin/referrals"] },
     ],
   },
   // N10 (§2.4): Network Rules versions sit in Compliance.
-  { key: "compliance", items: [{ key: "networkRules", href: "/admin/network-rules", icon: BookText }, { key: "audit", href: "/admin/audit", icon: ScrollText }] },
+  { key: "compliance", items: [{ key: "networkRules", href: "/admin/network-rules", icon: BookText }, { key: "ratings", href: "/admin/ratings", icon: MessageSquareText }, { key: "audit", href: "/admin/audit", icon: ScrollText }] },
 ];
 
 export function AdminSidebarNav({ badges }: { badges: Record<BadgeKey, number> }) {

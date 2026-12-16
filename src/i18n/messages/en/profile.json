@@ -51,7 +51,7 @@
       "keptTitle": "What we keep",
       "kept": {
         "history": "Referral history and messages, shown as written by \"Deleted user\"",
-        "records": "Authorizations, commission terms, placements and audit records, kept as the law requires",
+        "records": "Authorizations, referral records and audit records, kept as the law requires",
         "ownership": "Candidates and jobs you own move to an organization admin"
       },
       "confirmLabel": "To confirm, type your email: {email}",

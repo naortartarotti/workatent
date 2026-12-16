@@ -49,13 +49,13 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
       </a>
       <div className="flex min-h-dvh">
         <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 overflow-y-auto border-r border-sidebar-border bg-sidebar px-5 py-8 lg:block">{sidebar}</aside>
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="@container flex min-w-0 flex-1 flex-col">
           <header className="flex items-center gap-3 px-4 pt-4 sm:px-8 lg:hidden">
             <MobileNav>{sidebar}</MobileNav>
             <Logo compact />
             <span className="rounded-full bg-foreground px-2 py-0.5 text-[11px] font-semibold text-background">{t("badge")}</span>
           </header>
-          <main id="main" className="flex-1 px-4 pb-12 sm:px-8 lg:px-10">
+          <main id="main" className="flex-1 bg-content px-(--page-px) pb-12 [--page-px:1rem] sm:[--page-px:2rem] lg:[--page-px:max(2.5rem,calc((100cqw_-_80rem)/2))]">
             {children}
           </main>
         </div>

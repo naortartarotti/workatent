@@ -99,40 +99,35 @@ export async function createCandidate(user: TestUser, orgId: string, over: Parti
   return data.id;
 }
 
-/** N2 default card used by fixtures: 20% of base, 6-month window (BR-1 default; equals the legacy 6-month look-back N1 tests assert). */
-export const DEFAULT_TERMS = {
-  p_fee_basis: "pct_base",
-  p_rate_bps: 2000,
-  p_search_type: "contingent_shared",
-  p_attested: true,
-  p_guarantee_days: 90,
-  p_guarantee_remedy: "replacement_then_prorata",
-  p_payment_terms_days: 30,
-  p_ownership_months: 6,
-} as const;
-type TermsArgs = Omit<Database["public"]["Functions"]["save_job_terms"]["Args"], "p_job" | "p_open">;
+/** referral-fee-pivot default fee used by fixtures: CA$5,000 (minor units), no conditions. */
+export const DEFAULT_REFERRAL_FEE = { p_fee_minor: 500_000, p_currency: "CAD" } as const;
+type FeeArgs = Omit<Database["public"]["Functions"]["save_job_referral_fee"]["Args"], "p_job" | "p_open">;
 
-/** Publishes a terms version through the RPC (the only path, BR-4) and opens the job unless `open` is false. */
-export async function publishTerms(user: TestUser, jobId: string, terms: Partial<TermsArgs> = {}, open = true) {
+/** Sets the referral fee through the RPC (the only path, BR-2) and opens the job unless `open` is false. */
+export async function publishReferralFee(user: TestUser, jobId: string, fee: Partial<FeeArgs> = {}, open = true) {
   const { data, error } = await user.client
-    .rpc("save_job_terms", { p_job: jobId, ...DEFAULT_TERMS, ...terms, p_open: open })
+    .rpc("save_job_referral_fee", { p_job: jobId, ...DEFAULT_REFERRAL_FEE, ...fee, p_open: open })
     .single();
   if (error) throw new Error(error.message);
   return data;
 }
 
-/** The job's current terms version id (what the submitter was shown). Any id when the job has none. */
-export async function termsOf(jobId: string): Promise<string> {
-  const { data, error } = await admin()
-    .from("job_terms_versions").select("id").eq("job_id", jobId).eq("kind", "job")
-    .order("version_no", { ascending: false }).limit(1).maybeSingle();
+/** @deprecated referral-fee-pivot: the terms card is gone; sets the default referral fee (terms ignored). */
+export async function publishTerms(user: TestUser, jobId: string, terms: Record<string, unknown> = {}, open = true) {
+  void terms;
+  return publishReferralFee(user, jobId, {}, open);
+}
+
+/** The job's current referral fee version (what the submitter was shown, posted as p_fee_version). */
+export async function feeVersionOf(jobId: string): Promise<number> {
+  const { data, error } = await admin().from("jobs").select("referral_fee_version").eq("id", jobId).maybeSingle();
   if (error) throw error;
-  return data?.id ?? randomUUID();
+  return data?.referral_fee_version ?? 0;
 }
 
 /**
- * Inserts a job and, unless `accepts_external_referrals: false` is passed, publishes the default card and
- * opens it to referrals through save_job_terms (N2: a job can't be inserted open).
+ * Inserts a job and, unless `accepts_external_referrals: false` is passed, sets the default referral fee and
+ * opens it to referrals through save_job_referral_fee (a job can't be inserted open).
  */
 export async function createJob(user: TestUser, orgId: string, over: Partial<Database["public"]["Tables"]["jobs"]["Insert"]> = {}) {
   const { accepts_external_referrals: open = true, ...rest } = over;
@@ -161,7 +156,7 @@ export async function createJob(user: TestUser, orgId: string, over: Partial<Dat
     .select("id")
     .single();
   if (error) throw error;
-  if (open) await publishTerms(user, data.id);
+  if (open) await publishReferralFee(user, data.id);
   return data.id;
 }
 

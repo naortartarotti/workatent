@@ -64,11 +64,10 @@ export async function runMaintenance() {
   const db = createAdminClient();
   const n1 = await runPresentationMaintenance(db);
   const conductOrphans = await purgeOrphanConductFiles(db);
-  // N3 (BR-31): overdue fee details notify the hiring side once; drop 2 adds the hire-report clocks.
-  const hire = await db.rpc("run_hire_maintenance");
-  if (hire.error) throw hire.error;
+  // referral-fee-pivot BR-1/BR-5: no fee-pending notices or hire-report clocks (run_hire_maintenance is no longer
+  // called). Orphaned N3 hire-evidence objects are still purged until the bucket is dropped.
   const hireOrphans = await purgeOrphanHireFiles(db);
-  return { ...n1, conductOrphans, hire: hire.data, hireOrphans };
+  return { ...n1, conductOrphans, hireOrphans };
 }
 
 export async function drain(maxRounds = 50) {

@@ -67,11 +67,11 @@
     "settlement": {
       "suspended": {
         "title": "Your organization is suspended",
-        "body": "You can still finish referrals in progress, settle commissions and answer disputes. Your obligations to partners continue."
+        "body": "You can still finish referrals in progress and answer disputes. Your obligations to partners continue."
       },
       "terminated": {
         "title": "Your organization was removed from the network on {date}",
-        "body": "You can finish referrals in progress and settle commissions and disputes. When everything is settled, your organization’s members lose access to Workatent."
+        "body": "You can finish referrals in progress and settle disputes. When everything is settled, your organization’s members lose access to Workatent."
       }
     },
     "cta": {
@@ -113,7 +113,7 @@
   "partner": {
     "notTakingReferrals": "{org} isn’t taking new referrals right now.",
     "noLongerMember": "{org} is no longer part of the Workatent network.",
-    "back": "Back to opportunities"
+    "back": "Back to matches"
   },
   "team": {
     "lastAdmin": "Your organization needs at least one active organization admin."
@@ -142,7 +142,7 @@
       "hireTextNoSupport": "Write to {org} in the referral messages.",
       "amount": "Is an amount wrong or unpaid?",
       "openDispute": "Open a dispute",
-      "amountText": "Amounts are settled with a dispute on the placement, not with a report.",
+      "amountText": "Workatent doesn’t collect or settle referral fees. Agree on payment directly with your partner.",
       "noAnswer": "No answer from the partner?",
       "noAnswerText": "That isn’t a breach. You can withdraw the referral, or wait for the response deadline.",
       "noAnswerTextHiring": "That isn’t a breach. You can decline the referral if you can’t move forward.",
@@ -153,14 +153,14 @@
       "went_around": "For example, they contacted your client about the job or fee, or your candidate behind your back.",
       "misused": "For example, they used your candidate for other jobs, added them to their database or reposted your job.",
       "shared_outside": "For example, they sent a candidate’s resume to another agency or company.",
-      "hire_payout": "For example, the client hired your candidate and it wasn’t reported, or your payout is late.",
+      "hire_payout": "For example, the client hired your candidate and it wasn’t reported, or the referral fee wasn’t paid.",
       "false_info": "For example, a candidate who never agreed, a fake confirmation, false evidence or a false hire report.",
       "job_terms": "For example, no real opening, a stale job, wrong terms, or pressure to change the terms.",
       "discrimination": "Unfair treatment of a candidate based on a ground protected by human rights laws.",
       "retaliation": "For example, they punished you for a report, accused you in public or reported you in bad faith.",
       "other": "Another rule you think was broken."
     },
-    "hirePayoutMoney": "A report doesn’t collect the money. For an amount, open a dispute on the placement.",
+    "hirePayoutMoney": "A report doesn’t collect money. Referral fees are paid directly between recruiters, outside Workatent.",
     "what": "What happened?",
     "whatHint": "Facts, dates and where it happened. Share only the candidate or client details we need.",
     "counter": "{count} / {max}",
@@ -289,7 +289,7 @@
       "pausedTitle": "Paused",
       "continuesTitle": "Continues",
       "holdPaused": "Opening jobs to partners, submitting referrals and receiving new referrals.",
-      "holdContinues": "Referrals in progress, hire reports, invoices, payouts, refunds and disputes. Your internal work: candidates, jobs, pipeline and team.",
+      "holdContinues": "Referrals in progress and disputes. Your internal work: candidates, jobs, pipeline and team.",
       "warning": "A warning doesn’t limit your work. It counts for 12 months if another breach is found."
     },
     "rulesRow": "Network Rules {label} not accepted",
@@ -397,8 +397,8 @@
       "warning": "This warning counts for 12 months, until {date}. It doesn’t limit your work.",
       "hold": "From {date}, your jobs are hidden from partners, and you can’t submit referrals or receive new ones. Referrals in progress continue. The hold lasts until Workatent lifts it.",
       "holdLifted": "The network hold is lifted from {date}.",
-      "suspension": "From {date}, your organization is suspended and in settlement mode. You can finish referrals in progress, settle commissions and answer disputes. Nothing else is available until the suspension is lifted.",
-      "termination": "From {date}, your organization is removed from the network. You can finish referrals in progress and settle commissions and disputes until each one is settled. Your organization can apply again after 12 months (rule 9.7)."
+      "suspension": "From {date}, your organization is suspended and in settlement mode. You can finish referrals in progress and answer disputes. Nothing else is available until the suspension is lifted.",
+      "termination": "From {date}, your organization is removed from the network. You can finish referrals in progress and settle disputes until each one is settled. Your organization can apply again after 12 months (rule 9.7)."
     },
     "reviewLine": "You can request one review by {when} ET. A different platform admin will review the decision. The sanction stays in effect during the review.",
     "reviewLineFinding": "You can request one review by {when} ET. A different platform admin will review the finding."
@@ -444,7 +444,7 @@
     "nothingLeft": "Nothing left to settle here.",
     "paused": "What’s paused",
     "pausedList": "Candidates, jobs, opportunities, imports, AI features, connectors and API keys, invitations and settings changes.",
-    "continuesList": "Referrals in progress, hire reports, invoices, payouts, refunds and disputes, plus Network standing and the team list.",
+    "continuesList": "Referrals in progress and disputes, plus Network standing and the team list.",
     "blockedTitle": "This page isn’t available in settlement mode",
     "blockedDescription": "Your organization can only finish referrals in progress and settle what’s owed.",
     "goReferrals": "Go to referrals",

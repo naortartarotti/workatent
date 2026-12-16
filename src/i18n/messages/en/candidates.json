@@ -9,7 +9,7 @@
       "one": "{count} candidate isn't matching yet.",
       "other": "{count} candidates aren't matching yet."
     },
-    "notMatchingHint": "Record their authorization and turn on matching to find partner jobs for them.",
+    "notMatchingHint": "Turn on matching to find partner jobs for them.",
     "showThem": "Show them",
     "searchPlaceholder": "Search by name, headline or exact skill",
     "searchLabel": "Search candidates",
@@ -43,7 +43,7 @@
   },
   "detail": {
     "metaTitle": "Candidate",
-    "created": "Candidate saved. Next: record their authorization, then turn on matching.",
+    "created": "Candidate saved. Next: turn on matching.",
     "updated": "Changes saved. Matches will refresh in a moment.",
     "noHeadline": "No headline yet",
     "edit": "Edit",
@@ -67,7 +67,7 @@
     "opportunities": "Matches",
     "allOpportunities": "All matches",
     "matchingOff": "Turn on matching to see partner jobs that fit.",
-    "noOpportunities": "No partner jobs fit yet. We re-check automatically.",
+    "noOpportunities": "No jobs fit yet. We re-check automatically.",
     "referrals": "Referrals",
     "noReferrals": "Not submitted to any partner job yet.",
     "permission": "Candidate authorization",
@@ -94,6 +94,8 @@
     "more": "More actions",
     "privacyRecord": "Privacy record",
     "about": "About",
+    "payTitle": "Pay & availability",
+    "noNotes": "No notes yet.",
     "tabs": {
       "label": "Candidate sections",
       "profile": "Profile",
@@ -126,8 +128,9 @@
     "present": "present",
     "workAuthorizationLine": "Authorized to work in {list}",
     "createdMatching": "Candidate saved. Matching is on.",
-    "matchingFailed": "Candidate saved, but matching isn't on yet. Record the authorization under Documents.",
-    "resumeFailed": "Candidate saved, but the resume wasn't attached. Upload it under Documents."
+    "matchingFailed": "Candidate saved, but matching isn't on yet. Turn it on from this page.",
+    "resumeFailed": "Candidate saved, but the resume wasn't attached. Upload it under Documents.",
+    "experienceFailed": "The candidate was saved, but the work history couldn't be. Add it from Edit."
   },
   "form": {
     "fullName": "Full name",
@@ -166,6 +169,14 @@
     "decrease": "Fewer years",
     "increase": "More years",
     "years": "yrs",
+    "summarySkills": {
+      "one": "{count} skill",
+      "other": "{count} skills"
+    },
+    "summaryRoles": {
+      "one": "{count} role",
+      "other": "{count} roles"
+    },
     "moreDetails": "Salary, availability & summary",
     "moreDetailsHint": "Optional — helps rank matches",
     "salaryRange": "Salary expectation",
@@ -192,10 +203,19 @@
     "matchingSummary": "Skills, seniority, languages, work arrangements, location",
     "notesTitle": "Notes & source",
     "notesSummary": "Private notes, where they came from, privacy notice",
-    "authTitle": "Authorization obtained",
-    "authSummary": "Optional. Record it now to turn on matching right away.",
-    "authHint": "Use “Save & turn on matching” to save this authorization with the candidate.",
-    "saveAndMatch": "Save & turn on matching"
+    "saveAndMatch": "Save & turn on matching",
+    "experienceTitle": "Experience",
+    "experienceSummary": "Past and current roles — filled in from the resume",
+    "experienceEmpty": "No roles yet.",
+    "experienceRole": "Role",
+    "experienceCompany": "Company",
+    "experienceStart": "Start",
+    "experienceEnd": "End (empty if current)",
+    "experienceDescription": "What they did (optional)",
+    "experienceAdd": "Add a role",
+    "experienceRemove": "Remove role {n}",
+    "phoneCountry": "Country code",
+    "authorization": "I confirm I have this candidate's authorization to store their profile and match it with partner jobs."
   },
   "setup": {
     "toast": {
@@ -215,42 +235,26 @@
     "getMatchedTitle": "Get {name} matched with partner jobs",
     "getMatchedBody": "Two quick steps. Partners never see your candidate unless you decide to submit them.",
     "stepProfile": "Profile saved",
-    "stepPermission": "Candidate's authorization recorded",
-    "stepPermissionHint": "Note how they agreed to be represented (e.g. an email or signed intake form).",
-    "stepPermissionLink": "Record authorization",
     "stepMatching": "Matching turned on",
     "stepMatchingReady": "Workatent will start looking for partner jobs that fit.",
-    "stepMatchingLocked": "Available once authorization is recorded.",
-    "turnOn": "Turn on matching"
+    "turnOn": "Turn on matching",
+    "bannerBody": "Partners never see your candidate unless you submit them.",
+    "modalTitle": "Turn on matching for {name}",
+    "modalBody": "Confirm you have {name}'s authorization. Matching starts right after.",
+    "turnBackOn": "Turn matching back on"
   },
   "consent": {
-    "none": "No authorization on file yet.",
+    "none": "No authorization confirmed yet.",
     "processing": "Matching authorization",
     "jobSharing": "Sharing authorization (one job)",
     "revokedOn": "Revoked {date}",
-    "active": "Active",
-    "basis": "Basis:",
-    "covers": "Covers:",
-    "evidence": "How it was given:",
-    "givenOn": "Given on:",
-    "expires": "expires {date}",
-    "revocationReason": "Revocation reason:",
     "revoke": "Revoke",
     "revokeTitle": "Revoke this authorization?",
     "revokeJobSharing": "The partner recruiter immediately loses access to the shared profile and documents for this referral. This can't be undone; a new authorization would be needed.",
     "revokeProcessing": "Matching stops for this candidate right away. Past records are kept for your audit trail.",
     "revokeConfirm": "Revoke authorization",
     "reason": "Reason",
-    "recordTitle": "Record the candidate's authorization",
-    "basisLabel": "Basis",
-    "basisHint": "Most recruiters use Consent. Confirm the right basis with your privacy counsel.",
-    "scope": "What they agreed to",
-    "scopeDefault": "Store profile and match against partner job openings for recruitment purposes",
-    "evidenceLabel": "How and when they agreed",
-    "evidenceHint": "e.g. “Confirmed by email on Nov 3” or “Signed intake form”",
-    "expiresAt": "Expires (optional)",
-    "save": "Save authorization",
-    "details": "Details"
+    "confirmedOn": "Confirmed {date}"
   },
   "documents": {
     "scanned": "Scanned",
@@ -318,7 +322,6 @@
     "row": "row"
   },
   "validation": {
-    "expiresAt": "Enter a valid date",
     "nameRequired": "Enter the candidate's name",
     "emailInvalid": "Enter a valid email",
     "countryCode": "Use a 2-letter country code (e.g. CA)",
@@ -328,14 +331,16 @@
     "tooLong": "Use {max} characters or fewer",
     "invalidOption": "Choose one of the listed options",
     "currency": "Use a 3-letter currency code (e.g. CAD)",
-    "scope": "Describe the scope",
-    "evidence": "Describe how and when the authorization was obtained",
-    "linkedin": "Use a LinkedIn profile link (https://www.linkedin.com/…)."
+    "linkedin": "Use a LinkedIn profile link (https://www.linkedin.com/…).",
+    "monthDate": "Use a month like 2024-03",
+    "experienceTitle": "Each role needs a title",
+    "experienceDates": "A role's end can't be before its start",
+    "phone": "Enter a valid phone number",
+    "authorization": "Confirm you have the candidate's authorization."
   },
   "errors": {
     "notFound": "Candidate not found.",
-    "permissionRequired": "Record the candidate's authorization before turning on matching.",
-    "selectJob": "Select the job this authorization covers.",
+    "permissionRequired": "Confirm the candidate's authorization before turning on matching.",
     "revokeReason": "Provide a reason for the revocation.",
     "consentNotFound": "Authorization not found or already revoked.",
     "chooseFile": "Choose a PDF or DOCX file.",
@@ -359,13 +364,12 @@
   "success": {
     "activated": "Matching is on. New matches usually appear within a minute.",
     "statusUpdated": "Status updated.",
-    "consentRecorded": "Authorization recorded.",
     "consentRevoked": "Authorization revoked. Any partner access based on it has been removed.",
     "uploaded": "Uploaded. The file is being scanned and can be shared once it passes.",
     "documentDeleted": "Document deleted.",
     "imported": {
-      "one": "{count} candidate imported as a draft. Review it and record authorization before activating.",
-      "other": "{count} candidates imported as drafts. Review each and record authorizations before activating."
+      "one": "{count} candidate imported as a draft. Review it, then turn on matching.",
+      "other": "{count} candidates imported as drafts. Review each, then turn on matching."
     },
     "photoUpdated": "Photo updated.",
     "photoRemoved": "Photo removed."
@@ -394,6 +398,7 @@
     },
     "doneAi": "Read by AI. Empty fields weren't in the resume.",
     "doneBasic": "Basic reading: contact details and skills. Fill in the rest below.",
+    "doneAiFailed": "AI reading is unavailable right now, so this is a basic reading. Try again later or fill in the rest below.",
     "again": "Use another resume",
     "errors": {
       "fileType": "Use a PDF, DOCX or TXT file.",

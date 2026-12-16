@@ -34,27 +34,11 @@
     "hire_reported": "Embauche enregistrée",
     "invoiced": "Facturé",
     "payment_partially_verified": "Partiellement payé",
-    "commission_payable": "Commission à verser",
+    "commission_payable": "Honoraires à verser",
     "settled": "Réglé",
     "disputed": "En litige",
     "cancelled": "Annulé",
     "fee_pending": "Détails des honoraires en attente"
-  },
-  "placementStatusDescription": {
-    "hire_reported": "Commission prévue — pas encore facturée.",
-    "invoiced": "Client facturé; paiement pas encore vérifié.",
-    "payment_partially_verified": "Une partie du paiement du client est vérifiée.",
-    "commission_payable": "Paiement du client vérifié; les parts sont dues.",
-    "settled": "Toutes les obligations sont vérifiées comme payées.",
-    "disputed": "Gelé en attendant l'examen de la plateforme.",
-    "cancelled": "Placement annulé.",
-    "fee_pending": "L'embauche compte. Le recruteur du poste doit encore entrer la date d'entrée en fonction, le salaire et les honoraires facturés."
-  },
-  "evidenceKind": {
-    "client_payment": "Paiement du client reçu",
-    "sourcing_payout": "Versement au recruteur d'origine",
-    "platform_remittance": "Versement à la plateforme",
-    "client_refund": "Remboursement au client"
   },
   "band": {
     "strong": "Forte correspondance",
@@ -96,9 +80,6 @@
     "none": "aucun déplacement",
     "occasional": "déplacements occasionnels",
     "frequent": "déplacements fréquents"
-  },
-  "commissionRule": {
-    "default": "Partage standard Workatent"
   },
   "claimStatus": {
     "open": "Ouverte",

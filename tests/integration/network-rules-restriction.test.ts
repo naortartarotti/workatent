@@ -38,7 +38,7 @@ beforeAll(async () => {
   const job2 = await createJob(held, heldOrg.id);
   const c2 = await createCandidate(partner, pOrg.id);
   const { data } = await partner.client.rpc("submit_referral_for_candidate", {
-    p_candidate: c2, p_job: job2, p_terms_version: sql(`select id::text from public.job_terms_versions where job_id = '${job2}'`)[0],
+    p_candidate: c2, p_job: job2, p_fee_version: Number(sql(`select referral_fee_version::text from public.jobs where id = '${job2}'`)[0]), p_fee_accepted: true,
     p_fields: ["headline", "skills"], p_document_ids: [], p_idempotency_key: crypto.randomUUID(),
   }).single();
   awaiting = (data as { referral_id: string }).referral_id;
@@ -77,7 +77,7 @@ describe("held org (network_hold)", () => {
     expect(await trySubmit(held, heldOrg.id, pJob)).toBe("partner_activity_restricted");
     const cand = await createCandidate(held, heldOrg.id);
     const r = await held.client.rpc("submit_referral_for_candidate", {
-      p_candidate: cand, p_job: pJob, p_terms_version: sql(`select id::text from public.job_terms_versions where job_id = '${pJob}'`)[0],
+      p_candidate: cand, p_job: pJob, p_fee_version: Number(sql(`select referral_fee_version::text from public.jobs where id = '${pJob}'`)[0]), p_fee_accepted: true,
       p_fields: ["headline"], p_document_ids: [], p_idempotency_key: crypto.randomUUID(),
     }).single();
     expect((r.data as { outcome: string }).outcome).toBe("partner_activity_restricted");

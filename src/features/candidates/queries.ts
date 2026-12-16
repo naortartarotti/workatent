@@ -53,7 +53,7 @@ export async function getCandidateRelations(ctx: RequestContext, id: string) {
       .eq("candidate_id", id)
       .eq("organization_id", ctx.organizationId)
       .order("created_at", { ascending: false }),
-    ctx.db.from("candidate_experiences").select("*").eq("candidate_id", id).order("start_date", { ascending: false }),
+    ctx.db.from("candidate_experiences").select("*").eq("candidate_id", id).eq("organization_id", ctx.organizationId).order("start_date", { ascending: false, nullsFirst: false }),
     ctx.db
       .from("referral_candidate_links")
       .select("referral_id, referrals(id, status, job_title_snapshot, updated_at)")

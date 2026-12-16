@@ -4,6 +4,7 @@ import { Logo } from "@/components/layout/logo";
 import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Panel } from "@/components/shared/card";
 import { ExpandableText } from "@/components/shared/expandable-text";
+import { MarkdownText } from "@/components/shared/markdown-text";
 import { FocusHeading } from "@/components/shared/focus-heading";
 import { createClient } from "@/server/supabase/server";
 import { getFormatter, getGlobalT, getT } from "@/i18n/server";
@@ -179,7 +180,9 @@ export default async function CandidateRequestPage({ params }: PageProps<"/candi
         ) : null}
         {job.description ? (
           <div className="border-t border-border/60 pt-4 text-sm leading-relaxed text-muted-foreground">
-            <ExpandableText text={job.description} lines={5} moreLabel={tg("referrals.detail.showMore")} lessLabel={tg("referrals.detail.showLess")} />
+            <ExpandableText lines={5} moreLabel={tg("referrals.detail.showMore")} lessLabel={tg("referrals.detail.showLess")}>
+              <MarkdownText text={job.description} />
+            </ExpandableText>
           </div>
         ) : null}
       </Panel>

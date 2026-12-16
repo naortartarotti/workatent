@@ -1,8 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import type { AdminClient } from "@/server/supabase/admin";
-import { env } from "@/server/env";
-import { aiEnabled, structured, tryAi } from "@/server/integrations/openai";
+import { aiEnabled, aiModel, structured, tryAi } from "@/server/integrations/openai";
 import { normalizeSkill, normalizeSkills } from "../domain/skills";
 import type { SkillRelations } from "../domain/engine";
 
@@ -62,7 +61,7 @@ async function expand(db: AdminClient, skills: string[]): Promise<Map<string, st
       related: normalizeSkills((bySkill.get(skill) ?? []).map((s) => s.slice(0, 80)))
         .filter((s) => s !== skill)
         .slice(0, 15),
-      model: env.OPENAI_MODEL || "gpt-5-mini",
+      model: aiModel(),
     }));
     const { error } = await db.from("skill_relations").upsert(rows, { onConflict: "skill", ignoreDuplicates: true });
     if (error) throw error;

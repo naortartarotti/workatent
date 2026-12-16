@@ -1284,6 +1284,11 @@ export type Database = {
           organization_id: string
           owner_id: string
           preferred_skills: string[]
+          referral_fee_currency: string | null
+          referral_fee_minor: number | null
+          referral_fee_terms: string | null
+          referral_fee_updated_at: string | null
+          referral_fee_version: number
           relocation_support: boolean
           required_skills: string[]
           salary_currency: string
@@ -1321,6 +1326,11 @@ export type Database = {
           organization_id: string
           owner_id: string
           preferred_skills?: string[]
+          referral_fee_currency?: string | null
+          referral_fee_minor?: number | null
+          referral_fee_terms?: string | null
+          referral_fee_updated_at?: string | null
+          referral_fee_version?: number
           relocation_support?: boolean
           required_skills?: string[]
           salary_currency?: string
@@ -1358,6 +1368,11 @@ export type Database = {
           organization_id?: string
           owner_id?: string
           preferred_skills?: string[]
+          referral_fee_currency?: string | null
+          referral_fee_minor?: number | null
+          referral_fee_terms?: string | null
+          referral_fee_updated_at?: string | null
+          referral_fee_version?: number
           relocation_support?: boolean
           required_skills?: string[]
           salary_currency?: string
@@ -2031,6 +2046,96 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      partner_ratings: {
+        Row: {
+          comment: string | null
+          comment_hidden_at: string | null
+          comment_hidden_by: string | null
+          comment_hidden_reason: string | null
+          created_at: string
+          created_by: string | null
+          direction: string
+          editable_until: string | null
+          id: string
+          ratee_org_id: string
+          rater_org_id: string
+          referral_id: string
+          stars: number
+          tags: string[]
+          updated_at: string
+        }
+        Insert: {
+          comment?: string | null
+          comment_hidden_at?: string | null
+          comment_hidden_by?: string | null
+          comment_hidden_reason?: string | null
+          created_at?: string
+          created_by?: string | null
+          direction: string
+          editable_until?: string | null
+          id?: string
+          ratee_org_id: string
+          rater_org_id: string
+          referral_id: string
+          stars: number
+          tags?: string[]
+          updated_at?: string
+        }
+        Update: {
+          comment?: string | null
+          comment_hidden_at?: string | null
+          comment_hidden_by?: string | null
+          comment_hidden_reason?: string | null
+          created_at?: string
+          created_by?: string | null
+          direction?: string
+          editable_until?: string | null
+          id?: string
+          ratee_org_id?: string
+          rater_org_id?: string
+          referral_id?: string
+          stars?: number
+          tags?: string[]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "partner_ratings_ratee_org_id_fkey"
+            columns: ["ratee_org_id"]
+            isOneToOne: false
+            referencedRelation: "admin_organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_ratings_ratee_org_id_fkey"
+            columns: ["ratee_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_ratings_rater_org_id_fkey"
+            columns: ["rater_org_id"]
+            isOneToOne: false
+            referencedRelation: "admin_organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_ratings_rater_org_id_fkey"
+            columns: ["rater_org_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "partner_ratings_referral_id_fkey"
+            columns: ["referral_id"]
+            isOneToOne: false
+            referencedRelation: "referrals"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       payment_evidence: {
         Row: {
@@ -2833,12 +2938,23 @@ export type Database = {
           fee_estimate_minor: number | null
           fit_evidence: Json
           fit_score: number | null
+          hire_reported_at: string | null
+          hire_reported_by: string | null
+          hire_reported_date: string | null
+          hire_reported_note: string | null
+          hired_at: string | null
+          hired_by: string | null
+          hired_note: string | null
+          hired_start_date: string | null
           id: string
           idempotency_key: string
           internal: boolean
           job_id: string
           job_title_snapshot: string
           ownership_protected_until: string | null
+          referral_fee_currency: string | null
+          referral_fee_minor: number | null
+          referral_fee_terms: string | null
           review_clock_started_at: string | null
           sharing_revoked_at: string | null
           source_org_id: string
@@ -2862,12 +2978,23 @@ export type Database = {
           fee_estimate_minor?: number | null
           fit_evidence?: Json
           fit_score?: number | null
+          hire_reported_at?: string | null
+          hire_reported_by?: string | null
+          hire_reported_date?: string | null
+          hire_reported_note?: string | null
+          hired_at?: string | null
+          hired_by?: string | null
+          hired_note?: string | null
+          hired_start_date?: string | null
           id?: string
           idempotency_key: string
           internal?: boolean
           job_id: string
           job_title_snapshot: string
           ownership_protected_until?: string | null
+          referral_fee_currency?: string | null
+          referral_fee_minor?: number | null
+          referral_fee_terms?: string | null
           review_clock_started_at?: string | null
           sharing_revoked_at?: string | null
           source_org_id: string
@@ -2891,12 +3018,23 @@ export type Database = {
           fee_estimate_minor?: number | null
           fit_evidence?: Json
           fit_score?: number | null
+          hire_reported_at?: string | null
+          hire_reported_by?: string | null
+          hire_reported_date?: string | null
+          hire_reported_note?: string | null
+          hired_at?: string | null
+          hired_by?: string | null
+          hired_note?: string | null
+          hired_start_date?: string | null
           id?: string
           idempotency_key?: string
           internal?: boolean
           job_id?: string
           job_title_snapshot?: string
           ownership_protected_until?: string | null
+          referral_fee_currency?: string | null
+          referral_fee_minor?: number | null
+          referral_fee_terms?: string | null
           review_clock_started_at?: string | null
           sharing_revoked_at?: string | null
           source_org_id?: string
@@ -3227,6 +3365,10 @@ export type Database = {
         Returns: Json
       }
       admin_get_referral_terms: { Args: { p_referral: string }; Returns: Json }
+      admin_hide_rating_comment: {
+        Args: { p_rating: string; p_reason: string }
+        Returns: undefined
+      }
       admin_hire_report_flags: {
         Args: never
         Returns: {
@@ -3288,6 +3430,25 @@ export type Database = {
         }[]
       }
       admin_list_network_rules: { Args: never; Returns: Json }
+      admin_list_rating_comments: {
+        Args: { p_limit?: number; p_offset?: number; p_only_visible?: boolean }
+        Returns: {
+          comment: string
+          comment_hidden_at: string
+          comment_hidden_reason: string
+          created_at: string
+          direction: string
+          id: string
+          ratee_org_id: string
+          ratee_org_name: string
+          rater_org_id: string
+          rater_org_name: string
+          referral_id: string
+          stars: number
+          tags: string[]
+          total_count: number
+        }[]
+      }
       admin_open_authorization_check: {
         Args: {
           p_challenger_evidence?: boolean
@@ -3599,12 +3760,38 @@ export type Database = {
         Args: { p_notice: string; p_org: string }
         Returns: Json
       }
+      get_job_internal_matches: {
+        Args: { p_job: string }
+        Returns: {
+          band: Database["public"]["Enums"]["match_band"]
+          candidate_headline: string
+          candidate_id: string
+          candidate_name: string
+          match_id: string
+          refreshed_at: string
+          score: number
+        }[]
+      }
       get_job_match_summary: {
         Args: { p_job: string }
         Returns: {
           last_refreshed_at: string
           potential_count: number
           strong_count: number
+        }[]
+      }
+      get_jobs_referral_fee_state: {
+        Args: { p_job?: string; p_org: string }
+        Returns: {
+          hidden_reason: string
+          job_id: string
+          partner_visible: boolean
+          referral_count: number
+          referral_fee_currency: string
+          referral_fee_minor: number
+          referral_fee_terms: string
+          referral_fee_updated_at: string
+          referral_fee_version: number
         }[]
       }
       get_jobs_terms_state: {
@@ -3635,7 +3822,12 @@ export type Database = {
       get_my_org_state: { Args: { p_org: string }; Returns: Json }
       get_network_standing: { Args: { p_org: string }; Returns: Json }
       get_opportunities: {
-        Args: { p_candidate?: string; p_match?: string; p_org: string }
+        Args: {
+          p_candidate?: string
+          p_match?: string
+          p_org: string
+          p_scope?: string
+        }
         Returns: {
           band: Database["public"]["Enums"]["match_band"]
           blockers: Json
@@ -3646,51 +3838,51 @@ export type Database = {
           contract_type: Database["public"]["Enums"]["contract_type"]
           description: string
           dismiss_reason: string
-          estimated_fee_minor: number
-          estimated_share_minor: number
-          fee_basis: Database["public"]["Enums"]["fee_basis"]
-          fee_currency: string
-          flat_fee_minor: number
           gaps: Json
-          guarantee_days: number
-          guarantee_remedy: Database["public"]["Enums"]["guarantee_remedy"]
           internal: boolean
+          is_internal: boolean
           is_new: boolean
           job_id: string
+          job_org_id: string
           job_org_name: string
-          job_owner_bps: number
           job_posted_at: string
           job_title: string
           location: string
           match_id: string
           matched_at: string
-          min_fee_minor: number
           model_version: string
-          ownership_months: number
-          payment_terms_days: number
-          platform_bps: number
           preferred_skills: string[]
-          rate_bps: number
           reasons: Json
+          referral_fee_currency: string
+          referral_fee_minor: number
+          referral_fee_terms: string
+          referral_fee_updated_at: string
+          referral_fee_version: number
           referral_id: string
           referral_status: string
           refreshed_at: string
           required_skills: string[]
-          rule_name: string
-          rule_version: number
           salary_currency: string
           salary_max: number
           salary_min: number
           score: number
-          search_type: Database["public"]["Enums"]["search_type"]
           seniority: Database["public"]["Enums"]["seniority_level"]
-          sourcing_bps: number
-          terms_published_at: string
-          terms_updated_at: string
-          terms_version_id: string
-          terms_version_no: number
           triage_state: string
           work_arrangement: Database["public"]["Enums"]["work_arrangement"]
+        }[]
+      }
+      get_org_reputation: {
+        Args: { p_org: string; p_viewer_org: string }
+        Returns: Json
+      }
+      get_org_reputation_summaries: {
+        Args: { p_orgs: string[]; p_viewer_org: string }
+        Returns: {
+          avg_stars: number
+          hires_count: number
+          org_id: string
+          paid_as_agreed_rate: number
+          rating_count: number
         }[]
       }
       get_partner_job_availability: {
@@ -3705,6 +3897,10 @@ export type Database = {
       }
       get_referral_presentation: {
         Args: { p_acting_org: string; p_referral: string }
+        Returns: Json
+      }
+      get_referral_ratings: {
+        Args: { p_org: string; p_referral: string }
         Returns: Json
       }
       get_referral_terms_context: {
@@ -3758,6 +3954,22 @@ export type Database = {
           slug: string
         }[]
       }
+      list_org_reviews: {
+        Args: {
+          p_limit?: number
+          p_offset?: number
+          p_org: string
+          p_viewer_org: string
+        }
+        Returns: {
+          comment: string
+          created_at: string
+          direction: string
+          stars: number
+          tags: string[]
+          total_count: number
+        }[]
+      }
       mark_grant_copied: {
         Args: { p_grant: string; p_ok: boolean; p_path: string }
         Returns: undefined
@@ -3765,6 +3977,16 @@ export type Database = {
       mark_matches_seen: {
         Args: { p_matches: string[]; p_org: string }
         Returns: undefined
+      }
+      mark_referral_hired: {
+        Args: {
+          p_acting_org?: string
+          p_expected_version: number
+          p_note?: string
+          p_referral: string
+          p_start_date: string
+        }
+        Returns: number
       }
       open_dispute: {
         Args: { p_placement: string; p_reason: string }
@@ -3820,6 +4042,16 @@ export type Database = {
       purge_orphan_conduct_files: { Args: never; Returns: string[] }
       purge_orphan_hire_files: { Args: never; Returns: string[] }
       purge_presentation_data: { Args: never; Returns: Json }
+      rate_partner: {
+        Args: {
+          p_comment: string
+          p_org: string
+          p_referral: string
+          p_stars: number
+          p_tags: string[]
+        }
+        Returns: Json
+      }
       rebut_hire_report: {
         Args: {
           p_acting_org: string
@@ -3950,6 +4182,15 @@ export type Database = {
         }
         Returns: string
       }
+      report_referral_hire: {
+        Args: {
+          p_acting_org?: string
+          p_hire_date?: string
+          p_note: string
+          p_referral: string
+        }
+        Returns: undefined
+      }
       request_authorization_check: {
         Args: {
           p_acting_org: string
@@ -4015,6 +4256,20 @@ export type Database = {
       }
       rotate_fingerprint_key: { Args: never; Returns: Json }
       run_hire_maintenance: { Args: never; Returns: Json }
+      save_job_referral_fee: {
+        Args: {
+          p_currency?: string
+          p_fee_minor?: number
+          p_job: string
+          p_open: boolean
+          p_terms?: string
+        }
+        Returns: {
+          changed: boolean
+          fee_version: number
+          notified_orgs: number
+        }[]
+      }
       save_job_terms: {
         Args: {
           p_attested?: boolean
@@ -4085,12 +4340,13 @@ export type Database = {
           p_candidate: string
           p_consent: string
           p_document_ids: string[]
+          p_fee_accepted: boolean
+          p_fee_version: number
           p_fields: string[]
           p_idempotency_key: string
           p_job: string
           p_new_consent?: Json
           p_note?: string
-          p_terms_version: string
         }
         Returns: {
           outcome: string
@@ -4103,11 +4359,12 @@ export type Database = {
           p_acknowledge_pending?: boolean
           p_candidate: string
           p_document_ids: string[]
+          p_fee_accepted: boolean
+          p_fee_version: number
           p_fields: string[]
           p_idempotency_key: string
           p_job: string
           p_note?: string
-          p_terms_version: string
           p_ttl_days?: number
         }
         Returns: {

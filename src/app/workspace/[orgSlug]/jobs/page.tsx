@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { BriefcaseBusiness, EyeOff, Plus, Search, TriangleAlert } from "lucide-react";
 import { getRequestContext } from "@/server/auth/context";
-import { getJobsTermsState, JOB_PAGE_SIZE, listJobs } from "@/features/jobs/queries";
+import { getJobsReferralFeeState, JOB_PAGE_SIZE, listJobs } from "@/features/jobs/queries";
 import { Pagination } from "@/components/shared/pagination";
 import { pageParam } from "@/lib/search";
 import { hiddenReasonOf, NUDGE_CHIP, restrictionReasonOf } from "@/features/jobs/nudge";
@@ -29,18 +29,18 @@ export default async function JobsPage({ params, searchParams }: PageProps<"/wor
   const status = typeof sp.status === "string" ? sp.status : "all";
   const owner = sp.owner === "me" ? "me" : "team";
   const page = pageParam(sp.page);
-  const [{ rows: jobs, total }, termsState, { data: activeOpen }] = await Promise.all([
+  const [{ rows: jobs, total }, feeState, { data: activeOpen }] = await Promise.all([
     listJobs(ctx, { q, status, mine: owner === "me", page }),
-    getJobsTermsState(ctx),
+    getJobsReferralFeeState(ctx),
     // The banner counts every active open job of the org, whatever the list filters (spec S2).
     ctx.db.from("jobs").select("id").eq("organization_id", ctx.organizationId).eq("status", "active").eq("accepts_external_referrals", true),
   ]);
   const jobsActive = new Set((activeOpen ?? []).map((j) => j.id));
   // N2 nudge (BR-7, spec 2.2): active referral-open jobs partners can't see, with the owner-only reason.
-  const stateByJob = new Map(termsState.map((r) => [r.job_id, r]));
+  const stateByJob = new Map(feeState.map((r) => [r.job_id, r]));
   const hiddenOf = (j: { id: string; status: string; accepts_external_referrals: boolean }) =>
     j.status === "active" && j.accepts_external_referrals ? (restrictionReasonOf(ctx.restriction) ?? hiddenReasonOf(stateByJob.get(j.id))) : null;
-  const hiddenCount = restrictionReasonOf(ctx.restriction) ? jobsActive.size : termsState.filter((r) => hiddenReasonOf(r) && jobsActive.has(r.job_id)).length;
+  const hiddenCount = restrictionReasonOf(ctx.restriction) ? jobsActive.size : feeState.filter((r) => hiddenReasonOf(r) && jobsActive.has(r.job_id)).length;
   const base = `/workspace/${orgSlug}/jobs`;
   const [t, tg, tc, f] = await Promise.all([getT("jobs"), getGlobalT(), getT("common"), getFormatter()]);
   const { count: othersOwned } = await ctx.db.from("jobs").select("id", { count: "exact", head: true }).eq("organization_id", ctx.organizationId).neq("owner_id", ctx.userId);

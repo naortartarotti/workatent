@@ -1,9 +1,7 @@
 import "server-only";
-import { getJobsTermsState, type JobTermsState } from "@/features/jobs/queries";
+import { getJobsReferralFeeState, type JobReferralFeeState } from "@/features/jobs/queries";
 import { can, type RequestContext } from "@/server/auth/context";
-import { isToReview, listOpportunities, needsDecision, type Opportunity } from "@/features/matching/queries";
-import { listPlacements } from "@/features/commissions/queries";
-import { ledgerBalances, summarizeForOrg, type LedgerEntry } from "@/features/commissions/domain";
+import { compareReferralFee, isToReview, listOpportunities, needsDecision, type Opportunity } from "@/features/matching/queries";
 import { DECIDABLE } from "@/features/referrals/review";
 import type { Database } from "@/server/db/database.types";
 
@@ -11,7 +9,6 @@ type ReferralStatus = Database["public"]["Enums"]["referral_status"];
 
 /** How many rows of one kind the attention queue shows before pointing to the full list. */
 const ATTENTION_PER_KIND = 3;
-const PAYABLE_STATUSES = new Set(["commission_payable", "payment_partially_verified"]);
 
 /** Dashboard pipeline chart: live stages in order (the review step groups its three statuses). Labels in `overview.pipeline.stages.<key>`. */
 export const PIPELINE_CHART_STAGES = [
@@ -48,13 +45,12 @@ export type BestOpportunity = {
 export async function loadOverview(ctx: RequestContext) {
   const org = ctx.organizationId;
   const canMatch = can(ctx, "referrals:submit");
-  const canMoney = can(ctx, "commissions:read");
 
-  const [activeCandidates, allCandidates, openJobs, opportunities, toReview, infoRequested, pendingAgreements, sent, placements, receivedAll] = await Promise.all([
+  const [activeCandidates, allCandidates, openJobs, opportunities, toReview, infoRequested, hireReports, sent, receivedAll] = await Promise.all([
     ctx.db.from("candidates").select("id", { count: "exact", head: true }).eq("organization_id", org).eq("status", "active_for_matching"),
     ctx.db.from("candidates").select("id", { count: "exact", head: true }).eq("organization_id", org).neq("status", "deleted"),
-    // N2 (QA-N2-04): "open" means partner-visible (BR-3), not just active ∧ open to referrals.
-    can(ctx, "jobs:read") ? getJobsTermsState(ctx).then((rows) => rows.filter((r) => r.partner_visible)) : Promise.resolve([] as JobTermsState[]),
+    // "Open" means partner-visible (active, open, permanent, with a referral fee), not just open to referrals.
+    can(ctx, "jobs:read") ? getJobsReferralFeeState(ctx).then((rows) => rows.filter((r) => r.partner_visible)) : Promise.resolve([] as JobReferralFeeState[]),
     canMatch ? listOpportunities(ctx) : Promise.resolve([] as Opportunity[]),
     // Received referrals the job owner can decide on now, longest-waiting first.
     ctx.db
@@ -72,19 +68,22 @@ export async function loadOverview(ctx: RequestContext) {
       .eq("status", "info_requested")
       .order("updated_at", { ascending: true })
       .limit(ATTENTION_PER_KIND),
+    // referral-fee-pivot BR-5: hires reported by the sourcing recruiter that we haven't marked yet.
     ctx.db
       .from("referrals")
-      .select("id, job_title_snapshot, candidate_label, collaboration_agreements!inner(status)")
-      .eq("source_org_id", org)
-      .eq("collaboration_agreements.status", "pending_source")
+      .select("id, job_title_snapshot, candidate_label, hire_reported_at", { count: "exact" })
+      .eq("target_org_id", org)
+      .not("hire_reported_at", "is", null)
+      .neq("status", "hired")
+      .order("hire_reported_at", { ascending: false })
       .limit(ATTENTION_PER_KIND),
     ctx.db.from("referrals").select("status").eq("source_org_id", org),
-    canMoney ? listPlacements(ctx) : Promise.resolve([] as Awaited<ReturnType<typeof listPlacements>>),
     ctx.db.from("referrals").select("status").eq("target_org_id", org),
   ]);
 
   // ---- Candidate side: undecided AI matches, grouped by partner job ------------------------
-  const undecided = opportunities.filter(needsDecision);
+  // Partner jobs only: this card leads to referrals. Own-job matches (internal-matching) stay in the count below.
+  const undecided = opportunities.filter((o) => !o.is_internal && needsDecision(o));
   const byJob = new Map<string, BestOpportunity>();
   for (const o of undecided) {
     const j = byJob.get(o.job_id);
@@ -92,41 +91,28 @@ export async function loadOverview(ctx: RequestContext) {
       byJob.set(o.job_id, { jobId: o.job_id, jobTitle: o.job_title, jobOrg: o.job_org_name, clientLabel: o.client_label, internal: o.internal, top: o, candidateCount: 1 });
     } else {
       j.candidateCount += 1;
-      if (o.score > j.top.score || (o.score === j.top.score && (o.estimated_share_minor ?? 0) > (j.top.estimated_share_minor ?? 0))) j.top = o;
+      if (o.score > j.top.score || (o.score === j.top.score && compareReferralFee(o, j.top) < 0)) j.top = o;
     }
   }
-  const bestOpportunities = [...byJob.values()].sort((a, b) => b.top.score - a.top.score || (b.top.estimated_share_minor ?? 0) - (a.top.estimated_share_minor ?? 0)).slice(0, 3);
+  const bestOpportunities = [...byJob.values()].sort((a, b) => b.top.score - a.top.score || compareReferralFee(a.top, b.top)).slice(0, 3);
   // Same set as the Matches "To review" tab and the sidebar badge, so the numbers agree.
   const toReviewMatches = opportunities.filter(isToReview);
   const matches = { count: toReviewMatches.length, fresh: toReviewMatches.filter((o) => o.is_new).length, jobs: new Set(toReviewMatches.map((o) => o.job_id)).size };
-
-  // ---- Money: confirmed shares only (client payment received), never projections -----------
-  const cur = ctx.currency;
-  let earned = 0;
-  const payoutsDue: { id: string; jobTitle: string; candidate: string }[] = [];
-  for (const p of placements) {
-    const b = ledgerBalances((p.ledger ?? []) as LedgerEntry[]);
-    const mine = p.source_org_id === org;
-    if (p.currency === cur && b.received > 0) earned += mine ? b.sourcingAllocated : b.jobOwnerAllocated;
-    // Job owner records the partner payout once the client has paid (same rule as the placement page).
-    if (!mine && PAYABLE_STATUSES.has(p.status) && b.sourcingOutstanding > 0) {
-      payoutsDue.push({ id: p.id, jobTitle: p.referral?.job_title_snapshot ?? "", candidate: p.referral?.candidate_label ?? "" });
-    }
-  }
-  const projected = summarizeForOrg(placements as never, org, cur).projected;
 
   const sentRows = sent.data ?? [];
 
   return {
     canMatch,
-    canMoney,
+    /** @deprecated referral-fee-pivot BR-1: no earnings tile (always false). */
+    canMoney: false,
     setup: {
       hasCandidate: (allCandidates.count ?? 0) > 0,
       hasActiveCandidate: (activeCandidates.count ?? 0) > 0,
       hasOpenJob: openJobs.length > 0,
       hasSentReferral: sentRows.length > 0,
     },
-    stats: { earned, projected, currency: cur },
+    /** @deprecated referral-fee-pivot BR-1: no commission money (always zero). */
+    stats: { earned: 0, projected: 0, currency: ctx.currency },
     attention: {
       referrals: (toReview.data ?? []).map((r) => ({
         id: r.id,
@@ -139,8 +125,13 @@ export async function loadOverview(ctx: RequestContext) {
       matches,
       infoRequests: (infoRequested.data ?? []).map((r) => ({ id: r.id, jobTitle: r.job_title_snapshot, candidate: r.candidate_label })),
       infoRequestsTotal: infoRequested.count ?? 0,
-      agreements: (pendingAgreements.data ?? []).map((r) => ({ id: r.id, jobTitle: r.job_title_snapshot, candidate: r.candidate_label })),
-      payouts: payoutsDue.slice(0, ATTENTION_PER_KIND),
+      /** @deprecated referral-fee-pivot BR-4: no agreements (always empty). */
+      agreements: [] as { id: string; jobTitle: string; candidate: string }[],
+      /** @deprecated referral-fee-pivot BR-1: no payouts (always empty). */
+      payouts: [] as { id: string; jobTitle: string; candidate: string }[],
+      /** BR-5: hires reported by partners on our jobs, not marked hired yet. */
+      hireReports: (hireReports.data ?? []).map((r) => ({ id: r.id, jobTitle: r.job_title_snapshot, candidate: r.candidate_label, reportedAt: r.hire_reported_at })),
+      hireReportsTotal: hireReports.count ?? 0,
     },
     bestOpportunities,
     // Where every referral stands right now, on each side of the marketplace.

@@ -44,7 +44,7 @@ export default function Loading() {
               <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5 border-t border-border/60 pt-1.5">
                 {Array.from({ length: rows }).map((_, i) => (
                   <div key={i} className="flex flex-wrap items-center gap-3 rounded-2xl px-3 py-2.5 sm:flex-nowrap">
-                    <Skeleton className="size-11 shrink-0 rounded-full" />
+                    <Skeleton className="size-11 shrink-0 rounded-xl" />
                     <div className="grid min-w-0 flex-1 basis-40 gap-1.5 sm:basis-auto">
                       <Skeleton className="h-4 w-40 max-w-full rounded-md" />
                       <Skeleton className="h-3.5 w-56 max-w-full rounded-md" />

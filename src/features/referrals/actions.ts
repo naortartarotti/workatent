@@ -10,10 +10,7 @@ import { createAdminClient } from "@/server/supabase/admin";
 import { fromZodError, toActionError, type ActionResult } from "@/lib/actions/result";
 import { msg } from "@/i18n/translate";
 import { formToObject } from "@/lib/validation/form-data";
-import { listOpportunities, partnerTerms, type PartnerTerms } from "@/features/matching/queries";
-import { getReferralHireState, getReferralTerms } from "./queries";
-import { parseHireMoney } from "./hire-money";
-import type { Database } from "@/server/db/database.types";
+import { listOpportunities, partnerFee, type PartnerFee } from "@/features/matching/queries";
 import { CANDIDATE_REQUEST_TTL_DAYS, emailCandidateRequest } from "./candidate-request";
 import { env } from "@/server/env";
 import { getFormatter, getLocale } from "@/i18n/server";
@@ -26,15 +23,16 @@ import {
   contestSchema,
   fileClaimRpcArgs,
   fileClaimSchema,
-  hireCommonFields,
-  hireDateWindow,
   messageSchema,
+  markHiredSchema,
   releaseSchema,
-  reportHireSchema,
+  reportReferralHireSchema,
   reviewSchema,
   submitReferralSchema,
   transitionSchema,
   withdrawSchema,
+  type MarkHiredInput,
+  type ReportReferralHireInput,
 } from "./schemas";
 
 /**
@@ -47,9 +45,9 @@ export type SubmitOutcome =
   | { outcome: "stopped"; reference: string; supportEmail: string | null }
   | { outcome: "pending_warning" }
   | { outcome: "identifier_required" }
-  // N2 (BR-12): the version posted isn't the job's current one. Nothing was created; `terms` is the
-  // current card to re-render (with "Changed" badges against the one the form showed).
-  | { outcome: "terms_changed"; terms: PartnerTerms };
+  // referral-fee-pivot BR-3: the job's referral fee changed since the form was rendered. Nothing was created;
+  // `fee` is the current fee block to show and accept again (post its `version` as feeVersion).
+  | { outcome: "fee_changed"; fee: PartnerFee };
 
 export async function submitReferral(orgSlug: string, _: ActionResult<SubmitOutcome> | null, formData: FormData): Promise<ActionResult<SubmitOutcome>> {
   return guard(async () => {
@@ -62,15 +60,16 @@ export async function submitReferral(orgSlug: string, _: ActionResult<SubmitOutc
     const v = parsed.data;
 
     // Resolve candidate & job from the authorized projection, never from client-supplied ids.
-    const [opp] = await listOpportunities(ctx, { matchId: v.matchId });
-    if (!opp) return { ok: false, error: msg("referrals.errors.opportunityGone") };
+    // internal-matching BR-5: own-job (internal) matches never create a referral; only partner scope.
+    const [opp] = await listOpportunities(ctx, { matchId: v.matchId, scope: "partners" });
+    if (!opp || opp.is_internal || opp.referral_fee_minor === null) return { ok: false, error: msg("referrals.errors.opportunityGone") };
 
     const notCreated = async (outcome: string, reference: string | null): Promise<ActionResult<SubmitOutcome> | null> => {
-      if (outcome === "terms_changed") {
+      if (outcome === "fee_changed") {
         // Re-read through the same authorized projection; the job may also have stopped being visible.
-        const [fresh] = await listOpportunities(ctx, { matchId: v.matchId });
+        const [fresh] = await listOpportunities(ctx, { matchId: v.matchId, scope: "partners" });
         if (!fresh) return { ok: false, error: msg("referrals.errors.opportunityGone") };
-        return { ok: true, data: { outcome: "terms_changed", terms: partnerTerms(fresh) } };
+        return { ok: true, data: { outcome: "fee_changed", fee: partnerFee(fresh) } };
       }
       if (outcome === "stopped") return { ok: true, data: { outcome: "stopped", reference: reference ?? "", supportEmail: env.SUPPORT_EMAIL ?? null } };
       if (outcome === "pending_warning") return { ok: true, data: { outcome: "pending_warning" } };
@@ -94,7 +93,8 @@ export async function submitReferral(orgSlug: string, _: ActionResult<SubmitOutc
           p_fields: v.fields,
           p_document_ids: v.documentIds,
           p_idempotency_key: v.idempotencyKey,
-          p_terms_version: v.termsVersionId,
+          p_fee_version: v.feeVersion,
+          p_fee_accepted: true, // the schema requires the acceptance checkbox
           p_note: v.note || undefined,
           p_ttl_days: CANDIDATE_REQUEST_TTL_DAYS,
           p_acknowledge_pending: v.acknowledgePendingWarning,
@@ -116,26 +116,23 @@ export async function submitReferral(orgSlug: string, _: ActionResult<SubmitOutc
 
     // A new authorization is recorded by the RPC itself, after the duplicate check, so a stop
     // leaves nothing behind (spec 2.1 backend note).
-    const existingConsent = v.consentId && v.consentId !== "new" ? v.consentId : null;
-    if (existingConsent) parse(id, existingConsent);
     const { data, error } = await ctx.db
       .rpc("submit_referral", {
         p_candidate: opp.candidate_id,
         p_job: opp.job_id,
         p_fields: v.fields,
         p_document_ids: v.documentIds,
-        p_consent: existingConsent as string,
+        p_consent: null as unknown as string,
         p_idempotency_key: v.idempotencyKey,
-        p_terms_version: v.termsVersionId,
+        p_fee_version: v.feeVersion,
+        p_fee_accepted: true, // the schema requires the acceptance checkbox
         p_note: v.note || undefined,
         p_acknowledge_pending: v.acknowledgePendingWarning,
-        p_new_consent: existingConsent
-          ? undefined
-          : {
-              legal_basis: v.newConsentBasis,
-              scope: `Share the selected profile fields${v.documentIds.length ? " and documents" : ""} with ${opp.job_org_name} for "${opp.job_title}"`.slice(0, 1000),
-              evidence: v.newConsentEvidence ?? "",
-            },
+        p_new_consent: {
+          legal_basis: "consent",
+          scope: `Share the selected profile fields${v.documentIds.length ? " and documents" : ""} with ${opp.job_org_name} for "${opp.job_title}"`.slice(0, 1000),
+          evidence: "Recruiter confirmed having the candidate's authorization and interest for this role (checkbox).",
+        },
       })
       .single();
     if (error || !data) return toActionError(error);
@@ -225,76 +222,79 @@ export async function sendReferralMessage(orgSlug: string, referralId: string, _
   });
 }
 
+/** @deprecated referral-fee-pivot BR-4: there is no collaboration agreement any more (confirm_agreement is revoked). */
 export async function confirmAgreement(orgSlug: string, referralId: string): Promise<ActionResult> {
   return guard(async () => {
     const ctx = await getRequestContext(orgSlug, { allowSettlement: true });
     assertCan(ctx, "referrals:submit");
     parse(id, referralId);
-    const { error } = await ctx.db.rpc("confirm_agreement", { p_referral: referralId });
-    if (error) return toActionError(error);
-    revalidatePath(`/workspace/${orgSlug}/referrals/${referralId}`);
-    return { ok: true, message: msg("referrals.success.agreementConfirmed") };
+    return { ok: false, error: msg("errors.forbidden") };
   });
 }
 
-/**
- * Outcome of a hire record that created no placement (N3 BR-9 flag off, BR-11 released). The dialog renders it
- * as a result state; a placement redirects to the placement page as before.
- */
+/** @deprecated referral-fee-pivot: the N3 record-hire outcome. */
 export type HireOutcome = { outcome: "record_only"; noSplitReason: "released" | "no_agreement" };
 
-/** Today's date in America/Toronto (YYYY-MM-DD), the calendar the RPC uses for date bounds. */
-const todayEt = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto" }).format(new Date());
-
+/** @deprecated referral-fee-pivot BR-5: report_hire is revoked; use markReferralHired. */
 export async function reportHire(orgSlug: string, _: ActionResult<HireOutcome> | null, formData: FormData): Promise<ActionResult<HireOutcome>> {
   return guard(async () => {
     const ctx = await getRequestContext(orgSlug);
     assertCan(ctx, "referrals:review");
-    const parsed = reportHireSchema.safeParse(formToObject(formData));
-    if (!parsed.success) return fromZodError(parsed.error);
-    const v = parsed.data;
-    // N3: the variant comes from the server (never the form). Anyone who can't act gets "not found".
-    const state = await getReferralHireState(ctx, v.referralId);
-    if (!state || state.side !== "target") return { ok: false, error: msg("referrals.errors.notFound") };
-    if (state.variant === "objection_open") return { ok: false, error: msg("errors.objection_open") };
-    if (!state.can_record) return { ok: false, error: msg("errors.hire_not_eligible") };
-    // V1 (happy path) has no common fields (BR-7); a forged acceptance date or role there is still checked.
-    const common = hireCommonFields(v, todayEt());
-    // N3 v2 (frontend request, rev. 2.1): out-of-window dates are field errors, not a generic error.
-    const win = hireDateWindow(state.delivered_at, todayEt());
-    if (v.startDate < win.min || v.startDate > win.max) common.fieldErrors.startDate = [msg("errors.hire_dates_invalid")];
-    if (common.offerAcceptedOn && common.offerAcceptedOn < win.min) common.fieldErrors.offerAcceptedOn = [msg("errors.hire_dates_invalid")];
-    if (common.hiredRoleTitle && !state.other_role_allowed) return { ok: false, error: msg("errors.hire_not_eligible") };
-    // The variant and the currency come from the referral's own terms (RLS read), never from the form.
-    const terms = await getReferralTerms(ctx, v.referralId);
-    if (!terms) return { ok: false, error: msg("referrals.errors.notFound") };
-    const base = {
-      p_referral: v.referralId, p_start_date: v.startDate, p_expected_version: v.version,
-      p_offer_accepted_on: common.offerAcceptedOn ?? undefined, p_hired_role_title: common.hiredRoleTitle ?? undefined,
-      p_report: v.reportId ?? undefined,  // N3 v2
-    };
+    void formData;
+    return { ok: false, error: msg("errors.forbidden") };
+  });
+}
 
-    let args: Database["public"]["Functions"]["report_hire"]["Args"] = base;
-    if (state.variant !== "no_agreement") {
-      // V4 (BR-9 flag off) has no fee fields: posted money is ignored. Every other variant takes the N2 fields,
-      // released referrals included (validated like any other, then discarded by the RPC, BR-11).
-      const money = parseHireMoney(terms, v);
-      if (!money.ok) return { ...money, fieldErrors: { ...common.fieldErrors, ...money.fieldErrors } };
-      args = { ...base, ...money.args };
-    }
-    if (Object.keys(common.fieldErrors).length) return { ok: false, error: msg("errors.invalidFields"), fieldErrors: common.fieldErrors };
-    const { data: placementId, error } = await ctx.db.rpc("report_hire", args);
+/**
+ * referral-fee-pivot BR-5: the hiring side marks the referral hired (start date, optional note) from offer or any
+ * in-progress status. The RPC re-checks the side (record scope; "not found" otherwise), job owner / manager or
+ * pipeline owner, the status, the version and the date window (delivery − 1 year … today + 548 days), and rate-limits
+ * (30/h). Errors: not_found, stale_version, hire_not_eligible, not_pipeline_owner, hire_dates_invalid.
+ */
+export async function markReferralHired(orgSlug: string, input: MarkHiredInput): Promise<ActionResult<{ version: number }>> {
+  return guard(async () => {
+    const ctx = await getRequestContext(orgSlug, { allowSettlement: true });
+    assertCan(ctx, "referrals:review");
+    const v = parse(markHiredSchema, input);
+    const { data, error } = await ctx.db.rpc("mark_referral_hired", {
+      p_referral: v.referralId,
+      p_expected_version: v.version,
+      p_start_date: v.startDate,
+      p_note: v.note ?? undefined,
+      p_acting_org: ctx.organizationId,
+    });
     if (error) {
-      if (error.message?.startsWith("not_found")) return { ok: false, error: msg("referrals.errors.notFound") };
       if (error.message?.startsWith("hire_dates_invalid")) return { ok: false, error: msg("errors.invalidFields"), fieldErrors: { startDate: [msg("errors.hire_dates_invalid")] } };
       return toActionError(error);
     }
-    revalidatePath(`/workspace/${orgSlug}/referrals/${v.referralId}`);
-    if (placementId) redirect(`/workspace/${orgSlug}/commissions/${placementId}?created=1`);
-    // A hire recorded without a split (V4 / V5): the reason is shown now, at record time (BR-11, RD-054).
-    const after = await getReferralHireState(ctx, v.referralId);
-    const reason = after?.hire_record?.no_split_reason ?? "no_agreement";
-    return { ok: true, data: { outcome: "record_only", noSplitReason: reason } };
+    revalidateReferral(orgSlug, v.referralId);
+    revalidatePath(`/workspace/${orgSlug}/pipeline`);
+    return { ok: true, data: { version: data }, message: msg("referrals.success.markedHired") };
+  });
+}
+
+/**
+ * referral-fee-pivot BR-5: the sourcing side reports a hire the hiring side hasn't marked (note + optional date).
+ * Once per referral; notifies the hiring side. Rate-limited in the RPC (10/h). Errors: not_found,
+ * hire_report_not_allowed (hired, hidden or undelivered), hire_already_reported, note_required, hire_dates_invalid.
+ */
+export async function reportReferralHire(orgSlug: string, input: ReportReferralHireInput): Promise<ActionResult> {
+  return guard(async () => {
+    const ctx = await getRequestContext(orgSlug);
+    assertCan(ctx, "referrals:submit");
+    const v = parse(reportReferralHireSchema, input);
+    const { error } = await ctx.db.rpc("report_referral_hire", {
+      p_referral: v.referralId,
+      p_note: v.note,
+      p_hire_date: v.hireDate ?? undefined,
+      p_acting_org: ctx.organizationId,
+    });
+    if (error) {
+      if (error.message?.startsWith("hire_dates_invalid")) return { ok: false, error: msg("errors.invalidFields"), fieldErrors: { hireDate: [msg("errors.hire_dates_invalid")] } };
+      return toActionError(error);
+    }
+    revalidateReferral(orgSlug, v.referralId);
+    return { ok: true, message: msg("referrals.success.hireReported") };
   });
 }
 

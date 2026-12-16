@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import { admin, createCandidate, createJob, createOrg, createUser, drainQueue, opportunityFor, sharingConsent, sql, termsOf, effectiveTerms, type TestUser } from "./helpers";
+import { admin, createCandidate, createJob, createOrg, createUser, drainQueue, opportunityFor, sharingConsent, sql, feeVersionOf, effectiveTerms, type TestUser } from "./helpers";
 import { countPendingReceivedReferrals } from "@/features/referrals/queries";
 import type { RequestContext } from "@/server/auth/context";
 
@@ -154,7 +154,7 @@ describe("referrals: sent by candidate owner, received by job owner", () => {
   it("a colleague cannot submit someone else's candidate", async () => {
     const consent = await sharingConsent(r1, orgA.id, c1, jobJ1);
     const { error } = await r2.client.rpc("submit_referral", {
-      p_candidate: c1, p_job: jobJ1, p_terms_version: await termsOf(jobJ1), p_fields: ["headline", "skills"], p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID(),
+      p_candidate: c1, p_job: jobJ1, p_fee_version: await feeVersionOf(jobJ1), p_fee_accepted: true, p_fields: ["headline", "skills"], p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID(),
     });
     expect(error?.message).toMatch(/forbidden/);
   });
@@ -162,7 +162,7 @@ describe("referrals: sent by candidate owner, received by job owner", () => {
   it("the owner submits; only the job owner and managers of B are notified", async () => {
     const consent = await sharingConsent(r1, orgA.id, c1, jobJ1);
     const { data, error } = await r1.client.rpc("submit_referral", {
-      p_candidate: c1, p_job: jobJ1, p_terms_version: await termsOf(jobJ1), p_fields: ["headline", "skills"], p_document_ids: [], p_consent: consent,
+      p_candidate: c1, p_job: jobJ1, p_fee_version: await feeVersionOf(jobJ1), p_fee_accepted: true, p_fields: ["headline", "skills"], p_document_ids: [], p_consent: consent,
       p_idempotency_key: randomUUID(), p_note: "Great fit.",
     }).single();
     expect(error).toBeNull();

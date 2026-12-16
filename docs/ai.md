@@ -23,7 +23,7 @@ Everything works without AI. Set `OPENAI_API_KEY` (server-only) and these featur
 
 ```
 OPENAI_API_KEY=sk-...
-OPENAI_MODEL=gpt-5-mini          # optional; any Chat Completions model with Structured Outputs + PDF input
+OPENAI_MODEL=gpt-6.1-terra       # optional; any Chat Completions model with Structured Outputs + PDF input
 OPENAI_REASONING_EFFORT=low      # optional; reasoning models only (minimal | low | medium | high)
 ```
 

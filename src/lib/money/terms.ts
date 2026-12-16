@@ -1,3 +1,4 @@
+/** @deprecated referral-fee-pivot BR-2: the terms card is replaced by the referral fee (./referral-fee). Removed with the old UI. */
 /**
  * N2 job terms card: shared constants and pure helpers. The database is the authority; these mirror
  * it for forms and displays (estimateFee is parity-tested against app.terms_estimate).

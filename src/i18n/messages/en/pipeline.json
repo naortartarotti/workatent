@@ -4,12 +4,11 @@
   "readOnly": "Where each accepted candidate stands. Only members who review referrals can move them.",
   "allJobs": "All jobs",
   "closed": "Closed",
+  "ratePartner": "Rate partner",
   "columnEmpty": "No candidates",
   "ownerHint": "Accepted by this person on your team",
-  "openPlacement": "Open placement",
   "reportHire": "Record hire",
   "moved": "Moved to {stage}",
-  "waitingAgreement": "Waiting for the partner to confirm the commission split",
   "closeDialog": {
     "description": "The candidate leaves the pipeline. The partner sees the change and your reason on the referral."
   },
@@ -25,12 +24,12 @@
   "status": {
     "ready": "Ready",
     "readyHint": "You can move this candidate to the next stage",
-    "awaitingSplit": "Awaiting split",
-    "viewOnly": "View only"
+    "viewOnly": "View only",
+    "hireReported": "Hire reported",
+    "hireReportedHint": "The sourcing recruiter reported a hire. Mark it hired if that's right."
   },
   "menu": "Actions for {candidate}",
   "moveTo": "Move to {stage}",
   "openReferral": "Open referral",
-  "feeHint": "Expected placement fee for this job",
   "inStage": "In this stage since"
 }

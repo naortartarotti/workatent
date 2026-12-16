@@ -5,7 +5,7 @@
   "subtitle": "Veja o que precisa da sua atenção hoje.",
   "gettingStarted": {
     "title": "Primeiros passos",
-    "intro": "Seus candidatos ficam privados. O Workatent encontra vagas de recrutadores parceiros para eles, você decide quem enviar, e a comissão é acompanhada quando alguém é contratado.",
+    "intro": "Seus candidatos continuam privados. A Workatent os combina com suas próprias vagas e com vagas de recrutadores parceiros, você decide quem enviar, e os parceiros pagam a taxa de indicação diretamente a você quando contratam.",
     "progress": "{done} de {total} concluídas",
     "stepSr": "Etapa {n}",
     "doneSr": "concluída",
@@ -16,7 +16,7 @@
     },
     "matching": {
       "title": "Ligue o matching de um candidato",
-      "description": "Registre a autorização de matching dele e ligue o matching para o Workatent procurar vagas de parceiros que combinem.",
+      "description": "Ligue o matching para o Workatent procurar vagas de parceiros que combinem.",
       "cta": "Ir para candidatos"
     },
     "job": {
@@ -31,10 +31,6 @@
     },
     "open": "Abrir guia de primeiros passos",
     "minimize": "Minimizar guia"
-  },
-  "stats": {
-    "earned": "Comissão ganha",
-    "earnedProjected": "~{amount} previstos"
   },
   "attention": {
     "title": "Precisa da sua atenção",
@@ -77,18 +73,14 @@
       },
       "action": "Abrir"
     },
-    "agreement": {
-      "title": "Confirmar divisão da comissão",
-      "action": "Confirmar"
-    },
-    "payout": {
-      "title": "Registrar pagamento ao parceiro",
-      "action": "Abrir"
-    },
     "empty": {
       "title": "Tudo em dia",
       "addCandidate": "Adicionar candidato",
       "newJob": "Nova vaga"
+    },
+    "hireReport": {
+      "title": "Parceiro informou uma contratação",
+      "action": "Revisar"
     }
   },
   "best": {
@@ -98,12 +90,12 @@
       "one": "+{count}",
       "other": "+{count}"
     },
-    "share": "~{amount} para você",
     "action": "Revisar",
     "empty": "Nenhum match aberto agora.",
     "noneInactive": "Nenhum match ainda.",
     "noneInactiveLink": "Ligue o matching de um candidato",
-    "noneInactiveTail": "e as vagas de parceiros que combinarem vão aparecer aqui."
+    "noneInactiveTail": "e as vagas de parceiros que combinarem vão aparecer aqui.",
+    "fee": "Taxa de indicação de {amount}"
   },
   "pipeline": {
     "title": "Pipeline",

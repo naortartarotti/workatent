@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { fileClaimRpcArgs, fileClaimSchema } from "@/features/referrals/schemas";
-import { admin, anon, createCandidate, createJob, createOrg, createUser, drainQueue, issueCandidateToken, sharingConsent, sql, termsOf, type TestUser } from "./helpers";
+import { admin, anon, createCandidate, createJob, createOrg, createUser, drainQueue, issueCandidateToken, sharingConsent, sql, feeVersionOf, type TestUser } from "./helpers";
 
 /**
  * N1 duplicate and prior-presentation protection (docs/specs/duplicate-prior-presentation).
@@ -29,7 +29,7 @@ async function submit(u: TestUser, orgId: string, candidateId: string, jobId: st
   const { data, error } = await u.client
     .rpc("submit_referral", {
       p_candidate: candidateId,
-      p_job: jobId, p_terms_version: await termsOf(jobId),
+      p_job: jobId, p_fee_version: await feeVersionOf(jobId), p_fee_accepted: true,
       p_fields: ["headline", "skills"],
       p_document_ids: [],
       p_consent: consent as string,
@@ -49,7 +49,7 @@ async function submit(u: TestUser, orgId: string, candidateId: string, jobId: st
 async function submitForCandidate(u: TestUser, candidateId: string, jobId: string, ack = false) {
   const { data, error } = await u.client
     .rpc("submit_referral_for_candidate", {
-      p_candidate: candidateId, p_job: jobId, p_terms_version: await termsOf(jobId), p_fields: ["headline", "skills"], p_document_ids: [],
+      p_candidate: candidateId, p_job: jobId, p_fee_version: await feeVersionOf(jobId), p_fee_accepted: true, p_fields: ["headline", "skills"], p_document_ids: [],
       p_idempotency_key: randomUUID(), p_acknowledge_pending: ack,
     })
     .single();
@@ -349,7 +349,7 @@ describe("identifiers and sticky stops (BR-10, BR-24)", () => {
     expect((await a.client.from("candidate_consents").select("id").eq("candidate_id", none).eq("kind", "job_sharing")).data).toHaveLength(0);
     // Candidate path: no email is refused before the check (existing precondition).
     const r = await a.client.rpc("submit_referral_for_candidate", {
-      p_candidate: none, p_job: j1, p_terms_version: await termsOf(j1), p_fields: ["skills"], p_document_ids: [], p_idempotency_key: randomUUID(),
+      p_candidate: none, p_job: j1, p_fee_version: await feeVersionOf(j1), p_fee_accepted: true, p_fields: ["skills"], p_document_ids: [], p_idempotency_key: randomUUID(),
     });
     expect(r.error?.message).toMatch(/candidate_email_missing/);
     const { data: audit } = await a.client.from("audit_events").select("action").eq("entity_id", j1);
@@ -847,7 +847,7 @@ describe("contract fixes after the frontend build (20261113000800)", () => {
     const earlyJob = await bJob(client);
     const consent = await sharingConsent(a, orgA.id, earlyCand, earlyJob);
     const early = (await a.client.rpc("submit_referral", {
-      p_candidate: earlyCand, p_job: earlyJob, p_terms_version: await termsOf(earlyJob), p_fields: ["skills"], p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID(),
+      p_candidate: earlyCand, p_job: earlyJob, p_fee_version: await feeVersionOf(earlyJob), p_fee_accepted: true, p_fields: ["skills"], p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID(),
     }).single()).data!.referral_id;
     await a.client.from("candidate_consents").update({ revoked_at: new Date().toISOString(), revoked_reason: "Candidate request" }).eq("id", consent);
     const late = (await submit(a1, orgA1.id, await cand(a1, orgA1.id), await bJob(client))).referral_id!;
@@ -922,7 +922,7 @@ describe("QA fixes (20261113000900)", () => {
     for (let i = 0; i < 2; i++) {
       const tkJob = await bJob(`Tk ${uniq()}`);
       const { data } = await u.client.rpc("submit_referral_for_candidate", {
-        p_candidate: await cand(u, org.id), p_job: tkJob, p_terms_version: await termsOf(tkJob), p_fields: ["skills"], p_document_ids: [], p_idempotency_key: randomUUID(),
+        p_candidate: await cand(u, org.id), p_job: tkJob, p_fee_version: await feeVersionOf(tkJob), p_fee_accepted: true, p_fields: ["skills"], p_document_ids: [], p_idempotency_key: randomUUID(),
       }).single();
       expect((data as Outcome).outcome).toBe("created");
     }

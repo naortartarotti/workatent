@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowDownLeft, ArrowRight, CheckCircle2, CircleDollarSign, Clock, Handshake, MessageCircleQuestion, Sparkles, type LucideIcon } from "lucide-react";
+import { ArrowDownLeft, ArrowRight, BadgeCheck, CheckCircle2, Clock, MessageCircleQuestion, Sparkles, type LucideIcon } from "lucide-react";
 import { StatusPill, type Tone } from "@/components/shared/status-pill";
 import { Panel } from "@/components/shared/card";
 import { waitTone } from "@/features/referrals/review";
@@ -12,8 +12,7 @@ const KIND = {
   referral: { icon: ArrowDownLeft, chip: "bg-tile-blue" },
   matches: { icon: Sparkles, chip: "bg-tile-lilac" },
   info: { icon: MessageCircleQuestion, chip: "bg-tile-lilac" },
-  agreement: { icon: Handshake, chip: "bg-tile-lilac" },
-  payout: { icon: CircleDollarSign, chip: "bg-tile-green" },
+  hireReport: { icon: BadgeCheck, chip: "bg-tile-green" },
 } satisfies Record<string, { icon: LucideIcon; chip: string }>;
 
 type Status = { label: string; tone: "neutral" | "warn" | "late" | "info" };
@@ -98,23 +97,14 @@ export async function AttentionQueue({ base, data }: { base: string; data: Overv
           href: `${base}/referrals?tab=sent`,
         }]
       : []),
-    ...a.agreements.map((r): AttentionItemView => ({
-      key: `a-${r.id}`,
-      kind: "agreement",
-      title: t("attention.agreement.title"),
+    ...a.hireReports.map((r): AttentionItemView => ({
+      key: `h-${r.id}`,
+      kind: "hireReport",
+      title: t("attention.hireReport.title"),
       subject: r.jobTitle,
       description: r.candidate,
-      action: t("attention.agreement.action"),
+      action: t("attention.hireReport.action"),
       href: `${base}/referrals/${r.id}`,
-    })),
-    ...a.payouts.map((p): AttentionItemView => ({
-      key: `p-${p.id}`,
-      kind: "payout",
-      title: t("attention.payout.title"),
-      subject: p.jobTitle,
-      description: p.candidate,
-      action: t("attention.payout.action"),
-      href: `${base}/commissions/${p.id}`,
     })),
   ];
 

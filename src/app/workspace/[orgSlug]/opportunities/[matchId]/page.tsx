@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { getPartnerJobAvailability } from "@/features/network-rules/queries";
@@ -7,7 +7,7 @@ import { supportEmail } from "@/features/network-rules/page-data";
 import { ReportProblemButton } from "@/features/network-rules/components/report-dialog";
 import { OpportunitiesRestricted, PartnerJobUnavailable, isPartnerRestricted } from "@/features/network-rules/components/restricted-states";
 import { assertCan, getRequestContext } from "@/server/auth/context";
-import { asEvidence, listOpportunities, partnerTerms } from "@/features/matching/queries";
+import { asEvidence, listOpportunities, partnerFee } from "@/features/matching/queries";
 import { getCandidate } from "@/features/candidates/queries";
 import { PageHeader } from "@/components/shared/page-header";
 import { SubmitReferralForm, type ComposerCandidate, type ComposerJob } from "@/features/referrals/components/submit-referral-form";
@@ -16,6 +16,9 @@ import { getFormatter, getGlobalT, getLocale, getT } from "@/i18n/server";
 import { INTL_LOCALE } from "@/i18n/config";
 import { countryNamer, mobilityLines } from "@/features/candidates/mobility";
 import { evidenceText } from "@/features/matching/evidence";
+import { getOrgReputationSummaries } from "@/features/ratings/queries";
+import { ReputationBadge } from "@/features/ratings/components/reputation-badge";
+import { ReputationSheet } from "@/features/ratings/components/reputation-panel";
 
 export async function generateMetadata() {
   return { title: (await getT("opportunities"))("review.title") };
@@ -38,17 +41,11 @@ export default async function ReviewMatchPage({ params }: PageProps<"/workspace/
     }
     notFound();
   }
+  // internal-matching BR-5: an own-job match never becomes a referral; its detail lives in the Matches panel.
+  if (opp.is_internal) redirect(`/workspace/${orgSlug}/opportunities?scope=mine&match=${encodeURIComponent(matchId)}`);
 
-  const [candidate, { data: consents }, { data: documents }, { data: experiences }] = await Promise.all([
+  const [candidate, { data: documents }, { data: experiences }] = await Promise.all([
     getCandidate(ctx, opp.candidate_id),
-    ctx.db
-      .from("candidate_consents")
-      .select("id, evidence, obtained_at, expires_at")
-      .eq("organization_id", ctx.organizationId)
-      .eq("candidate_id", opp.candidate_id)
-      .eq("kind", "job_sharing")
-      .eq("job_id", opp.job_id)
-      .is("revoked_at", null),
     ctx.db
       .from("candidate_documents")
       .select("id, file_name, scan_status")
@@ -122,6 +119,10 @@ export default async function ReviewMatchPage({ params }: PageProps<"/workspace/
   };
 
   const tn = await getT("network");
+  // partner-ratings BR-7: the hiring partner's reputation before sending. `job_org_id` isn't in
+  // get_opportunities yet; this lights up once the RPC returns it.
+  const jobOrgId = (opp as { job_org_id?: string | null }).job_org_id ?? null;
+  const jobOrgRep = jobOrgId ? await getOrgReputationSummaries(ctx, [jobOrgId]).then((m) => m.get(jobOrgId) ?? null).catch(() => null) : null;
   const rulesLabel = ctx.rules.required?.label ?? ctx.rules.current?.label ?? "";
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
@@ -134,6 +135,13 @@ export default async function ReviewMatchPage({ params }: PageProps<"/workspace/
           )
         }
       />
+      {jobOrgId ? (
+        <div className="-mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+          <span className="font-medium">{opp.job_org_name}</span>
+          <ReputationBadge summary={jobOrgRep} size="sm" />
+          <ReputationSheet orgSlug={orgSlug} orgId={jobOrgId} orgName={opp.job_org_name} />
+        </div>
+      ) : null}
       <SubmitReferralForm
         orgSlug={orgSlug}
         matchId={matchId}
@@ -141,9 +149,8 @@ export default async function ReviewMatchPage({ params }: PageProps<"/workspace/
         jobTitle={opp.job_title}
         candidate={profile}
         job={job}
-        consents={consents ?? []}
         documents={(documents ?? []).map((d) => ({ id: d.id, name: d.file_name, ready: d.scan_status === "clean" }))}
-        terms={partnerTerms(opp)}
+        fee={partnerFee(opp)}
         codeMessages={{
           partner_activity_restricted: ctx.restriction === "network_hold" ? tr("composer.restrictedHold") : tr("composer.restrictedRules"),
           rules_acceptance_required: tr("composer.userMustAccept", { label: rulesLabel }),

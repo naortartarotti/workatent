@@ -1,48 +1,42 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useOptimistic, useRef, useState, useTransition } from "react";
+import { useMemo, useOptimistic, useState, useTransition } from "react";
 import { toast } from "sonner";
-import { ArrowRight, CalendarClock, CheckCircle2, CircleDollarSign, CircleDot, CircleSlash, ExternalLink, Handshake, Lock, MoreHorizontal, PartyPopper, X } from "lucide-react";
+import { ArrowRight, BadgeCheck, CalendarClock, CheckCircle2, CircleDollarSign, CircleDot, CircleSlash, ExternalLink, Lock, MoreHorizontal, Star, X } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { StatusPill } from "@/components/shared/status-pill";
 import { Button } from "@/components/ui/button";
 import { DeclineDialog, chipReasonText } from "@/features/referrals/components/review-queue";
-import { ReportHireDialog, type HireDialogState } from "@/features/referrals/components/report-hire-dialog";
-import { HireResultHost } from "@/features/referrals/components/hire-result";
-import type { ReferralTerms } from "@/features/referrals/components/referral-terms";
-import { loadHireDialog } from "@/features/referrals/hire-dialog-data";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
-import { Skeleton } from "@/components/ui/skeleton";
-import { feeShort } from "@/features/jobs/terms-display";
+import { MarkHiredDialog } from "@/features/referrals/components/hire-dialogs";
 import { transitionReferral } from "@/features/referrals/actions";
 import { cn } from "@/lib/utils";
 import { useFormatter, useGlobalT, useT } from "@/i18n/client";
 import type { Paths } from "@/i18n/translate";
 import type { Messages } from "@/i18n/messages";
-import { HIRE_FROM, PIPELINE_CLOSED, PIPELINE_STAGES, type PipelineCard, type PipelineTransition } from "../stages";
+import { HIRE_FROM, PIPELINE_ACTIVE, PIPELINE_CLOSED, PIPELINE_COLUMNS, type PipelineCard, type PipelineColumn, type PipelineTransition } from "../stages";
 
-type ColumnKey = (typeof PIPELINE_STAGES)[number] | "closed";
-const COLUMNS: ColumnKey[] = [...PIPELINE_STAGES, "closed"];
+type ColumnKey = PipelineColumn;
+/** Where a card can go: a column, or "hired" (Mark as hired, which lands in Closed). */
+type Target = ColumnKey | "hired";
+const COLUMNS: readonly ColumnKey[] = PIPELINE_COLUMNS;
 const CLOSED = new Set<string>(PIPELINE_CLOSED);
-const columnOf = (status: string): ColumnKey => (CLOSED.has(status) ? "closed" : (status as ColumnKey));
+// partner-ratings BR-1: hired and the closed statuses share the last column.
+const columnOf = (status: string): ColumnKey => (status === "hired" || CLOSED.has(status) ? "closed" : (status as ColumnKey));
 
 /** Column accent: same pastel tiles as the rest of the app. */
 const ACCENT: Record<ColumnKey, string> = {
   accepted: "bg-tile-blue",
   interviewing: "bg-tile-lilac",
   offer: "bg-tile-yellow",
-  hired: "bg-tile-green",
-  closed: "bg-muted",
+  closed: "bg-tile-green",
 };
 
 /** Card status pill: soft background + matching border, like the rest of the app's badges. */
 
 /** What a drop (or a card action) will do. */
-type Move =
-  | { kind: "transition"; to: string; requiresReason: boolean; blockedByAgreement: boolean }
-  | { kind: "hire"; blockedByAgreement: boolean };
+type Move = { kind: "transition"; to: string; requiresReason: boolean } | { kind: "hire" };
 
 export function PipelineBoard({
   orgSlug,
@@ -50,7 +44,6 @@ export function PipelineBoard({
   transitions,
   canMove,
   showJob,
-  currency,
 }: {
   orgSlug: string;
   cards: PipelineCard[];
@@ -58,8 +51,6 @@ export function PipelineBoard({
   canMove: boolean;
   /** Show the job title on cards (board across all jobs). */
   showJob: boolean;
-  /** Fallback currency for the hire form when the job has none. */
-  currency: string;
 }) {
   const t = useT("pipeline");
   const tg = useGlobalT();
@@ -79,22 +70,24 @@ export function PipelineBoard({
   const movesFor = useMemo(() => {
     const byFrom = new Map<string, PipelineTransition[]>();
     for (const tr of transitions) byFrom.set(tr.from_status, [...(byFrom.get(tr.from_status) ?? []), tr]);
-    return (card: PipelineCard, col: ColumnKey): Move | null => {
-      // N3 (BR-7, PD-077): recording the hire waives the pipeline-owner rule for the `hired` move only, and the
-      // server picks the dialog variant (no confirmed agreement → V3 / V4), so neither blocks the drop.
-      if (col === "hired") return canMove && HIRE_FROM.includes(card.status) ? { kind: "hire", blockedByAgreement: false } : null;
+    return (card: PipelineCard, col: Target): Move | null => {
+      // BR-5: marking hired is open to the job owner / managers as well as the pipeline owner (the RPC re-checks).
+      if (col === "hired") return canMove && HIRE_FROM.includes(card.status) ? { kind: "hire" } : null;
       if (!canMove || !card.canMove) return null;
-      const options = (byFrom.get(card.status) ?? []).filter((tr) => columnOf(tr.to_status) === col);
+      // Dropping on Closed ends it without a hire; hiring goes through "Mark as hired" (start date dialog).
+      const options = (byFrom.get(card.status) ?? []).filter((tr) => tr.to_status !== "hired" && columnOf(tr.to_status) === col);
       // Closing: "not selected" when the stage allows it, otherwise "cancelled".
       const tr = options.find((o) => o.to_status === "rejected") ?? options[0];
       if (!tr) return null;
-      return { kind: "transition", to: tr.to_status, requiresReason: tr.requires_reason, blockedByAgreement: tr.requires_active_agreement && !card.agreementActive };
+      return { kind: "transition", to: tr.to_status, requiresReason: tr.requires_reason };
     };
   }, [transitions, canMove]);
 
-  const nextColumn = (card: PipelineCard): ColumnKey | null => {
-    const i = PIPELINE_STAGES.indexOf(card.status as (typeof PIPELINE_STAGES)[number]);
-    return i >= 0 && i < PIPELINE_STAGES.length - 1 ? PIPELINE_STAGES[i + 1] : null;
+  /** Next step forward: the next active stage, then "Mark as hired" after Offer. */
+  const nextColumn = (card: PipelineCard): Target | null => {
+    const i = PIPELINE_ACTIVE.indexOf(card.status as (typeof PIPELINE_ACTIVE)[number]);
+    if (i < 0) return null;
+    return i < PIPELINE_ACTIVE.length - 1 ? PIPELINE_ACTIVE[i + 1] : "hired";
   };
 
   const run = (card: PipelineCard, to: string, reason = "") => {
@@ -106,13 +99,9 @@ export function PipelineBoard({
     });
   };
 
-  const apply = (card: PipelineCard, col: ColumnKey) => {
+  const apply = (card: PipelineCard, col: Target) => {
     const move = movesFor(card, col);
     if (!move) return;
-    if (move.blockedByAgreement) {
-      toast.error(t("waitingAgreement"));
-      return;
-    }
     if (move.kind === "hire") setHireFor(card);
     else if (move.requiresReason) setCloseFor({ card, to: move.to });
     else run(card, move.to);
@@ -127,7 +116,8 @@ export function PipelineBoard({
       <div className="-mx-4 flex min-h-[calc(100dvh-10.5rem)] flex-col overflow-x-auto overflow-y-hidden overscroll-x-contain pb-3 sm:-mr-8 sm:ml-0 lg:-mr-10">
         <div className="grid w-max flex-1 auto-cols-[20rem] grid-flow-col gap-3 px-4 sm:pl-0 sm:pr-8 lg:pr-10">
           {COLUMNS.map((col) => {
-            const list = optimistic.filter((c) => columnOf(c.status) === col);
+            // Closed: hired cards first (with their Hired pill), then the ones that ended without a hire.
+            const list = optimistic.filter((c) => columnOf(c.status) === col).sort((a, b) => (col === "closed" ? Number(b.status === "hired") - Number(a.status === "hired") : 0));
             const droppable = dragged ? !!movesFor(dragged, col) : false;
             return (
               <section
@@ -168,7 +158,7 @@ export function PipelineBoard({
                         nextMove={nextColumn(card) ? movesFor(card, nextColumn(card)!) : null}
                         closeMove={movesFor(card, "closed")}
                         onApply={(c) => apply(card, c)}
-                        draggable={canMove && card.canMove && columnOf(card.status) !== "closed" && card.status !== "hired"}
+                        draggable={canMove && card.canMove && columnOf(card.status) !== "closed"}
                         onDragStart={() => setDragId(card.id)}
                         onDragEnd={() => {
                           setDragId(null);
@@ -186,13 +176,16 @@ export function PipelineBoard({
         </div>
       </div>
 
-      <HireResultHost />
       {hireFor ? (
-        <PipelineHireDialog
+        <MarkHiredDialog
           orgSlug={orgSlug}
-          card={hireFor}
-          currency={currency}
-          onClose={() => {
+          referralId={hireFor.id}
+          version={hireFor.version}
+          partner={hireFor.partner ?? ""}
+          trigger={false}
+          open
+          onOpenChange={(o) => {
+            if (o) return;
             // Opened from the card menu or a drop (no trigger): return focus to that card's menu (P-3).
             const back = hireFor.id;
             setHireFor(null);
@@ -237,10 +230,10 @@ function Card({
   orgSlug: string;
   card: PipelineCard;
   showJob: boolean;
-  next: ColumnKey | null;
+  next: Target | null;
   nextMove: Move | null;
   closeMove: Move | null;
-  onApply: (col: ColumnKey) => void;
+  onApply: (col: Target) => void;
   draggable: boolean;
   onDragStart: () => void;
   onDragEnd: () => void;
@@ -252,7 +245,6 @@ function Card({
   const tr = useT("referrals");
   const closed = CLOSED.has(card.status);
   const stageLabel = (s: string) => tg(`labels.referralStatus.${s}` as Paths<Messages>);
-  const waiting = nextMove?.blockedByAgreement;
 
   // One status per card, in priority order. Color only where it means something.
   const status: { label: string; tone: "success" | "warning" | "neutral" | "info"; hint?: string } =
@@ -262,10 +254,10 @@ function Card({
         ? { label: stageLabel(card.status), tone: "neutral" }
         : !card.canMove
           ? { label: t("status.viewOnly"), tone: "neutral", hint: card.owner ? t("ownerOnly", { name: card.owner }) : t("ownerOnlyUnknown") }
-          : waiting
-            ? { label: t("status.awaitingSplit"), tone: "warning", hint: t("waitingAgreement") }
+          : card.hireReportedAt
+            ? { label: t("status.hireReported"), tone: "warning", hint: t("status.hireReportedHint") }
             : { label: t("status.ready"), tone: "info", hint: t("status.readyHint") };
-  const StatusIcon = { success: CheckCircle2, warning: Handshake, neutral: card.canMove || closed ? CircleSlash : Lock, info: CircleDot }[status.tone];
+  const StatusIcon = { success: CheckCircle2, warning: BadgeCheck, neutral: card.canMove || closed ? CircleSlash : Lock, info: CircleDot }[status.tone];
   const subtitle = [showJob ? card.jobTitle : card.candidateName !== card.candidateLabel ? card.candidateLabel : null, card.partner].filter(Boolean).join(" · ");
 
   return (
@@ -299,9 +291,9 @@ function Card({
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="min-w-48">
               {nextMove && next ? (
-                <DropdownMenuItem disabled={waiting} onSelect={() => onApply(next)}>
+                <DropdownMenuItem onSelect={() => onApply(next)}>
                   <ArrowRight className="size-4" aria-hidden />
-                  {next === "hired" ? t("reportHire") : t("moveTo", { stage: stageLabel(next) })}
+                  {next === "hired" ? tr("markHired.trigger") : t("moveTo", { stage: stageLabel(next) })}
                 </DropdownMenuItem>
               ) : null}
               <DropdownMenuItem asChild>
@@ -310,14 +302,6 @@ function Card({
                   {t("openReferral")}
                 </Link>
               </DropdownMenuItem>
-              {card.placementId ? (
-                <DropdownMenuItem asChild>
-                  <Link href={`/workspace/${orgSlug}/commissions/${card.placementId}`}>
-                    <PartyPopper className="size-4" aria-hidden />
-                    {t("openPlacement")}
-                  </Link>
-                </DropdownMenuItem>
-              ) : null}
               {closeMove && closeMove.kind === "transition" ? (
                 <>
                   <DropdownMenuSeparator />
@@ -332,11 +316,13 @@ function Card({
       </div>
 
       <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-foreground/80">
-        {/* BR-37: legacy referrals say "Terms not recorded" where the fee terms would be. */}
-        <span className="inline-flex items-center gap-1.5" title={tg("jobs.detail.feeTerms")}>
-              <CircleDollarSign className="size-4 shrink-0 text-muted-foreground" aria-hidden />
-              <span className="sr-only">{tg("jobs.detail.feeTerms")}: </span>
-              <span className={card.feeTerms ? "tabular-nums" : "text-pretty text-muted-foreground"}>{card.feeTerms ? feeShort(card.feeTerms, tg, f) : tg("jobs.terms.notRecorded")}</span>
+        {/* BR-7: the referral fee frozen when the referral was sent ("—" for older referrals without one). */}
+        <span className="inline-flex items-center gap-1.5" title={tg("jobs.fee.title")}>
+          <CircleDollarSign className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <span className="sr-only">{tg("jobs.fee.title")}: </span>
+          <span className={card.referralFee ? "tabular-nums" : "text-muted-foreground"}>
+            {card.referralFee ? f.money(card.referralFee.feeMinor, card.referralFee.currency, { whole: card.referralFee.feeMinor % 100 === 0 }) : "—"}
+          </span>
         </span>
         <span className="text-muted-foreground/60" aria-hidden>·</span>
         <span className="inline-flex items-center gap-1.5" title={`${t("inStage")} · ${f.dateTime(card.stageSince)}`}>
@@ -357,55 +343,16 @@ function Card({
         )}
         <StatusPill size="sm" tone={status.tone} icon={StatusIcon} label={status.label} title={status.hint} className="shrink-0" />
       </div>
+      {/* partner-ratings: closed after acceptance, so both sides can rate (the referral page decides). */}
+      {card.rateable ? (
+        <Link
+          href={`/workspace/${orgSlug}/referrals/${card.id}#rate-partner`}
+          className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium underline-offset-4 hover:underline sm:min-h-0"
+        >
+          <Star className="size-3.5 text-muted-foreground" aria-hidden />
+          {t("ratePartner")}
+        </Link>
+      ) : null}
     </article>
-  );
-}
-
-/**
- * E2 (PD-075): the drop on Hired opens the same dialog as the referral page, in the variant the server picks.
- * The hire state is read on demand; a skeleton shows meanwhile. Cancelling leaves the card where it was (AC-32).
- */
-function PipelineHireDialog({ orgSlug, card, currency, onClose }: { orgSlug: string; card: PipelineCard; currency: string; onClose: () => void }) {
-  const tr = useT("referrals");
-  const [data, setData] = useState<{ hire: HireDialogState; terms: ReferralTerms | null } | null>(null);
-  // The parent passes a new closure each render; the load must run once per card.
-  const closeRef = useRef(onClose);
-  useEffect(() => { closeRef.current = onClose; });
-  useEffect(() => {
-    let live = true;
-    loadHireDialog(orgSlug, card.id).then((r) => {
-      if (!live) return;
-      if (r.ok && r.data) setData(r.data);
-      else {
-        toast.error(r.ok ? tr("errors.notFound") : r.error);
-        closeRef.current();
-      }
-    });
-    return () => { live = false; };
-  }, [orgSlug, card.id, tr]);
-  if (!data) {
-    return (
-      <Dialog open onOpenChange={(o) => !o && onClose()}>
-        <DialogContent className="grid gap-4 rounded-3xl p-6 sm:max-w-lg" aria-describedby={undefined} aria-busy>
-          <DialogTitle className="pr-8">{tr("hire.title")}</DialogTitle>
-          <Skeleton className="h-16 w-full rounded-2xl" />
-          <Skeleton className="h-10 w-full" />
-          <Skeleton className="h-10 w-full" />
-        </DialogContent>
-      </Dialog>
-    );
-  }
-  return (
-    <ReportHireDialog
-      orgSlug={orgSlug}
-      referralId={card.id}
-      hire={data.hire}
-      terms={data.terms}
-      partner={card.partner ?? ""}
-      defaultCurrency={currency}
-      open
-      onOpenChange={(o) => { if (!o) onClose(); }}
-      trigger={null}
-    />
   );
 }

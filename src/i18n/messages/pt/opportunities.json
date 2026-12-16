@@ -1,6 +1,6 @@
 {
   "title": "Matches",
-  "description": "Vagas de parceiros que combinam com seus candidatos. Envie alguém e acompanhe em Indicações › Enviadas; você ganha parte da taxa quando a pessoa for contratada.",
+  "description": "Seus candidatos cruzados com vagas de parceiros e com as suas próprias vagas. Indique alguém para uma vaga de parceiro e acompanhe em Indicações › Enviadas.",
   "filteredByCandidate": "Mostrando matches de um candidato.",
   "statusNav": "Status dos matches",
   "newCount": {
@@ -31,17 +31,13 @@
   },
   "sorts": {
     "fit": "Melhor aderência",
-    "earnings": "Maiores ganhos"
+    "fee": "Maior taxa de indicação"
   },
   "jobGroup": {
     "candidates": {
       "one": "{count} candidato",
       "other": "{count} candidatos"
-    },
-    "share": "sua parte estimada",
-    "shareIfHired": "Sua parte se houver contratação",
-    "shareEstimated": "Sua parte estimada",
-    "feeOnly": "Taxa"
+    }
   },
   "groupBy": {
     "job": "Por vaga",
@@ -52,7 +48,6 @@
       "one": "{count} vaga",
       "other": "{count} vagas"
     },
-    "bestShare": "melhor parte estimada",
     "referrals": {
       "one": "{count} indicação enviada",
       "other": "{count} indicações enviadas"
@@ -65,12 +60,13 @@
       "one": "{count} contratada",
       "other": "{count} contratadas"
     },
-    "noReferrals": "Ainda não indicado"
+    "noReferrals": "Ainda não indicado",
+    "bestFee": "maior taxa de indicação"
   },
   "empty": {
     "inactive": {
       "title": "Ative o matching para ver matches",
-      "description": "Nenhum dos seus candidatos está em matching ainda. Abra um candidato, registre a autorização de matching dele e ative o matching. As vagas de parceiros que combinarem aparecerão aqui.",
+      "description": "Nenhum dos seus candidatos está em matching ainda. Abra um candidato e ative o matching. As vagas de parceiros que combinarem aparecerão aqui.",
       "action": "Ir para candidatos"
     },
     "caughtUp": {
@@ -100,6 +96,16 @@
     "openSaved": {
       "one": "Abrir seu {count} salvo",
       "other": "Abrir seus {count} salvos"
+    },
+    "scope": {
+      "partners": {
+        "title": "Nenhum match com parceiros ainda",
+        "description": "Verificamos automaticamente sempre que um parceiro publica uma vaga ou você atualiza um candidato. Novos matches aparecem aqui."
+      },
+      "mine": {
+        "title": "Nenhum match nas suas vagas ainda",
+        "description": "Cruzamos automaticamente suas vagas ativas com seus candidatos ativos. Novos matches aparecem aqui."
+      }
     }
   },
   "card": {
@@ -109,10 +115,6 @@
     "new": "Novo",
     "reviewSubmit": "Analisar e enviar",
     "confidentialClient": "Cliente confidencial"
-  },
-  "share": {
-    "title": "Sua parte estimada da taxa de colocação se este candidato for contratado",
-    "chip": "~{amount} para você"
   },
   "score": {
     "label": "Compatibilidade indicativa de {score} em 100"
@@ -157,7 +159,7 @@
   },
   "evidence": {
     "matchingOff": "O matching está desligado para este candidato",
-    "permissionMissing": "A autorização de matching do candidato não foi registrada",
+    "permissionMissing": "A autorização do candidato não foi confirmada",
     "jobClosed": "A vaga não está aberta a indicações de parceiros",
     "arrangementMismatch": "A vaga é {jobArrangement}; o candidato prefere {candidateArrangements}",
     "relocationRequired": "A vaga exige presença em {country}; o candidato não aceita mudança",
@@ -196,8 +198,6 @@
   },
   "panel": {
     "close": "Fechar detalhes",
-    "share": "Sua parte",
-    "fee": "Taxa",
     "posted": "Publicada",
     "skills": "Skills obrigatórias",
     "niceToHave": "Desejáveis",
@@ -208,7 +208,8 @@
     "workSetup": "Modelo de trabalho",
     "description": "Descrição da vaga",
     "private": "Oculto para o recrutador da vaga até você enviar.",
-    "scoreInfo": "Nota de aderência por skills, senioridade, local e remuneração. Não é uma previsão de contratação. Atualizado {time}."
+    "scoreInfo": "Nota de aderência por skills, senioridade, local e remuneração. Não é uma previsão de contratação. Atualizado {time}.",
+    "match": "Match"
   },
   "row": {
     "submit": "Enviar",
@@ -219,14 +220,40 @@
       "other": "{count} lacunas"
     }
   },
-  "filteredByJob": "Mostrando uma vaga de parceiro.",
+  "filteredByJob": "Mostrando uma vaga.",
   "internal": {
     "badge": "Sua outra organização",
-    "hint": "Você também é membro de {org}. Indicações aqui são internas: sem comissão de parceiro, só a taxa da plataforma."
+    "hint": "Você também é membro de {org}. As indicações aqui são internas: não há taxa de indicação."
   },
   "restricted": {
     "title": "As oportunidades de parceiros estão pausadas",
     "hold": "Sua organização está com restrição de rede, então você não vê vagas de parceiros nem pode enviar indicações. As indicações em andamento continuam.",
     "rules": "Sua organização não aceitou a versão {label} das Regras da rede, então você não vê vagas de parceiros nem pode enviar indicações. As indicações em andamento continuam."
+  },
+  "scope": {
+    "label": "Vagas",
+    "all": "Todas as vagas",
+    "partners": "Vagas de parceiros",
+    "mine": "Minhas vagas"
+  },
+  "ownJob": {
+    "badge": "Interno · sua vaga",
+    "hint": "Uma das suas próprias vagas. Sem indicação e sem taxa: salve o candidato na shortlist e conduza internamente.",
+    "shortlist": "Salvar na shortlist",
+    "shortlisted": "Na shortlist",
+    "shortlistAria": "Salvar {name} na shortlist de {job}",
+    "shortlistedToast": "Salvo. Encontre {name} em Salvos.",
+    "openJob": "Abrir vaga",
+    "noDescription": "Esta vaga ainda não tem descrição.",
+    "private": "Só a sua organização vê este match."
+  },
+  "fee": {
+    "title": "Taxa de indicação",
+    "chip": "Taxa de {amount}",
+    "conditions": "Condições:",
+    "noConditions": "nenhuma informada.",
+    "updated": "Taxa atualizada em {date}.",
+    "updatedChip": "Taxa de indicação atualizada em {date}",
+    "direct": "{partner} paga você diretamente se contratar seu candidato. A Workatent não fica com nenhuma parte."
   }
 }

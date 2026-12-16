@@ -1,5 +1,6 @@
 "use client";
 
+import { feeAmount } from "@/lib/money/referral-fee";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -11,16 +12,17 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { KpiTile } from "@/components/shared/kpi-tile";
 import { SkillChips } from "@/components/shared/skill-chips";
 import { Disclosure } from "@/components/shared/disclosure";
+import { MarkdownText } from "@/components/shared/markdown-text";
 import { BAND, type REFERRAL_STATUS, type ARRANGEMENT, type CONTRACT, type SENIORITY } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { setMatchTriage } from "../actions";
 import { DISMISS_REASONS, isSubmitted, type DismissReason, type TriageState } from "../triage";
-import { ScoreRing } from "./score-ring";
+import { MatchScore } from "./match-score";
 import { useFormatter, useGlobalT, useT } from "@/i18n/client";
 import { evidenceText, type StoredEvidence } from "../evidence";
-import { InternalBadge } from "./internal-badge";
-import type { FeeBasis } from "@/lib/money/terms";
-import { feeShort, shareFigure } from "@/features/jobs/terms-display";
+import { InternalBadge, OwnJobBadge } from "./internal-badge";
+import { PartnerReputation } from "@/features/ratings/components/partner-reputation";
+import type { OrgReputationSummary } from "@/features/ratings/queries";
 
 type Evidence = StoredEvidence;
 export type OpportunityView = {
@@ -42,14 +44,12 @@ export type OpportunityView = {
   salary_min: number | null;
   salary_max: number | null;
   salary_currency: string | null;
-  estimated_fee_minor: number | null;
-  fee_currency: string | null;
-  estimated_share_minor: number | null;
-  // N2 partner card (get_opportunities, BR-8 / BR-33)
-  fee_basis: FeeBasis;
-  rate_bps: number | null;
-  flat_fee_minor: number | null;
-  terms_updated_at: string | null;
+  // referral-fee-pivot BR-7 (get_opportunities): the partner's referral fee; null on own-job rows.
+  referral_fee_minor: number | null;
+  referral_fee_currency: string | null;
+  referral_fee_terms: string | null;
+  /** Set only after the fee changed. */
+  referral_fee_updated_at: string | null;
   score: number;
   band: keyof typeof BAND;
   reasons: Evidence[];
@@ -65,22 +65,24 @@ export type OpportunityView = {
   dismiss_reason: DismissReason | null;
   is_new: boolean;
   internal: boolean;
+  /** internal-matching: the job is the viewer's own (no referral, no fee/share; full job info). */
+  is_internal: boolean;
+  /** partner-ratings: the job's org. Not yet returned by get_opportunities; reputation shows once it is. */
+  job_org_id?: string | null;
+  /** partner-ratings BR-7: the job org's compact reputation, attached server-side on partner rows. */
+  job_org_reputation?: OrgReputationSummary | null;
 };
 
 
-/**
- * "~CAD 8,400 for you" — the sourcing recruiter's estimated share (% basis, band shared); a flat
- * fee shows the exact share. Nothing when the server sent no amount (BR-9).
- */
-export function ShareChip({ opp, className }: { opp: Pick<OpportunityView, "estimated_share_minor" | "fee_currency" | "fee_basis">; className?: string }) {
+/** "CA$5,000" with whole units when the amount is round. */
+/** BR-7: "CA$5,000 referral fee" — what the partner pays the sourcing recruiter directly. Nothing on own jobs. */
+export function FeeChip({ opp, className }: { opp: Pick<OpportunityView, "referral_fee_minor" | "referral_fee_currency">; className?: string }) {
   const t = useT("opportunities");
   const f = useFormatter();
-  if (opp.estimated_share_minor === null) return null;
-  const currency = opp.fee_currency ?? "CAD";
-  const flat = opp.fee_basis === "flat";
+  if (opp.referral_fee_minor === null || !opp.referral_fee_currency) return null;
   return (
-    <span className={cn("inline-flex items-center rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success tabular-nums", className)} title={flat ? t("jobGroup.shareIfHired") : t("share.title")}>
-      {flat ? f.money(opp.estimated_share_minor, currency, { code: true, whole: true }) : t("share.chip", { amount: f.money(opp.estimated_share_minor, currency, { code: true, whole: true }) })}
+    <span className={cn("inline-flex items-center rounded-full bg-success/10 px-2.5 py-0.5 text-xs font-semibold text-success tabular-nums", className)} title={t("fee.title")}>
+      {t("fee.chip", { amount: feeAmount(f, opp.referral_fee_minor, opp.referral_fee_currency) })}
     </span>
   );
 }
@@ -130,7 +132,7 @@ function MatchDetail({ opp, orgSlug, headerAction, inPanel = false }: { opp: Opp
   const f = useFormatter();
   const submitted = isSubmitted(opp);
   const canAct = !submitted && opp.band !== "not_eligible";
-  const currency = opp.fee_currency ?? "CAD";
+  const own = opp.is_internal;
   const salary =
     opp.salary_min !== null || opp.salary_max !== null
       ? `${f.money(opp.salary_min, opp.salary_currency ?? "CAD", { whole: true, code: true })} – ${f.money(opp.salary_max, opp.salary_currency ?? "CAD", { whole: true, code: true })}`
@@ -148,13 +150,14 @@ function MatchDetail({ opp, orgSlug, headerAction, inPanel = false }: { opp: Opp
       {/* Header: score + role, one line of context, who it's for */}
       <header className="flex items-start gap-4">
         <span className="shrink-0 cursor-help" title={t("panel.scoreInfo", { time: f.relative(opp.refreshed_at) })}>
-          <ScoreRing score={opp.score} className="size-16 [&_span]:text-base" />
+          <MatchScore score={opp.score} size="2xl" />
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-semibold leading-tight tracking-tight">{opp.job_title}</h2>
           <p className="mt-1 flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-            <span className="truncate">{opp.job_org_name} · {opp.client_label}</span>
-            {opp.internal ? <InternalBadge org={opp.job_org_name} /> : null}
+            <span className="truncate">{own ? opp.client_label : `${opp.job_org_name} · ${opp.client_label}`}</span>
+            {own ? <OwnJobBadge /> : opp.internal ? <InternalBadge org={opp.job_org_name} /> : null}
+            {!own && opp.job_org_id ? <PartnerReputation orgSlug={orgSlug} orgId={opp.job_org_id} orgName={opp.job_org_name} summary={opp.job_org_reputation} /> : null}
           </p>
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
             <span className="inline-flex min-w-0 items-center gap-1 text-muted-foreground">
@@ -166,22 +169,31 @@ function MatchDetail({ opp, orgSlug, headerAction, inPanel = false }: { opp: Opp
         {headerAction}
       </header>
 
-      {/* Key numbers */}
-      <div className="grid grid-cols-3 gap-2">
-        {/* N2 (BR-9): amounts only when the server sent them; otherwise the fee basis, never a guess. */}
-        <KpiTile size="compact" label={t("panel.share")} wrap value={shareFigure(opp, tg, f).amount ?? "—"} valueTone={opp.estimated_share_minor !== null ? "success" : undefined} />
-        <KpiTile
-          size="compact"
-          label={t("panel.fee")}
-          wrap
-          value={
-            opp.estimated_fee_minor !== null
-              ? f.money(opp.estimated_fee_minor, currency, { code: true, whole: true, approx: opp.fee_basis !== "flat" })
-              : feeShort({ feeBasis: opp.fee_basis, rateBps: opp.rate_bps, flatFeeMinor: opp.flat_fee_minor, currency }, tg, f)
-          }
-        />
-        <KpiTile size="compact" label={t("panel.posted")} wrap value={f.relative(opp.job_posted_at)} />
+      {/* Key numbers. Own jobs carry no fee or share (internal-matching BR-6). */}
+      {own ? (
+        <div className="grid grid-cols-2 gap-2">
+          <KpiTile size="compact" label={t("panel.match")} wrap value={tg(`labels.band.${opp.band}`)} />
+          <KpiTile size="compact" label={t("panel.posted")} wrap value={f.relative(opp.job_posted_at)} />
+        </div>
+      ) : (
+      <div className="grid gap-2">
+        <div className="grid grid-cols-2 gap-2">
+          <KpiTile
+            size="compact"
+            label={t("fee.title")}
+            wrap
+            value={opp.referral_fee_minor !== null && opp.referral_fee_currency ? feeAmount(f, opp.referral_fee_minor, opp.referral_fee_currency) : "—"}
+            valueTone={opp.referral_fee_minor !== null ? "success" : undefined}
+          />
+          <KpiTile size="compact" label={t("panel.posted")} wrap value={f.relative(opp.job_posted_at)} />
+        </div>
+        <p className="rounded-2xl bg-muted/40 px-3 py-2.5 text-sm text-pretty [overflow-wrap:anywhere]">
+          <span className="font-medium">{t("fee.conditions")}</span> {opp.referral_fee_terms?.trim() ? opp.referral_fee_terms : t("fee.noConditions")}
+        </p>
+        {opp.referral_fee_updated_at ? <p className="text-xs text-muted-foreground">{t("fee.updated", { date: f.date(opp.referral_fee_updated_at) })}</p> : null}
+        <p className="text-xs text-muted-foreground">{t("fee.direct", { partner: opp.job_org_name })}</p>
       </div>
+      )}
 
       {/* Skills */}
       <section className="grid gap-2.5">
@@ -221,22 +233,27 @@ function MatchDetail({ opp, orgSlug, headerAction, inPanel = false }: { opp: Opp
           <div><dt className="text-xs text-muted-foreground">{t("sheet.compensation")}</dt><dd className="mt-0.5 font-medium">{salary}</dd></div>
         </dl>
         {opp.description ? (
-          <Disclosure summary={t("panel.description")}>{opp.description}</Disclosure>
+          <Disclosure summary={t("panel.description")}><MarkdownText text={opp.description} /></Disclosure>
         ) : (
-          <p className="text-xs text-muted-foreground">{t("sheet.descriptionHidden")}</p>
+          <p className="text-xs text-muted-foreground">{own ? t("ownJob.noDescription") : t("sheet.descriptionHidden")}</p>
         )}
+        {own ? (
+          <Link href={`/workspace/${orgSlug}/jobs/${opp.job_id}`} className="text-sm font-medium underline-offset-4 hover:underline">
+            {t("ownJob.openJob")}
+          </Link>
+        ) : null}
       </section>
 
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
         <Lock className="size-3.5 shrink-0" aria-hidden />
-        {t("panel.private")}
+        {own ? t("ownJob.private") : t("panel.private")}
       </p>
 
       {/* Sticky actions */}
       {canAct || (submitted && opp.referral_id) ? (
         <div className={cn("sticky bottom-0 flex items-center gap-2 border-t border-border/60 bg-card py-4", inPanel ? "-mx-6 px-6 lg:-mx-7 lg:px-7" : "-mx-6 px-6")}>
-          {canAct ? <TriageActions opp={opp} orgSlug={orgSlug} compact /> : null}
-          {canAct && opp.triage_state !== "dismissed" ? (
+          {canAct && own ? <TriageActions opp={opp} orgSlug={orgSlug} shortlist /> : canAct ? <TriageActions opp={opp} orgSlug={orgSlug} compact /> : null}
+          {canAct && !own && opp.triage_state !== "dismissed" ? (
             <Button className="ml-auto flex-1" asChild>
               <Link href={`/workspace/${orgSlug}/opportunities/${opp.match_id}`}>{t("card.reviewSubmit")} <ArrowRight className="size-4" aria-hidden /></Link>
             </Button>
@@ -325,7 +342,19 @@ export function MatchPanel({ opp, orgSlug, closeHref }: { opp: OpportunityView; 
 }
 
 /** Save / Not a fit / Restore. Private to your organization; the hiring recruiter never sees it. */
-export function TriageActions({ opp, orgSlug, compact = false }: { opp: OpportunityView; orgSlug: string; /** Icon-only buttons (labels in tooltip + aria-label). */ compact?: boolean }) {
+export function TriageActions({
+  opp,
+  orgSlug,
+  compact = false,
+  shortlist = false,
+}: {
+  opp: OpportunityView;
+  orgSlug: string;
+  /** Icon-only buttons (labels in tooltip + aria-label). */
+  compact?: boolean;
+  /** Own-job match (internal-matching BR-5): "Save to shortlist" is the labelled main action; "Not a fit" stays an icon. */
+  shortlist?: boolean;
+}) {
   const t = useT("opportunities");
   const tg = useGlobalT();
   const [pending, start] = useTransition();
@@ -347,6 +376,22 @@ export function TriageActions({ opp, orgSlug, compact = false }: { opp: Opportun
       </Button>
     );
   }
+  if (shortlist) {
+    return (
+      <>
+        {opp.triage_state === "saved" ? (
+          <Button variant="outline" size="sm" disabled={pending} onClick={() => run(null, null, t("triage.unsaved"))} aria-label={t("triage.unsaveAria", { name: first, job: opp.job_title })} className="relative z-10">
+            <BookmarkCheck className="size-4 fill-current" aria-hidden /> {t("ownJob.shortlisted")}
+          </Button>
+        ) : (
+          <Button size="sm" disabled={pending} onClick={() => run("saved", null, t("ownJob.shortlistedToast", { name: first }))} aria-label={t("ownJob.shortlistAria", { name: first, job: opp.job_title })} className="relative z-10">
+            <Bookmark className="size-4" aria-hidden /> {t("ownJob.shortlist")}
+          </Button>
+        )}
+        <NotFitMenu opp={opp} first={first} compact pending={pending} onPick={(key) => run("dismissed", key, t("triage.dismissedToast"))} />
+      </>
+    );
+  }
   return (
     <>
       {opp.triage_state === "saved" ? (
@@ -358,22 +403,29 @@ export function TriageActions({ opp, orgSlug, compact = false }: { opp: Opportun
           <Bookmark className="size-4" aria-hidden /> {compact ? null : t("triage.save")}
         </Button>
       )}
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size={compact ? "icon" : "sm"} disabled={pending} aria-label={t("triage.notFitAria", { name: first, job: opp.job_title })} title={compact ? t("triage.notFit") : undefined} className="relative z-10">
-            <ThumbsDown className="size-4" aria-hidden /> {compact ? null : t("triage.notFit")}
-          </Button>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
-          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{t("triage.why")}</DropdownMenuLabel>
-          {DISMISS_REASONS.map((key) => (
-            <DropdownMenuItem key={key} onSelect={() => run("dismissed", key, t("triage.dismissedToast"))}>
-              {t(`dismissReasons.${key}`)}
-            </DropdownMenuItem>
-          ))}
-        </DropdownMenuContent>
-      </DropdownMenu>
+      <NotFitMenu opp={opp} first={first} compact={compact} pending={pending} onPick={(key) => run("dismissed", key, t("triage.dismissedToast"))} />
     </>
+  );
+}
+
+function NotFitMenu({ opp, first, compact, pending, onPick }: { opp: OpportunityView; first: string; compact: boolean; pending: boolean; onPick: (key: DismissReason) => void }) {
+  const t = useT("opportunities");
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size={compact ? "icon" : "sm"} disabled={pending} aria-label={t("triage.notFitAria", { name: first, job: opp.job_title })} title={compact ? t("triage.notFit") : undefined} className="relative z-10">
+          <ThumbsDown className="size-4" aria-hidden /> {compact ? null : t("triage.notFit")}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">{t("triage.why")}</DropdownMenuLabel>
+        {DISMISS_REASONS.map((key) => (
+          <DropdownMenuItem key={key} onSelect={() => onPick(key)}>
+            {t(`dismissReasons.${key}`)}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -400,16 +452,17 @@ export function OpportunityCard({
     <article className={cn("@container rounded-2xl px-3 py-3 transition-colors hover:bg-muted/50", opp.triage_state === "dismissed" && "opacity-70")}>
       <div className="flex flex-col gap-4 @4xl:flex-row @4xl:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-4">
-          <ScoreRing score={opp.score} className="size-12" />
+          <MatchScore score={opp.score} size="lg" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-[15px] font-semibold">{opp.job_title}</h3>
               {opp.is_new && canAct ? <NewDot /> : null}
-              <ShareChip opp={opp} />
+              {opp.is_internal ? <OwnJobBadge /> : <FeeChip opp={opp} />}
             </div>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-              <span className="inline-flex items-center gap-1"><Building2 className="size-3.5" aria-hidden />{t("card.via", { client: opp.client_label, org: opp.job_org_name })}</span>
-              {opp.internal ? <InternalBadge org={opp.job_org_name} /> : null}
+              <span className="inline-flex items-center gap-1"><Building2 className="size-3.5" aria-hidden />{opp.is_internal ? opp.client_label : t("card.via", { client: opp.client_label, org: opp.job_org_name })}</span>
+              {!opp.is_internal && opp.internal ? <InternalBadge org={opp.job_org_name} /> : null}
+              {!opp.is_internal && opp.job_org_id ? <PartnerReputation orgSlug={orgSlug} orgId={opp.job_org_id} orgName={opp.job_org_name} summary={opp.job_org_reputation} /> : null}
               <span className="inline-flex items-center gap-1"><MapPin className="size-3.5" aria-hidden />{tg(`labels.arrangement.${opp.work_arrangement}`)}{opp.location ? ` · ${opp.location}` : ""}</span>
             </p>
             {opp.triage_state === "dismissed" && opp.dismiss_reason ? (
@@ -423,9 +476,9 @@ export function OpportunityCard({
               <Link href={`/workspace/${orgSlug}/referrals/${opp.referral_id}`}>{tg(`labels.referralStatus.${opp.referral_status!}`)}</Link>
             </Button>
           ) : null}
-          {canAct ? <TriageActions opp={opp} orgSlug={orgSlug} compact /> : null}
+          {canAct ? <TriageActions opp={opp} orgSlug={orgSlug} compact={!opp.is_internal} shortlist={opp.is_internal} /> : null}
           <MatchSheet opp={opp} orgSlug={orgSlug} triggerVariant={submitted || canAct ? "ghost" : "outline"} />
-          {canAct && opp.triage_state !== "dismissed" ? (
+          {canAct && !opp.is_internal && opp.triage_state !== "dismissed" ? (
             <Button size="sm" asChild>
               <Link href={`/workspace/${orgSlug}/opportunities/${opp.match_id}`}>{t("card.reviewSubmit")}</Link>
             </Button>

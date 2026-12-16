@@ -13,7 +13,7 @@ import { NativeSelect } from "@/components/shared/native-select";
 import { SkillChips } from "@/components/shared/skill-chips";
 import { Disclosure } from "@/components/shared/disclosure";
 import { StatusPill, type Tone } from "@/components/shared/status-pill";
-import { ScoreRing } from "@/features/matching/components/score-ring";
+import { MatchScore } from "@/features/matching/components/match-score";
 import { useFormatter, useT } from "@/i18n/client";
 import { ClosedOrgPill } from "@/features/organizations/components/closed-org-pill";
 import { cn } from "@/lib/utils";
@@ -23,6 +23,11 @@ import { GrantDownload } from "./referral-actions";
 import { DIRECTION_STYLE, DirectionBadge } from "./direction-badge";
 import { ClaimForm, PriorPresentationClaimDialog, type ClaimContext } from "./claim-dialog";
 import { Alert } from "@/components/ui/alert";
+import { PartnerReputation } from "@/features/ratings/components/partner-reputation";
+import type { OrgReputationSummary } from "@/features/ratings/queries";
+
+/** partner-ratings BR-7: the sourcing org's reputation on a received referral (null on internal ones). */
+export type PartnerRep = { orgId: string; summary: OrgReputationSummary | null } | null;
 
 // ---------------------------------------------------------------------------
 // View models (built on the server, already translated)
@@ -36,6 +41,7 @@ export type RowView = {
   partner: string;
   /** The partner organization was closed (organization-deletion BR-7). */
   partnerClosed: boolean;
+  partnerRep: PartnerRep;
   ago: string;
   wait: "ok" | "warn" | "late";
   status: { label: string; tone: Tone } | null;
@@ -62,6 +68,7 @@ export type PanelView = {
   score: number | null;
   partner: string;
   partnerClosed: boolean;
+  partnerRep: PartnerRep;
   ago: string;
   wait: "ok" | "warn" | "late";
   status: { label: string; tone: Tone };
@@ -74,7 +81,8 @@ export type PanelView = {
   experience: { title: string; meta: string }[];
   grants: { id: string; file_name: string; status: string; revoked_at: string | null }[];
   messages: { count: number; last: { who: string; body: string; ago: string } | null };
-  agreement: string | null;
+  /** BR-7: the referral fee frozen at submit ("CA$5,000 referral fee"). */
+  fee: string | null;
   decision: "decide" | "waiting" | "none";
   /** Present only when the referral is objection-eligible (AC-27); feeds the decline-dialog callout. */
   claim: ClaimContext | null;
@@ -194,7 +202,7 @@ export function QueueList({ groups, orgSlug }: { groups: QueueGroup[]; orgSlug: 
           </header>
           <ul className="divide-y divide-border/50">
             {g.rows.map((r) => (
-              <QueueRow key={r.id} row={r} picked={picked.has(r.id)} onPick={() => toggle(r.id)} />
+              <QueueRow key={r.id} row={r} orgSlug={orgSlug} picked={picked.has(r.id)} onPick={() => toggle(r.id)} />
             ))}
           </ul>
         </section>
@@ -215,7 +223,7 @@ export function QueueList({ groups, orgSlug }: { groups: QueueGroup[]; orgSlug: 
   );
 }
 
-function QueueRow({ row: r, picked, onPick }: { row: RowView; picked: boolean; onPick: () => void }) {
+function QueueRow({ row: r, orgSlug, picked, onPick }: { row: RowView; orgSlug: string; picked: boolean; onPick: () => void }) {
   const t = useT("referrals");
   return (
     <li className={cn("group relative flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50", r.selected && "bg-muted", picked && "bg-info/5")}>
@@ -223,7 +231,7 @@ function QueueRow({ row: r, picked, onPick }: { row: RowView; picked: boolean; o
         <Checkbox checked={picked} onCheckedChange={onPick} aria-label={t("queue.selectRow", { name: r.label })} className="relative z-10" />
       ) : null}
       {r.score != null ? (
-        <ScoreRing score={r.score} className="size-11 [&_span]:text-xs" />
+        <MatchScore score={r.score} size="md" />
       ) : (
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-xs text-muted-foreground" title={t("queue.noScore")}>—</span>
       )}
@@ -265,6 +273,7 @@ function QueueRow({ row: r, picked, onPick }: { row: RowView; picked: boolean; o
         {r.status ? <StatusPill tone={r.status.tone} label={r.status.label} className="text-xs" /> : null}
         <span className="max-w-40 truncate text-xs text-muted-foreground">{r.partner}</span>
         {r.partnerClosed ? <ClosedOrgPill label={t("closedOrg")} /> : null}
+        {r.partnerRep ? <PartnerReputation orgSlug={orgSlug} orgId={r.partnerRep.orgId} orgName={r.partner} summary={r.partnerRep.summary} /> : null}
         {!r.status ? (
           <span className={cn("inline-flex items-center gap-1.5 text-xs font-medium", WAIT_TEXT[r.wait])}>
             <span className={cn("size-1.5 rounded-full", WAIT_DOT[r.wait])} aria-hidden />
@@ -333,7 +342,7 @@ export function ReviewPanel({ view: v, orgSlug }: { view: PanelView; orgSlug: st
       <div key={v.id} className="match-panel-content min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-4">
         {/* Header */}
         <header className="flex items-start gap-3">
-          {v.score != null ? <ScoreRing score={v.score} className="size-14" /> : null}
+          {v.score != null ? <MatchScore score={v.score} size="xl" /> : null}
           <div className="min-w-0 flex-1">
             <DirectionBadge direction="inbound" label={t("direction.inbound.badge")} className="mb-2" />
             <h2 className="text-lg leading-tight font-semibold tracking-tight">{v.label}</h2>
@@ -342,6 +351,7 @@ export function ReviewPanel({ view: v, orgSlug }: { view: PanelView; orgSlug: st
               {v.partnerClosed ? <ClosedOrgPill label={t("closedOrg")} className="mx-1.5 align-middle" /> : null} ·{" "}
               <span className={cn(v.decision !== "none" && WAIT_TEXT[v.wait])}>{v.ago}</span>
             </p>
+            {v.partnerRep ? <PartnerReputation orgSlug={orgSlug} orgId={v.partnerRep.orgId} orgName={v.partner} summary={v.partnerRep.summary} className="mt-1 shrink-0" /> : null}
           </div>
           <Button variant="outline" size="icon" className="shrink-0" onClick={close} aria-label={t("queue.close")}>
             <X className="size-4" aria-hidden />
@@ -425,7 +435,7 @@ export function ReviewPanel({ view: v, orgSlug }: { view: PanelView; orgSlug: st
           </span>
           <span className="shrink-0 text-xs text-muted-foreground">{t("queue.messages", { count: v.messages.count })}</span>
         </Link>
-        {v.agreement ? <p className="mt-3 text-xs text-muted-foreground">{v.agreement}</p> : null}
+        {v.fee ? <p className="mt-3 text-xs text-muted-foreground tabular-nums">{v.fee}</p> : null}
       </div>
 
       {/* Sticky decision bar */}

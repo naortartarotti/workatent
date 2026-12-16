@@ -81,22 +81,6 @@
     "you": "You",
     "partnerRecruiter": "{partner} recruiter",
     "noMessages": "No messages yet.",
-    "agreement": {
-      "title": "Collaboration agreement",
-      "sourcing": "Sourcing recruiter",
-      "jobOwner": "Hiring recruiter",
-      "platform": "Platform",
-      "rule": "{rule} v{version} · terms {terms}",
-      "confirmed": "Confirmed by both parties",
-      "awaiting": "Awaiting sourcing recruiter",
-      "openPlacement": "Open placement & ledger",
-      "pending": "Created automatically from the current commission rule when the hiring recruiter accepts. The split is frozen after that.",
-      "internal": "Internal referral: both organizations share a member, so there's no sourcing commission. The hiring recruiter keeps that share; the platform fee is unchanged.",
-      "pendingSnapshot": "Created when the hiring recruiter accepts, from this referral's terms and the split in force when it was submitted. The split is frozen for this referral.",
-      "deemed": "Created from the referral's terms",
-      "deemedLine": "Created on {date} from the terms and split frozen at submission, because the hire was recorded before the agreement was confirmed.",
-      "none": "No agreement: the hire was recorded without a split."
-    },
     "timeline": "Timeline",
     "reasonQuote": "“{reason}”",
     "showMore": "Show more",
@@ -114,11 +98,12 @@
     "next": {
       "yourMove": "Your move",
       "do": {
-        "agreement": "Confirm the split so {partner} can move forward.",
         "review": "Review the profile, then accept or decline.",
         "interviewing": "Move to interviewing once interviews start.",
         "offer": "Record the offer when the client makes one.",
-        "recordHire": "Record the hire once the candidate signs."
+        "recordHire": "Record the hire once the candidate signs.",
+        "markHired": "Mark the candidate as hired once they accept the offer.",
+        "reportHire": "If {partner} hired this candidate, report the hire so they can confirm it."
       },
       "waiting": "Waiting on {partner}",
       "waitingBody": "You'll be notified as soon as they update this referral.",
@@ -126,7 +111,7 @@
       "closedBy": "{status} by {who}",
       "closedByYou": "{status} by you",
       "noReason": "No reason given.",
-      "hired": "Hired · the placement is now tracked in Commissions.",
+      "hired": "Hired. Settle the referral fee directly with your partner.",
       "awaitingCandidate": "Awaiting candidate approval",
       "awaitingSent": "Email sent to {email} {time}. The link expires on {date}. {partner} only sees the referral after confirmation.",
       "awaitingViewed": "The candidate opened the link {time}.",
@@ -138,13 +123,9 @@
       "alreadyPresentedBody": "The candidate confirmed, but they had already been presented to {partner} for this client, so this referral wasn't delivered. {partner} can't see it, and nothing was shared with them.",
       "claimFiledSource": "Declined by {partner}: prior presentation",
       "claimFiledSourceBody": "{partner} says they already had this candidate for this client. Review the objection below. You can contest it until {when} ET.",
-      "hiredNoSplit": "Hire recorded without a split",
-      "hiredNoSplitTargetReleased": "This referral doesn't carry a split.",
-      "hiredNoSplitTargetNoAgreement": "No placement: the referral had no confirmed agreement.",
-      "hiredNoSplitSource": "{partner} recorded a hire on {date}. No placement was created.",
-      "hiredNoSplitSourceRule": "The referral had no confirmed agreement. If you believe a share is owed, Network Rules 7.5 sets out the next steps.",
       "void": "This referral no longer counts.",
-      "voidSource": "A platform admin found the candidate's confirmation invalid."
+      "voidSource": "A platform admin found the candidate's confirmation invalid.",
+      "hiredStarts": "Starts on {date}."
     },
     "awaitingFlash": "Referral created. We emailed {email}; it will be delivered to {partner} as soon as the candidate confirms.",
     "awaitingNotSentFlash": "Referral created, but the email to the candidate was not sent. Use “Resend email” below.",
@@ -177,7 +158,23 @@
     "ownershipVoid": "This referral no longer counts.",
     "closedStaleOwn": "Closed by Workatent: no activity for 60 days after your organization was removed from the network.",
     "closedStalePartner": "Closed by Workatent after a long period with no activity.",
-    "recordCreated": "Candidate record created on {date}."
+    "recordCreated": "Candidate record created on {date}.",
+    "hireReportedSource": "You reported a hire on {date}. The hiring recruiter was notified.",
+    "hireReportedTarget": "Hire reported by sourcing recruiter at {partner} on {date}. Mark the candidate as hired if that's right.",
+    "fee": {
+      "title": "Referral fee",
+      "hintSource": "{partner} pays this to you directly when the candidate is hired.",
+      "hintTarget": "You pay this to {partner} directly when the candidate is hired.",
+      "noConditions": "No extra conditions.",
+      "frozen": "Set when the referral was sent. Later changes to the job's fee don't apply to it.",
+      "internal": "Internal referral: no referral fee.",
+      "none": "This referral was sent before referral fees. Agree on any fee directly with your partner.",
+      "hired": "Hired",
+      "startsOn": "Starts on {date}",
+      "hireReported": "Hire reported by sourcing recruiter",
+      "reportedHireDate": "hired around {date}",
+      "line": "{fee} referral fee"
+    }
   },
   "actions": {
     "under_review": "Start review",
@@ -195,78 +192,13 @@
     "reason": "Reason",
     "updated": "Updated"
   },
-  "agreement": {
-    "trigger": "Review & confirm terms",
-    "title": "Confirm the collaboration agreement?",
-    "description": "You agree to the commission split shown, frozen for this referral. Template terms are a draft pending legal review; confirm your own contractual obligations separately.",
-    "confirm": "Confirm agreement",
-    "descriptionSnapshot": "These are this referral's terms. They can't be changed for this referral unless both organizations ask Workatent in writing before a hire. The network rules are a draft pending legal review."
-  },
   "hire": {
-    "trigger": "Record hire",
-    "title": "Record a hire",
-    "description": "Creates the placement from the fee, currency and guarantee you enter. Commission stays projected until the client's payment is verified.",
-    "fee": "Placement fee",
-    "currency": "Currency",
-    "startDate": "Start date",
-    "startRange": "Allowed dates: {min} to {max}",
-    "guarantee": "Guarantee (days)",
-    "recording": "Recording…",
-    "submit": "Record hire",
-    "descriptionSnapshot": "Creates the placement from this referral's terms. Commission stays projected until the client's payment is verified.",
-    "termsTitle": "Terms",
-    "base": "First-year base salary ({currency})",
-    "baseHint": "From the accepted offer. Both organizations see this amount; the candidate doesn't.",
-    "bonus": "Target bonus ({currency})",
-    "bonusHint": "Annual target bonus in the offer. Enter 0 if there's none. Don't include equity, signing bonus, benefits or relocation.",
-    "computedFee": "Computed fee",
-    "breakdownRate": "{rate} × {amount}",
-    "breakdownMinimum": "Minimum fee applies",
-    "breakdownFlat": "Flat fee",
-    "guaranteeEnds": "Guarantee ends {date}",
-    "noGuarantee": "No guarantee",
-    "differentToggle": "Invoiced fee is different",
-    "invoiced": "Invoiced fee ({currency})",
-    "invoicedHint": "This hire's fee to the client, retainer included. Don't include other services.",
-    "reason": "Reason",
     "note": "Note (optional)",
-    "noteRequired": "Note",
-    "noteHint": "Both organizations see this note. Don't include candidate names or contact details.",
-    "difference": "Difference: {amount}",
-    "lowerConsequence": "{partner}'s share stays based on the computed fee, so your share covers the difference and can go below zero. {partner} is notified.",
-    "higherConsequence": "Shares are never calculated on less than the computed fee. When you invoice more, every share follows the invoiced fee. {partner} is notified.",
-    "legacyTitle": "Terms not recorded",
-    "legacyDescription": "This referral was sent before the terms card. Enter the fee, currency and guarantee as agreed with {partner}.",
     "validation": {
       "acceptanceAfterStart": "The acceptance date must be on or before the start date",
       "acceptanceFuture": "Enter a date that isn't in the future",
       "otherRoleTitle": "Enter the job title (120 characters or fewer)"
-    },
-    "anyStatusNote": "This referral's status is {status}. You can still record the hire: the referral's terms apply.",
-    "acceptedOn": "Offer accepted on (optional)",
-    "acceptedOnHint": "Leave it empty if you don't know. We'll use the start date.",
-    "startFromReport": "From {partner}'s report (around {month}). Adjust if needed.",
-    "roleGroup": "Role hired into",
-    "roleThisJob": "This job: {job}",
-    "roleOther": "Another role at this client",
-    "otherRoleTitle": "Job title",
-    "otherRoleHint": "The title of the role they were hired into. Don't add candidate details. The fee uses this referral's terms and the salary for this role.",
-    "objectionOpenTitle": "Your objection on this referral is still open",
-    "objectionOpenBody": "You can record the hire once your prior-presentation objection is decided. If it's upheld, this referral no longer counts.",
-    "close": "Close",
-    "refresh": "Refresh page",
-    "deemedTitle": "This referral has no confirmed agreement",
-    "deemedBody": "Recording the hire creates the agreement from the terms {partner} submitted under (version {version}, {date}) and the split frozen then. {partner} is told and doesn't need to confirm.",
-    "deemedBodyLegacy": "Recording the hire creates the agreement from the split in force when {partner} submitted this referral. {partner} is told and doesn't need to confirm.",
-    "noAgreementTitle": "No placement will be created",
-    "noAgreementBody": "This referral has no confirmed agreement, so the hire is recorded for both organizations without a split.",
-    "noAgreementTermsLine": "This referral was sent under terms version {version} ({date}).",
-    "recordOnlyTitle": "Hire recorded",
-    "recordOnlyResult": "This referral doesn't carry a split. No placement was created.",
-    "noAgreementResult": "No placement was created, because the referral had no confirmed agreement. {partner} was told.",
-    "done": "Done",
-    "nonPermanentHint": "Contractor, PJ, EOR, payroll-provider, affiliate and other-agency engagements count as hires. The referral's terms still set {partner}'s share unless {partner} agreed in writing beforehand.",
-    "reportedStart": "{partner} reported a start around {month}."
+    }
   },
   "message": {
     "label": "Message",
@@ -288,18 +220,10 @@
     "documents": "Documents",
     "noDocuments": "No documents on file.",
     "awaitingScan": "Awaiting scan",
-    "step2": "2. Record the candidate's authorization",
     "authBefore": "Sharing requires authorization specific to",
     "authAnd": "and",
     "authAfter": ". A resume upload alone does not authorize sharing.",
-    "authorization": "Authorization",
-    "recorded": "Recorded {date}: {evidence}",
-    "newAuthorization": "Record a new authorization",
-    "legalBasis": "Legal basis",
-    "legalBasisHint": "Draft options — confirm with privacy counsel.",
-    "evidence": "Evidence",
-    "evidenceHint": "e.g. 'Candidate approved by email on 2026-11-06 after reviewing the role summary.'",
-    "confirmInterest": "I confirmed the candidate is interested in this specific role and approved sharing the selected information.",
+    "confirmInterest": "I confirm I have the candidate’s authorization to share the selected information for this specific role, and that they are interested in it.",
     "step3": "3. Add a note (optional)",
     "noteLabel": "Note to the hiring recruiter",
     "notePlaceholder": "Context for the hiring recruiter: motivation, notice period, why this is a fit…",
@@ -319,15 +243,16 @@
     "methodEmailHint": "We email {email} a private link. Once they confirm, the referral goes to {partner} automatically.",
     "methodEmailMissing": "No email on the candidate's profile. Add one to ask for confirmation.",
     "methodRecorded": "I already have the candidate's authorization",
-    "methodRecordedHint": "Record how and when the candidate authorized it (e.g. by phone).",
+    "methodRecordedHint": "Confirm it with one checkbox.",
     "duplicateCheckNote": "Workatent checks the candidate's contact details to make sure they weren't already presented to {partner} for this client.",
     "identifierRequired": {
       "title": "Add contact details to submit",
       "description": "Every referral needs at least one way to reach the candidate: an email, a full phone number with area code, or a LinkedIn profile.",
       "action": "Edit candidate"
     },
-    "termsLine": "You're submitting under terms version {version} ({date}).",
-    "termsLineConfirm": "These terms apply even if the candidate confirms later."
+    "acceptFee": "I accept the referral fee and conditions above",
+    "feeLine": "You're submitting for a {fee} referral fee.",
+    "feeLineConfirm": "This fee applies even if the candidate confirms later."
   },
   "disclosure": {
     "headline": "Headline",
@@ -347,8 +272,7 @@
   },
   "validation": {
     "selectField": "Select at least one field to share",
-    "confirmInterest": "Confirm the candidate is interested in this role",
-    "describeAuthorization": "Describe how the candidate authorized sharing with this recruiter for this job",
+    "confirmInterest": "Confirm the candidate's authorization and interest in this role",
     "writeMessage": "Write a message",
     "enterFee": "Enter the placement fee",
     "enterStartDate": "Enter a start date",
@@ -366,7 +290,8 @@
     "invoicedPositive": "Enter an invoiced fee above 0",
     "reasonRequired": "Choose a reason",
     "noteRequiredOther": "Add a note to explain the difference",
-    "noteTooLong": "Keep the note to 500 characters or fewer"
+    "noteTooLong": "Keep the note to 500 characters or fewer",
+    "acceptFee": "Check the box to accept the referral fee and conditions"
   },
   "errors": {
     "opportunityGone": "This match is no longer available.",
@@ -376,14 +301,15 @@
   },
   "success": {
     "statusUpdated": "Status updated. The partner has been notified.",
-    "agreementConfirmed": "Agreement confirmed. Commission terms are now frozen for this referral.",
     "candidateEmailResent": "Email resent to {email}.",
     "withdrawn": "Referral withdrawn. It keeps first position for this client until {date}.",
     "withdrawnReleased": "Referral withdrawn and candidate released.",
     "released": "Candidate released for this client.",
     "claimFiled": "Objection filed.",
     "contested": "Objection contested. A platform admin will review it.",
-    "evidenceRemoved": "File removed."
+    "evidenceRemoved": "File removed.",
+    "markedHired": "Marked as hired. Your partner was notified.",
+    "hireReported": "Hire reported. The hiring recruiter was notified."
   },
   "queue": {
     "bucketNav": "Referral stage",
@@ -442,7 +368,6 @@
       "one": "{count} message",
       "other": "{count} messages"
     },
-    "agreementLine": "Split: sourcing {sourcing} · you {owner} · platform {platform}",
     "accept": "Accept",
     "decline": "Decline",
     "askInfo": "Request information",
@@ -470,7 +395,7 @@
     "infoHint": "The referral pauses until the partner answers.",
     "infoPlaceholder": "e.g. Can you share their notice period and recent projects?",
     "done": {
-      "accepted": "Accepted. The collaboration agreement was created.",
+      "accepted": "Accepted. The partner was notified.",
       "declined": "Declined. The partner was notified.",
       "info_requested": "Question sent to the partner.",
       "under_review": "Marked as in review.",
@@ -604,12 +529,6 @@
     "lastSelection": "Using your last selection",
     "resetDefault": "Reset to default",
     "showFewer": "Show fewer",
-    "termsFee": "Fee: {fee}",
-    "termsShow": "Show full terms",
-    "termsHide": "Hide full terms",
-    "legalBasisValue": "Legal basis: {basis}",
-    "change": "Change",
-    "changeLegalBasis": "Change legal basis",
     "moreDetails": "Details",
     "bar": {
       "fields": {
@@ -621,8 +540,13 @@
         "other": "{count} documents"
       },
       "byEmail": "candidate confirms by email",
-      "recorded": "authorization on file"
-    }
+      "recorded": "authorization confirmed by you"
+    },
+    "feeTitle": "Referral fee",
+    "feeHint": "{partner} pays this to you directly when the candidate is hired. Workatent takes no cut.",
+    "feeUpdated": "Updated {date}",
+    "feeConditions": "Conditions",
+    "feeNoConditions": "No extra conditions. Agree on payment details with the partner."
   },
   "duplicate": {
     "pendingTitle": "This candidate may already be in process with {partner}",
@@ -630,7 +554,7 @@
     "acknowledge": "I understand and want to submit this referral anyway.",
     "submitAnyway": "Submit anyway",
     "stopTitle": "Candidate already presented",
-    "message": "This candidate has already been presented to {partner} for this client, so this referral can't be submitted. This rule only decides which referral counts for the commission. It doesn't stop {partner} from hiring the candidate.",
+    "message": "This candidate has already been presented to {partner} for this client, so this referral can't be submitted. This rule only decides which referral counts for the referral fee. It doesn't stop {partner} from hiring the candidate.",
     "stopNext": "Nothing was sent to the candidate or to {partner}.",
     "backToOpportunities": "Back to matches",
     "supportBefore": "Think this is a mistake?",
@@ -777,149 +701,13 @@
     "endsToday": "Ends today",
     "closed": "Closed {when} ET"
   },
-  "termsChanged": {
-    "title": "The terms for this job changed",
-    "description": "{partner} published new terms on {date}. Nothing was sent. Review the changes marked below, then submit again.",
-    "submit": "Submit under new terms"
-  },
   "hireReport": {
-    "limit": "You can report a hire until {date}.",
-    "limitTail": "You can report a hire until {date} if the client's selection process started before {windowEnd}.",
-    "limitClosed": "Hire reporting closed on {date}.",
-    "messages": {
-      "filed": "Hire report filed. {partner} has until {when} ET to answer."
-    },
     "validation": {
-      "employer": "Enter the employer (200 characters or fewer)",
-      "startMonth": "Choose the month and year",
-      "statement": "Write 20–2000 characters",
-      "itemDate": "Enter a date that isn't in the future",
-      "capturedBefore": "The capture date can't be before the item's date",
-      "link": "Enter a link that starts with https://",
-      "tail": "Confirm when the process started and mark the item that shows it",
-      "learnedVia": "Choose how you learned of it",
-      "itemType": "Choose the type",
-      "attestation": "Check the box to confirm",
-      "role": "Use 120 characters or fewer for the role"
+      "itemDate": "Enter a date that isn't in the future"
     },
-    "trigger": "Report a hire",
     "title": "Report a hire to {partner}",
-    "description": "Tell {partner} you believe the client hired this candidate. {partner} sees your statement, the employer and the dates of your evidence. Only Workatent admins see files and links. {partner} has 10 business days to answer. While the report is pending, you can't release this candidate for this client.",
-    "tailStatement": "The client's selection process that led to this hire (first interview or assessment) started before {windowEnd}.",
-    "tailHint": "Mark at least one evidence item that shows when the process started.",
-    "item": {
-      "backsTail": "This item shows when the process started",
-      "type": "Type",
-      "date": "Date of the item",
-      "captured": "Captured on (optional)",
-      "link": "Link (optional)",
-      "linkHint": "Starts with https://. Only Workatent admins see it.",
-      "add": "Add another item",
-      "remove": "Remove item {n}",
-      "legend": "Item {n}",
-      "attach": "Attach a file",
-      "more": "More details"
-    },
-    "employer": "Employer, as you know it",
-    "startMonth": "Approximate start",
-    "role": "Role, if known",
-    "learnedVia": "How you learned of it",
-    "evidence": "Evidence",
-    "evidenceHint": "Add at least one dated item.",
-    "weightHint": "A screenshot with no link or date is accepted, but it counts for less.",
     "evidenceHelp": "What counts as evidence?",
-    "evidenceCounts": "A message from the candidate, a company announcement, a profile change or a third party's word. Give each item the date it shows.",
-    "filesHint": "PDF, PNG or JPEG. Up to 5 files, 10 MB each. Only Workatent admins see them. {partner} sees when each was uploaded and its SHA-256.",
-    "statement": "Statement",
-    "statementHint": "What you know and how you know it. {partner} reads this. 20–2000 characters.",
-    "attestation": "I confirm this report is true and complete to the best of my knowledge (Network Rules 4.8).",
-    "submit": "File hire report",
-    "filing": "Filing…",
-    "file": {
-      "waiting": "Wait until every file is checked.",
-      "removeRejected": "Remove the file that can't be used."
-    },
-    "unavailableHint": "If you have a question for {partner}, write in the referral messages.",
-    "rightToolUnavailable": "Hire reports are filed from the referral, with dated evidence, while it still counts. Otherwise, write to {org} in the referral messages.",
-    "panel": {
-      "title": "Hire report",
-      "filedBy": "Filed {when} ET by {who}",
-      "notGiven": "Not given",
-      "tailMade": "The sourcing recruiter stated that the selection process started before {windowEnd}.",
-      "linksHidden": "Only {partner} and Workatent admins can see the links.",
-      "filesHidden": "Only {partner} and Workatent admins can see the files.",
-      "releasePaused": "While this report is pending, you can't release this candidate for this client.",
-      "earlier": "Earlier reports ({count})",
-      "earlierLine": "Filed {date}: {outcome}",
-      "status": {
-        "awaitingTarget": "Answer by {when} ET: confirm and record the hire, or contest it.",
-        "awaitingSource": "{partner} has until {when} ET to answer.",
-        "unansweredTarget": "The answer deadline has passed. A platform admin is reviewing the report. You can still record the hire.",
-        "unansweredSource": "{partner} didn't answer by the deadline. A platform admin is reviewing the report.",
-        "contestedTarget": "Contested. {partner} can add a rebuttal until {when} ET. Then a platform admin decides.",
-        "contestedSource": "{partner} contested this report. You can add one rebuttal until {when} ET.",
-        "inReview": "A platform admin is reviewing the report.",
-        "confirmedTarget": "You confirmed this hire on {date}.",
-        "confirmedSource": "{partner} confirmed this hire on {date}.",
-        "closedByRecordTarget": "Closed: you recorded the hire on {date}.",
-        "closedByRecordSource": "Closed: the hiring recruiter confirmed the hire on {date}.",
-        "deemedTarget": "Confirmed on {date}: no answer by the deadline, after the notice reached two people at {org} by email. Enter the fee details by {when} ET.",
-        "deemedSource": "Confirmed on {date}: {partner} didn't answer by the deadline.",
-        "upheld": "Upheld by a platform admin on {date}. The hire counts.",
-        "rejected": "Not upheld by a platform admin on {date}.",
-        "notThisClient": "Not this client.",
-        "voidTarget": "Closed by a platform admin on {date}. This referral no longer counts.",
-        "voidSource": "Closed on {date}: a platform admin found the candidate's confirmation invalid. This referral no longer counts."
-      },
-      "confirm": "Confirm and record hire",
-      "contest": "Contest",
-      "addRebuttal": "Add rebuttal",
-      "resolution": "Resolution: “{text}”",
-      "rows": {
-        "employer": "Employer as reported",
-        "role": "Role",
-        "learnedVia": "How the sourcing recruiter learned",
-        "tail": "Selection process start",
-        "files": "Files",
-        "contest": "Contest",
-        "rebuttal": "Rebuttal"
-      },
-      "itemCaptured": "captured {date}",
-      "newTab": "(opens in a new tab)"
-    },
-    "month": "Month",
-    "year": "Year"
-  },
-  "hireContest": {
-    "messages": {
-      "contested": "Report contested. {partner} can add a rebuttal until {when} ET."
-    },
-    "validation": {
-      "dates": "Enter both dates. The process can't start after the offer was accepted.",
-      "reason": "Choose a reason"
-    },
-    "title": "Contest this hire report?",
-    "description": "A platform admin decides on the record. {partner} can add one rebuttal within 5 business days. A false contest breaks Network Rules 4.8.",
-    "reason": "Reason",
-    "noPriorHint": "“We already had this candidate” isn't a reason here. That was the objection, within 5 business days of delivery.",
-    "acceptedOn": "Offer accepted on",
-    "processStarted": "Selection process started on",
-    "processHint": "The first interview or assessment for the role they were hired into.",
-    "statement": "Statement",
-    "statementHint": "{partner} reads this. Don't name your client.",
-    "statementHintAdmin": "Only Workatent admins read this.",
-    "files": "Documents (optional)",
-    "filesHint": "Only Workatent admins see these. For example, the client's written statement, shared with the client's permission.",
-    "attestation": "I confirm this contest is true and complete to the best of my knowledge (Network Rules 4.8).",
-    "submit": "Contest report"
-  },
-  "hireRebuttal": {
-    "messages": {
-      "sent": "Rebuttal sent. A platform admin will decide."
-    },
-    "title": "Add your rebuttal",
-    "description": "You can add one rebuttal. After that, a platform admin decides on the record.",
-    "submit": "Send rebuttal"
+    "rightToolUnavailable": "Hire reports are filed from the referral, with dated evidence, while it still counts. Otherwise, write to {org} in the referral messages."
   },
   "authCheck": {
     "messages": {
@@ -939,5 +727,31 @@
     "attestation": "I confirm this evidence is genuine (Network Rules 4.8).",
     "submit": "Send evidence"
   },
-  "closedOrg": "Closed"
+  "closedOrg": "Closed",
+  "feeChanged": {
+    "title": "The referral fee for this job changed",
+    "description": "{partner} updated the referral fee. Nothing was sent. Check the new fee and conditions, then submit again.",
+    "submit": "Submit with the new fee"
+  },
+  "markHired": {
+    "trigger": "Mark as hired",
+    "title": "Mark as hired",
+    "description": "{partner} is notified. Pay the referral fee to {partner} directly, as agreed.",
+    "startDate": "Start date",
+    "note": "Note (optional)",
+    "noteHint": "Visible to both organizations.",
+    "cancel": "Cancel",
+    "saving": "Saving…",
+    "submit": "Mark as hired"
+  },
+  "reportHire": {
+    "trigger": "Report a hire",
+    "title": "Report a hire",
+    "description": "Tell {partner} you learned this candidate was hired. They're notified and can mark the referral as hired. You can report once.",
+    "note": "What you know",
+    "noteHint": "For example, how you learned about the hire. Visible to both organizations.",
+    "date": "Hire or start date (optional)",
+    "sending": "Sending…",
+    "submit": "Report hire"
+  }
 }

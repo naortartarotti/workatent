@@ -3,7 +3,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { admin, chooseMoreAction, createAccount, createOrg, expectMoreAction, openToReferrals, signIn, termsOf, waitForMatch, type Account } from "./support";
+import { admin, chooseMoreAction, createAccount, createOrg, expectMoreAction, openToReferrals, signIn, feeVersionOf, waitForMatch, type Account } from "./support";
 
 /**
  * N9 candidate-confirmation integrity through the UI (docs/specs/candidate-confirmation-integrity,
@@ -205,7 +205,7 @@ test("pre-N9 request after the migration: candidate sees 'expired', recruiter se
   const email = `n9-legacy-${tag()}@example.com`;
   const cid = await candidate("Drew Legacy-N9", email);
   const jid = await job(`N9 Legacy ${tag()}`);
-  const { data } = await a.client.rpc("submit_referral_for_candidate", { p_candidate: cid, p_job: jid, p_terms_version: await termsOf(jid), p_fields: ["headline", "skills"], p_document_ids: [], p_idempotency_key: randomUUID() }).single();
+  const { data } = await a.client.rpc("submit_referral_for_candidate", { p_candidate: cid, p_job: jid, p_fee_version: await feeVersionOf(jid), p_fee_accepted: true, p_fields: ["headline", "skills"], p_document_ids: [], p_idempotency_key: randomUUID() }).single();
   const id = data!.referral_id as string;
   const legacy = randomBytes(32).toString("base64url");
   // Exactly what BR-7 leaves: a caller-chosen hash, never issued, sent before, expired at migration time.

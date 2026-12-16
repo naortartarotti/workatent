@@ -7,30 +7,10 @@
     "users": "Usuários",
     "newThisMonth": "+{count} nos últimos 30 dias",
     "attention": "Precisa de atenção",
-    "attentionHint": "Comprovantes e disputas",
+    "attentionHint": "Disputas abertas",
     "activeJobs": "Vagas ativas",
     "activeCandidates": "Candidatos abertos a matching",
     "referrals": "Indicações"
-  },
-  "evidence": {
-    "title": "Fila de comprovantes de pagamento",
-    "empty": "Nada aguardando verificação.",
-    "ref": "ref. {reference}",
-    "fees": "taxas {amount}",
-    "ownRecord": "Você registrou este comprovante; outro admin da plataforma precisa verificá-lo.",
-    "description": "Pagamentos registrados pelas organizações, cada um verificado por um segundo admin.",
-    "emptyHint": "Novos comprovantes aparecem aqui assim que forem registrados.",
-    "placement": "Colocação",
-    "history": "Revisados recentemente",
-    "noHistory": "Nada revisado ainda.",
-    "kind": "Tipo",
-    "organization": "Registrado por",
-    "amount": "Valor",
-    "reviewed": "Revisado em",
-    "status": {
-      "verified": "Verificado",
-      "rejected": "Rejeitado"
-    }
   },
   "disputes": {
     "title": "Disputas",
@@ -78,29 +58,6 @@
         "other": "{count} itens em aberto"
       }
     }
-  },
-  "revenue": {
-    "title": "Receita da plataforma (extrato verificado)",
-    "empty": "Nenhuma receita verificada ainda.",
-    "line": "{earned} recebidos · {outstanding} aguardando repasse"
-  },
-  "rules": {
-    "title": "Regras de taxa",
-    "sourcing": "Recrutador de origem %",
-    "jobOwner": "Recrutador da vaga %",
-    "platform": "Plataforma %",
-    "publish": "Publicar nova versão",
-    "description": "Divisão padrão para novos acordos. Cada mudança publica uma nova versão.",
-    "currentTitle": "Divisão atual · v{version}",
-    "none": "Nenhuma regra padrão ainda",
-    "snapshotNote": "Indicações aceitas mantêm a divisão vigente no momento do aceite.",
-    "publishTitle": "Publicar nova versão",
-    "history": "Histórico de versões",
-    "version": "Versão",
-    "split": "Origem / Vaga / Plataforma",
-    "effective": "Vigência",
-    "retired": "Encerrada",
-    "inForce": "Vigente"
   },
   "orgs": {
     "title": "Organizações",
@@ -167,7 +124,7 @@
     "suspended": "Organização suspensa.",
     "reinstated": "Organização reativada.",
     "disputeClosed": "Disputa encerrada.",
-    "rulePublished": "Nova versão da regra publicada. Os acordos existentes mantêm a divisão com que foram criados.",
+    "rulePublished": "Nova versão da regra publicada.",
     "claimUpheld": "Objeção mantida. As duas organizações foram notificadas.",
     "claimRejected": "Objeção rejeitada. A indicação voltou para análise, e as duas organizações foram notificadas."
   },
@@ -178,22 +135,18 @@
     "overview": "Visão geral",
     "organizations": "Organizações",
     "users": "Usuários",
-    "finance": "Financeiro",
     "cases": "Casos",
-    "rules": "Regras de taxa",
     "compliance": "Conformidade",
     "audit": "Auditoria",
     "pending": "pendentes",
-    "referralTerms": "Termos das indicações",
-    "networkRules": "Regras da rede"
+    "networkRules": "Regras da rede",
+    "ratings": "Comentários das avaliações"
   },
   "cases": {
     "title": "Casos",
     "tabsLabel": "Filas de casos",
     "tabs": {
-      "evidence": "Comprovantes de pagamento",
-      "disputes": "Disputas",
-      "hireReports": "Relatos de contratação"
+      "disputes": "Disputas"
     }
   },
   "overview": {
@@ -203,9 +156,7 @@
     "pending": "Pendente",
     "clear": "Em dia",
     "queues": {
-      "evidence": "Comprovantes a verificar",
-      "disputes": "Disputas abertas",
-      "hireReports": "Relatos de contratação"
+      "disputes": "Disputas abertas"
     },
     "marketplace": "Marketplace",
     "privacyNote": "Somente contagens. Os dados dos candidatos ficam com a organização deles.",
@@ -418,11 +369,7 @@
       "other": "{count} objeções rejeitadas em 90 dias"
     },
     "empty": "Nenhuma organização sinalizada.",
-    "note": "Os sinais servem para análise. Nada acontece automaticamente.",
-    "rejectedHireReports": {
-      "one": "{count} relato de contratação rejeitado em 90 dias",
-      "other": "{count} relatos de contratação rejeitados em 90 dias"
-    }
+    "note": "Os sinais servem para análise. Nada acontece automaticamente."
   },
   "duplicateMetrics": {
     "title": "Proteção contra duplicidade (últimos 30 dias)",
@@ -438,168 +385,17 @@
     "resolvedOnTime": "Resolvidas em até 5 dias úteis",
     "rejectedShare": "Objeções rejeitadas"
   },
-  "referralTerms": {
-    "title": "Termos das indicações",
-    "description": "Encontre uma indicação para ver ou alterar os termos.",
-    "lookupLabel": "Link ou ID da indicação",
-    "lookupHint": "Cole o link da indicação que está no pedido por escrito das organizações.",
-    "find": "Buscar indicação",
-    "finding": "Buscando…",
-    "notFound": "Nenhuma indicação corresponde a este link ou ID. Confira e tente de novo.",
-    "meta": {
-      "job": "Vaga",
-      "hiringOrg": "Organização da vaga",
-      "sourcingOrg": "Organização de origem",
-      "status": "Status",
-      "delivered": "Entregue em",
-      "placement": "Colocação",
-      "viewPlacement": "Abrir colocação",
-      "noPlacement": "Sem colocação",
-      "client": "Cliente",
-      "candidate": "Candidato"
-    },
-    "effective": "Termos vigentes",
-    "history": "Histórico",
-    "historyOriginal": "Original: versão {version} dos termos da vaga · {date}",
-    "historyAmendment": "Alteração · {date} · {admin}",
-    "historyReason": "Motivo: {reason}",
-    "historyRequests": "Pedidos por escrito: organização da vaga “{hiring}” · organização de origem “{sourcing}”",
-    "amendTitle": "Registrar uma alteração",
-    "amendDescription": "Somente quando as duas organizações pediram por escrito, antes de uma contratação ser registrada. Os termos originais continuam visíveis para ambas.",
-    "attestationCarried": "A declaração de cliente direto da organização da vaga é mantida dos termos originais.",
-    "splitLocked": "A divisão não pode ser alterada.",
-    "windowLocked": "Esta indicação foi entregue em {date}. O período de titularidade não pode mudar depois da entrega.",
-    "reason": "Motivo",
-    "reasonHint": "Só admins da plataforma veem. De 10 a 1.000 caracteres. Não inclua nomes nem contatos de candidatos.",
-    "requestHiring": "Pedido por escrito da organização da vaga",
-    "requestSourcing": "Pedido por escrito da organização de origem",
-    "requestHint": "Onde encontrar, ex.: e-mail de 14 nov. do administrador da organização. De 3 a 200 caracteres.",
-    "bothAsked": "As duas organizações pediram esta alteração por escrito.",
-    "validation": {
-      "reasonLength": "Informe um motivo de 10 a 1.000 caracteres",
-      "requestLength": "Informe uma referência de 3 a 200 caracteres",
-      "bothAskedRequired": "Confirme que as duas organizações pediram por escrito"
-    },
-    "amendSubmit": "Registrar alteração",
-    "amendConfirmTitle": "Registrar esta alteração dos termos?",
-    "amendConfirmDescription": "As duas organizações serão avisadas, e os termos originais continuam visíveis. Não é possível desfazer, mas você pode registrar outra alteração antes de uma contratação ser registrada.",
-    "changeLine": "{field}: {from} → {to}",
-    "recording": "Registrando…",
-    "messages": {
-      "recorded": "Alteração registrada. As duas organizações foram avisadas."
-    },
-    "blockedHired": "Uma contratação foi registrada em {date}. Os termos não podem ser alterados depois da contratação. Diferenças de taxa são tratadas pela taxa faturada e seu motivo, ou em uma disputa sobre a colocação.",
-    "blockedLegacy": "Esta indicação foi enviada antes dos termos da vaga. Não há termos registrados para alterar.",
-    "notDelivered": "Não entregue"
-  },
   "termsMetrics": {
-    "title": "Termos para parceiros",
-    "completeTerms": "Vagas visíveis a parceiros com termos completos",
-    "hiddenJobs": "Vagas abertas a indicações ocultas por falta de termos"
+    "title": "Taxas de indicação",
+    "completeTerms": "Vagas visíveis a parceiros com taxa de indicação",
+    "hiddenJobs": "Vagas abertas a indicações ocultas por falta de taxa"
   },
   "hireRecord": {
-    "noteSaved": "Nota salva.",
-    "title": "Contratação registrada",
-    "kind": {
-      "placement": "Colocação",
-      "noSplit": "Registrada sem divisão"
-    },
-    "recordedOn": "Registrada em {date}",
-    "acceptance": "Oferta aceita: {date}",
-    "acceptanceUnknown": "Oferta aceita: data desconhecida",
-    "start": "Data de início: {date}",
-    "role": "Vaga: {role}",
-    "late": "Registro com atraso",
-    "note": "Nota do admin",
-    "noteHint": "Só os admins da plataforma veem esta nota. Por exemplo: “Contratado por uma organização relacionada a {org} (membro em comum).”",
-    "saveNote": "Salvar nota"
+    "noteSaved": "Nota salva."
   },
   "hireReports": {
     "noticeSentLine": "Aviso pela regra 6.4 enviado em {date}.",
-    "title": "Relatos de contratação",
-    "description": "Relatos de contratação contestados, verificações da autorização e obrigações atrasadas.",
-    "sections": {
-      "decide": "Para decidir",
-      "waiting": "Aguardando uma das partes",
-      "tasks": "Tarefas",
-      "closed": "Encerrados recentemente"
-    },
-    "empty": {
-      "decide": "Nada para decidir.",
-      "waiting": "Nada aguardando.",
-      "tasks": "Nenhuma tarefa.",
-      "all": "Nenhum relato, verificação ou tarefa no momento."
-    },
-    "type": {
-      "contested": "Contestado",
-      "unanswered": "Sem resposta: aviso não entregue"
-    },
-    "overdue": "Atrasado",
-    "decideBy": "Decidir até",
-    "clientKeyCommit": "Chave de cliente normalizada (no envio): {key}",
-    "clientKeyDelivery": "Chave de cliente normalizada (na entrega): {key}",
-    "jobClientToday": "Nome do cliente na vaga hoje: {client}",
-    "windowEnd": "Fim do período de titularidade: {date}",
-    "tailEnd": "Fim do prazo de recontratação: {date}",
-    "coverage": {
-      "title": "Critérios de cobertura (você aplica)",
-      "one": "A indicação estava em andamento quando a oferta foi feita.",
-      "two": "A oferta foi aceita dentro do período (data de início se a data do aceite for desconhecida).",
-      "three": "O processo seletivo começou dentro do período, e a oferta foi aceita em até 3 meses depois do fim dele.",
-      "never": "Nunca é defesa durante a proteção: “nós o encontramos por conta própria”, “ele se candidatou diretamente”, “por outra agência”, “outra vaga”, “a indicação foi recusada ou retirada”."
-    },
-    "noDeliveryRecords": "Nenhum registro de entrega de e-mail (os e-mails chegam com o N7).",
-    "candidateContacted": "Candidato contatado (vezes)",
-    "candidateContactedHint": "Espera-se no máximo um contato.",
-    "clientConfirmation": {
-      "label": "Confirmação por escrito do cliente",
-      "not_requested": "Não pedida",
-      "requested": "Pedida",
-      "provided": "Fornecida",
-      "refused": "Recusada"
-    },
-    "clientConfirmationHint": "Uma recusa pesa contra {org} (Regras da rede, regra 7.2).",
-    "saveNotes": "Salvar notas",
-    "uphold": "Manter relato",
-    "upholdTitle": "Manter este relato de contratação?",
-    "upholdBodyPlacement": "A contratação conta nesta indicação. Uma colocação é criada com os detalhes da taxa pendentes de {org}, com prazo de 10 dias úteis. As duas organizações são avisadas.",
-    "upholdBodyNoSplit": "A contratação conta, mas esta indicação não tem acordo confirmado, então ela é registrada sem divisão. As duas organizações são avisadas.",
-    "reject": "Rejeitar relato",
-    "rejectTitle": "Rejeitar este relato de contratação?",
-    "finding": {
-      "label": "Constatação",
-      "not_hired": "Não contratado",
-      "outside_window": "Fora da proteção",
-      "different_person": "Outra pessoa",
-      "not_this_client": "Não é este cliente"
-    },
-    "findingHint": "Para “Não é este cliente”, o recrutador de origem vê só “Não é este cliente”, não a sua resolução.",
-    "resolution": "Resolução por escrito",
-    "resolutionHint": "As duas organizações leem. Não cite o nome do cliente.",
-    "noticeSent": "Registrar aviso enviado",
-    "task": {
-      "feeOverdue": "Aviso pela regra 6.4 a enviar: detalhes da taxa atrasados desde {date}",
-      "late": "Contratação registrada com atraso: em {date}, início em {start}"
-    },
     "detail": {
-      "facts": "Dados da indicação",
-      "answer": "Resposta de {org}",
-      "noAnswer": "Sem resposta.",
-      "rebuttal": "Réplica de {org}",
-      "signals": "Sinais",
-      "deliveryRecords": "Registros de entrega de e-mail",
-      "adminFields": "Acompanhamento do admin",
-      "note": "Nota do admin",
-      "delivered": "Entregue em {date}",
-      "legacy": "Termos não registrados (indicação anterior aos termos da vaga): {value}",
-      "history": "Histórico de status",
-      "emailChanged": "E-mail do candidato alterado em {date}.",
-      "notesSaved": "Notas salvas.",
-      "decided": "Decisão salva. As duas organizações foram avisadas.",
-      "sentOn": "Enviado em",
-      "noticeSaved": "Aviso registrado.",
-      "chooseFinding": "Escolha uma constatação",
-      "openReport": "Abrir relato de contratação",
       "filed": "Enviado em {date}"
     }
   },
@@ -933,32 +729,28 @@
       "cannotIncrease": "Uma revisão não pode aumentar a sanção. Para ir além, envie um novo aviso."
     }
   },
-  "authCheck": {
-    "open": "Abrir verificação da autorização",
-    "requestedBy": {
-      "label": "Pedida por",
-      "submitter": "Envio bloqueado (pelo suporte)",
-      "candidate": "Candidato",
-      "hiring_side": "Recrutador da vaga, em uma disputa"
+  "referral": {
+    "title": "Indicação",
+    "unavailable": "Os detalhes desta indicação não podem ser exibidos aqui agora.",
+    "notDelivered": "Não entregue",
+    "meta": {
+      "job": "Vaga",
+      "hiringOrg": "Organização contratante",
+      "sourcingOrg": "Organização de origem",
+      "status": "Status",
+      "delivered": "Entregue",
+      "client": "Cliente",
+      "candidate": "Candidato"
+    }
+  },
+  "referralTerms": {
+    "validation": {
+      "reasonLength": "Informe um motivo de 10 a 1.000 caracteres",
+      "requestLength": "Informe uma referência de 3 a 200 caracteres",
+      "bothAskedRequired": "Confirme que as duas organizações pediram por escrito"
     },
-    "challengerEvidence": "Quem pediu apresentou comprovantes",
-    "recentChange": "Nota de alteração recente: {value}",
-    "valid": "Marcar como válida",
-    "invalid": "Marcar como inválida",
-    "invalidTitle": "Invalidar esta indicação?",
-    "invalidBody": "A indicação deixa de contar e perde a prioridade. Nenhuma taxa é devida sobre ela. O consentimento é marcado como contestado, e o caso é sinalizado para análise de violação. Um relato de contratação pendente é encerrado. Não é possível desfazer.",
-    "noEvidence": "Nenhum comprovante no prazo.",
-    "candidateContacted": "Contatei o candidato por um contato que o recrutador de origem não forneceu",
-    "opened": "Verificação da autorização aberta.",
-    "decided": "Verificação da autorização encerrada.",
-    "none": "Nenhuma verificação da autorização",
-    "evidenceDue": "Prazo dos comprovantes",
-    "evidenceDueAt": "Comprovantes até {when} (horário de Toronto)",
-    "chooseRequester": "Escolha quem pediu a verificação",
-    "status": {
-      "open": "Aberta",
-      "valid": "Válida",
-      "invalid": "Inválida: indicação invalidada"
+    "messages": {
+      "recorded": "Alteração registrada. As duas organizações foram avisadas."
     }
   }
 }

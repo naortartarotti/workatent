@@ -26,8 +26,8 @@ export async function listSentByJob(ctx: RequestContext, opts: { q?: string } = 
   let sent = ctx.db
     .from("referrals")
     // The source org owns the candidate, so it sees the real person behind the anonymous label.
-    // N2 (BR-36, PD-050 c): each referral's own frozen terms (basis, rate or flat amount, currency); no share.
-    .select("id, job_id, status, job_title_snapshot, candidate_label, submitted_at, updated_at, fit_score, target_org:organizations!referrals_target_org_id_fkey(name, deleted_at), link:referral_candidate_links(candidate:candidates(id, full_name)), terms:job_terms_versions!referrals_terms_version_id_fkey(version_no, fee_basis, rate_bps, flat_fee_minor, currency)")
+    // referral-fee-pivot BR-7: each referral's own frozen referral fee.
+    .select("id, job_id, status, job_title_snapshot, candidate_label, submitted_at, updated_at, fit_score, referral_fee_minor, referral_fee_currency, target_org:organizations!referrals_target_org_id_fkey(name, deleted_at), link:referral_candidate_links(candidate:candidates(id, full_name))")
     .eq("source_org_id", ctx.organizationId)
     .order("updated_at", { ascending: false })
     .limit(200);
@@ -106,7 +106,7 @@ export async function listReceivedQueue(ctx: RequestContext, p: QueueParams) {
   let q = ctx.db
     .from("referrals")
     .select(
-      "id, status, version, job_id, job_title_snapshot, candidate_label, submitted_at, updated_at, fit_score, fit_evidence, decline_reason, sharing_revoked_at, claim_rejected_at, review_clock_started_at, source_org:organizations!referrals_source_org_id_fkey(name, deleted_at), profile:referral_shared_profiles(snapshot), grants:referral_document_grants(count)",
+      "id, status, version, job_id, job_title_snapshot, candidate_label, submitted_at, updated_at, fit_score, fit_evidence, decline_reason, sharing_revoked_at, claim_rejected_at, review_clock_started_at, source_org_id, internal, source_org:organizations!referrals_source_org_id_fkey(name, deleted_at), profile:referral_shared_profiles(snapshot), grants:referral_document_grants(count)",
       { count: "exact" },
     )
     .eq("target_org_id", ctx.organizationId)
@@ -260,6 +260,9 @@ const TERMS_COLUMNS =
   "id, kind, version_no, created_at, fee_basis, rate_bps, flat_fee_minor, min_fee_minor, currency, search_type, guarantee_days, guarantee_remedy, payment_terms_days, ownership_months, direct_client_attested_at";
 
 /**
+ * @deprecated referral-fee-pivot: legacy N2 terms of referrals sent before the pivot. New referrals carry
+ * `referral_fee_minor` / `referral_fee_currency` / `referral_fee_terms` (frozen at submit) on the referral row
+ * returned by getReferralDetail; use those.
  * N2 (BR-36, BR-37): the terms a referral was sent under, read through RLS (both orgs of the referral).
  * `recorded: false` = legacy referral ("terms not recorded"). `effective` is the latest concierge
  * amendment (drop 2) or the snapshot. `expectedShareMinor` = the frozen estimate × the snapshot rule's
@@ -282,11 +285,7 @@ export async function getReferralTerms(ctx: RequestContext, referralId: string) 
     .eq("kind", "amendment")
     .order("version_no", { ascending: false });
   if (aErr) throw aErr;
-  // The job's current version (spec 2.4.3 "This job's terms are now version {current}"), via a definer RPC:
-  // the sourcing side can't read job versions it didn't commit under.
-  const { data: ctxRows, error: cErr } = await ctx.db.rpc("get_referral_terms_context", { p_referral: referralId });
-  if (cErr) throw cErr;
-  const jobCurrent = ctxRows?.[0] ?? null;
+  // referral-fee-pivot: get_referral_terms_context is revoked; the job's current terms version is no longer shown.
   const rule = r.rule;
   const effective = amendments?.[0] ?? r.snapshot;
   const expectedShareMinor = r.internal ? null : expectedShare(r.snapshot, effective, r.fee_estimate_minor, rule);
@@ -304,8 +303,8 @@ export async function getReferralTerms(ctx: RequestContext, referralId: string) 
     internal: r.internal,
     feeEstimateMinor: r.fee_estimate_minor,
     expectedShareMinor,
-    jobCurrentVersionNo: jobCurrent?.job_current_version_no ?? null,
-    jobCurrentVersionAt: jobCurrent?.job_current_version_at ?? null,
+    jobCurrentVersionNo: null as number | null,
+    jobCurrentVersionAt: null as string | null,
   };
 }
 
@@ -380,14 +379,15 @@ export type SourceHireState = HireStateBase & {
 };
 export type ReferralHireState = TargetHireState | SourceHireState;
 
-/** `get_referral_hire_state` for the acting org, or null when the viewer can't see the referral (not found). */
+/**
+ * @deprecated referral-fee-pivot BR-5: get_referral_hire_state is revoked (N3 flow removed). Always null.
+ * The hire state is now on the referral row (getReferralDetail): `hired_at`, `hired_start_date`, `hired_note`,
+ * `hire_reported_at`, `hire_reported_date`, `hire_reported_note`.
+ */
 export async function getReferralHireState(ctx: RequestContext, referralId: string): Promise<ReferralHireState | null> {
-  const { data, error } = await ctx.db.rpc("get_referral_hire_state", { p_referral: referralId, p_acting_org: ctx.organizationId });
-  if (error) {
-    if (error.message?.startsWith("not_found")) return null;
-    throw error;
-  }
-  return data as unknown as ReferralHireState;
+  void ctx;
+  void referralId;
+  return null;
 }
 
 /**

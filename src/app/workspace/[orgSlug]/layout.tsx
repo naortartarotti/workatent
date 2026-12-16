@@ -86,7 +86,7 @@ export default async function WorkspaceLayout({ children, params }: LayoutProps<
       </a>
       <div className="flex min-h-dvh">
         <aside className="sticky top-0 hidden h-dvh w-[260px] shrink-0 overflow-y-auto border-r border-sidebar-border bg-sidebar px-5 py-8 lg:block">{sidebar}</aside>
-        <div className="flex min-w-0 flex-1 flex-col">
+        <div className="@container flex min-w-0 flex-1 flex-col">
           {/* Mobile only: menu, logo and the bell; the sidebar is hidden here. */}
           <header className="flex items-center justify-between gap-3 px-4 pt-4 sm:px-8 lg:hidden">
             <div className="flex items-center gap-3">
@@ -95,7 +95,7 @@ export default async function WorkspaceLayout({ children, params }: LayoutProps<
             </div>
             <ActivityPopover orgSlug={orgSlug} items={activityItems} unread={badges.notifications} />
           </header>
-          <main id="main" className="flex-1 px-4 pb-12 sm:px-8 lg:px-10">
+          <main id="main" className="flex-1 bg-content px-(--page-px) pb-12 [--page-px:1rem] sm:[--page-px:2rem] lg:[--page-px:max(2.5rem,calc((100cqw_-_80rem)/2))]">
             {/* S3: restriction / notice banners, above the page header (BR-38, BR-8). */}
             <NetworkBanners ctx={ctx} />
             <SettlementProvider value={settlement}>

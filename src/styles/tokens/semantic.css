@@ -19,6 +19,8 @@
   /* Surfaces and text */
   --canvas: var(--gray-200);
   --background: var(--gray-0);
+  /* App content area (beside the sidebar, under the page header): cards sit on it */
+  --content: var(--gray-50);
   --foreground: var(--gray-825);
   --card: var(--gray-0);
   --card-foreground: var(--gray-825);
@@ -77,6 +79,7 @@
 .dark {
   --canvas: var(--gray-950);
   --background: var(--gray-900);
+  --content: var(--gray-950);
   --foreground: var(--gray-125);
   --card: var(--gray-850);
   --card-foreground: var(--gray-125);
@@ -129,6 +132,7 @@
 
   --color-canvas: var(--canvas);
   --color-background: var(--background);
+  --color-content: var(--content);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);

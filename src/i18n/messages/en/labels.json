@@ -34,27 +34,11 @@
     "hire_reported": "Hire recorded",
     "invoiced": "Invoiced",
     "payment_partially_verified": "Partially paid",
-    "commission_payable": "Commission payable",
+    "commission_payable": "Fee payable",
     "settled": "Settled",
     "disputed": "Disputed",
     "cancelled": "Cancelled",
     "fee_pending": "Fee details pending"
-  },
-  "placementStatusDescription": {
-    "hire_reported": "Projected commission — not yet invoiced.",
-    "invoiced": "Client invoiced; payment not yet verified.",
-    "payment_partially_verified": "Part of the client payment is verified.",
-    "commission_payable": "Client payment verified; shares are owed.",
-    "settled": "All obligations verified as paid.",
-    "disputed": "Frozen pending platform review.",
-    "cancelled": "Placement cancelled.",
-    "fee_pending": "The hire counts. The hiring recruiter still needs to enter the start date, salary and invoiced fee."
-  },
-  "evidenceKind": {
-    "client_payment": "Client payment received",
-    "sourcing_payout": "Payout to sourcing recruiter",
-    "platform_remittance": "Platform share remittance",
-    "client_refund": "Refund to client"
   },
   "band": {
     "strong": "Strong match",
@@ -96,9 +80,6 @@
     "none": "no travel",
     "occasional": "occasional travel",
     "frequent": "frequent travel"
-  },
-  "commissionRule": {
-    "default": "Workatent standard split"
   },
   "claimStatus": {
     "open": "Open",

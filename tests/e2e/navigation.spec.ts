@@ -23,7 +23,7 @@ test("workspace sidebar, Settings tabs and the bell", async ({ page }) => {
   await expect(main.getByRole("link", { name: "Settings" })).toBeVisible();
 
   // The bell is on every workspace page, not just Home.
-  for (const path of ["overview", "candidates", "jobs", "referrals", "commissions", "settings"]) {
+  for (const path of ["overview", "candidates", "jobs", "referrals", "settings"]) {
     await page.goto(`/workspace/${org.slug}/${path}`);
     await expect(page.getByRole("button", { name: /^Activity/ }).first(), `bell on /${path}`).toBeVisible();
   }
@@ -67,7 +67,7 @@ test("candidates filters apply on change; the list stacks at 375px without horiz
   await expect(list).not.toContainText(`Zora Active ${tag}`);
 
   await page.setViewportSize({ width: 375, height: 800 });
-  for (const path of ["candidates", "jobs", "referrals", "commissions", "notifications"]) {
+  for (const path of ["candidates", "jobs", "referrals", "notifications"]) {
     await page.goto(`/workspace/${org.slug}/${path}`);
     await page.waitForLoadState("networkidle");
     expect.soft(await overflow(page), `/${path} at 375px`).toBeLessThanOrEqual(1);

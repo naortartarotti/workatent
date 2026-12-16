@@ -298,7 +298,7 @@
     "does": "Ce qu'il fait",
     "never": "Ne modifie ni ne supprime jamais rien à la source.",
     "steps": "Comment connecter",
-    "privacyCandidates": "Les candidats importés arrivent en brouillons privés. Ils ne sont ni jumelés ni partagés avec des partenaires tant qu'un recruteur n'a pas confirmé l'avis de confidentialité et consigné l'autorisation du candidat.",
+    "privacyCandidates": "Les candidats importés arrivent en brouillons privés. Ils ne sont ni jumelés ni partagés avec des partenaires tant qu'un recruteur n'a pas confirmé avoir l'autorisation du candidat.",
     "privacyJobs": "Les offres importées appartiennent à votre organisation et ne sont jamais montrées aux partenaires tant que vous ne les activez pas et ne les ouvrez pas aux partenaires.",
     "soonTitle": "Bientôt",
     "soonBody": "Le connecteur {name} est en développement. En attendant, vous pouvez envoyer des fiches depuis {name} avec l'API Workatent (ou Zapier/Make), ou les exporter vers un tableur.",

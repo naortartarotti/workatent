@@ -9,7 +9,6 @@ import {
   Clock,
   Eye,
   EyeOff,
-  Handshake,
   Info,
   Mail,
   MessageCircleQuestion,
@@ -23,44 +22,35 @@ import {
   type LucideIcon,
   Lock,
   RotateCcw,
-  Ban,
-  CalendarClock,
   ChevronDown,
   Flag,
+  BadgeCheck,
 } from "lucide-react";
 import { PIPELINE_STAGES, type PipelineStage } from "@/features/pipeline/stages";
 import { getPipelineOwnership } from "@/features/pipeline/queries";
-import { getRequestContext } from "@/server/auth/context";
+import { can, getRequestContext } from "@/server/auth/context";
 import { getPartnerJobAvailability, listMyConductReports } from "@/features/network-rules/queries";
 import { supportEmail } from "@/features/network-rules/page-data";
 import { ReportProblemButton, type RightTool } from "@/features/network-rules/components/report-dialog";
 import { EmptyState } from "@/components/shared/empty-state";
-import { getReferralDetail, getReferralHireState, getReferralPresentation, getReferralTerms } from "@/features/referrals/queries";
-import { AgreementDialog, ReferralTermsPanel } from "@/features/referrals/components/referral-terms";
+import { getReferralDetail, getReferralPresentation } from "@/features/referrals/queries";
 import { getClaimContext } from "@/features/referrals/claim-context";
 import { ClaimPanel } from "@/features/referrals/components/claim-panel";
-import { getHireReports } from "@/features/hire-reports/queries";
-import { HireReportDialog } from "@/features/hire-reports/components/hire-report-dialog";
-import { HireReportPanel } from "@/features/hire-reports/components/hire-report-panel";
-import { AuthCheckPanel } from "@/features/hire-reports/components/auth-check";
 import { GrantDownload, MessageForm, ReferralActionBar, type PrimaryAction } from "@/features/referrals/components/referral-actions";
-import { HireResultHost } from "@/features/referrals/components/hire-result";
 import { DISCLOSURE_FIELDS, type DisclosureKey } from "@/features/referrals/disclosure";
 import { CLOSED_STATUSES, REFERRAL_STAGES, STAGE_INDEX, isDeclineReason, skillCoverage, type FitEvidence } from "@/features/referrals/review";
 import { DirectionBadge } from "@/features/referrals/components/direction-badge";
-import { ScoreRing } from "@/features/matching/components/score-ring";
+import { MatchScore } from "@/features/matching/components/match-score";
 import { evidenceText } from "@/features/matching/evidence";
 import { Panel } from "@/components/shared/card";
 import { PageHeader, SectionTitle } from "@/components/shared/page-header";
 import { StatusPill, type Tone } from "@/components/shared/status-pill";
-import { StatTile } from "@/components/shared/stat-tile";
 import { SkillChips } from "@/components/shared/skill-chips";
 import { ExpandableText } from "@/components/shared/expandable-text";
 import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { Button } from "@/components/ui/button";
 import { Alert, type AlertTone } from "@/components/ui/alert";
-import { REFERRAL_STATUS, commissionRuleLabel, type ARRANGEMENT, type SENIORITY } from "@/lib/labels";
-import { bpsToPercent } from "@/lib/money/format";
+import { REFERRAL_STATUS, type ARRANGEMENT, type SENIORITY } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { getFormatter, getGlobalT, getLocale, getT } from "@/i18n/server";
 import { INTL_LOCALE } from "@/i18n/config";
@@ -68,6 +58,10 @@ import { countryNamer, mobilityLines } from "@/features/candidates/mobility";
 import { profileName } from "@/features/profile/display-name";
 import { ClosedOrgPill } from "@/features/organizations/components/closed-org-pill";
 import { isClosedOrg } from "@/features/organizations/closed";
+import { getOrgReputationSummaries, getReferralRatings } from "@/features/ratings/queries";
+import { RatePartnerPanel } from "@/features/ratings/components/rate-partner-panel";
+import { ReputationBadge } from "@/features/ratings/components/reputation-badge";
+import { ReputationSheet } from "@/features/ratings/components/reputation-panel";
 
 export async function generateMetadata() {
   return { title: (await getT("referrals"))("detail.title") };
@@ -99,9 +93,6 @@ const PROFILE_FIELD_LABEL: Record<string, "fullName" | "phone" | "headline" | "s
   work_authorization: "workAuthorization",
   has_passport: "passport",
 };
-
-/** A hire recorded without a split (record-only: released, or no confirmed agreement with the flag off). */
-const isNoSplit = (rec: { kind: string } | null) => rec?.kind === "no_split";
 
 const isDisclosureKey = (k: string): k is DisclosureKey => DISCLOSURE_FIELDS.some((f) => f.key === k);
 
@@ -200,13 +191,7 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
   // N10 (BR-34): referral pages stay open in settlement mode for in-flight / open-obligation referrals.
   const ctx = await getRequestContext(orgSlug, { allowSettlement: true });
   const [t, tg, f, tp, tc] = await Promise.all([getT("referrals"), getGlobalT(), getFormatter(), getT("pipeline"), getT("candidate")]);
-  const [d, pres, terms, hire, hireReports] = await Promise.all([
-    getReferralDetail(ctx, referralId),
-    getReferralPresentation(ctx, referralId),
-    getReferralTerms(ctx, referralId),
-    getReferralHireState(ctx, referralId),
-    getHireReports(ctx, referralId),
-  ]);
+  const [d, pres] = await Promise.all([getReferralDetail(ctx, referralId), getReferralPresentation(ctx, referralId)]);
   if (!d && ctx.settlementMode) {
     // S22-d (PD-058 item 9): a referral that left the settlement scope is "closed", not a not-found.
     const tn = await getT("network");
@@ -222,20 +207,7 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
     );
   }
   if (!d) notFound();
-  // N3 (backend.md §3.2): side-shaped hire state. B's payload is identical with and without a release (AC-27).
-  const targetHire = hire?.side === "target" ? hire : null;
-  const sourceHire = hire?.side === "source" ? hire : null;
-  const hireRecord = hire?.hire_record ?? null;
-  const noSplit = isNoSplit(hireRecord);
-  const voided = hire?.ownership === "void";
-  // E1: Record hire shows when the server says B may record, and also while B's own objection is open (V0, BR-45).
-  // Recording waives the pipeline-owner rule for the hired move only (PD-077), so it isn't hidden by the lock.
-  const showRecord = !!targetHire && !voided && (targetHire.can_record || targetHire.variant === "objection_open");
-  // S4-b (BR-17): Report a hire on A's side when the client-visible filing conditions hold (`can_report`).
-  const showReport = !!sourceHire?.can_report && !voided;
-  // S4-g (BR-37): A's evidence panel while a check with an evidence request is open, or after sending until decided.
-  const authCheck = sourceHire?.auth_check && sourceHire.auth_check.status === "open" && (sourceHire.auth_check.evidence_due_at || sourceHire.auth_check.evidence_at) ? sourceHire.auth_check : null;
-  const { referral: r, side, agreement } = d;
+  const { referral: r, side } = d;
   // N1 presentation state, side-specific (the hiring side never receives the release flag, BR-25).
   const source = pres?.side === "source" ? pres : null;
   const target = pres?.side === "target" ? pres : null;
@@ -303,52 +275,48 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
   const ownership = inPipeline ? await getPipelineOwnership(ctx, r.id) : null;
   const lockedToOwner = !!ownership && !ownership.canMove;
   const awaiting = r.status === "awaiting_candidate" && side === "source";
-  const ownerActions = !lockedToOwner && (awaiting || d.transitions.length > 0 || (side === "source" && agreement?.status === "pending_source") || canRelease || !!claimCtx);
+  const ownerActions = !lockedToOwner && (awaiting || d.transitions.length > 0 || canRelease || !!claimCtx);
+  // referral-fee-pivot BR-5: the hiring side marks Hired from any in-progress status (pipeline owner only once
+  // accepted, re-checked by the RPC). The sourcing side can report a hire once, until the referral is hired.
+  const IN_PROGRESS = new Set<string>(["awaiting_candidate", "submitted", "under_review", "info_requested", "accepted", "interviewing", "offer"]);
+  const showMarkHired = side === "target" && !lockedToOwner && can(ctx, "referrals:review") && IN_PROGRESS.has(r.status) && r.status !== "awaiting_candidate";
+  const NO_REPORT = new Set<string>(["hired", "awaiting_candidate", "candidate_declined", "already_presented"]);
+  const showReport = side === "source" && !ctx.settlementMode && !r.hire_reported_at && !NO_REPORT.has(r.status) && can(ctx, "referrals:submit");
   const pipelineHref = side === "target" && !ctx.settlementMode && PIPELINE_STAGES.includes(r.status as PipelineStage) ? `/workspace/${orgSlug}/referrals?tab=pipeline&job=${r.job_id}` : null;
-  const hasActions = ownerActions || showRecord || showReport;
+  const hasActions = ownerActions || showMarkHired || showReport;
   // N9: a rotated request whose issuance or email failed keeps the old `sent_at` but has no live link
   // (`token_issued_at` null), so it counts as "not sent yet" with Resend as the primary action.
   const requestNotSent = !!request && (!request.sent_at || !request.token_issued_at);
 
   // ---- AC-1: the one primary action for this viewer and status. Everything else goes to "More actions".
-  // Priority: confirm the split → resend a dead candidate link → answer an info request → the next pipeline
-  // step (accept → interviewing → offer), with Record hire taking over at the offer stage or when nothing else
-  // moves it forward → report a hire. Ending moves (decline, withdraw, release…) are never the primary.
+  // Priority: resend a dead candidate link → answer an info request → the next pipeline step (accept →
+  // interviewing → offer), with Mark as hired taking over at the offer stage or when nothing else moves it
+  // forward → report a hire. Ending moves (decline, withdraw, release…) are never the primary.
   const tos = ownerActions ? d.transitions.map((x) => x.to_status as string) : [];
   const forward = (["accepted", "interviewing", "offer"] as const).find((s) => tos.includes(s));
-  const IN_PROGRESS = new Set<string>(["awaiting_candidate", "submitted", "under_review", "info_requested", "accepted", "interviewing", "offer"]);
   const primary: PrimaryAction =
-    ownerActions && side === "source" && agreement?.status === "pending_source"
-      ? "agreement"
-      : ownerActions && awaiting && (!request || requestNotSent || isPast(request.expires_at))
-        ? "resend"
-        : side === "source" && r.status === "info_requested" && tos.includes("under_review")
-          ? "to:under_review"
-          : showRecord && (r.status === "offer" || !forward)
-            ? "recordHire"
-            : forward
-              ? `to:${forward}`
-              : side === "target" && tos.includes("under_review")
-                ? "to:under_review"
-                : // Reporting a hire is the fallback when the partner didn't record one: it's the next step only once
-                  // the referral is no longer moving. While it's in progress it stays under "More actions".
-                  showReport && !IN_PROGRESS.has(r.status)
-                  ? "reportHire"
-                  : null;
-  // S4-b (BR-6): A's filing limit, printed once: in the next-step sentence (or under it), never again in the timeline.
-  const filingLimit = showReport && sourceHire?.report_until
-    ? sourceHire.report_tail && sourceHire.report_tail_until
-      ? t("hireReport.limitTail", { date: f.date(sourceHire.report_tail_until), windowEnd: f.date(sourceHire.window_end) })
-      : t("hireReport.limit", { date: f.date(sourceHire.report_until) })
-    : null;
+    ownerActions && awaiting && (!request || requestNotSent || isPast(request.expires_at))
+      ? "resend"
+      : side === "source" && r.status === "info_requested" && tos.includes("under_review")
+        ? "to:under_review"
+        : showMarkHired && (r.status === "offer" || !forward)
+          ? "markHired"
+          : forward
+            ? `to:${forward}`
+            : side === "target" && tos.includes("under_review")
+              ? "to:under_review"
+              : // Reporting a hire is the fallback once the referral is no longer moving; while it's in progress
+                // it stays under "More actions".
+                showReport && !IN_PROGRESS.has(r.status)
+                ? "reportHire"
+                : null;
   const doNext = (): string | null => {
     switch (primary) {
-      case "agreement": return t("detail.next.do.agreement", { partner });
       case "to:accepted": case "to:under_review": return t("detail.next.do.review");
       case "to:interviewing": return t("detail.next.do.interviewing");
       case "to:offer": return t("detail.next.do.offer");
-      case "recordHire": return t("detail.next.do.recordHire");
-      case "reportHire": return filingLimit;
+      case "markHired": return t("detail.next.do.markHired");
+      case "reportHire": return t("detail.next.do.reportHire", { partner });
       default: return null;
     }
   };
@@ -363,20 +331,6 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
   };
   const next: { tone: Tone; icon: LucideIcon; title: string; body: string | null; hint?: string | null } = awaiting
     ? { tone: "warning", icon: Mail, title: t("detail.next.awaitingCandidate"), body: awaitingBody() }
-    : voided
-    ? // S4-f (BR-37): every N3 action is hidden; only the sourcing side learns the reason (PD-075).
-      { tone: "neutral", icon: Ban, title: t("detail.next.void"), body: side === "source" ? t("detail.next.voidSource") : null }
-    : r.status === "hired" && noSplit && hireRecord
-    ? // S4-e: hired without a split (record-only: released, or no confirmed agreement with the flag off).
-      side === "target"
-      ? { tone: "success", icon: Trophy, title: t("detail.next.hiredNoSplit"), body: hireRecord.no_split_reason === "released" ? t("detail.next.hiredNoSplitTargetReleased") : t("detail.next.hiredNoSplitTargetNoAgreement") }
-      : {
-          tone: "success",
-          icon: Trophy,
-          title: t("detail.next.hiredNoSplit"),
-          body: t("detail.next.hiredNoSplitSource", { partner, date: f.date(hireRecord.recorded_at) }),
-          hint: hireRecord.no_split_reason === "no_agreement" ? t("detail.next.hiredNoSplitSourceRule") : null,
-        }
     : r.status === "already_presented"
     ? { tone: "neutral", icon: Info, title: t("detail.next.alreadyPresented"), body: t("detail.next.alreadyPresentedBody", { partner }) }
     : side === "source" && r.status === "declined" && r.decline_reason === "prior_presentation"
@@ -389,7 +343,7 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
     : r.status === "candidate_declined"
     ? { tone: "neutral", icon: X, title: t("detail.next.candidateDeclined"), body: reasonText(lastEvent?.reason) ?? t("detail.next.candidateDeclinedBody", { partner }) }
     : r.status === "hired"
-    ? { tone: "success", icon: Trophy, title: statusLabel, body: t("detail.next.hired") }
+    ? { tone: "success", icon: Trophy, title: statusLabel, body: r.hired_start_date ? t("detail.next.hiredStarts", { date: f.date(r.hired_start_date) }) : t("detail.next.hired") }
     : closed
       ? {
           tone: st.tone,
@@ -404,7 +358,7 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
           ? { tone: "info", icon: ArrowRight, title: t("detail.next.yourMove"), body: doNext() }
           : { tone: "neutral", icon: Clock, title: t("detail.next.waiting", { partner }), body: reasonText(lastEvent?.reason) ?? t("detail.next.waitingBody") };
   // The filing limit and the pipeline lock ride under the sentence when the sentence itself isn't about them.
-  const nextHint = [next.hint, primary !== "reportHire" ? filingLimit : null, lockLine].filter(Boolean).join(" ") || null;
+  const nextHint = [next.hint, lockLine].filter(Boolean).join(" ") || null;
 
   // ---- Profile facts. `undefined` = the field was not disclosed; `null` = disclosed but empty.
   const notShared = t("detail.notShared");
@@ -443,52 +397,33 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
   // Skill coverage is already shown as chips in the profile, so the fit panel keeps the other reasons.
   const evidence = rawEvidence && coverage ? { ...rawEvidence, reasons: rawEvidence.reasons.filter((e) => !["skills", "preferred_skills"].includes(e.factor)) } : rawEvidence;
 
-  // ---- S12 ownership footer (BR-35, spec §2.12), from get_referral_hire_state.ownership. The hiring side never
-  // learns of a release: its payload has no `released`, so its line is the same either way (AC-76).
-  const ownershipLine = ((): { text: string; filing?: boolean } | null => {
-    if (!hire) return null;
-    if (side === "source" && r.status === "already_presented") return { text: t("detail.ownershipNotDelivered") };
-    switch (hire.ownership) {
-      case "released":
-        return sourceHire?.released_at ? { text: t("detail.ownershipReleased", { date: f.date(sourceHire.released_at) }) } : null;
-      case "ended":
-        return { text: t("detail.ownershipEnded") };
-      case "void":
-        return { text: t("detail.ownershipVoid") };
-      case "not_delivered":
-        // N2 BR-19: no date before delivery; B shows no line.
-        return side === "source" ? { text: t("detail.ownershipStartsAtDelivery", { count: terms?.recorded ? terms.effective.ownership_months : 12 }) } : null;
-      case "protected":
-        if (!hire.protected_until) return null;
-        return { text: side === "source" ? t("detail.protectedUntil", { date: f.date(hire.protected_until) }) : t("detail.protectedUnlessReleased", { date: f.date(hire.protected_until) }) };
-      case "closed": {
-        // Window ended, not in progress: A sees its filing limit (BR-6), B sees nothing. Printed once (AC-2):
-        // when the next-step bar already carries it, the footer stays silent.
-        if (!sourceHire?.report_until || !sourceHire.report_tail_until || filingLimit) return null;
-        if (!isPast(sourceHire.report_until)) return { filing: true, text: t("hireReport.limit", { date: f.date(sourceHire.report_until) }) };
-        if (!isPast(sourceHire.report_tail_until)) return { filing: true, text: t("hireReport.limitTail", { date: f.date(sourceHire.report_tail_until), windowEnd: f.date(sourceHire.window_end ?? sourceHire.report_until) }) };
-        return { filing: true, text: t("hireReport.limitClosed", { date: f.date(sourceHire.report_tail_until) }) };
-      }
-      default:
-        return null;
-    }
+  // ---- Ownership footer (BR-6: delivery + 6 months). The hiring side never learns of a release.
+  const ownershipLine = ((): string | null => {
+    if (side === "source" && r.status === "already_presented") return t("detail.ownershipNotDelivered");
+    if (!r.ownership_protected_until) return null;
+    if (isPast(r.ownership_protected_until)) return t("detail.ownershipEnded");
+    return side === "source" ? t("detail.protectedUntil", { date: f.date(r.ownership_protected_until) }) : t("detail.protectedUnlessReleased", { date: f.date(r.ownership_protected_until) });
   })();
 
   // N10 report entry point (S7): every status, both sides, held org and settlement mode; never on
   // internal referrals or for platform admins (they open admin cases, §2.8). Reporter-only line after filing.
   const canReport = !r.internal && !ctx.user.isPlatformAdmin;
-  const [myReports, partnerJob] = await Promise.all([
+  // Partner ratings (BR-7): the counterpart org's reputation; never on internal (same-org) referrals.
+  const partnerOrgId = r.internal ? null : side === "source" ? r.target_org_id : r.source_org_id;
+  const [myReports, partnerJob, ratings, partnerRep] = await Promise.all([
     canReport ? listMyConductReports(ctx, "mine", r.id).catch(() => []) : Promise.resolve([]),
     // RD-048: the "no longer part of" line on the partner's closed referral with a terminated, settled job owner.
     side === "source" && closed ? getPartnerJobAvailability(ctx, { jobId: r.job_id }).catch(() => null) : Promise.resolve(null),
+    r.internal ? Promise.resolve(null) : getReferralRatings(ctx, r.id).catch(() => null),
+    partnerOrgId ? getOrgReputationSummaries(ctx, [partnerOrgId]).then((m) => m.get(partnerOrgId) ?? null).catch(() => null) : Promise.resolve(null),
   ]);
   const myReport = myReports.find((x) => x.is_mine) ?? null;
   const sourceClaim = source?.claim as { can_contest?: boolean } | null | undefined;
   const rightTool: RightTool = {
     position: side === "target" ? (claimCtx ? { label: "file", href: "#referral-actions" } : "text") : sourceClaim?.can_contest ? { label: "contest", href: "#referral-actions" } : "text",
     // N3 §2.5: the hire line links Report a hire when the button would show; otherwise plain text.
-    hire: side === "source" ? (showReport ? { href: `/workspace/${orgSlug}/referrals/${r.id}?reportHire=1`, label: t("hireReport.trigger") } : { text: t("hireReport.rightToolUnavailable", { org: partner }) }) : false,
-    amount: d.placement ? { href: `/workspace/${orgSlug}/commissions/${d.placement.id}` } : "text",
+    hire: false,
+    amount: "text",
     noAnswer: side,
   };
   const tn = await getT("network");
@@ -512,8 +447,15 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
   if (sp.submitted) notices.push({ id: "submitted", tone: "success", icon: CheckCircle2, content: t("detail.submittedFlash", { partner }) });
   if (sp.awaiting && request && !awaiting) notices.push({ id: "awaiting", tone: "success", icon: CheckCircle2, content: t("detail.awaitingFlash", { email: request.destination, partner }) });
   if (profileChanges) notices.push({ id: "profile", tone: "muted", icon: UserRound, content: t("detail.profileUpdated", { fields: profileChanges }) });
-  // BR-38 (S4-i): the sourcing side only; never the hiring side.
-  if (sourceHire?.record_created_at) notices.push({ id: "record", tone: "muted", icon: Info, content: t("detail.recordCreated", { date: f.date(sourceHire.record_created_at) }) });
+  // BR-5: a hire reported by the sourcing recruiter, shown to both sides until the job owner marks it hired.
+  if (r.hire_reported_at && r.status !== "hired") {
+    notices.push({
+      id: "hireReported",
+      tone: "info",
+      icon: BadgeCheck,
+      content: side === "source" ? t("detail.hireReportedSource", { date: f.date(r.hire_reported_at) }) : t("detail.hireReportedTarget", { partner, date: f.date(r.hire_reported_at) }),
+    });
+  }
   if (myReport) {
     notices.push({
       id: "report",
@@ -532,15 +474,18 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
   return (
     // One shrinkable track: the sticky header's truncated title and the action bar can't widen the page at 375px (AC-62).
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
-      {/* QA-N3-04: the record-only result state, outside anything the hire re-renders away. */}
-      {side === "target" ? <HireResultHost /> : null}
       <PageHeader
-        leading={r.fit_score != null ? <ScoreRing score={r.fit_score} className="size-12" /> : <InitialsAvatar name={d.candidateName ?? r.candidate_label} className="size-12 text-base" />}
+        leading={r.fit_score != null ? <MatchScore score={r.fit_score} size="lg" /> : <InitialsAvatar name={d.candidateName ?? r.candidate_label} className="size-12 text-base" />}
         eyebrow={
           <span className="inline-flex flex-wrap items-center gap-2">
             <DirectionBadge direction={side === "source" ? "outbound" : "inbound"} label={t(side === "source" ? "direction.outbound.badge" : "direction.inbound.badge")} />
             <span>{side === "source" ? t("detail.sentTo", { partner }) : t("detail.receivedFrom", { partner })} · {f.date(r.submitted_at)}</span>
             {partnerClosed ? <ClosedOrgPill label={t("closedOrg")} /> : null}
+            {partnerOrgId ? (
+              <ReputationSheet orgSlug={orgSlug} orgId={partnerOrgId} orgName={partner}>
+                <ReputationBadge summary={partnerRep} size="sm" />
+              </ReputationSheet>
+            ) : null}
           </span>
         }
         title={d.candidateName ?? r.candidate_label}
@@ -564,7 +509,7 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
         <p className="min-w-0 flex-1 text-sm">
           <span className="font-semibold">{next.title}</span>
           {next.body ? <span className="text-muted-foreground"> · {next.body}</span> : null}
-          {nextHint ? <span className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">{lockLine ? <Lock className="mt-px size-3.5 shrink-0" aria-hidden /> : filingLimit ? <CalendarClock className="mt-px size-3.5 shrink-0" aria-hidden /> : null}{nextHint}</span> : null}
+          {nextHint ? <span className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">{lockLine ? <Lock className="mt-px size-3.5 shrink-0" aria-hidden /> : null}{nextHint}</span> : null}
         </p>
         {hasActions || pipelineHref ? (
           <ReferralActionBar
@@ -575,33 +520,17 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
             status={r.status}
             transitions={ownerActions ? d.transitions : []}
             primary={primary}
-            agreement={ownerActions && side === "source" && agreement?.status === "pending_source" ? <AgreementDialog orgSlug={orgSlug} referralId={r.id} terms={terms} agreement={agreement} /> : null}
             resend={ownerActions && awaiting}
             withdraw={side === "source" ? { canRelease: !!source?.can_release_on_withdraw, counts: !!source?.counts, partner, ownershipUntil: r.ownership_protected_until ?? "" } : undefined}
             release={ownerActions && canRelease ? { partner, ownershipUntil: r.ownership_protected_until ?? "" } : null}
             claim={ownerActions ? claimCtx : null}
-            recordHire={showRecord && targetHire ? { hire: targetHire, terms, partner, defaultCurrency: ctx.currency } : null}
-            reportHire={showReport && sourceHire ? {
-              href: `/workspace/${orgSlug}/referrals/${r.id}?reportHire=1`,
-              node: (
-                <HireReportDialog
-                  key={sp.reportHire ? "open" : "closed"}
-                  orgSlug={orgSlug}
-                  referralId={r.id}
-                  partner={partner}
-                  defaultRole={r.job_title_snapshot}
-                  primary={primary === "reportHire"}
-                  deliveredAt={sourceHire.delivered_at}
-                  tail={!!sourceHire.report_tail}
-                  windowEnd={sourceHire.window_end}
-                  defaultOpen={!!sp.reportHire}
-                />
-              ),
-            } : null}
+            markHired={showMarkHired ? { partner } : null}
+            reportHire={showReport ? { partner } : null}
             pipelineHref={pipelineHref}
           />
         ) : null}
       </div>
+      <RatePartnerPanel orgSlug={orgSlug} ratings={ratings} partnerName={partner} />
       <Notices notices={notices} moreLabel={(count) => t("detail.moreNotices", { count })} />
 
       {/* Where it stands + what happens next */}
@@ -644,21 +573,7 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
         </Panel>
 
         {claim && source ? <ClaimPanel side="source" claim={source.claim!} orgSlug={orgSlug} referralId={r.id} partner={partner} /> : null}
-        {claim && target ? <ClaimPanel side="target" claim={target.claim!} orgSlug={orgSlug} referralId={r.id} partner={partner} authCheckRequestedAt={targetHire?.auth_check_requested_at ?? null} /> : null}
-        {authCheck ? <AuthCheckPanel orgSlug={orgSlug} referralId={r.id} check={authCheck} /> : null}
-        {/* S4-c: the hire report panel, after a closed objection when both exist. */}
-        {hireReports?.length ? (
-          <HireReportPanel
-            reports={hireReports}
-            side={side}
-            orgSlug={orgSlug}
-            referralId={r.id}
-            partner={partner}
-            ownOrg={(side === "source" ? r.source_org?.name : r.target_org?.name) ?? ""}
-            windowEnd={sourceHire?.window_end ?? hire?.protected_until ?? null}
-            confirm={targetHire && targetHire.can_record ? { hire: targetHire, terms, defaultCurrency: ctx.currency } : null}
-          />
-        ) : null}
+        {claim && target ? <ClaimPanel side="target" claim={target.claim!} orgSlug={orgSlug} referralId={r.id} partner={partner} /> : null}
       </section>
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -853,51 +768,44 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
             </Panel>
           ) : null}
 
-          {/* N2 (S6): the terms this referral was sent under, both sides (BR-36, BR-37). */}
-          {terms ? (
-            <ReferralTermsPanel
-              terms={terms}
-              side={side}
-              noSplit={noSplit}
-              placement={d.placement && d.placement.contracted_fee_minor !== null && d.placement.currency ? { href: `/workspace/${orgSlug}/commissions/${d.placement.id}`, currency: d.placement.currency, invoicedMinor: d.placement.contracted_fee_minor, computedMinor: d.placement.computed_fee_minor } : null}
-            />
-          ) : null}
-
-          {/* Commission split. Hidden on referrals that closed before any agreement existed. */}
-          {agreement || !closed ? (
-            <Panel className="p-6">
-              <SectionTitle
-                action={agreement ? (
-                  // N3 BR-9: an agreement created from the snapshot at hire time shows the deemed pill instead.
-                  <StatusPill
-                    tone={agreement.status === "active" ? "success" : "warning"}
-                    icon={Handshake}
-                    label={hire?.agreement?.origin === "deemed" ? t("detail.agreement.deemed") : agreement.status === "active" ? t("detail.agreement.confirmed") : t("detail.agreement.awaiting")}
-                    className="text-xs"
-                    wrap
-                  />
-                ) : null}
-              >
-                {t("detail.agreement.title")}
-              </SectionTitle>
-              {/* Agreements frozen before the internal rule keep their split, so the note only shows when it applies. */}
-              {r.internal && (!agreement || agreement.sourcing_bps === 0) ? <p className="mb-3 rounded-2xl bg-muted/60 px-3 py-2.5 text-sm text-muted-foreground">{t("detail.agreement.internal")}</p> : null}
-              {agreement ? (
-                <div className="grid gap-4">
-                  <div className="grid grid-cols-3 gap-2">
-                    <StatTile label={t("detail.agreement.sourcing")} value={bpsToPercent(agreement.sourcing_bps)} />
-                    <StatTile label={t("detail.agreement.jobOwner")} value={bpsToPercent(agreement.job_owner_bps)} />
-                    <StatTile label={t("detail.agreement.platform")} value={bpsToPercent(agreement.platform_bps)} />
-                  </div>
-                  <p className="text-xs text-muted-foreground">{t("detail.agreement.rule", { rule: commissionRuleLabel(agreement.rule_name, tg), version: String(agreement.rule_version), terms: agreement.terms_version })}</p>
-                  {hire?.agreement?.origin === "deemed" && hire.agreement.deemed_at ? <p className="text-sm text-pretty text-muted-foreground">{t("detail.agreement.deemedLine", { date: f.date(hire.agreement.deemed_at) })}</p> : null}
-                  {d.placement ? <Button variant="outline" asChild><Link href={`/workspace/${orgSlug}/commissions/${d.placement.id}`}>{t("detail.agreement.openPlacement")}</Link></Button> : null}
+          {/* BR-3 / BR-5: the referral fee frozen at submit, paid directly between the two recruiters, and the hire. */}
+          <Panel className="p-6">
+            <SectionTitle>{t("detail.fee.title")}</SectionTitle>
+            {r.referral_fee_minor !== null && r.referral_fee_currency ? (
+              <div className="grid gap-3">
+                <p className="text-2xl font-semibold tracking-tight tabular-nums">{f.money(r.referral_fee_minor, r.referral_fee_currency, { whole: r.referral_fee_minor % 100 === 0 })}</p>
+                <p className="text-sm text-muted-foreground">{side === "source" ? t("detail.fee.hintSource", { partner }) : t("detail.fee.hintTarget", { partner })}</p>
+                <div className="grid gap-1 rounded-2xl bg-muted/40 p-3">
+                  <p className="text-xs font-medium text-muted-foreground">{t("composer.feeConditions")}</p>
+                  <p className="text-sm whitespace-pre-line [overflow-wrap:anywhere]">{r.referral_fee_terms?.trim() ? r.referral_fee_terms : t("detail.fee.noConditions")}</p>
                 </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">{noSplit ? t("detail.agreement.none") : terms?.recorded ? t("detail.agreement.pendingSnapshot") : t("detail.agreement.pending")}</p>
-              )}
-            </Panel>
-          ) : null}
+                <p className="text-xs text-muted-foreground">{t("detail.fee.frozen")}</p>
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">{r.internal ? t("detail.fee.internal") : t("detail.fee.none")}</p>
+            )}
+            {r.status === "hired" || r.hire_reported_at ? (
+              <dl className="mt-4 grid gap-3 border-t border-border/60 pt-4 text-sm">
+                {r.status === "hired" ? (
+                  <div className="grid gap-0.5">
+                    <dt className="text-xs text-muted-foreground">{t("detail.fee.hired")}</dt>
+                    <dd className="font-medium">{r.hired_start_date ? t("detail.fee.startsOn", { date: f.date(r.hired_start_date) }) : statusLabel}</dd>
+                    {r.hired_note ? <dd className="mt-1 rounded-xl bg-muted/60 px-3 py-2 whitespace-pre-line text-pretty">{r.hired_note}</dd> : null}
+                  </div>
+                ) : null}
+                {r.hire_reported_at ? (
+                  <div className="grid gap-0.5">
+                    <dt className="text-xs text-muted-foreground">{t("detail.fee.hireReported")}</dt>
+                    <dd className="font-medium">
+                      {f.date(r.hire_reported_at)}
+                      {r.hire_reported_date ? ` · ${t("detail.fee.reportedHireDate", { date: f.date(r.hire_reported_date) })}` : null}
+                    </dd>
+                    {r.hire_reported_note ? <dd className="mt-1 rounded-xl bg-muted/60 px-3 py-2 whitespace-pre-line text-pretty">{r.hire_reported_note}</dd> : null}
+                  </div>
+                ) : null}
+              </dl>
+            ) : null}
+          </Panel>
 
           {/* Every status change, newest last */}
           <Panel className="p-6">
@@ -923,8 +831,8 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
             </ol>
             {ownershipLine ? (
               <p className="mt-5 flex items-start gap-2 border-t border-border/60 pt-4 text-xs text-pretty text-muted-foreground">
-                {ownershipLine.filing ? <CalendarClock className="mt-px size-3.5 shrink-0" aria-hidden /> : <ShieldCheck className="mt-px size-3.5 shrink-0" aria-hidden />}
-                {ownershipLine.text}
+                <ShieldCheck className="mt-px size-3.5 shrink-0" aria-hidden />
+                {ownershipLine}
               </p>
             ) : null}
           </Panel>

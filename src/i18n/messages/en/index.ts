@@ -8,7 +8,6 @@ import opportunities from "./opportunities.json";
 import candidates from "./candidates.json";
 import jobs from "./jobs.json";
 import referrals from "./referrals.json";
-import commissions from "./commissions.json";
 import settings from "./settings.json";
 import connectors from "./connectors.json";
 import profile from "./profile.json";
@@ -20,6 +19,7 @@ import pipeline from "./pipeline.json";
 import candidate from "./candidate.json";
 import emails from "./emails.json";
 import network from "./network.json";
+import ratings from "./ratings.json";
 
-const messages = { common, nav, labels, errors, activity, overview, opportunities, candidates, jobs, referrals, commissions, settings, connectors, profile, auth, onboarding, admin, landing, pipeline, candidate, emails, network };
+const messages = { common, nav, labels, errors, activity, overview, opportunities, candidates, jobs, referrals, settings, connectors, profile, auth, onboarding, admin, landing, pipeline, candidate, emails, network, ratings };
 export default messages;

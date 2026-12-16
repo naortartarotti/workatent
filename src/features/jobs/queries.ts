@@ -2,7 +2,7 @@ import { isPastLastPage, searchTerm } from "@/lib/search";
 import "server-only";
 import { assertCan, type RequestContext } from "@/server/auth/context";
 import type { Database } from "@/server/db/database.types";
-import { termsFromRow, type TermsView } from "./terms-display";
+import type { TermsView } from "./terms-display";
 
 export const JOB_PAGE_SIZE = 25;
 
@@ -49,7 +49,7 @@ export async function getJob(ctx: RequestContext, id: string) {
 export async function listJobReferrals(ctx: RequestContext, jobId: string) {
   const { data, error } = await ctx.db
     .from("referrals")
-    .select("id, status, candidate_label, submitted_at, updated_at")
+    .select("id, status, candidate_label, submitted_at, updated_at, fit_score, source_org:organizations!referrals_source_org_id_fkey(name, deleted_at)")
     .eq("job_id", jobId)
     .eq("target_org_id", ctx.organizationId)
     .order("submitted_at", { ascending: false });
@@ -66,33 +66,51 @@ export async function getOrgCountry(ctx: RequestContext): Promise<string | null>
 }
 
 /**
- * The org's most recently published job terms version (any of its jobs), used to prefill the
- * new-job terms card. Null when the org never opened a job to partners. Read-only, RLS-scoped.
+ * referral-fee-pivot BR-2: the org's most recently set referral fee (any of its jobs), to prefill a new job's
+ * "Referral fee" block. Null when no job of the org has one. Read-only, RLS-scoped.
  */
-export async function getLatestJobTerms(ctx: RequestContext): Promise<TermsView | null> {
+export async function getLatestReferralFee(ctx: RequestContext): Promise<{ feeMinor: number; currency: string; terms: string | null } | null> {
   assertCan(ctx, "jobs:read");
   const { data, error } = await ctx.db
-    .from("job_terms_versions")
-    .select("version_no, created_at, kind, fee_basis, rate_bps, flat_fee_minor, min_fee_minor, currency, search_type, guarantee_days, guarantee_remedy, payment_terms_days, ownership_months")
+    .from("jobs")
+    .select("referral_fee_minor, referral_fee_currency, referral_fee_terms")
     .eq("organization_id", ctx.organizationId)
-    .eq("kind", "job")
-    .order("created_at", { ascending: false })
+    .not("referral_fee_minor", "is", null)
+    .order("referral_fee_updated_at", { ascending: false, nullsFirst: false })
     .limit(1)
     .maybeSingle();
   if (error) throw error;
-  return data ? termsFromRow(data) : null;
+  if (!data?.referral_fee_minor || !data.referral_fee_currency) return null;
+  return { feeMinor: data.referral_fee_minor, currency: data.referral_fee_currency, terms: data.referral_fee_terms };
 }
 
-export type JobTermsState =Database["public"]["Functions"]["get_jobs_terms_state"]["Returns"][number];
+export type JobReferralFeeState = Database["public"]["Functions"]["get_jobs_referral_fee_state"]["Returns"][number];
 
 /**
- * N2 owner view of the partner gate (BR-3, BR-7, BR-33): per job, whether partners see it, the owner-only
- * reason when they don't, the current terms version and how many referrals the hiring side can see.
- * Pass a job id for one job (job page, edit form prefill).
+ * referral-fee-pivot BR-2: owner view of the partner gate, per job: whether partners see it, the owner-only
+ * `hidden_reason` when they don't (`not_open` | `no_fee` | `not_permanent` | `no_client_name` | `org_suspended` |
+ * `network_hold` | `rules_not_accepted` | `not_active`), the referral fee and how many referrals the hiring side
+ * can see. Pass a job id for one job (job page, edit form).
  */
-export async function getJobsTermsState(ctx: RequestContext, jobId?: string): Promise<JobTermsState[]> {
+export async function getJobsReferralFeeState(ctx: RequestContext, jobId?: string): Promise<JobReferralFeeState[]> {
   assertCan(ctx, "jobs:read");
-  const { data, error } = await ctx.db.rpc("get_jobs_terms_state", { p_org: ctx.organizationId, p_job: jobId });
+  const { data, error } = await ctx.db.rpc("get_jobs_referral_fee_state", { p_org: ctx.organizationId, p_job: jobId });
   if (error) throw error;
   return data ?? [];
+}
+
+/** @deprecated referral-fee-pivot: the terms card is gone (its RPC is revoked). Always null; use getLatestReferralFee. */
+export async function getLatestJobTerms(ctx: RequestContext): Promise<TermsView | null> {
+  assertCan(ctx, "jobs:read");
+  return null;
+}
+
+/** @deprecated referral-fee-pivot: the terms card is gone. */
+export type JobTermsState = Database["public"]["Functions"]["get_jobs_terms_state"]["Returns"][number];
+
+/** @deprecated referral-fee-pivot: get_jobs_terms_state is revoked. Always empty; use getJobsReferralFeeState. */
+export async function getJobsTermsState(ctx: RequestContext, jobId?: string): Promise<JobTermsState[]> {
+  assertCan(ctx, "jobs:read");
+  void jobId;
+  return [];
 }

@@ -1,0 +1,127 @@
+{
+  "stars": {
+    "value": "{value} sur 5 étoiles",
+    "input": "Votre note, de 1 à 5 étoiles",
+    "option": {
+      "one": "{count} étoile",
+      "other": "{count} étoiles"
+    },
+    "required": "Choisissez de 1 à 5 étoiles."
+  },
+  "tags": {
+    "responsive": "Réactif",
+    "clear_feedback": "Rétroaction claire",
+    "paid_as_agreed": "Payé comme convenu",
+    "paid_late": "Payé en retard",
+    "not_paid": "Non payé",
+    "qualified_candidate": "Candidat qualifié",
+    "candidate_well_briefed": "Candidat bien préparé",
+    "good_communication": "Bonne communication",
+    "candidate_dropped": "Candidat désisté"
+  },
+  "direction": {
+    "to_hiring": "Côté recrutement du poste",
+    "to_sourcing": "Côté recommandation"
+  },
+  "panel": {
+    "title": "Évaluer ce partenaire",
+    "titleNamed": "Évaluer {partner}",
+    "description": "Votre partenaire voit votre note quand il vous évalue à son tour, ou 14 jours après la première note. Votre nom n'apparaît jamais.",
+    "starsLabel": "Étoiles",
+    "tagsLabel": "Ce qui ressort (facultatif)",
+    "paymentHint": "Choisissez au plus une étiquette de paiement.",
+    "commentLabel": "Commentaire (facultatif)",
+    "commentHint": "Affiché sur sa réputation comme « Un partenaire ». Restez sur le travail.",
+    "submit": "Envoyer la note",
+    "save": "Enregistrer",
+    "submitting": "Enregistrement…",
+    "cancel": "Annuler",
+    "edit": "Modifier",
+    "finalNote": "Les notes sur cette recommandation sont définitives une fois envoyées."
+  },
+  "own": {
+    "title": "Votre note",
+    "editableUntil": "Vous pouvez la modifier jusqu'au {date} pour refléter le paiement.",
+    "final": "Cette note est définitive."
+  },
+  "counterpart": {
+    "title": "Sa note pour vous",
+    "none": "Il ne vous a pas encore évalué.",
+    "hidden": "Note donnée, masquée jusqu'à ce que vous évaluiez ou jusqu'au {date}",
+    "commentHidden": "Commentaire masqué par la modération."
+  },
+  "badge": {
+    "new": "Nouveau dans le réseau",
+    "label": "Noté {avg} sur 5 à partir de {count} notes",
+    "count": "({count})"
+  },
+  "reputation": {
+    "open": "Voir la réputation",
+    "openNamed": "Voir la réputation de {org}",
+    "title": "Réputation de {org}",
+    "description": "Établie à partir des notes de partenaires qui ont travaillé avec cette organisation. Les notes s'affichent quand les deux côtés ont noté, ou après 14 jours.",
+    "ratingsCount": {
+      "zero": "Aucune note pour l'instant",
+      "one": "{count} note",
+      "other": "{count} notes"
+    },
+    "averageFromThree": "La moyenne s'affiche à partir de 3 notes.",
+    "tagsTitle": "Ce que mentionnent les partenaires",
+    "noTags": "Aucune étiquette pour l'instant.",
+    "signalsTitle": "Activité",
+    "paidAsAgreed": "Payé comme convenu",
+    "paidAsAgreedValue": "{rate} de {count} notes sur le paiement",
+    "firstResponse": "Délai médian de première réponse",
+    "businessDays": {
+      "zero": "Le jour ouvrable même",
+      "one": "{count} jour ouvrable",
+      "other": "{count} jours ouvrables"
+    },
+    "answered": "Recommandations traitées",
+    "answeredValue": "{rate} de {count} reçues",
+    "signalsWindow": "Les délais de réponse couvrent les 12 derniers mois.",
+    "hires": "Embauches",
+    "hiresValue": "{hiring} côté poste · {sourcing} côté recommandation",
+    "noData": "Pas encore assez de données",
+    "reviewsTitle": "Commentaires",
+    "reviewsEmpty": "Aucun commentaire pour l'instant.",
+    "partner": "Un partenaire",
+    "loadMore": "Afficher plus",
+    "loading": "Chargement de la réputation…",
+    "error": "Impossible de charger cette réputation. Réessayez.",
+    "retry": "Réessayer"
+  },
+  "admin": {
+    "title": "Commentaires des notes",
+    "description": "Commentaires laissés entre partenaires. Masquez un commentaire qui enfreint les règles. Les étoiles comptent toujours.",
+    "filterLabel": "Afficher",
+    "filter": {
+      "visible": "Commentaires visibles",
+      "all": "Tous les commentaires"
+    },
+    "empty": "Aucun commentaire à examiner.",
+    "emptyHint": "Les commentaires apparaissent ici quand des partenaires s'évaluent.",
+    "fromTo": "{rater} a évalué {ratee}",
+    "hiddenOn": "Masqué le {date}",
+    "hiddenReason": "Motif : {reason}",
+    "openReferral": "Ouvrir la recommandation",
+    "hide": "Masquer le commentaire",
+    "hideTitle": "Masquer ce commentaire?",
+    "hideDescription": "Le commentaire disparaît de la réputation de {org} et de la vue du partenaire évalué. Les étoiles comptent toujours. L'action est journalisée.",
+    "reason": "Motif",
+    "reasonHint": "Affiché dans le journal d'audit. De 3 à 500 caractères.",
+    "reasonRequired": "Entrez un motif d'au moins 3 caractères.",
+    "hiding": "Masquage…"
+  },
+  "errors": {
+    "not_rateable": "Cette recommandation ne peut pas être évaluée. Seules les recommandations acceptées puis fermées peuvent l'être.",
+    "rating_final": "Cette note est définitive et ne peut pas être modifiée.",
+    "invalid_rating": "Choisissez de 1 à 5 étoiles et gardez le commentaire sous 500 caractères.",
+    "invalid_rating_tags": "Une de ces étiquettes ne convient pas à cette note. Choisissez au plus une étiquette de paiement."
+  },
+  "messages": {
+    "saved": "Note enregistrée",
+    "updated": "Note mise à jour",
+    "commentHidden": "Commentaire masqué"
+  }
+}

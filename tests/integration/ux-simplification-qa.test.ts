@@ -11,7 +11,7 @@ import {
   publishTerms,
   sharingConsent,
   sql,
-  termsOf,
+  feeVersionOf,
   type TestUser,
 } from "./helpers";
 import { permissionsFor, type MembershipRole } from "@/server/authorization/permissions";
@@ -39,7 +39,6 @@ const { lookupReferralSummary } = await import("@/features/admin/actions");
 const { getOrganizationCountry } = await import("@/features/candidates/queries");
 const { getOrgCountry, getLatestJobTerms, listJobs } = await import("@/features/jobs/queries");
 const { listReceivedQueue, receivedCounts, listSentByJob } = await import("@/features/referrals/queries");
-const { listPlacementsPage } = await import("@/features/commissions/queries");
 const { listNotifications } = await import("@/features/notifications/queries");
 const { listAuditEvents } = await import("@/features/audit/queries");
 
@@ -375,7 +374,7 @@ describe("3. org country and latest job terms are tenant-scoped", () => {
     const cand = await seedCandidate(src, orgA.id);
     const consent = await sharingConsent(src, orgA.id, cand, job);
     const { error } = await src.client.rpc("submit_referral", {
-      p_candidate: cand, p_job: job, p_terms_version: await termsOf(job), p_fields: ["headline"], p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID(),
+      p_candidate: cand, p_job: job, p_fee_version: await feeVersionOf(job), p_fee_accepted: true, p_fields: ["headline"], p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID(),
     }).single();
     if (error) throw error;
     const aLatest = await getLatestJobTerms(ctxFor(src, orgA.id));
@@ -409,7 +408,7 @@ describe("5. lookupReferralSummary (platform admin only)", () => {
     const cand = await seedCandidate(src, orgA.id, { full_name: "UXQ Lookup Person" });
     const consent = await sharingConsent(src, orgA.id, cand, job);
     const { data, error } = await src.client.rpc("submit_referral", {
-      p_candidate: cand, p_job: job, p_terms_version: await termsOf(job), p_fields: ["headline"], p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID(),
+      p_candidate: cand, p_job: job, p_fee_version: await feeVersionOf(job), p_fee_accepted: true, p_fields: ["headline"], p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID(),
     }).single();
     if (error) throw error;
     referralId = data!.referral_id!;
@@ -438,7 +437,7 @@ describe("5. lookupReferralSummary (platform admin only)", () => {
 
 // -------------------------------------------------------------------------------------------------
 describe("6. search + pagination only narrow the viewer's own result set", () => {
-  let jobTitle: string, realName: string, label: string, referralId: string, otherRef: string, cRef: string, placementId: string;
+  let jobTitle: string, realName: string, label: string, referralId: string, otherRef: string, cRef: string;
 
   beforeAll(async () => {
     // A → B referral with a distinctive candidate name and job title.
@@ -449,7 +448,7 @@ describe("6. search + pagination only narrow the viewer's own result set", () =>
     const cand = await seedCandidate(src, orgA.id, { full_name: realName, headline: "Platform engineer" });
     const consent = await sharingConsent(src, orgA.id, cand, job);
     const sub = await src.client.rpc("submit_referral", {
-      p_candidate: cand, p_job: job, p_terms_version: await termsOf(job), p_fields: ["headline", "skills"], p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID(),
+      p_candidate: cand, p_job: job, p_fee_version: await feeVersionOf(job), p_fee_accepted: true, p_fields: ["headline", "skills"], p_document_ids: [], p_consent: consent, p_idempotency_key: randomUUID(),
     }).single();
     if (sub.error) throw sub.error;
     referralId = sub.data!.referral_id!;
@@ -461,7 +460,7 @@ describe("6. search + pagination only narrow the viewer's own result set", () =>
     const cand2 = await seedCandidate(srcRec, orgA.id, { full_name: `Bartholomew Recruiterowned-${tag}` });
     const consent2 = await sharingConsent(srcRec, orgA.id, cand2, job2);
     const sub2 = await srcRec.client.rpc("submit_referral", {
-      p_candidate: cand2, p_job: job2, p_terms_version: await termsOf(job2), p_fields: ["headline"], p_document_ids: [], p_consent: consent2, p_idempotency_key: randomUUID(),
+      p_candidate: cand2, p_job: job2, p_fee_version: await feeVersionOf(job2), p_fee_accepted: true, p_fields: ["headline"], p_document_ids: [], p_consent: consent2, p_idempotency_key: randomUUID(),
     }).single();
     if (sub2.error) throw sub2.error;
     otherRef = sub2.data!.referral_id!;
@@ -472,7 +471,7 @@ describe("6. search + pagination only narrow the viewer's own result set", () =>
     const cCand = await seedCandidate(src, orgA.id, { full_name: `${realName} Twin` });
     const cConsent = await sharingConsent(src, orgA.id, cCand, cJob);
     const sub3 = await src.client.rpc("submit_referral", {
-      p_candidate: cCand, p_job: cJob, p_terms_version: await termsOf(cJob), p_fields: ["headline"], p_document_ids: [], p_consent: cConsent, p_idempotency_key: randomUUID(),
+      p_candidate: cCand, p_job: cJob, p_fee_version: await feeVersionOf(cJob), p_fee_accepted: true, p_fields: ["headline"], p_document_ids: [], p_consent: cConsent, p_idempotency_key: randomUUID(),
     }).single();
     if (sub3.error) throw sub3.error;
     cRef = sub3.data!.referral_id!;
@@ -493,7 +492,6 @@ describe("6. search + pagination only narrow the viewer's own result set", () =>
       p_expected_version: Number(one(`select version from public.referrals where id = '${referralId}'`)), p_terms_version: effectiveTerms(referralId), p_base_minor: 10_000_000,
     } as never);
     if (hire.error) throw hire.error;
-    placementId = hire.data as unknown as string;
   });
 
   const ids = (rows: { id: string }[]) => rows.map((r) => r.id);
@@ -564,7 +562,7 @@ describe("6. search + pagination only narrow the viewer's own result set", () =>
   ];
 
   it.each(PAYLOADS.map((p) => [p.length > 40 ? `${p.slice(0, 20)}…(${p.length})` : JSON.stringify(p), p]))(
-    "received / sent / commissions / audit search with %s: no error, only a subset of the unfiltered set",
+    "received / sent / audit search with %s: no error, only a subset of the unfiltered set",
     async (_label, q) => {
       const b = ctxFor(owner, orgB.id);
       const a = ctxFor(src, orgA.id);
@@ -572,8 +570,6 @@ describe("6. search + pagination only narrow the viewer's own result set", () =>
       for (const id of await allBuckets(b, q)) expect(recvAll.has(id)).toBe(true);
       const sentAll = new Set(await sentIds(a));
       for (const id of await sentIds(a, q)) expect(sentAll.has(id)).toBe(true);
-      const plAll = new Set(ids((await listPlacementsPage(b, {})).rows));
-      for (const id of ids((await listPlacementsPage(b, { q })).rows)) expect(plAll.has(id)).toBe(true);
       const auAll = (await listAuditEvents(b, {})).total;
       expect((await listAuditEvents(b, { q })).total).toBeLessThanOrEqual(auAll);
       const jobsAll = (await listJobs(b, {})).total;
@@ -581,38 +577,15 @@ describe("6. search + pagination only narrow the viewer's own result set", () =>
     },
   );
 
-  it("commissions search (referrals!inner + referencedTable): finds the placement by job title / label for both sides, nothing for others", async () => {
-    const b = ctxFor(owner, orgB.id);
-    const a = ctxFor(src, orgA.id);
-    const c = ctxFor(outsider, orgC.id);
-    const unfiltered = await listPlacementsPage(b, {});
-    expect(ids(unfiltered.rows)).toContain(placementId);
-    const byTitle = await listPlacementsPage(b, { q: jobTitle });
-    expect(ids(byTitle.rows)).toEqual([placementId]);
-    expect(byTitle.total).toBe(1);
-    expect((byTitle.rows[0] as { referral: { job_title_snapshot: string } | null }).referral?.job_title_snapshot).toBe(jobTitle);
-    expect(ids((await listPlacementsPage(b, { q: label.slice(0, 15) })).rows)).toContain(placementId);
-    expect(ids((await listPlacementsPage(a, { q: jobTitle })).rows)).toEqual([placementId]);
-    expect((await listPlacementsPage(b, { q: `nomatch-${uniq()}` })).total).toBe(0);
-    expect((await listPlacementsPage(c, { q: jobTitle })).rows).toEqual([]);
-    expect((await listPlacementsPage(b, { q: realName })).total).toBe(0); // the job owner never searches by real name
-  });
-
-  it("commissions: requires commissions:read", async () => {
-    const noRead = { ...ctxFor(owner, orgB.id), permissions: [] } as unknown as RequestContext;
-    await expect(listPlacementsPage(noRead, {})).rejects.toBeInstanceOf(AuthorizationError);
-  });
-
   it.each([2, 50, 1_000_000])("page %i past the end returns an empty page (no PostgREST 416 crash) on every paginated list", async (page) => {
     const b = ctxFor(owner, orgB.id);
     const results = await Promise.allSettled([
       listJobs(b, { page }),
-      listPlacementsPage(b, { page }),
       listNotifications(b, { page }),
       listAuditEvents(b, { page }),
       listReceivedQueue(b, { bucket: "closed", sort: "newest", page }),
     ]);
-    const failures = results.map((r, i) => (r.status === "rejected" ? `${["jobs", "placements", "notifications", "audit", "received"][i]}: ${(r.reason as { code?: string; message?: string }).code} ${(r.reason as { message?: string }).message}` : null)).filter(Boolean);
+    const failures = results.map((r, i) => (r.status === "rejected" ? `${["jobs", "notifications", "audit", "received"][i]}: ${(r.reason as { code?: string; message?: string }).code} ${(r.reason as { message?: string }).message}` : null)).filter(Boolean);
     expect(failures).toEqual([]);
   });
 
@@ -622,7 +595,6 @@ describe("6. search + pagination only narrow the viewer's own result set", () =>
       expect((await listJobs(b, { page })).page).toBe(1);
       expect((await listAuditEvents(b, { page })).page).toBe(1);
       expect((await listNotifications(b, { page })).page).toBe(1);
-      expect((await listPlacementsPage(b, { page })).page).toBe(1);
     }
   });
 });

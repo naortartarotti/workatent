@@ -23,15 +23,22 @@ const nextConfig: NextConfig = {
     },
   },
   async redirects() {
-    // The Wallet page was removed; its commissions list and placement pages live under /commissions
-    // again (where notifications stored in the database already link). Old bookmarks keep working.
+    // referral-fee-pivot (BR-1): the platform takes no commission. The Commissions pages (and the older Wallet
+    // URLs, still linked from stored notifications) go to Referrals; the admin money pages go to the admin home;
+    // the commission and split-calculator marketing pages go to the home page.
     // The workspace moved from /w/… to /workspace/…; old links keep working through the catch-all below.
     return [
-      { source: "/workspace/:orgSlug/wallet", destination: "/workspace/:orgSlug/commissions", permanent: true },
-      { source: "/workspace/:orgSlug/wallet/placements/:placementId", destination: "/workspace/:orgSlug/commissions/:placementId", permanent: true },
+      { source: "/workspace/:orgSlug/wallet/:path*", destination: "/workspace/:orgSlug/referrals", permanent: false },
+      { source: "/workspace/:orgSlug/commissions/:path*", destination: "/workspace/:orgSlug/referrals", permanent: false },
+      { source: "/admin/rules", destination: "/admin", permanent: false },
+      { source: "/admin/evidence", destination: "/admin/disputes", permanent: false },
+      { source: "/admin/hire-reports/:path*", destination: "/admin/disputes", permanent: false },
       { source: "/w/:path*", destination: "/workspace/:path*", permanent: true },
-      // Marketing pages moved into the Product menu.
-      { source: "/commissions", destination: "/product/commissions", permanent: true },
+      { source: "/commissions", destination: "/", permanent: true },
+      { source: "/product/commissions", destination: "/", permanent: true },
+      { source: "/resources/split-calculator", destination: "/", permanent: true },
+      { source: "/:locale(fr|pt)/product/commissions", destination: "/:locale", permanent: true },
+      { source: "/:locale(fr|pt)/resources/split-calculator", destination: "/:locale", permanent: true },
       { source: "/privacy", destination: "/security", permanent: true },
     ];
   },
