@@ -1,5 +1,6 @@
 "use server";
 
+import { referralIdFrom } from "@/features/admin/referral-lookup";
 import { randomUUID } from "node:crypto";
 import { revalidatePath } from "next/cache";
 import { getSessionUser } from "@/server/auth/context";
@@ -141,7 +142,10 @@ export async function closeConductCase(input: { caseId: string; reasonCode: stri
 export async function openConductCase(input: unknown): Promise<ActionResult<{ caseId: string }>> {
   return guard(async () => {
     const { db } = await adminDb();
-    const v = parse(conductOpenSchema, input);
+    // The form sends what the admin pasted (a referral link or an id); resolve it here.
+    const raw = (input ?? {}) as { referralId?: unknown };
+    const pasted = typeof raw.referralId === "string" ? raw.referralId.trim() : "";
+    const v = parse(conductOpenSchema, { ...raw, referralId: pasted ? (referralIdFrom(pasted) ?? pasted) : null });
     const { data, error } = await db.rpc("admin_open_conduct_case", {
       p_org: v.orgId,
       p_category: v.category,

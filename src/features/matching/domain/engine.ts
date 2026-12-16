@@ -109,6 +109,10 @@ export const WEIGHTS = {
 export const STRONG_THRESHOLD = 75;
 export const POTENTIAL_THRESHOLD = 45;
 
+/** Color band of a score, same cut-offs as the Strong / Partial labels. Decided on the server, sent with the score. */
+export type ScoreBand = "strong" | "potential" | "low";
+export const scoreBand = (score: number): ScoreBand => (score >= STRONG_THRESHOLD ? "strong" : score >= POTENTIAL_THRESHOLD ? "potential" : "low");
+
 type CandidateRow = {
   status: string;
   skills: string[] | null;

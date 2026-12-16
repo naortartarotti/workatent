@@ -2,14 +2,14 @@
 
 import { cn } from "@/lib/utils";
 import { useT } from "@/i18n/client";
-import { POTENTIAL_THRESHOLD, STRONG_THRESHOLD } from "../domain/engine";
+import type { ScoreBand } from "../domain/engine";
 
-// Same cut-offs the engine uses for Strong / Partial, so the color always agrees with the band label.
-function tone(score: number) {
-  if (score >= STRONG_THRESHOLD) return "bg-success-soft text-success";
-  if (score >= POTENTIAL_THRESHOLD) return "bg-attention-soft text-attention";
-  return "bg-danger-soft text-danger";
-}
+/** The band comes from the server (`scoreBand`), so the color always agrees with the band label. */
+const TONE: Record<ScoreBand, string> = {
+  strong: "bg-success-soft text-success",
+  potential: "bg-attention-soft text-attention",
+  low: "bg-danger-soft text-danger",
+};
 
 const SIZES = {
   sm: "size-10 rounded-xl text-sm",
@@ -25,13 +25,13 @@ export type MatchScoreSize = keyof typeof SIZES;
  * Indicative compatibility score (0–100) in a soft-tinted square. Used wherever a match, referral or
  * candidate fit is listed. Labelled as an approximation for screen readers.
  */
-export function MatchScore({ score, size = "md", className }: { score: number; size?: MatchScoreSize; className?: string }) {
+export function MatchScore({ score, band, size = "md", className }: { score: number; band: ScoreBand; size?: MatchScoreSize; className?: string }) {
   const t = useT("opportunities");
   return (
     <span
       role="img"
       aria-label={t("score.label", { score })}
-      className={cn("grid shrink-0 place-items-center font-semibold tabular-nums leading-none", SIZES[size], tone(score), className)}
+      className={cn("grid shrink-0 place-items-center font-semibold tabular-nums leading-none", SIZES[size], TONE[band], className)}
     >
       <span aria-hidden>{score}</span>
     </span>

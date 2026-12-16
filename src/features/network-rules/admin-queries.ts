@@ -1,6 +1,7 @@
 import "server-only";
 import type { UserClient } from "@/server/supabase/server";
 import type { Json } from "@/server/db/database.types";
+import { VERSION_TYPES, earliestMaterialEffectiveDate } from "./domain";
 
 /**
  * N10 platform-admin reads (/admin). Each RPC checks app.is_platform_admin() in the database. The
@@ -28,3 +29,21 @@ export const getConductNoticeContext = (db: UserClient, caseId: string, conductD
 export const getIncidentOptions = (db: UserClient, caseId: string) => rpcJson(db, "admin_conduct_incident_options", { p_case: caseId });
 /** S19: standing, sanctions file, open cases, acceptances, remaining obligations, can_lift_termination. */
 export const getOrgConductFile = (db: UserClient, orgId: string) => rpcJson(db, "admin_org_conduct_file", { p_org: orgId });
+
+/**
+ * S6 form rules, decided here: which version types may be published, today in Eastern time and the
+ * earliest effective date for a material change. The publish RPC re-checks all of it.
+ */
+export function rulesVersionFormSetup(rows: { status: string; is_upcoming: boolean }[]) {
+  const published = rows.filter((r) => r.status === "published");
+  const initialAllowed = published.length === 0;
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  return {
+    initialAllowed,
+    hasUpcoming: published.some((r) => r.is_upcoming),
+    types: VERSION_TYPES.filter((ty) => (initialAllowed ? ty === "initial" : ty !== "initial")),
+    today,
+    earliest: earliestMaterialEffectiveDate(today),
+  };
+}
+export type RulesVersionFormSetup = ReturnType<typeof rulesVersionFormSetup>;

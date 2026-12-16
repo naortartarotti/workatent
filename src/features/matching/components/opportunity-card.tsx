@@ -16,7 +16,8 @@ import { MarkdownText } from "@/components/shared/markdown-text";
 import { BAND, type REFERRAL_STATUS, type ARRANGEMENT, type CONTRACT, type SENIORITY } from "@/lib/labels";
 import { cn } from "@/lib/utils";
 import { setMatchTriage } from "../actions";
-import { DISMISS_REASONS, isSubmitted, type DismissReason, type TriageState } from "../triage";
+import { DISMISS_REASONS, type DismissReason, type TriageState } from "../triage";
+import type { ScoreBand } from "../domain/engine";
 import { MatchScore } from "./match-score";
 import { useFormatter, useGlobalT, useT } from "@/i18n/client";
 import { evidenceText, type StoredEvidence } from "../evidence";
@@ -51,6 +52,8 @@ export type OpportunityView = {
   /** Set only after the fee changed. */
   referral_fee_updated_at: string | null;
   score: number;
+  /** Color band of the score (server). */
+  score_band: ScoreBand;
   band: keyof typeof BAND;
   reasons: Evidence[];
   gaps: Evidence[];
@@ -61,6 +64,8 @@ export type OpportunityView = {
   job_posted_at: string;
   referral_id: string | null;
   referral_status: keyof typeof REFERRAL_STATUS | null;
+  /** A referral for this match is still open (server). */
+  submitted: boolean;
   triage_state: TriageState;
   dismiss_reason: DismissReason | null;
   is_new: boolean;
@@ -130,7 +135,7 @@ function MatchDetail({ opp, orgSlug, headerAction, inPanel = false }: { opp: Opp
   const t = useT("opportunities");
   const tg = useGlobalT();
   const f = useFormatter();
-  const submitted = isSubmitted(opp);
+  const submitted = opp.submitted;
   const canAct = !submitted && opp.band !== "not_eligible";
   const own = opp.is_internal;
   const salary =
@@ -150,7 +155,7 @@ function MatchDetail({ opp, orgSlug, headerAction, inPanel = false }: { opp: Opp
       {/* Header: score + role, one line of context, who it's for */}
       <header className="flex items-start gap-4">
         <span className="shrink-0 cursor-help" title={t("panel.scoreInfo", { time: f.relative(opp.refreshed_at) })}>
-          <MatchScore score={opp.score} size="2xl" />
+          <MatchScore score={opp.score} band={opp.score_band} size="2xl" />
         </span>
         <div className="min-w-0 flex-1">
           <h2 className="text-xl font-semibold leading-tight tracking-tight">{opp.job_title}</h2>
@@ -444,7 +449,7 @@ export function OpportunityCard({
 }) {
   const t = useT("opportunities");
   const tg = useGlobalT();
-  const submitted = isSubmitted(opp);
+  const submitted = opp.submitted;
   const canAct = !submitted && opp.band !== "not_eligible";
 
   return (
@@ -452,7 +457,7 @@ export function OpportunityCard({
     <article className={cn("@container rounded-2xl px-3 py-3 transition-colors hover:bg-muted/50", opp.triage_state === "dismissed" && "opacity-70")}>
       <div className="flex flex-col gap-4 @4xl:flex-row @4xl:items-center">
         <div className="flex min-w-0 flex-1 items-center gap-4">
-          <MatchScore score={opp.score} size="lg" />
+          <MatchScore score={opp.score} band={opp.score_band} size="lg" />
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-[15px] font-semibold">{opp.job_title}</h3>

@@ -17,7 +17,8 @@ import { useFormatter, useGlobalT, useT } from "@/i18n/client";
 import { translateMarked } from "@/i18n/translate";
 import type { ActionResult } from "@/lib/actions/result";
 import { deleteNetworkRulesDraft, publishNetworkRulesVersion, saveNetworkRulesDraft } from "../admin-actions";
-import { RULES_LOCALES, VERSION_TYPES, earliestMaterialEffectiveDate, findRulesMarkers, type RulesLocale, type VersionType } from "../domain";
+import { RULES_LOCALES, findRulesMarkers, type RulesLocale, type VersionType } from "../domain";
+import type { RulesVersionFormSetup } from "../admin-queries";
 import { rulesDraftSchema, rulesPublishSchema } from "../schemas";
 import { RulesText } from "./rules-text";
 import { Alert } from "@/components/ui/alert";
@@ -35,14 +36,14 @@ export type RulesDraftValues = {
 };
 
 const empty: Texts = { en: "", "fr-CA": "", "pt-BR": "" };
-const todayEt = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Toronto", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
 type Errors = Partial<Record<"label" | "effectiveOn" | "legalReason" | "approvalReference" | "form", string>> & { text?: Partial<Record<RulesLocale, string>>; summary?: Partial<Record<RulesLocale, string>>; markers?: { locale: RulesLocale; line: number; marker: string }[] };
 
 /**
  * S6 publish form (§2.4). The live marker list is advisory (Publish stays enabled); the server is
  * authoritative and returns the same list (`marker_found`, DETAIL = JSON lines) as field errors.
  */
-export function RulesVersionForm({ initial, initialAllowed, hasUpcoming }: { initial: RulesDraftValues | null; initialAllowed: boolean; hasUpcoming: boolean }) {
+export function RulesVersionForm({ initial, setup }: { initial: RulesDraftValues | null; /** Allowed types and date limits (server: `rulesVersionFormSetup`). */ setup: RulesVersionFormSetup }) {
+  const { initialAllowed, hasUpcoming, today, earliest, types } = setup;
   const t = useT("admin");
   const tg = useGlobalT();
   const f = useFormatter();
@@ -56,9 +57,6 @@ export function RulesVersionForm({ initial, initialAllowed, hasUpcoming }: { ini
   const [tab, setTab] = useState<RulesLocale>("en");
   const [pending, start] = useTransition();
   const errorRef = useRef<HTMLDivElement>(null);
-  const today = todayEt();
-  const earliest = earliestMaterialEffectiveDate(today);
-  const types = VERSION_TYPES.filter((ty) => (initialAllowed ? ty === "initial" : ty !== "initial"));
   const needsDate = v.type === "material" || v.type === "legally_required";
   const set = <K extends keyof RulesDraftValues>(k: K, val: RulesDraftValues[K]) => setV((s) => ({ ...s, [k]: val }));
   const markers = useMemo(() => Object.fromEntries(RULES_LOCALES.map((l) => [l, findRulesMarkers(v.texts[l])])) as Record<RulesLocale, ReturnType<typeof findRulesMarkers>>, [v.texts]);

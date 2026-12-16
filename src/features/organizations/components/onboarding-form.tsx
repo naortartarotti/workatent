@@ -21,7 +21,7 @@ import type { RulesLocale } from "@/features/network-rules/domain";
 import { Alert } from "@/components/ui/alert";
 
 /** N10 (BR-5, BR-6): the current rules version for the onboarding step, rendered on the server. Null = none published. */
-export type OnboardingRules = { version: AcceptanceVersion; texts: AcceptanceTexts; defaultLocale: RulesLocale; historyHref: string } | null;
+export type OnboardingRules = { version: AcceptanceVersion; texts: AcceptanceTexts; defaultLocale: RulesLocale; locales: RulesLocale[]; historyHref: string } | null;
 
 type Data = { name: string; slug: string; country: string; currency: string };
 
@@ -176,6 +176,7 @@ export function OnboardingForm({ firstName, defaultCountry = "", rules = null }:
             version={rules.version}
             texts={rules.texts}
             defaultLocale={rules.defaultLocale}
+            locales={rules.locales}
             needOrg
             supportEmail={null}
             historyHref={rules.historyHref}

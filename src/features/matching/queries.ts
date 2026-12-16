@@ -4,7 +4,16 @@ import { getT } from "@/i18n/server";
 import { assertCan, can, type RequestContext } from "@/server/auth/context";
 import type { Database } from "@/server/db/database.types";
 
-export type Opportunity = Database["public"]["Functions"]["get_opportunities"]["Returns"][number];
+import { scoreBand, type ScoreBand } from "./domain/engine";
+import { isSubmitted } from "./triage";
+
+type OpportunityRow = Database["public"]["Functions"]["get_opportunities"]["Returns"][number];
+/** A get_opportunities row plus what the UI shows as-is (decided here, not in the browser). */
+export type Opportunity = OpportunityRow & {
+  /** A referral for this match is still open (submitted and not closed). */
+  submitted: boolean;
+  score_band: ScoreBand;
+};
 export type { StoredEvidence as Evidence } from "./evidence";
 import type { StoredEvidence } from "./evidence";
 
@@ -18,15 +27,19 @@ export const parseMatchScope = (v: unknown): MatchScope =>
 const fetchAll = cache(async (ctx: RequestContext, scope: MatchScope = "all") => {
   const { data, error } = await ctx.db.rpc("get_opportunities", { p_org: ctx.organizationId, p_scope: scope });
   if (error) throw error;
-  return localizeRows(data ?? []);
+  return presentRows(data ?? []);
 });
 
 // get_opportunities() masks hidden client names with this English placeholder; show it in the viewer's language.
 const CONFIDENTIAL_CLIENT = "Confidential client";
-async function localizeRows<T extends { client_label: string }>(rows: T[]): Promise<T[]> {
-  if (!rows.some((r) => r.client_label === CONFIDENTIAL_CLIENT)) return rows;
-  const label = (await getT("opportunities"))("card.confidentialClient");
-  return rows.map((r) => (r.client_label === CONFIDENTIAL_CLIENT ? { ...r, client_label: label } : r));
+async function presentRows(rows: OpportunityRow[]): Promise<Opportunity[]> {
+  const label = rows.some((r) => r.client_label === CONFIDENTIAL_CLIENT) ? (await getT("opportunities"))("card.confidentialClient") : null;
+  return rows.map((r) => ({
+    ...r,
+    client_label: label && r.client_label === CONFIDENTIAL_CLIENT ? label : r.client_label,
+    submitted: isSubmitted(r),
+    score_band: scoreBand(r.score),
+  }));
 }
 
 export async function listOpportunities(
@@ -43,7 +56,7 @@ export async function listOpportunities(
     p_scope: scope,
   });
   if (error) throw error;
-  return localizeRows(data ?? []);
+  return presentRows(data ?? []);
 }
 
 /** A match needs a decision when it's a real fit, not yet submitted, and not dismissed. */

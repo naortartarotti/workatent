@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeftRight, CheckCircle2, Clock, KanbanSquare, SearchX } from "lucide-react";
-import { can, getRequestContext } from "@/server/auth/context";
+import { getRequestContext } from "@/server/auth/context";
 import { listPipeline, listPipelineJobs } from "@/features/pipeline/queries";
 import { PipelineBoard } from "@/features/pipeline/components/pipeline-board";
 import { SegmentedNav } from "@/components/shared/segmented-nav";
@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { JOB_STATUS, REFERRAL_STATUS } from "@/lib/labels";
 import { DIRECTION_STYLE } from "@/features/referrals/components/direction-badge";
 import { MatchScore } from "@/features/matching/components/match-score";
+import { scoreBand } from "@/features/matching/domain/engine";
 import { getFormatter, getGlobalT, getT } from "@/i18n/server";
 import type { Formatter } from "@/i18n/format";
 import type { GlobalTranslator, Paths, Translator } from "@/i18n/translate";
@@ -81,8 +82,7 @@ async function PipelineTab({ orgSlug, jobId }: { orgSlug: string; jobId?: string
   const ctx = await getRequestContext(orgSlug, { allowSettlement: true });
   const t = await getT("pipeline");
   const base = `/workspace/${orgSlug}/referrals?tab=pipeline`;
-  const [{ cards, transitions }, jobs] = await Promise.all([listPipeline(ctx, jobId), listPipelineJobs(ctx)]);
-  const canMove = can(ctx, "referrals:review");
+  const [{ cards, canMove }, jobs] = await Promise.all([listPipeline(ctx, jobId), listPipelineJobs(ctx)]);
   const hrefFor: Record<string, string> = Object.fromEntries([["", base], ...jobs.map((j) => [j.id, `${base}&job=${j.id}`])]);
 
   if (cards.length === 0 && !jobId) {
@@ -103,7 +103,7 @@ async function PipelineTab({ orgSlug, jobId }: { orgSlug: string; jobId?: string
           {jobs.length > 1 ? <QueueJobFilter value={jobId ?? ""} options={jobs.map((j) => ({ id: j.id, label: j.title }))} allLabel={t("allJobs")} hrefFor={hrefFor} /> : null}
         </div>
       ) : null}
-      <PipelineBoard orgSlug={orgSlug} cards={cards} transitions={transitions} canMove={canMove} showJob={!jobId} />
+      <PipelineBoard orgSlug={orgSlug} cards={cards} showJob={!jobId} />
     </div>
   );
 }
@@ -318,6 +318,7 @@ function toRowView(r: QueueRow, job: ReceivedJob | undefined, o: Ctx & { bucket:
     selected: o.selected,
     label: r.candidate_label,
     score: r.fit_score,
+    scoreBand: r.fit_score != null ? scoreBand(r.fit_score) : null,
     partner: r.source_org?.name ?? "",
     partnerClosed: isClosedOrg(r.source_org),
     partnerRep: null,
@@ -387,6 +388,7 @@ function toPanelView(d: Detail, job: ReceivedJob | undefined, o: Ctx & { orgSlug
     label: r.candidate_label,
     headline: snap?.headline ?? null,
     score: r.fit_score,
+    scoreBand: r.fit_score != null ? scoreBand(r.fit_score) : null,
     partner,
     partnerClosed: isClosedOrg(r.source_org),
     partnerRep: null,
@@ -494,7 +496,7 @@ async function SentTable({ orgSlug, q }: { orgSlug: string; q: string }) {
               return (
                 <li key={r.id} className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-3 px-5 py-4 sm:grid-cols-[auto_minmax(0,1fr)_auto] sm:items-start">
                   {/* Same fit score the hiring recruiter sees for this submission (frozen at submit). */}
-                  {r.fit_score != null ? <MatchScore score={r.fit_score} size="md" /> : <span className="size-11" aria-hidden />}
+                  {r.fit_score != null ? <MatchScore score={r.fit_score} band={scoreBand(r.fit_score)} size="md" /> : <span className="size-11" aria-hidden />}
                   <div className="min-w-0 self-center">
                     <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
                       <Link href={`${base}/${r.id}`} className="font-medium underline-offset-4 hover:underline">{r.candidate?.full_name ?? r.candidate_label}</Link>

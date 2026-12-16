@@ -85,7 +85,7 @@ async function OpportunityRow({ base, o }: { base: string; o: BestOpportunity })
   return (
     // The whole row opens the match; the "+N more" link sits above the row link (z-10).
     <div className="group relative flex items-center gap-3 rounded-2xl px-3 transition-colors hover:bg-muted/60 sm:gap-4">
-      <MatchScore score={top.score} size="md" className="my-2.5" />
+      <MatchScore score={top.score} band={top.score_band} size="md" className="my-2.5" />
       <div
         data-row-body
         className="grid min-w-0 flex-1 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 py-2.5 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1.4fr)_auto]"

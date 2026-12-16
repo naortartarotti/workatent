@@ -41,6 +41,7 @@ import { DISCLOSURE_FIELDS, type DisclosureKey } from "@/features/referrals/disc
 import { CLOSED_STATUSES, REFERRAL_STAGES, STAGE_INDEX, isDeclineReason, skillCoverage, type FitEvidence } from "@/features/referrals/review";
 import { DirectionBadge } from "@/features/referrals/components/direction-badge";
 import { MatchScore } from "@/features/matching/components/match-score";
+import { scoreBand } from "@/features/matching/domain/engine";
 import { evidenceText } from "@/features/matching/evidence";
 import { Panel } from "@/components/shared/card";
 import { PageHeader, SectionTitle } from "@/components/shared/page-header";
@@ -475,7 +476,7 @@ export default async function ReferralPage({ params, searchParams }: PageProps<"
     // One shrinkable track: the sticky header's truncated title and the action bar can't widen the page at 375px (AC-62).
     <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
       <PageHeader
-        leading={r.fit_score != null ? <MatchScore score={r.fit_score} size="lg" /> : <InitialsAvatar name={d.candidateName ?? r.candidate_label} className="size-12 text-base" />}
+        leading={r.fit_score != null ? <MatchScore score={r.fit_score} band={scoreBand(r.fit_score)} size="lg" /> : <InitialsAvatar name={d.candidateName ?? r.candidate_label} className="size-12 text-base" />}
         eyebrow={
           <span className="inline-flex flex-wrap items-center gap-2">
             <DirectionBadge direction={side === "source" ? "outbound" : "inbound"} label={t(side === "source" ? "direction.outbound.badge" : "direction.inbound.badge")} />

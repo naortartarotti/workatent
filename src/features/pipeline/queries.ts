@@ -124,7 +124,9 @@ export async function listPipeline(ctx: RequestContext, jobId?: string) {
   });
 
   // Closed column: hired cards first, then the ones that ended without a hire.
-  cards.sort((a, b) => (a.column === "closed" && b.column === "closed" ? Number(b.status === "hired") - Number(a.status === "hired") : 0));
+  // (Stable sort: only closed-without-hire cards move back; every other column keeps its order.)
+  const late = (c: PipelineCard) => Number(c.column === "closed" && c.status !== "hired");
+  cards.sort((a, b) => late(a) - late(b));
 
   return { cards, canMove: viewerCanMove };
 }

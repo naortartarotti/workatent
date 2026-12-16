@@ -14,6 +14,7 @@ import { SkillChips } from "@/components/shared/skill-chips";
 import { Disclosure } from "@/components/shared/disclosure";
 import { StatusPill, type Tone } from "@/components/shared/status-pill";
 import { MatchScore } from "@/features/matching/components/match-score";
+import type { ScoreBand } from "@/features/matching/domain/engine";
 import { useFormatter, useT } from "@/i18n/client";
 import { ClosedOrgPill } from "@/features/organizations/components/closed-org-pill";
 import { cn } from "@/lib/utils";
@@ -38,6 +39,7 @@ export type RowView = {
   selected: boolean;
   label: string;
   score: number | null;
+  scoreBand: ScoreBand | null;
   partner: string;
   /** The partner organization was closed (organization-deletion BR-7). */
   partnerClosed: boolean;
@@ -66,6 +68,7 @@ export type PanelView = {
   label: string;
   headline: string | null;
   score: number | null;
+  scoreBand: ScoreBand | null;
   partner: string;
   partnerClosed: boolean;
   partnerRep: PartnerRep;
@@ -230,8 +233,8 @@ function QueueRow({ row: r, orgSlug, picked, onPick }: { row: RowView; orgSlug: 
       {r.selectable ? (
         <Checkbox checked={picked} onCheckedChange={onPick} aria-label={t("queue.selectRow", { name: r.label })} className="relative z-10" />
       ) : null}
-      {r.score != null ? (
-        <MatchScore score={r.score} size="md" />
+      {r.score != null && r.scoreBand ? (
+        <MatchScore score={r.score} band={r.scoreBand} size="md" />
       ) : (
         <span className="grid size-11 shrink-0 place-items-center rounded-full bg-muted text-xs text-muted-foreground" title={t("queue.noScore")}>—</span>
       )}
@@ -342,7 +345,7 @@ export function ReviewPanel({ view: v, orgSlug }: { view: PanelView; orgSlug: st
       <div key={v.id} className="match-panel-content min-h-0 flex-1 overflow-y-auto px-6 pt-6 pb-4">
         {/* Header */}
         <header className="flex items-start gap-3">
-          {v.score != null ? <MatchScore score={v.score} size="xl" /> : null}
+          {v.score != null && v.scoreBand ? <MatchScore score={v.score} band={v.scoreBand} size="xl" /> : null}
           <div className="min-w-0 flex-1">
             <DirectionBadge direction="inbound" label={t("direction.inbound.badge")} className="mb-2" />
             <h2 className="text-lg leading-tight font-semibold tracking-tight">{v.label}</h2>

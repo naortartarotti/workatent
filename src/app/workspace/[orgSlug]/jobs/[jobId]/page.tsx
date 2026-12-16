@@ -6,6 +6,7 @@ import { getJob, getJobsReferralFeeState, listJobReferrals } from "@/features/jo
 import { hiddenReasonOf, restrictionReasonOf } from "@/features/jobs/nudge";
 import { getJobMatchSummary, listJobInternalMatches } from "@/features/matching/queries";
 import { MatchScore } from "@/features/matching/components/match-score";
+import { scoreBand } from "@/features/matching/domain/engine";
 import { JobStatusActions } from "@/features/jobs/components/job-status-actions";
 import { Button } from "@/components/ui/button";
 import { Panel } from "@/components/shared/card";
@@ -202,7 +203,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/work
                   return (
                     <li key={r.id}>
                       <Link href={`/workspace/${orgSlug}/referrals/${r.id}`} className={rowLink}>
-                        {r.fit_score != null ? <MatchScore score={r.fit_score} size="md" /> : <InitialsAvatar name={r.candidate_label} className="size-11 text-xs" />}
+                        {r.fit_score != null ? <MatchScore score={r.fit_score} band={scoreBand(r.fit_score)} size="md" /> : <InitialsAvatar name={r.candidate_label} className="size-11 text-xs" />}
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-medium">{r.candidate_label}</span>
                           <span className="block truncate text-xs text-muted-foreground">{[partner, f.relative(r.submitted_at)].filter(Boolean).join(" · ")}</span>
@@ -239,7 +240,7 @@ export default async function JobPage({ params, searchParams }: PageProps<"/work
                   {internalMatches.map((m) => (
                     <li key={m.match_id}>
                       <Link href={`/workspace/${orgSlug}/candidates/${m.candidate_id}`} className={rowLink}>
-                        <MatchScore score={m.score} size="md" />
+                        <MatchScore score={m.score} band={scoreBand(m.score)} size="md" />
                         <span className="min-w-0 flex-1">
                           <span className="block truncate font-medium">{m.candidate_name}</span>
                           <span className="block truncate text-xs text-muted-foreground">{m.candidate_headline ?? t("detail.internalNoHeadline")}</span>

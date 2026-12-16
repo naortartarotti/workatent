@@ -113,6 +113,7 @@ export default async function ReviewMatchPage({ params }: PageProps<"/workspace/
     ],
     requiredSkills: opp.required_skills ?? [],
     score: opp.score,
+    scoreBand: opp.score_band,
     band: { label: tg(`labels.band.${opp.band}`), tone: BAND[opp.band].tone },
     reasons: asEvidence(opp.reasons).map((r) => evidenceText(r, tg)),
     gaps: asEvidence(opp.gaps).map((r) => evidenceText(r, tg)),

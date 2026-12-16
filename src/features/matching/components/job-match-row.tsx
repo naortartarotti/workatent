@@ -6,7 +6,6 @@ import { useFormatter, useGlobalT, useT } from "@/i18n/client";
 import { InternalBadge, OwnJobBadge } from "./internal-badge";
 import { REFERRAL_STATUS } from "@/lib/labels";
 import { cn } from "@/lib/utils";
-import { isSubmitted } from "../triage";
 import { TriageActions, type OpportunityView } from "./opportunity-card";
 import { feeAmount } from "@/lib/money/referral-fee";
 import { MatchScore } from "./match-score";
@@ -35,7 +34,7 @@ export function JobMatchRow({
   const f = useFormatter();
   const own = opp.is_internal;
   const fee = !own && opp.referral_fee_minor !== null && opp.referral_fee_currency ? feeAmount(f, opp.referral_fee_minor, opp.referral_fee_currency) : null;
-  const submitted = isSubmitted(opp);
+  const submitted = opp.submitted;
   const canAct = !submitted && opp.band !== "not_eligible";
   const gaps = opp.gaps.length;
   const name = subject === "job" ? opp.job_title : opp.candidate_name;
@@ -53,7 +52,7 @@ export function JobMatchRow({
         opp.triage_state === "dismissed" && "opacity-60",
       )}
     >
-      <MatchScore score={opp.score} size="md" />
+      <MatchScore score={opp.score} band={opp.score_band} size="md" />
 
       <div className="min-w-0 flex-1 basis-40 sm:basis-auto">
         <div className="flex items-center gap-2">

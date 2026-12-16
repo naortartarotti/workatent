@@ -43,6 +43,7 @@ import { InitialsAvatar } from "@/components/shared/initials-avatar";
 import { SkillChips } from "@/components/shared/skill-chips";
 import { StatusPill, type Tone } from "@/components/shared/status-pill";
 import { MatchScore } from "@/features/matching/components/match-score";
+import type { ScoreBand } from "@/features/matching/domain/engine";
 import { cn } from "@/lib/utils";
 import { useFormatter, useGlobalT, useT } from "@/i18n/client";
 import { DEFAULT_DISCLOSURE, DISCLOSURE_FIELDS, DISCLOSURE_GROUPS, type DisclosureKey } from "../disclosure";
@@ -80,6 +81,7 @@ export type ComposerJob = {
   facts: { icon: "location" | "arrangement" | "contract" | "salary" | "seniority"; label: string }[];
   requiredSkills: string[];
   score: number;
+  scoreBand: ScoreBand;
   band: { label: string; tone: Tone };
   reasons: string[];
   gaps: string[];
@@ -457,7 +459,7 @@ export function SubmitReferralForm({
 
           <div className="mt-5 border-t border-border/60 pt-5">
             <div className="flex items-center gap-3">
-              <MatchScore score={job.score} size="lg" />
+              <MatchScore score={job.score} band={job.scoreBand} size="lg" />
               <div className="grid justify-items-start gap-1">
                 <p className="text-sm font-semibold">{t("composer.match")}</p>
                 <StatusPill tone={job.band.tone} label={job.band.label} />

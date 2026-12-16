@@ -11,7 +11,7 @@ import { LOCALE_NAMES, isLocale } from "@/i18n/config";
 import { getFormatter, getGlobalT, getT } from "@/i18n/server";
 import { getConductCase, getConductNoticeContext, getIncidentOptions } from "@/features/network-rules/admin-queries";
 import { getNoticeTemplates } from "@/features/network-rules/page-data";
-import type { ConductCategory, RulesLocale, SanctionLevel } from "@/features/network-rules/domain";
+import { reductionOptions, type ConductCategory, type RulesLocale, type SanctionLevel } from "@/features/network-rules/domain";
 import { CONDUCT_STATE_TONE, conductStateKey, AdminDeadline } from "@/features/network-rules/components/admin-conduct-card";
 import { AdminConductEvidenceDownload, noticeLanguageFor } from "@/features/network-rules/components/admin-case-shared";
 import { FollowupDialog, TriagePanel, type NoticeContext } from "@/features/network-rules/components/admin-case-triage";
@@ -158,7 +158,7 @@ export default async function AdminConductCasePage({ params }: PageProps<"/admin
           <ReviewPanel
             reviewId={pendingReview.id}
             orgName={c.reported_org.name}
-            level={c.decision.level}
+            reductionOptions={reductionOptions(c.decision.level)}
             viewerCanReview={c.viewer_can_review}
             viewerIsHoldApplier={c.viewer_is_hold_applier}
             hasEligibleReviewer={c.has_eligible_reviewer}

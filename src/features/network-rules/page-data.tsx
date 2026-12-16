@@ -10,8 +10,9 @@ import type { Locale } from "@/i18n/config";
 import { defaultRulesLocale, isRulesLocale, type RulesLocale } from "./domain";
 import type { RulesVersionSummary, RulesVersionText } from "./types";
 import { RulesText, RulesToc } from "./components/rules-text";
-import type { AcceptanceTexts } from "./components/acceptance-block";
-import { cleanSupportEmail } from "./ui-state";
+import type { AcceptanceTexts, AcceptanceVersion } from "./components/acceptance-block";
+import { cleanSupportEmail, isFutureInstant } from "./ui-state";
+import { rulesLocaleOrder } from "./locale";
 
 const uiLocaleForRules = (l: RulesLocale): Locale => (l === "fr-CA" ? "fr" : l === "pt-BR" ? "pt" : "en");
 
@@ -51,6 +52,15 @@ export async function buildAcceptanceTexts(db: UserClient, versionId: string): P
 export async function defaultLocaleFor(ctx: Pick<RequestContext, "quebec"> | null, override?: string | null): Promise<RulesLocale> {
   return defaultRulesLocale({ quebec: ctx?.quebec ?? false, uiLocale: await getLocale(), override });
 }
+
+/** The version as the acceptance block shows it, with "effective in the future" decided here. */
+export function acceptanceVersion(v: { id: string; label: string; effectiveAt: string; type?: string | null; legalReason?: string | null }): AcceptanceVersion {
+  return { ...v, inFuture: isFutureInstant(v.effectiveAt) };
+}
+
+/** The language switch: locales that have a text, in display order for this default (§2.5 item 2). */
+export const acceptanceLocales = (defaultLocale: RulesLocale, texts: AcceptanceTexts): RulesLocale[] =>
+  rulesLocaleOrder(defaultLocale).filter((l) => texts[l]);
 
 export const supportEmail = () => cleanSupportEmail(env.SUPPORT_EMAIL ?? null);
 

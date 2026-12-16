@@ -11,11 +11,9 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Combobox } from "@/components/shared/combobox";
 import { NativeSelect } from "@/components/shared/native-select";
 import { useGlobalT, useT } from "@/i18n/client";
-import { referralIdFrom } from "@/features/admin/referral-lookup";
 import { lookupReferralSummary, type ReferralSummary } from "@/features/admin/actions";
 import { openConductCase } from "../admin-actions";
 import { CONDUCT_CATEGORIES, type ConductCategory } from "../domain";
-import { conductOpenSchema } from "../schemas";
 import { EvidenceUploadList, useEvidenceBlockReason, type EvidenceState } from "./evidence-upload-list";
 import { TextField, useLengthError } from "./admin-case-shared";
 import { Alert } from "@/components/ui/alert";
@@ -39,7 +37,7 @@ export function AdminNewCaseForm({ orgs, defaultOrgId }: { orgs: { id: string; n
   const [source, setSource] = useState<Source>("other");
   const [referral, setReferral] = useState("");
   // What the pasted id resolved to; only shown while it still matches the field.
-  const [found, setFound] = useState<{ id: string; summary: ReferralSummary | null } | null>(null);
+  const [found, setFound] = useState<{ input: string; referralId: string | null; summary: ReferralSummary | null } | null>(null);
   const [looking, startLookup] = useTransition();
   const [description, setDescription] = useState("");
   const [files, setFiles] = useState<EvidenceState | null>(null);
@@ -49,21 +47,24 @@ export function AdminNewCaseForm({ orgs, defaultOrgId }: { orgs: { id: string; n
   const filedRef = useRef(false);
   const blockReason = useEvidenceBlockReason(files);
 
-  const referralId = referral.trim() ? referralIdFrom(referral) : null;
-  const resolved = found && found.id === referralId ? found.summary : undefined;
+  // The server parses the pasted link or id; the form only shows what it answered for the current text.
+  const typed = referral.trim();
+  const current = found && found.input === typed ? found : null;
+  const resolved = current?.referralId ? current.summary : undefined;
   const lookup = () => {
-    if (!referralId || found?.id === referralId) return;
+    if (!typed || current) return;
     startLookup(async () => {
-      const r = await lookupReferralSummary(referralId);
-      if (r.ok) setFound({ id: referralId, summary: r.data ?? null });
+      const r = await lookupReferralSummary(typed);
+      if (r.ok && r.data) setFound({ input: typed, ...r.data });
     });
   };
 
   const submit = () => {
-    const input = { orgId, category, adminSource: source, referralId, description, fileIds: files?.readyIds ?? [] };
-    const e = { org: orgId ? null : tg("errors.invalidFields"), referral: referral.trim() && !referralId ? tg("errors.invalidId") : null, description: len(description, 20, 4000) };
+    // The raw text goes to the server, which parses and validates it.
+    const input = { orgId, category, adminSource: source, referralId: typed || null, description, fileIds: files?.readyIds ?? [] };
+    const e = { org: orgId ? null : tg("errors.invalidFields"), referral: current && !current.referralId ? tg("errors.invalidId") : null, description: len(description, 20, 4000) };
     setErrors(e);
-    if (Object.values(e).some(Boolean) || !conductOpenSchema.safeParse(input).success) return;
+    if (Object.values(e).some(Boolean)) return;
     start(async () => {
       const r = await openConductCase(input);
       if (!r.ok || !r.data) return setAlert(!r.ok ? r.error : tg("errors.generic"));

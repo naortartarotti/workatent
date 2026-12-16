@@ -12,14 +12,13 @@ import { cn } from "@/lib/utils";
 import { useFormatter, useT } from "@/i18n/client";
 import { acceptNetworkRules } from "../actions";
 import type { RulesLocale } from "../domain";
-import { RULES_LOCALE_KEY, rulesLocaleOrder } from "../locale";
+import { RULES_LOCALE_KEY } from "../locale";
 import { SupportSentence } from "./support-sentence";
-import { isFutureInstant } from "../ui-state";
 import { Alert } from "@/components/ui/alert";
 
 export type AcceptanceTexts = Partial<Record<RulesLocale, { text: ReactNode; toc: ReactNode; changeSummary: string | null }>>;
 
-export type AcceptanceVersion = { id: string; label: string; effectiveAt: string; type?: string | null; legalReason?: string | null };
+export type AcceptanceVersion = { id: string; label: string; effectiveAt: string; type?: string | null; legalReason?: string | null; /** Not yet in effect (server). */ inFuture: boolean };
 
 type Common = {
   orgName: string;
@@ -27,6 +26,8 @@ type Common = {
   /** Server-rendered RulesText + TOC per locale (the text never goes through a client-side parser). */
   texts: AcceptanceTexts;
   defaultLocale: RulesLocale;
+  /** Locales with a text, in switch order (server: `acceptanceLocales`). */
+  locales: RulesLocale[];
   /** Show the "on behalf of {org}" statement (spec §2.2 table; never in settlement mode). */
   needOrg: boolean;
   /** "{org} accepted these rules on {date}." for an org admin whose org already accepted. */
@@ -62,7 +63,7 @@ export function AcceptanceBlock(props: Props) {
   const router = useRouter();
   const uid = useId();
   const initial = props.variant === "onboarding" ? props.initial : undefined;
-  const available = rulesLocaleOrder(props.defaultLocale).filter((l) => props.texts[l]);
+  const available = props.locales;
   const [locale, setLocale] = useState<RulesLocale>(initial?.locale && props.texts[initial.locale] ? initial.locale : props.texts[props.defaultLocale] ? props.defaultLocale : available[0]);
   const [member, setMember] = useState(initial?.accepted ?? false);
   const [org, setOrg] = useState(initial?.accepted ?? false);
@@ -74,7 +75,7 @@ export function AcceptanceBlock(props: Props) {
   const errorRef = useRef<HTMLDivElement>(null);
 
   const current = props.texts[locale];
-  const [future] = useState(() => isFutureInstant(props.version.effectiveAt));
+  const future = props.version.inFuture;
   // Onboarding: one box carries both acceptances (personal and on behalf of the organization).
   const combined = props.variant === "onboarding" && props.needOrg;
   const ready = member && (!props.needOrg || org);
