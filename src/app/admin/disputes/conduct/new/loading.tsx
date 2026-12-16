@@ -1,13 +1,15 @@
 import { Panel } from "@/components/shared/card";
-import { HeaderSkeleton, SkeletonPage } from "@/components/shared/skeletons";
+import { SkeletonPage, LoadingHeader } from "@/components/shared/skeletons";
+import { getT } from "@/i18n/server";
 import { Skeleton } from "@/components/ui/skeleton";
 import { FieldSkeleton } from "@/features/admin/components/admin-skeletons";
 
 /** S18 new conduct case: header, then one max-w-3xl panel (org, category, source radios, referral, description, files, submit). */
-export default function Loading() {
+export default async function Loading() {
+  const t = await getT("admin");
   return (
     <SkeletonPage>
-      <HeaderSkeleton />
+      <LoadingHeader title={t("conduct.newCaseTitle")} description={null} />
       <Panel className="grid max-w-3xl gap-5">
         <FieldSkeleton />
         <FieldSkeleton />

@@ -1,5 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { HeaderSkeleton, SkeletonPage } from "@/components/shared/skeletons";
+import { SkeletonPage, LoadingHeader } from "@/components/shared/skeletons";
+import { getT } from "@/i18n/server";
 
 const CHIPS = ["w-14", "w-20", "w-16"];
 
@@ -7,10 +8,11 @@ const CHIPS = ["w-14", "w-20", "w-16"];
  * Mirrors Candidates: header with Import CSV + Add candidate, the search + status filter row, then the
  * table panel (candidate, seniority, skills, updated, status) with avatar rows.
  */
-export default function Loading() {
+export default async function Loading() {
+  const t = await getT("candidates");
   return (
     <SkeletonPage>
-      <HeaderSkeleton actions={2} />
+      <LoadingHeader title={t("title")} description={t("list.description")} actions={2} />
       <div className="flex flex-col gap-2 sm:flex-row">
         <Skeleton className="h-10 flex-1 rounded-xl" />
         <Skeleton className="h-10 w-full rounded-xl sm:w-56" />

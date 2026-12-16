@@ -1,5 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { HeaderSkeleton, SkeletonPage } from "@/components/shared/skeletons";
+import { SkeletonPage, LoadingHeader } from "@/components/shared/skeletons";
+import { getT } from "@/i18n/server";
 
 const PANEL = "rounded-3xl border border-card-border bg-card p-5";
 
@@ -13,10 +14,11 @@ function Field() {
 }
 
 /** Mirrors Profile: header, identity panel (avatar + name, 2-col name/email, headline, specialties, regions, save), password panel, danger zone. */
-export default function Loading() {
+export default async function Loading() {
+  const t = await getT("profile");
   return (
     <SkeletonPage>
-      <HeaderSkeleton />
+      <LoadingHeader title={t("title")} description={t("description")} />
       <div className={PANEL}>
         <div className="mb-6 flex items-center gap-4">
           <Skeleton className="size-14 shrink-0 rounded-full" />

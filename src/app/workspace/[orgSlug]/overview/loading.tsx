@@ -1,13 +1,15 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { HeaderSkeleton, SkeletonPage } from "@/components/shared/skeletons";
+import { SkeletonPage, LoadingHeader } from "@/components/shared/skeletons";
+import { getT } from "@/i18n/server";
 
 const PANEL = "rounded-3xl border border-card-border bg-card";
 
 /** Mirrors the Overview: sticky header, attention queue panel, best matches list, then pipeline chart + earned tile. */
-export default function Loading() {
+export default async function Loading() {
+  const t = await getT("overview");
   return (
     <SkeletonPage className="gap-8">
-      <HeaderSkeleton />
+      <LoadingHeader description={t("subtitle")} />
 
       {/* Attention queue: title + icon-chip rows with status pill and action button. */}
       <div className={`${PANEL} p-2 sm:p-3`}>

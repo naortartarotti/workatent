@@ -1,15 +1,17 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { HeaderSkeleton, SkeletonPage } from "@/components/shared/skeletons";
+import { SkeletonPage, LoadingHeader } from "@/components/shared/skeletons";
+import { getT } from "@/i18n/server";
 
 /**
  * Mirrors Opportunities: header, the toolbar (four status tabs on the left, group-by + sort toggles on the
  * right), then one card per job: title + count chip + meta line with the share figure, and score-ring
  * candidate rows with the triage + Submit actions.
  */
-export default function Loading() {
+export default async function Loading() {
+  const t = await getT("opportunities");
   return (
     <SkeletonPage>
-      <HeaderSkeleton />
+      <LoadingHeader title={t("title")} description={t("description")} />
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Skeleton className="h-10 w-[26rem] max-w-full rounded-full" />

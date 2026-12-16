@@ -1,14 +1,16 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { HeaderSkeleton, SkeletonPage } from "@/components/shared/skeletons";
+import { SkeletonPage, LoadingHeader } from "@/components/shared/skeletons";
+import { getT } from "@/i18n/server";
 
 /**
  * Mirrors Referrals (Received / Sent): header, segmented tabs, the bucket pills + sort toolbar, search,
  * then one card per job (eyebrow + title + meta header, score-ring candidate rows).
  */
-export default function Loading() {
+export default async function Loading() {
+  const t = await getT("referrals");
   return (
     <SkeletonPage>
-      <HeaderSkeleton />
+      <LoadingHeader title={t("title")} />
       <Skeleton className="h-11 w-80 max-w-full rounded-full" />
       <div className="grid gap-4">
         <div className="flex flex-wrap items-center gap-3">

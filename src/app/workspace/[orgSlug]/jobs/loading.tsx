@@ -1,14 +1,16 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { HeaderSkeleton, SkeletonPage } from "@/components/shared/skeletons";
+import { SkeletonPage, LoadingHeader } from "@/components/shared/skeletons";
+import { getT } from "@/i18n/server";
 
 /**
  * Mirrors Jobs: header with New job, the search + status + Apply row, then one card per job
  * (title + meta line on the left; partners chip, updated time and status pill on the right).
  */
-export default function Loading() {
+export default async function Loading() {
+  const t = await getT("jobs");
   return (
     <SkeletonPage>
-      <HeaderSkeleton actions={1} />
+      <LoadingHeader title={t("title")} description={t("description")} actions={1} />
       <div className="flex flex-col gap-2 sm:flex-row">
         <Skeleton className="h-10 flex-1 rounded-xl" />
         <Skeleton className="h-10 w-full rounded-xl sm:w-48" />

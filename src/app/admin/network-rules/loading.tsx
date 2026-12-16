@@ -1,13 +1,15 @@
 import { Panel } from "@/components/shared/card";
-import { HeaderSkeleton, SkeletonPage } from "@/components/shared/skeletons";
+import { SkeletonPage, LoadingHeader } from "@/components/shared/skeletons";
+import { getT } from "@/i18n/server";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SectionTitleSkeleton, TablePanelSkeleton } from "@/features/admin/components/admin-skeletons";
 
 /** S5 Network Rules versions: header + New button, drafts list, the current version card, then the published history table. */
-export default function Loading() {
+export default async function Loading() {
+  const t = await getT("admin");
   return (
     <SkeletonPage>
-      <HeaderSkeleton actions={1} />
+      <LoadingHeader title={t("networkRules.title")} description={t("networkRules.description")} actions={1} />
       <Panel>
         <SectionTitleSkeleton />
         <div className="divide-y divide-border/60">

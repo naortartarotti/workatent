@@ -1,11 +1,13 @@
 import { Skeleton } from "@/components/ui/skeleton";
-import { HeaderSkeleton, SkeletonPage } from "@/components/shared/skeletons";
+import { SkeletonPage, LoadingHeader } from "@/components/shared/skeletons";
+import { getT } from "@/i18n/server";
 
 /** Mirrors Reports: header, then one card per report (category, "about" line · status pill + open button). */
-export default function Loading() {
+export default async function Loading() {
+  const t = await getT("network");
   return (
     <SkeletonPage>
-      <HeaderSkeleton />
+      <LoadingHeader title={t("reports.title")} description={t("reports.description")} />
       <div className="grid gap-3">
         {Array.from({ length: 3 }).map((_, i) => (
           <div key={i} className="grid gap-3 rounded-3xl border border-card-border bg-card p-4 sm:flex sm:items-center sm:justify-between">
