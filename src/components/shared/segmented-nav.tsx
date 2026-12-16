@@ -8,7 +8,48 @@ export type Segment = { key: string; label: string; href: string; count?: number
  * one is in the URL, e.g. `?tab=`), so it works without JS, can be shared, and keeps the page a
  * Server Component. Scrolls sideways on narrow screens instead of wrapping.
  */
-export function SegmentedNav({ label, segments, active, className }: { label: string; segments: Segment[]; active: string; className?: string }) {
+export function SegmentedNav({
+  label,
+  segments,
+  active,
+  className,
+  variant = "pill",
+}: {
+  label: string;
+  segments: Segment[];
+  active: string;
+  className?: string;
+  /** `underline`: light tabs on a baseline, for a page whose main actions are already dark buttons. */
+  variant?: "pill" | "underline";
+}) {
+  if (variant === "underline") {
+    return (
+      <nav aria-label={label} className={cn("-mx-1 overflow-x-auto px-1 [scrollbar-width:none]", className)}>
+        <div className="flex min-w-max gap-5">
+          {segments.map((s) => {
+            const current = s.key === active;
+            return (
+              <Link
+                key={s.key}
+                href={s.href}
+                scroll={false}
+                aria-current={current ? "page" : undefined}
+                className={cn(
+                  "-mb-px inline-flex min-h-11 items-center gap-1.5 border-b-2 text-sm font-medium whitespace-nowrap transition-colors",
+                  current ? "border-foreground text-foreground" : "border-transparent text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {s.label}
+                {s.count !== undefined ? (
+                  <span className={cn("min-w-5 rounded-full px-1.5 text-center text-xs tabular-nums", current ? "bg-foreground text-background" : "bg-muted")}>{s.count}</span>
+                ) : null}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    );
+  }
   return (
     <nav aria-label={label} className={cn("-mx-1 overflow-x-auto px-1 [scrollbar-width:none]", className)}>
       <div className="inline-flex min-w-max gap-1 rounded-full border border-border bg-card p-1">
