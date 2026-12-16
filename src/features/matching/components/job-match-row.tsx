@@ -46,15 +46,16 @@ export function JobMatchRow({
   return (
     <div
       className={cn(
-        // Wraps below sm: the actions drop under the name instead of truncating it to a letter at 375px.
-        "group relative flex flex-wrap items-center gap-3 rounded-2xl px-3 py-2.5 transition-colors hover:bg-muted/60 sm:flex-nowrap",
+        // Phones: score | text, then the actions on their own line under the text (save/dismiss left,
+        // Submit right). From sm up: one line.
+        "group relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 rounded-2xl px-3 py-2.5 transition-colors hover:bg-muted/60 sm:flex sm:gap-3",
         selected && "bg-muted",
         opp.triage_state === "dismissed" && "opacity-60",
       )}
     >
       <MatchScore score={opp.score} band={opp.score_band} size="md" />
 
-      <div className="min-w-0 flex-1 basis-40 sm:basis-auto">
+      <div className="min-w-0 sm:flex-1">
         <div className="flex items-center gap-2">
           {opp.is_new && canAct ? <span className="size-2 shrink-0 rounded-full bg-info" aria-label={t("card.new")} /> : null}
           <Link
@@ -68,11 +69,12 @@ export function JobMatchRow({
           </Link>
           {subject === "job" && own ? <OwnJobBadge /> : subject === "job" && opp.internal ? <InternalBadge org={opp.job_org_name} /> : null}
         </div>
-        <p className="mt-0.5 flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-          <span className="truncate">{sub}</span>
+        <p className="mt-0.5 flex min-w-0 flex-wrap items-center gap-x-2 text-sm text-muted-foreground sm:flex-nowrap">
+          <span className="line-clamp-2 sm:truncate">{sub}</span>
           {subject === "job" && !own && opp.job_org_id ? <PartnerReputation orgSlug={orgSlug} orgId={opp.job_org_id} orgName={opp.job_org_name} summary={opp.job_org_reputation} /> : null}
           {gaps ? <span className="shrink-0 text-warning">· {t("row.gaps", { count: gaps })}</span> : null}
         </p>
+        {subject === "job" && fee ? <p className="mt-0.5 text-sm font-semibold tabular-nums text-success sm:hidden">{fee} <span className="font-normal text-muted-foreground">{t("fee.title")}</span></p> : null}
       </div>
 
       {/* Inside a candidate card each row is a different job, so its referral fee differs: show it per row (BR-7). */}
@@ -83,21 +85,25 @@ export function JobMatchRow({
         </div>
       ) : null}
 
-      <div className="ml-auto flex shrink-0 items-center gap-1">
-        {submitted && opp.referral_id ? (
-          <Button variant="outline" size="sm" asChild className="relative z-10">
-            <Link href={`/workspace/${orgSlug}/referrals/${opp.referral_id}`}>{tg(`labels.referralStatus.${opp.referral_status as keyof typeof REFERRAL_STATUS}`)}</Link>
-          </Button>
-        ) : null}
-        {canAct ? <TriageActions opp={opp} orgSlug={orgSlug} compact={!own} shortlist={own} /> : null}
-        {canAct && !own && opp.triage_state !== "dismissed" ? (
-          <Button size="sm" asChild className="relative z-10 ml-1">
-            <Link href={`/workspace/${orgSlug}/opportunities/${opp.match_id}`} aria-label={t("row.submitAria", { name: opp.candidate_name })}>
-              {t("row.submit")}
-            </Link>
-          </Button>
-        ) : null}
-      </div>
+      {(submitted && opp.referral_id) || canAct ? (
+        <div className="col-start-2 flex items-center justify-between gap-1 sm:ml-auto sm:shrink-0 sm:justify-start">
+          <div className="flex items-center gap-1">
+            {submitted && opp.referral_id ? (
+              <Button variant="outline" size="sm" asChild className="relative z-10">
+                <Link href={`/workspace/${orgSlug}/referrals/${opp.referral_id}`}>{tg(`labels.referralStatus.${opp.referral_status as keyof typeof REFERRAL_STATUS}`)}</Link>
+              </Button>
+            ) : null}
+            {canAct ? <TriageActions opp={opp} orgSlug={orgSlug} compact={!own} shortlist={own} /> : null}
+          </div>
+          {canAct && !own && opp.triage_state !== "dismissed" ? (
+            <Button size="sm" asChild className="relative z-10 min-h-11 px-5 sm:ml-1 sm:min-h-8 sm:px-3">
+              <Link href={`/workspace/${orgSlug}/opportunities/${opp.match_id}`} aria-label={t("row.submitAria", { name: opp.candidate_name })}>
+                {t("row.submit")}
+              </Link>
+            </Button>
+          ) : null}
+        </div>
+      ) : null}
     </div>
   );
 }

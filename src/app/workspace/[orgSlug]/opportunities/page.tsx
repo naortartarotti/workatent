@@ -10,6 +10,8 @@ import { MatchPanel, type OpportunityView } from "@/features/matching/components
 import { feeAmount } from "@/lib/money/referral-fee";
 import { JobMatchRow } from "@/features/matching/components/job-match-row";
 import { PageHeader } from "@/components/shared/page-header";
+import { SegmentedNav } from "@/components/shared/segmented-nav";
+import { LinkMenu } from "@/components/shared/link-menu";
 import { EmptyState } from "@/components/shared/empty-state";
 import { Button } from "@/components/ui/button";
 import { getFormatter, getGlobalT, getT } from "@/i18n/server";
@@ -82,7 +84,6 @@ export default async function OpportunitiesPage({ params, searchParams }: PagePr
   const all = jobFilter ? allRaw.filter((o) => o.job_id === jobFilter) : allRaw;
   const hasActive = (activeCandidates.count ?? 0) > 0;
   const counts = Object.fromEntries(VIEWS.map((v) => [v.key, all.filter((o) => inView(o, v.key)).length])) as Record<ViewKey, number>;
-  const newCount = all.filter((o) => inView(o, "review") && o.is_new).length;
 
   // BR-7 "Referral fee": highest amount first, then currency; own-job rows (no fee) last.
   const viewRows = (all.filter((o) => inView(o, view)) as unknown as OpportunityView[]).sort((a, b) => (sort === "fee" ? compareReferralFee(a, b) : b.score - a.score));
@@ -140,40 +141,29 @@ export default async function OpportunitiesPage({ params, searchParams }: PagePr
         </p>
       ) : null}
 
-      <Toggle
-        label={t("scope.label")}
-        items={MATCH_SCOPES.map((k) => ({ key: k, label: t(`scope.${k}`), href: qs({ scope: k, match: undefined }) }))}
-        current={scope}
-        className="w-fit rounded-full border border-border bg-card p-1"
-      />
-
-      {/* One toolbar row: status tabs on the left, sort on the right. */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <nav aria-label={t("statusNav")} className="flex flex-wrap gap-1 rounded-full border border-border bg-card p-1">
-          {VIEWS.map((v) => (
-            <Link
-              key={v.key}
-              href={qs({ view: v.key })}
-              title={t(`views.${v.key}.hint`)}
-              aria-current={view === v.key ? "page" : undefined}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
-                view === v.key ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {t(`views.${v.key}.label`)}
-              {counts[v.key] ? <span className={cn("tabular-nums text-xs", view === v.key ? "opacity-70" : "opacity-60")}>{counts[v.key]}</span> : null}
-              {v.key === "review" && newCount ? <span className="sr-only">{t("newCount", { count: newCount })}</span> : null}
-            </Link>
-          ))}
-        </nav>
-        {rows.length > 1 ? (
-          <div className="flex flex-wrap items-center gap-3">
+      {/* One bar: status tabs on a baseline, filters on the right (under the tabs on phones). */}
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
+        <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between md:border-b md:border-border">
+          <SegmentedNav
+            variant="underline"
+            className="max-w-full min-w-0 border-b border-border md:border-b-0"
+            label={t("statusNav")}
+            active={view}
+            segments={VIEWS.map((v) => ({ key: v.key, label: t(`views.${v.key}.label`), href: qs({ view: v.key }), count: counts[v.key] || undefined }))}
+          />
+          {/* Phones: one row that scrolls sideways; from md up it sits right of the tabs. */}
+          <div className="-mx-1 flex max-w-full min-w-0 items-center gap-2 overflow-x-auto px-1 [scrollbar-width:none] md:pb-2">
+            <LinkMenu label={t("scope.label")} items={MATCH_SCOPES.map((k) => ({ key: k, label: t(`scope.${k}`), href: qs({ scope: k, match: undefined }) }))} current={scope} align="end" />
             {/* Grouping only matters with more than one candidate or job in play. */}
-            {!candidate && !jobFilter ? <Toggle label={t("controls.groupBy")} items={GROUPS.map((g) => ({ key: g.key, label: t(`groupBy.${g.key}`), href: qs({ group: g.key }) }))} current={group} /> : null}
-            <Toggle label={t("controls.sort")} items={SORTS.map((o) => ({ key: o.key, label: t(`sorts.${o.key}`), href: qs({ sort: o.key }) }))} current={sort} />
+            {rows.length > 1 && !candidate && !jobFilter ? (
+              <LinkMenu label={t("controls.groupBy")} items={GROUPS.map((g) => ({ key: g.key, label: t(`groupBy.${g.key}`), href: qs({ group: g.key }) }))} current={group} align="end" />
+            ) : null}
+            {rows.length > 1 ? (
+              <LinkMenu label={t("controls.sort")} items={SORTS.map((o) => ({ key: o.key, label: t(`sorts.${o.key}`), href: qs({ sort: o.key }) }))} current={sort} align="end" />
+            ) : null}
           </div>
-        ) : null}
+        </div>
+        <p className="text-xs text-muted-foreground sm:text-sm">{t(`views.${view}.hint`)}</p>
       </div>
 
       {rows.length === 0 ? (
@@ -191,23 +181,6 @@ export default async function OpportunitiesPage({ params, searchParams }: PagePr
       {selected ? <MatchPanel opp={selected} orgSlug={orgSlug} closeHref={qs({})} /> : null}
     </div>
     </div>
-    </div>
-  );
-}
-
-function Toggle({ label, items, current, className }: { label: string; items: { key: string; label: string; href: string }[]; current: string; className?: string }) {
-  return (
-    <div role="group" aria-label={label} className={cn("inline-flex flex-wrap items-center gap-1 text-sm", className)}>
-      {items.map((o) => (
-        <Link
-          key={o.key}
-          href={o.href}
-          aria-current={current === o.key ? "true" : undefined}
-          className={cn("rounded-full px-3 py-1.5 font-medium transition-colors", current === o.key ? "bg-muted text-foreground" : "text-muted-foreground hover:text-foreground")}
-        >
-          {o.label}
-        </Link>
-      ))}
     </div>
   );
 }
@@ -233,32 +206,30 @@ function JobGroups({ t, tg, f, rows, orgSlug, sort, detail }: { t: T; tg: Global
         const fee = !own && j.referral_fee_minor !== null && j.referral_fee_currency ? feeAmount(f, j.referral_fee_minor, j.referral_fee_currency) : null;
         return (
           <section key={j.job_id} aria-label={j.job_title} className="rounded-3xl border border-border/60 bg-card p-2">
-            {/* Below sm the fee sits under the meta line, so the title keeps the full width (B-2). */}
-            <header className="flex flex-col gap-2 px-4 pt-3 pb-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-lg font-semibold tracking-tight">{j.job_title}</h3>
+            {/* Text on the left, fee on the right: the fee's two lines never push the details down. */}
+            <header className="flex items-start justify-between gap-3 px-3 pt-2.5 pb-3 sm:px-4 sm:pt-3">
+              <div className="grid min-w-0 gap-1">
+                <h3 className="text-base leading-snug font-semibold tracking-tight text-pretty sm:text-lg">{j.job_title}</h3>
+                <p className="text-sm text-pretty text-muted-foreground">{meta.join(" · ")}</p>
+                <div className="mt-0.5 flex flex-wrap items-center gap-2">
                   <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{t("jobGroup.candidates", { count: items.length })}</span>
                   {own ? <OwnJobBadge /> : j.internal ? <InternalBadge org={j.job_org_name} /> : null}
-                </div>
-                <div className="mt-0.5 flex min-w-0 items-center gap-2 text-sm text-muted-foreground">
-                  <p className="truncate">{meta.join("  ·  ")}</p>
                   {!own && j.job_org_id ? <PartnerReputation orgSlug={orgSlug} orgId={j.job_org_id} orgName={j.job_org_name} summary={j.job_org_reputation} /> : null}
+                  {j.referral_fee_updated_at ? (
+                    <span className="inline-flex max-w-full items-start gap-1.5 rounded-full bg-info-soft px-2.5 py-0.5 text-xs font-medium whitespace-normal text-info">
+                      <RefreshCw className="mt-px size-3.5 shrink-0" aria-hidden />
+                      {t("fee.updatedChip", { date: f.date(j.referral_fee_updated_at) })}
+                    </span>
+                  ) : null}
                 </div>
-                {j.referral_fee_updated_at ? (
-                  <span className="mt-1.5 inline-flex max-w-full items-start gap-1.5 rounded-2xl bg-info-soft px-2.5 py-1 text-xs font-medium whitespace-normal text-info">
-                    <RefreshCw className="mt-px size-3.5 shrink-0" aria-hidden />
-                    {t("fee.updatedChip", { date: f.date(j.referral_fee_updated_at) })}
-                  </span>
-                ) : null}
               </div>
               {fee ? (
-              <div className="min-w-0 sm:shrink-0 sm:text-right">
-                <p className="text-lg font-semibold tabular-nums text-success">{fee}</p>
-                <p className="text-xs text-muted-foreground">{t("fee.title")}</p>
-              </div>
+                <p className="shrink-0 text-right leading-tight">
+                  <span className="block text-base font-semibold tabular-nums text-success sm:text-lg">{fee}</span>
+                  <span className="block text-xs text-muted-foreground">{t("fee.title")}</span>
+                </p>
               ) : own ? (
-                <Link href={`/workspace/${orgSlug}/jobs/${j.job_id}`} className="shrink-0 text-sm font-medium underline-offset-4 hover:underline">
+                <Link href={`/workspace/${orgSlug}/jobs/${j.job_id}`} className="inline-flex min-h-11 shrink-0 items-center text-sm font-medium underline-offset-4 hover:underline sm:min-h-0">
                   {t("ownJob.openJob")}
                 </Link>
               ) : null}
@@ -302,33 +273,30 @@ function CandidateGroups({
         const refDetail = refs ? [refs.open ? t("candidateGroup.inProgress", { count: refs.open }) : null, refs.hired ? t("candidateGroup.hired", { count: refs.hired }) : null].filter(Boolean).join(" · ") : "";
         return (
           <section key={c.candidate_id} aria-label={c.candidate_name} className="rounded-3xl border border-border/60 bg-card p-2">
-            {/* Below sm the fee sits under the meta line, so the title keeps the full width (B-2). */}
-            <header className="flex flex-col gap-2 px-4 pt-3 pb-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="text-lg font-semibold tracking-tight">
-                    <Link href={`/workspace/${orgSlug}/candidates/${c.candidate_id}`} className="underline-offset-4 hover:underline">{c.candidate_name}</Link>
-                  </h3>
-                  <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{t("candidateGroup.jobs", { count: items.length })}</span>
-                </div>
-                <p className="mt-0.5 truncate text-sm text-muted-foreground">{c.candidate_headline ?? t("card.noHeadline")}</p>
-                {/* Track record so far: how often this person was already sent out, and how that went. */}
-                <p className="mt-1.5 text-xs text-muted-foreground">
+            <header className="flex items-start justify-between gap-3 px-3 pt-2.5 pb-3 sm:px-4 sm:pt-3">
+              <div className="grid min-w-0 gap-1">
+                <h3 className="text-base leading-snug font-semibold tracking-tight text-pretty sm:text-lg">
+                  <Link href={`/workspace/${orgSlug}/candidates/${c.candidate_id}`} className="underline-offset-4 hover:underline">{c.candidate_name}</Link>
+                </h3>
+                <p className="text-sm text-pretty text-muted-foreground">{c.candidate_headline ?? t("card.noHeadline")}</p>
+                <div className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                  <span className="rounded-full bg-muted px-2 py-0.5 font-medium">{t("candidateGroup.jobs", { count: items.length })}</span>
+                  {/* Track record so far: how often this person was already sent out, and how that went. */}
                   {refs ? (
                     <Link href={`/workspace/${orgSlug}/candidates/${c.candidate_id}?tab=referrals`} className="underline-offset-4 hover:text-foreground hover:underline">
                       <span className="font-medium text-foreground">{t("candidateGroup.referrals", { count: refs.total })}</span>
                       {refDetail ? ` · ${refDetail}` : null}
                     </Link>
                   ) : (
-                    t("candidateGroup.noReferrals")
+                    <span>{t("candidateGroup.noReferrals")}</span>
                   )}
-                </p>
+                </div>
               </div>
               {bestAmount ? (
-                <div className="sm:shrink-0 sm:text-right">
-                  <p className="text-lg font-semibold tabular-nums text-success">{bestAmount}</p>
-                  <p className="text-xs text-muted-foreground">{t("candidateGroup.bestFee")}</p>
-                </div>
+                <p className="shrink-0 text-right leading-tight">
+                  <span className="block text-base font-semibold tabular-nums text-success sm:text-lg">{bestAmount}</span>
+                  <span className="block text-xs text-muted-foreground">{t("candidateGroup.bestFee")}</span>
+                </p>
               ) : null}
             </header>
             <div className="grid grid-cols-[minmax(0,1fr)] gap-0.5 border-t border-border/60 pt-1.5">
